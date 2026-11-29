@@ -1,0 +1,149 @@
+/** @OnlyCurrentDoc */
+/* パパの えいたんご クエスト — 受け取り係（このスプレッドシート「パパの英単語」専用）
+   ・単語：シート「準1級」（1行目は見出し）
+   ・記録：「パパの単語」「きろく」「れんしゅう記録」と、かくしシート「データ」
+   ウェブアプリとしてデプロイ（実行するユーザー：自分／アクセスできるユーザー：全員）して使います。 */
+const WORD_SHEETS = {p1: '準1級', '1': '1級'};
+const KIROKU = 'きろく', LOGS = 'れんしゅう記録', DATA = 'データ';
+const TABLE_HDR = ['級', '英語', '意味', 'ステータス', 'つぎに出す日', '○の回数', '×の回数', 'さいごにやった日'];
+const KIROKU_HDR = ['なまえ', 'さいごに練習した日時', 'けいけんち', '準1級 Lv', '称号', '準1級 おぼえた', '準1級 ふくしゅうまち', 'メダル', 'たおした数'];
+const LOG_HDR = ['日時', 'なまえ', '級', '英語', '意味', 'さいしょの答え', 'もう1回タイム', 'しゅるい', 'ステータス（前→後）', 'きこえた言葉'];
+const CHUNK = 40000;
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  try {
+    if (p.a === 'words') return out_({ok: true, levels: readWords_()});
+    if (p.a === 'load') return out_({ok: true, rec: loadRec_(String(p.kid || 'papa'))});
+    return out_({ok: true, app: 'papa-eitango'});
+  } catch (err) {
+    return out_({ok: false, error: String(err)});
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getDocumentLock();
+  try {
+    lock.waitLock(20000);
+    const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (b.a !== 'save') return out_({ok: false, error: 'unknown action'});
+    const kid = String(b.c || 'papa'), name = String(b.name || kid), data = b.data || {};
+    saveRec_(kid, data);
+    if (Array.isArray(b.table)) writeTable_(name, b.table);
+    if (Array.isArray(b.log) && b.log.length) appendLog_(name, b.log);
+    writeSummary_(name, data.summary || {});
+    return out_({ok: true});
+  } catch (err) {
+    return out_({ok: false, error: String(err)});
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function sheet_(name, header) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (header) { sh.getRange(1, 1, 1, header.length).setValues([header]); sh.setFrozenRows(1); }
+  }
+  return sh;
+}
+function ensureSize_(sh, rows, cols) {
+  if (sh.getMaxRows() < rows) sh.insertRowsAfter(sh.getMaxRows(), rows - sh.getMaxRows());
+  if (sh.getMaxColumns() < cols) sh.insertColumnsAfter(sh.getMaxColumns(), cols - sh.getMaxColumns());
+}
+function findRow_(sh, key) {
+  const n = sh.getLastRow();
+  if (n < 1) return 0;
+  const v = sh.getRange(1, 1, n, 1).getValues();
+  for (let i = 0; i < n; i++) if (String(v[i][0]) === key) return i + 1;
+  return 0;
+}
+
+/* 単語：1行目は見出し。列は 英語｜こたえ｜ひょうじ｜テーマ｜例文｜例文の訳｜似た語・反対語｜相手の英語｜相手の意味 */
+function readWords_() {
+  const levels = {};
+  Object.keys(WORD_SHEETS).forEach(function (id) {
+    const sh = ss_().getSheetByName(WORD_SHEETS[id]);
+    if (!sh || sh.getLastRow() < 2) return;
+    const v = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getDisplayValues();
+    const rows = [];
+    v.forEach(function (r) {
+      if (!String(r[0]).trim()) return;
+      rows.push({en: r[0], ja: r[1], main: r[2], theme: r[3], ex: r[4], exJa: r[5], pairLbl: r[6], pairEn: r[7], pairJa: r[8]});
+    });
+    levels[id] = rows;
+  });
+  return levels;
+}
+
+/* 進み具合（アプリの中身そのもの）は、かくしシート「データ」に人ごとに1行で置く */
+function dataSheet_() {
+  const ss = ss_();
+  let sh = ss.getSheetByName(DATA);
+  if (!sh) { sh = ss.insertSheet(DATA); sh.hideSheet(); }
+  return sh;
+}
+function saveRec_(kid, data) {
+  const sh = dataSheet_(), s = JSON.stringify(data), parts = [];
+  for (let i = 0; i < s.length; i += CHUNK) parts.push('J:' + s.slice(i, i + CHUNK));
+  let row = findRow_(sh, kid);
+  if (!row) row = sh.getLastRow() + 1;
+  const width = 3 + parts.length;
+  ensureSize_(sh, row, width);
+  const old = sh.getLastColumn();
+  if (old > 0) sh.getRange(row, 1, 1, old).clearContent();
+  const rng = sh.getRange(row, 1, 1, width);
+  rng.setNumberFormat('@');
+  rng.setValues([[kid, String(data.savedAt || ''), String(parts.length)].concat(parts)]);
+}
+function loadRec_(kid) {
+  const sh = ss_().getSheetByName(DATA);
+  if (!sh) return null;
+  const row = findRow_(sh, kid);
+  if (!row) return null;
+  const v = sh.getRange(row, 1, 1, sh.getLastColumn()).getValues()[0];
+  const n = Number(v[2]) || 0;
+  let s = '';
+  for (let i = 0; i < n; i++) s += String(v[3 + i]).slice(2);
+  try { return JSON.parse(s); } catch (e) { return null; }
+}
+
+/* 「パパの単語」：いまのステータス一覧（毎回まるごと書きかえ） */
+function writeTable_(name, table) {
+  const sh = sheet_(name + 'の単語', TABLE_HDR);
+  const last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, TABLE_HDR.length).clearContent();
+  if (!table.length) return;
+  ensureSize_(sh, table.length + 1, TABLE_HDR.length);
+  const rows = table.map(function (r) { return TABLE_HDR.map(function (_, i) { return r[i] == null ? '' : r[i]; }); });
+  sh.getRange(2, 1, rows.length, TABLE_HDR.length).setValues(rows);
+}
+
+/* 「れんしゅう記録」：1問ごとの記録を下に足していく */
+function appendLog_(name, log) {
+  const sh = sheet_(LOGS, LOG_HDR);
+  const rows = log.map(function (l) {
+    const d = new Date(l.t);
+    return [isNaN(d.getTime()) ? String(l.t || '') : d, name, l.lv || '', l.en || '', l.ja || '', l.res || '', l.retry || '', l.kind || '', l.st || '', l.heard || ''];
+  });
+  const start = sh.getLastRow() + 1;
+  ensureSize_(sh, start + rows.length - 1, LOG_HDR.length);
+  sh.getRange(start, 1, rows.length, LOG_HDR.length).setValues(rows);
+  sh.getRange(start, 1, rows.length, 1).setNumberFormat('yyyy/MM/dd HH:mm');
+}
+
+/* 「きろく」：なまえごとに1行（レベル・称号・おぼえた数など） */
+function writeSummary_(name, s) {
+  const sh = sheet_(KIROKU, KIROKU_HDR);
+  let row = findRow_(sh, name);
+  if (!row) row = Math.max(2, sh.getLastRow() + 1);
+  ensureSize_(sh, row, KIROKU_HDR.length);
+  sh.getRange(row, 1, 1, KIROKU_HDR.length).setValues([[name, new Date(), s.exp || 0, s.lv || 1, s.title || '', s.known || '', s.due || 0, s.medals || 0, s.defeated || 0]]);
+  sh.getRange(row, 2).setNumberFormat('yyyy/MM/dd HH:mm');
+}

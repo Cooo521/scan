@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パパの えいたんご：Googleとつなぐ手順</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.7;color:#1d1d2b;background:#f6f6fb}
+h1{font-size:22px;margin:4px 0 12px}
+ol{padding-left:22px}
+li{margin:8px 0}
+a{color:#2357c5;word-break:break-all}
+code{background:#e9e9f3;padding:1px 5px;border-radius:4px}
+.box{background:#fff;border:1px solid #d6d6e4;border-radius:10px;padding:12px 14px;margin:12px 0}
+button{font-size:16px;padding:8px 18px;border-radius:8px;border:1px solid #2357c5;background:#2357c5;color:#fff;cursor:pointer}
+textarea{width:100%;height:220px;font-family:ui-monospace,monospace;font-size:12px;margin-top:8px;box-sizing:border-box}
+#msg{margin-left:8px;color:#1a7f37}
+</style>
+</head>
+<body>
+<h1>パパの えいたんご：Googleとつなぐ手順（最初の1回だけ・約10分）</h1>
+<div class="box">
+<ol>
+<li>スプレッドシート「パパの英単語」を開く：<br><a href="https://docs.google.com/spreadsheets/d/1JKGh4S9e0-k0d463aoX4rKESrGdAoB0ma9E6TkKiU5w/edit" target="_blank">https://docs.google.com/spreadsheets/d/1JKGh4S9e0-k0d463aoX4rKESrGdAoB0ma9E6TkKiU5w/edit</a></li>
+<li>上のメニュー「拡張機能」→「Apps Script」を開く</li>
+<li>はじめから入っている <code>function myFunction() { }</code> を全部消して、下の「コードをコピー」で写したものを貼る → 保存（💾）</li>
+<li>右上「デプロイ」→「新しいデプロイ」→ 歯車マーク →「ウェブアプリ」<br>実行するユーザー：<b>自分</b>／アクセスできるユーザー：<b>全員</b> →「デプロイ」</li>
+<li>「アクセスを承認」→ 自分のアカウント →「このアプリは Google で確認されていません」と出たら「詳細」→「（プロジェクト名）に移動」→「許可」</li>
+<li>出てきた「ウェブアプリ」のURL（<code>https://script.google.com/macros/s/…/exec</code>）をコピー</li>
+<li>パパのページを開いて「Googleと つなぐ」→ URLを貼って「つなぐ」<br><a href="https://cooo521.github.io/scan/eitango-test/papa/" target="_blank">https://cooo521.github.io/scan/eitango-test/papa/</a></li>
+</ol>
+</div>
+<div class="box">
+<button id="copy">コードをコピー</button><span id="msg"></span>
+<textarea id="code" readonly>読み込み中…</textarea>
+</div>
+<script>
+fetch('code.gs.txt?v=1').then(r => r.text()).then(t => { document.getElementById('code').value = t; });
+document.getElementById('copy').onclick = async () => {
+  const ta = document.getElementById('code'), m = document.getElementById('msg');
+  try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
+  m.textContent = 'コピーしました。Apps Scriptに貼りつけてください';
+};
+</script>
+</body>
+</html>
