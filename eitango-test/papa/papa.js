@@ -118,6 +118,9 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const NAME = esc(USER.name);
 const SAVE_KEY = 'eitango-quest-v1:' + USER.id;
 const S = {exp:0, lvExp:{p1:0}, wst:{p1:{}}, plans:{}, stampDate:'', stamps:0, medalTotal:0, level:'p1', savedAt:0, tok:0, run:null, resetArm:false};
+/* ぼうけんの中身（道具・仲間・図鑑）。学習のしくみには影響しない */
+function freshGame(){ return {items:['club', 'ar_cloth'], equip:{w:'club', a:'ar_cloth', s:'', h:''}, seeds:{atk:0, def:0}, party:[], comps:{}, mons:{}, pity:{}, chests:0}; }
+S.game = freshGame();
 function loadSave(){
   try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d) adoptSave(d); } catch (e) {}
 }
@@ -126,9 +129,13 @@ function adoptSave(d){
   S.wst = Object.assign({p1:{}}, d.wst || {});
   S.plans = d.plans || {}; S.stampDate = d.stampDate || '';
   S.stamps = d.stamps || 0; S.medalTotal = d.medalTotal || 0; S.level = d.level || 'p1'; S.savedAt = d.savedAt || 0;
+  const g = freshGame(), dg = d.game || {};
+  S.game = {items:Array.isArray(dg.items) && dg.items.length ? dg.items : g.items, equip:Object.assign(g.equip, dg.equip || {}),
+            seeds:Object.assign(g.seeds, dg.seeds || {}), party:Array.isArray(dg.party) ? dg.party : [], comps:dg.comps || {},
+            mons:dg.mons || {}, pity:dg.pity || {}, chests:dg.chests || 0};
   if (!lvlOf(S.level) || lvlOf(S.level).locked) S.level = 'p1';
 }
-function saveData(){ return {v:1, savedAt:S.savedAt, exp:S.exp, lvExp:S.lvExp, wst:S.wst, plans:S.plans, stampDate:S.stampDate, stamps:S.stamps, medalTotal:S.medalTotal, level:S.level}; }
+function saveData(){ return {v:2, savedAt:S.savedAt, exp:S.exp, lvExp:S.lvExp, wst:S.wst, plans:S.plans, stampDate:S.stampDate, stamps:S.stamps, medalTotal:S.medalTotal, level:S.level, game:S.game}; }
 function save(keepTime){
   if (!keepTime) S.savedAt = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData())); } catch (e) {}
@@ -253,9 +260,11 @@ function exText(w){ return w.ex.join(''); }
 async function speakEx(w, slow){
   const tk = S.tok;
   try { speechSynthesis.cancel(); } catch (e) {}
-  await sleep(700); if (tk !== S.tok) return;
+  await sleep(1200); if (tk !== S.tok) return;
+  BGM.duck(true);
   if (slow) { await say(w.en, 'en-US', 0.7); if (tk !== S.tok) return; await sleep(300); if (tk !== S.tok) return; }
   await say(exText(w), 'en-US', slow ? 0.75 : 0.9);
+  if (tk === S.tok) BGM.duck(false);
 }
 
 /* ---------- 聞き取り（日本語で答える3秒） ---------- */
@@ -317,6 +326,52 @@ function jaOk(alts, w){
   return alts.some(a => { const n = norm(a); return ans.some(x => x && (x.length <= 1 ? (n === x || n === x + 'です') : n.includes(x))); });
 }
 
+/* ---------- ぼうけんのデータ（道具・強さ・仲間） ---------- */
+const ITEMS = {
+  club:{slot:'w', name:'きのぼう', v:2}, sw_bronze:{slot:'w', name:'ブロンズソード', v:5}, sw_iron:{slot:'w', name:'アイアンソード', v:9},
+  sw_steel:{slot:'w', name:'はがねのけん', v:14}, sw_mithril:{slot:'w', name:'ミスリルソード', v:20}, sw_fire:{slot:'w', name:'ほのおのけん', v:27},
+  sw_light:{slot:'w', name:'ひかりのけん', v:35}, sw_legend:{slot:'w', name:'でんせつのけん', v:45},
+  ar_cloth:{slot:'a', name:'たびびとのふく', v:2}, ar_leather:{slot:'a', name:'かわのよろい', v:5}, ar_chain:{slot:'a', name:'くさりのよろい', v:9},
+  ar_iron:{slot:'a', name:'てつのよろい', v:14}, ar_mithril:{slot:'a', name:'ミスリルのよろい', v:20}, ar_light:{slot:'a', name:'ひかりのよろい', v:28},
+  sh_wood:{slot:'s', name:'きのたて', v:2}, sh_leather:{slot:'s', name:'かわのたて', v:4}, sh_iron:{slot:'s', name:'てつのたて', v:8},
+  sh_mithril:{slot:'s', name:'ミスリルのたて', v:13}, sh_light:{slot:'s', name:'ひかりのたて', v:19},
+  hm_cap:{slot:'h', name:'かわのぼうし', v:1}, hm_iron:{slot:'h', name:'てつのかぶと', v:4}, hm_mithril:{slot:'h', name:'ミスリルのかぶと', v:8},
+  hm_light:{slot:'h', name:'ひかりのかぶと', v:12}
+};
+const ITEM_ORDER = ['hm_cap', 'sh_wood', 'sw_bronze', 'ar_leather', 'sh_leather', 'sw_iron', 'hm_iron', 'ar_chain', 'sh_iron', 'sw_steel', 'ar_iron',
+  'hm_mithril', 'sw_mithril', 'sh_mithril', 'ar_mithril', 'sw_fire', 'hm_light', 'sh_light', 'ar_light', 'sw_light', 'sw_legend'];
+const SLOT_NAME = {w:'ぶき', a:'よろい', s:'たて', h:'かぶと'};
+const SEED = {atk:{name:'ちからのみ', icon:'i_fruit_atk', stat:'ちから'}, def:{name:'まもりのみ', icon:'i_fruit_def', stat:'まもり'}};
+function curLv(){ return lvInfo(S.lvExp[S.level] || 0).l; }
+function stats(){
+  const g = S.game, L = curLv(), it = k => (ITEMS[g.equip[k]] || {v:0}).v;
+  return {lv:L, hpMax:30 + L * 5, atk:4 + L * 2 + it('w') + g.seeds.atk, def:2 + Math.floor(L * 1.5) + it('a') + it('s') + it('h') + g.seeds.def};
+}
+function heroId(){ const a = ITEMS[S.game.equip.a]; const v = a ? a.v : 0; return v >= 20 ? 'hero3' : v >= 5 ? 'hero2' : 'hero1'; }
+function bgOf(){ const L = curLv(); return L >= 35 ? 'img/bg_castle.png' : L >= 15 ? 'img/bg_cave.png' : 'img/bg_field.png'; }
+function compKey(mon, strong){ return mon + (strong ? '_s' : ''); }
+function compName(key){ const [m, s] = key.split('_'); const sp = SPR[m] || SPR.eye; return s ? sp.alt : sp.name; }
+function compInfo(key){ const c = S.game.comps[key] || {exp:0}; return lvInfo(c.exp || 0); }
+function compAtk(key){ return Math.round((3 + compInfo(key).l * 2) * (key.endsWith('_s') ? 1.5 : 1)); }
+/* 道具を1つもらう（まだ持っていない順に）。強ければ自動でそうびする */
+function giveItem(){
+  const g = S.game, id = ITEM_ORDER.find(k => !g.items.includes(k));
+  if (!id) return giveSeed();
+  g.items.push(id);
+  const it = ITEMS[id], cur = ITEMS[g.equip[it.slot]];
+  const equipped = !cur || it.v > cur.v; if (equipped) g.equip[it.slot] = id;
+  return {kind:'item', id, name:it.name, icon:'i_' + id, equipped};
+}
+function giveSeed(kind){
+  const g = S.game; kind = kind || (g.seeds.atk <= g.seeds.def ? 'atk' : 'def');
+  g.seeds[kind]++;
+  return {kind:'seed', id:kind, name:SEED[kind].name, icon:SEED[kind].icon, stat:SEED[kind].stat};
+}
+function gotLine(r){
+  if (!r) return '';
+  return r.kind === 'item' ? `${r.name}を てにいれた！${r.equipped ? '（そうびした）' : ''}` : `${r.name}を たべた！ ${r.stat}が 1 あがった！`;
+}
+
 /* ---------- 画面の部品 ---------- */
 function typeIn(sel, text, speed){
   const el = typeof sel === 'string' ? $(sel) : sel; if (!el) return Promise.resolve();
@@ -327,7 +382,7 @@ function typeIn(sel, text, speed){
     const step = () => {
       if (tk !== S.tok || !el.isConnected) { res(); return; }
       i++; el.textContent = text.slice(0, i);
-      if (i < text.length) setTimeout(step, speed || 30); else res();
+      if (i < text.length) setTimeout(step, speed || 26); else res();
     };
     step();
   });
@@ -338,14 +393,23 @@ function flash(){ const f = document.createElement('div'); f.className = 'flash'
 function shake(){ const s = $app.querySelector('.scr'); if (s) { s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); } }
 function isStrong(w){ const e = wsOf(S.level)[w.en]; return !!(e && (e.ng || 0) >= 2); }
 function monName(w, strong){ const s = SPR[w.mon] || SPR.eye; return strong ? s.alt : s.name; }
+function musicBtn(){ return `<button class="sbtn mus" data-a="music">${BGM.isOn() ? '♪ オン' : '♪ オフ'}</button>`; }
+function hpBar(hp, max){ return `<span class="hpbar"><i style="width:${Math.max(0, Math.round(hp / max * 100))}%;background:${hp / max < .3 ? '#ff5a5a' : hp / max < .6 ? '#ffb13b' : '#3fd16a'}"></i></span>`; }
 function statusWin(L){
+  const st = stats();
   return `<div class="win stat"><div class="row"><b>${NAME}</b><span>Lv ${L.l}</span><span class="ttl">${titleOf(L.l)}</span></div>
+<div class="row3"><span>HP ${st.hpMax}</span><span>ちから ${st.atk}</span><span>まもり ${st.def}</span></div>
 <div class="xbar"><i style="width:${pct(L)}%"></i></div>
 <p class="small r">${L.l >= 99 ? 'さいこうレベル！' : `つぎの レベルまで ${L.need - L.cur}`}</p></div>`;
 }
+function partyScene(size){
+  const g = S.game;
+  const mates = g.party.map(k => `<div class="mate">${pix(k.split('_')[0], size * .8, k.endsWith('_s'), 'idle')}</div>`).join('');
+  return `<div class="field scene" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroId(), size, false, 'idle')}</div>${mates}</div>`;
+}
 function medalRow(n, pend){
   let s = '';
-  for (let i = 0; i < 7; i++) s += i === pend ? '<span class="slot" id="lastslot"></span>' : (i < n ? `<span class="slot on">${pix('medal', 30)}</span>` : '<span class="slot"></span>');
+  for (let i = 0; i < 7; i++) s += i === pend ? '<span class="slot" id="lastslot"></span>' : (i < n ? `<span class="slot on">${pix('medal', 26)}</span>` : '<span class="slot"></span>');
   return `<div class="medals">${s}</div>`;
 }
 function medalWin(){
@@ -376,10 +440,17 @@ function exHtml(w){
 <p class="exja">${esc(w.exJa[0])}<span class="hw">${esc(w.exJa[1])}</span>${esc(w.exJa[2])}</p>
 ${w.pair ? `<p class="pair">${w.pair.lbl === '反対語' ? '⇔ 反対語' : '≒ 似た語'}　${esc(w.pair.en)}（${esc(w.pair.ja)}）</p>` : ''}`;
 }
+function battleTop(){
+  const R = S.run, st = stats();
+  const mates = S.game.party.map(k => `<span class="mini">${pix(k.split('_')[0], 26, k.endsWith('_s'))}</span>`).join('');
+  return `<div class="win btop"><div class="row2"><span><b>${NAME}</b> Lv ${st.lv}</span><span>HP ${R.hp}/${st.hpMax}</span></div>${hpBar(R.hp, st.hpMax)}
+<div class="row2" style="margin-top:4px">${progressHtml()}<span class="minis">${mates}</span></div></div>`;
+}
 
 /* ---------- 画面 ---------- */
 function render(html, mode){
   stopRec();
+  BGM.duck(false);
   S.screen = S.nextScreen || ''; S.nextScreen = '';
   S.tok++;
   document.body.className = mode || '';
@@ -396,8 +467,9 @@ function select(){
     return `<button class="cmd" data-a="pick" data-l="${l.id}">${l.name}の ぼうけん<span class="side">Lv ${L.l}・おぼえた ${p}%${n > REV_PER_DAY ? `・まもの ${n}` : ''}</span></button>`;
   }).join('');
   render(`
-<div class="logo"><p class="sub">${NAME}の</p><h1>えいたんご<br>クエスト</h1><p class="ver">テスト版 v1</p></div>
-<div class="center stage">${pix('hero', 104, false, 'idle')}</div>
+<div class="top"><span></span>${musicBtn()}</div>
+<div class="logo"><p class="sub">${NAME}の</p><h1>えいたんご<br>クエスト</h1><p class="ver">テスト版 v2</p></div>
+<div class="center stage">${pix(heroId(), 112, false, 'idle')}</div>
 <div class="win msg" id="msg"></div>
 <div class="win menu">${rows}</div>
 <div class="win note">
@@ -406,6 +478,7 @@ function select(){
 <p><a href="setup.html" target="_blank">Googleと つなぐ手順（最初の1回だけ）</a></p>
 <div id="gasbox" style="display:none;margin-top:8px;"><input id="gasurl" type="url" placeholder="https://script.google.com/macros/s/…/exec"><button class="sbtn" data-a="gasok" style="margin-top:6px;">つなぐ</button> <span id="gasmsg"></span></div>
 <div class="btnrow"><button class="sbtn" data-a="gasopen">Googleと つなぐ</button><button class="sbtn" data-a="reset" id="resetb">きろくを けす</button></div></div>`);
+  BGM.bgm('title');
   setMsg(`${USER.name}よ、どの ぼうけんに でかける？`);
 }
 
@@ -418,25 +491,90 @@ function home(){
   const msg = p.finished ? 'きょうの クエストは クリアした！\nまた あした ぼうけんに でよう。'
     : empty ? (G.status === 'wait' ? 'モンスターを よびだしている…' : G.status === 'ok' ? `${lv.name}の モンスターは ぜんぶ たおした！` : 'モンスターを よびだせなかった…\n（ネットを たしかめてください）')
     : (leftRev + leftNew === 0 ? 'にげた モンスターが まだ のこっている！' : `きょうの クエスト：${leftRev + leftNew}ひき\nあたらしい ${leftNew}・ふくしゅう ${leftRev}`);
+  const g = S.game;
   render(`
-<div class="top"><button class="sbtn" data-a="select">◀ もどる</button><span class="tag">${lv.name}の ぼうけん</span></div>
+<div class="top"><button class="sbtn" data-a="select">◀ もどる</button>${musicBtn()}<span class="tag">${lv.name}の ぼうけん</span></div>
 ${statusWin(L)}
-<div class="center stage">${pix('hero', 88, false, 'idle')}</div>
+${partyScene(76)}
 <div class="win msg" id="msg"></div>
 ${p.finished || empty ? '' : `<button class="btn" data-a="start">▶ ${started ? 'たたかいの つづき' : 'たたかう'}</button>`}
+<div class="win menu grid3">
+<button class="cmd" data-a="equip">そうび</button><button class="cmd" data-a="party">なかま<span class="side">${Object.keys(g.comps).length}</span></button><button class="cmd" data-a="zukan">ずかん<span class="side">${zukanCount()}/20</span></button></div>
 ${backlogWin()}
 ${medalWin()}
-<p class="foot">v1 ／ ${gasLine()} ／ この級 ${(lv.words || []).length}語・まだ出ていない ${newList(S.level).length}語</p>
-<div class="win note"><p>【あそびかた】1日に あたらしい単語${NEW_PER_DAY}＋ふくしゅう${REV_PER_DAY}（上限${DAY_CAP}）。英語が2回 読まれたら、合図の音のあと3秒で 日本語の意味を言います。最初に○の単語は卒業、×と△は翌日やり直し→○で保留→${HOLD_DAYS}日後に定着確認→○で卒業。2回以上まちがえた単語は「強敵」（色ちがい）で出てきます。${SR ? '' : (IN_FRAME ? '<br><b>この画面（Claudeの中）では声の聞き取りが使えません。画面のボタンで答えてください。</b>' : '<br><b>この端末・ブラウザでは声の聞き取りが使えません。Chromeで開いてください（それまでは画面のボタンで答えられます）。</b>')}</p></div>`);
+<p class="foot">v2 ／ ${gasLine()} ／ この級 ${(lv.words || []).length}語・まだ出ていない ${newList(S.level).length}語</p>
+<div class="win note"><p>【あそびかた】1日に あたらしい単語${NEW_PER_DAY}＋ふくしゅう${REV_PER_DAY}（上限${DAY_CAP}）。英語が2回 読まれたら、合図の音のあと3秒で 日本語の意味を言います（読み上げと聞き取りの間は音楽が止まります）。最初に○の単語は卒業、×と△は翌日やり直し→○で保留→${HOLD_DAYS}日後に定着確認→○で卒業。2回以上まちがえた単語は「強敵」（色ちがい）で出てきて、たおすと たからばこを おとすことがあります。たおした モンスターが なかまに なりたがることもあります（つれていけるのは3匹）。${SR ? '' : (IN_FRAME ? '<br><b>この画面（Claudeの中）では声の聞き取りが使えません。画面のボタンで答えてください。</b>' : '<br><b>この端末・ブラウザでは声の聞き取りが使えません。Chromeで開いてください（それまでは画面のボタンで答えられます）。</b>')}</p></div>`);
+  BGM.bgm('field');
   setMsg(msg);
 }
 
+/* そうび画面 */
+function equipScreen(slot){
+  S.nextScreen = 'equip';
+  const g = S.game, st = stats();
+  const rows = ['w', 'a', 's', 'h'].map(k => {
+    const it = ITEMS[g.equip[k]];
+    return `<button class="cmd eq ${slot === k ? 'on' : ''}" data-a="eqslot" data-s="${k}"><span class="eqn"><span class="ic">${it ? pix('i_' + g.equip[k], 28) : ''}</span><span>${SLOT_NAME[k]}：${it ? it.name : 'なし'}</span></span><span class="side">${it ? `+${it.v}` : ''}</span></button>`;
+  }).join('');
+  let pick = '';
+  if (slot) {
+    const own = g.items.filter(id => ITEMS[id] && ITEMS[id].slot === slot).sort((a, b) => ITEMS[b].v - ITEMS[a].v);
+    pick = `<div class="win menu"><p class="lbl">${SLOT_NAME[slot]}を えらぶ</p>${own.map(id => `<button class="cmd eq" data-a="eqset" data-s="${slot}" data-i="${id}"><span class="eqn"><span class="ic">${pix('i_' + id, 28)}</span><span>${ITEMS[id].name}${g.equip[slot] === id ? '（そうびちゅう）' : ''}</span></span><span class="side">${slot === 'w' ? 'ちから' : 'まもり'} +${ITEMS[id].v}</span></button>`).join('')}
+${slot !== 'w' && g.equip[slot] ? `<button class="cmd" data-a="eqset" data-s="${slot}" data-i="">はずす</button>` : ''}</div>`;
+  }
+  const got = g.items.length, all = Object.keys(ITEMS).length;
+  render(`
+<div class="top"><button class="sbtn" data-a="home">◀ もどる</button><span class="tag">そうび</span></div>
+<div class="win stat"><div class="row"><b>${NAME}</b><span>Lv ${st.lv}</span><span class="ttl">${titleOf(st.lv)}</span></div>
+<div class="row3"><span>HP ${st.hpMax}</span><span>ちから ${st.atk}</span><span>まもり ${st.def}</span></div>
+<p class="small">ちからのみ ${g.seeds.atk}こ・まもりのみ ${g.seeds.def}こ たべた／道具 ${got}/${all}こ</p></div>
+<div class="field scene short" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroId(), 92, false, 'idle')}</div></div>
+<div class="win menu">${rows}</div>
+${pick}
+<p class="small center">道具は、たからばこ（1日のクエストをクリア）・強敵・レベル5ごとに 手に入ります</p>`);
+  BGM.bgm('field');
+}
+
+/* なかま画面 */
+function partyScreen(){
+  S.nextScreen = 'party';
+  const g = S.game, keys = Object.keys(g.comps);
+  const rows = keys.length ? keys.map(k => {
+    const inP = g.party.includes(k), L = compInfo(k);
+    return `<button class="cmd mrow ${inP ? 'on' : ''}" data-a="ptoggle" data-k="${k}"><span class="eqn"><span class="ic">${pix(k.split('_')[0], 44, k.endsWith('_s'))}</span><span>${compName(k)}<br><small>Lv ${L.l}・こうげき ${compAtk(k)}</small></span></span><span class="side">${inP ? 'つれている' : 'まっている'}</span></button>`;
+  }).join('') : '<p class="small">まだ なかまは いない。たおした モンスターが ついて きたがることがある。</p>';
+  render(`
+<div class="top"><button class="sbtn" data-a="home">◀ もどる</button><span class="tag">なかま</span></div>
+${partyScene(70)}
+<div class="win msg" id="msg"></div>
+<div class="win menu">${rows}</div>
+<p class="small center">つれていけるのは 3匹まで。つれている なかまも いっしょに こうげきして、けいけんちを もらって 強くなる。</p>`);
+  BGM.bgm('field');
+  setMsg(keys.length ? 'だれを つれていく？（さわると いれかわる）' : 'なかまは まだ いない。');
+}
+
+/* ずかん */
+function zukanCount(){ const m = S.game.mons; return Object.keys(m).filter(k => (m[k].seen || 0) > 0).length; }
+function zukanScreen(){
+  S.nextScreen = 'zukan';
+  const m = S.game.mons;
+  const cell = (id, s) => {
+    const k = compKey(id, s), e = m[k] || {}, seen = (e.seen || 0) > 0, sp = SPR[id];
+    return `<div class="zc">${pix(id, 54, s, '', seen ? null : '#20203a')}<p>${seen ? (s ? sp.alt : sp.name) : '？？？'}</p><p class="small">${seen ? `たおした ${e.def || 0}${S.game.comps[k] ? '・なかま' : ''}` : ''}</p></div>`;
+  };
+  render(`
+<div class="top"><button class="sbtn" data-a="home">◀ もどる</button><span class="tag">ずかん ${zukanCount()}/20</span></div>
+<div class="win"><p class="lbl">モンスター</p><div class="zgrid">${MON_IDS.map(id => cell(id, false)).join('')}</div></div>
+<div class="win"><p class="lbl">強敵（色ちがい）</p><div class="zgrid">${MON_IDS.map(id => cell(id, true)).join('')}</div></div>`);
+  BGM.bgm('field');
+}
+
 function newRun(mode, all, queue, first){
-  S.run = {mode, phase:'main', round:0, all, queue, idx:0, first:first || {}, retryFailed:[], recovered:0, log:[],
-           combo:0, maxCombo:0, gains:{o:0, d:0, x:0, combo:0, retry:0, stamp:0, full:0}, cnt:{o:0, d:0, x:0}, expStart:S.lvExp[S.level] || 0};
+  S.run = {mode, phase:'main', round:0, all, queue, idx:0, first:first || {}, retryFailed:[], recovered:0, log:[], hp:stats().hpMax,
+           combo:0, maxCombo:0, gains:{o:0, d:0, x:0, combo:0, retry:0, stamp:0, full:0}, cnt:{o:0, d:0, x:0}, expStart:S.lvExp[S.level] || 0, got:[]};
 }
 function startRun(){
-  audio();
+  audio(); BGM.unlock();
   const p = planFor(S.level), byEn = byEnOf(S.level);
   const all = p.rev.concat(p.nw).map(en => byEn.get(en)).filter(Boolean);
   if (!all.length) { home(); return; }
@@ -447,7 +585,7 @@ function startRun(){
   showCard();
 }
 function startReview(){
-  audio();
+  audio(); BGM.unlock();
   const q = backlog(S.level).slice(0, REV_PER_DAY);
   if (!q.length) { home(); return; }
   newRun('review', q.slice(), shuffle(q.slice()), {});
@@ -464,10 +602,11 @@ function showCard(){
   const R = S.run, w = cur();
   R.step = 0; R.hint = (R.phase === 'retry' && R.round >= 3);
   R.heard = ''; R.heardAll = ''; R.byVoice = false;
-  R.strong = isStrong(w); R.mon = monName(w, R.strong);
+  R.strong = isStrong(w); R.mon = monName(w, R.strong); R.joinKey = R.joinKey || null;
+  const mk = compKey(w.mon, R.strong), mons = S.game.mons; mons[mk] = mons[mk] || {seen:0, def:0}; mons[mk].seen++;
   render(`
-<div class="top">${progressHtml()}${R.phase === 'main' && R.combo >= 2 ? `<span class="tag cmb">れんげき ${R.combo}</span>` : ''}</div>
-<div class="field">${R.strong ? '<span class="strong">強敵</span>' : ''}<div id="mon">${pix(w.mon, 150, R.strong, 'appear')}</div></div>
+${battleTop()}
+<div class="field" style="background-image:url(${bgOf()})">${R.strong ? '<span class="strong">強敵</span>' : ''}<div id="mon">${pix(w.mon, 150, R.strong, 'appear')}</div></div>
 <div class="win word"><span class="theme">${esc(w.theme)}</span><div class="en">${esc(w.en)}</div><button class="round" data-a="again" aria-label="もう一度きく">🔊</button></div>
 <div id="hintbox" class="win hint ${R.hint ? 'show' : ''}">${hintHtml(w)}</div>
 <div class="win msg" id="msg"></div>
@@ -475,16 +614,19 @@ function showCard(){
 <p class="heard" id="heard"></p>
 <div class="center"><button class="sbtn" id="hintbtn" data-a="hint" ${R.hint ? 'style="display:none"' : ''}>ヒントを みる</button></div>
 <div class="fb"><span>声が うまく いかないとき：</span><button class="sbtn" data-a="selfok">○ わかった</button><button class="sbtn" data-a="selfng">× わからない</button></div>`, 'battle');
+  BGM.bgm('battle');
   sfx.encounter();
   runCard();
 }
-/* 1ページで自動：発音2回 → すぐ日本語で答える(3秒) */
+/* 1ページで自動：発音2回 → すぐ日本語で答える(3秒)。この間は音楽を止める */
 async function runCard(){
   const R = S.run, w = cur(), tk = S.tok;
   const alive = () => tk === S.tok && S.run === R;
   setMsg(`${R.mon}が あらわれた！`);
+  await sleep(700); if (!alive()) return;
+  BGM.duck(true);
   await speakWord(w); if (!alive()) return;
-  if (!SR) { setMsg('意味が わかったら\n下の ボタンで こたえよう'); return; }
+  if (!SR) { BGM.duck(false); setMsg('意味が わかったら\n下の ボタンで こたえよう'); return; }
   R.step = 2;
   await answerPhase(tk, 0);
 }
@@ -496,7 +638,7 @@ async function answerPhase(tk, attempt){
   setHeard('');
   const a = await listenFor('ja-JP', 3000); if (!alive()) return;
   if (a.alts) { R.heard = a.alts[0]; R.heardAll = a.alts.join(' / '); judge(jaOk(a.alts, w), true); return; }
-  if (HARD.includes(a.err)) { setHeard(errMsg(a.err)); setMsg('下の ボタンで こたえよう'); return; }
+  if (HARD.includes(a.err)) { BGM.duck(false); setHeard(errMsg(a.err)); setMsg('下の ボタンで こたえよう'); return; }
   if (attempt === 0) { setMsg('……きこえなかった。'); await sleep(900); if (!alive()) return; return answerPhase(tk, 1); }
   judge(false, true);
 }
@@ -508,8 +650,8 @@ function judge(ok, byVoice){
   showAnswer();
 }
 function applyResult(out){
-  const R = S.run, w = cur();
-  const rec = {out, comboBefore:R.combo, add:0, comboBonus:false};
+  const R = S.run, w = cur(), st = stats();
+  const rec = {out, comboBefore:R.combo, add:0, comboBonus:false, hpBefore:R.hp};
   if (R.phase === 'main') {
     R.first[w.en] = out; R.cnt[out]++;
     const su = updateStatus(w, out);
@@ -517,7 +659,6 @@ function applyResult(out){
     if (R.mode === 'daily') { const p = S.plans[S.level]; if (p) p.first[w.en] = out; }
     R.log.push({t:new Date().toISOString(), lv:lvlOf(S.level).name, en:w.en, ja:w.main, res:{o:'○', d:'△', x:'×'}[out], retry:'',
                 kind:su.before === 'new' ? 'あたらしい' : 'ふくしゅう', st:ST_LABEL[su.before] + '→' + ST_LABEL[su.after], heard:R.byVoice ? (R.heardAll || R.heard || '') : ''});
-    save();
     if (out === 'o') {
       rec.add = 10; R.gains.o += 10; R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo);
       if (R.combo % 3 === 0) { rec.add += 5; R.gains.combo += 5; rec.comboBonus = true; }
@@ -528,11 +669,35 @@ function applyResult(out){
     else { rec.add = 5; R.gains.retry += 5; R.recovered++; const lg = R.log.find(x => x.en === w.en); if (lg) lg.retry = `○（${R.round}かいめ）`; }
   }
   addExp(rec.add);
+  /* ここから下は ぼうけんの演出（学習の記録には影響しない） */
+  const mk = compKey(w.mon, R.strong), g = S.game;
+  if (out === 'x') {
+    const monAtk = (6 + st.lv * 1.4) * (R.strong ? 1.5 : 1);
+    rec.taken = Math.max(1, Math.round(monAtk - st.def * 0.4 + Math.random() * 3));
+    rec.held = R.hp - rec.taken < 1;
+    R.hp = Math.max(1, R.hp - rec.taken);
+  } else {
+    rec.crit = Math.random() < 1 / 12;
+    rec.dmg = Math.round(st.atk * (0.85 + Math.random() * 0.3) * (rec.crit ? 2 : 1));
+    rec.mates = g.party.map(k => ({k, d:Math.round(compAtk(k) * (0.85 + Math.random() * 0.3))}));
+    g.mons[mk] = g.mons[mk] || {seen:1, def:0}; g.mons[mk].def++;
+    g.party.forEach(k => { g.comps[k].exp = (g.comps[k].exp || 0) + rec.add; });
+    rec.mateExp = rec.add;
+    if (R.phase === 'main' && out === 'o') {
+      if (R.strong && Math.random() < 0.4) { rec.drop = giveItem(); R.got.push(rec.drop); }
+      if (!g.comps[mk] && !R.joinKey) {
+        g.pity[mk] = (g.pity[mk] || 0) + 1;
+        if (Math.random() < (R.strong ? 0.2 : 0.08) || g.pity[mk] >= 10) { R.joinKey = mk; rec.join = true; }
+      }
+    }
+  }
+  save();
   R.last = rec;
 }
 function revertResult(){
-  const R = S.run, w = cur(), rec = R.last;
+  const R = S.run, w = cur(), rec = R.last, g = S.game;
   addExp(-rec.add); R.combo = rec.comboBefore;
+  if (rec.out === 'x') { R.hp = rec.hpBefore; }
   if (R.phase === 'main') {
     R.cnt[rec.out]--; delete R.first[w.en];
     const ws = wsOf(S.level); if (rec.prevWs) ws[w.en] = rec.prevWs; else delete ws[w.en];
@@ -545,45 +710,81 @@ function revertResult(){
     if (rec.out === 'x') R.retryFailed.pop();
     else { R.recovered--; R.gains.retry -= 5; const lg = R.log.find(x => x.en === w.en); if (lg) lg.retry = ''; }
   }
+  if (rec.join) R.joinKey = null;
+  if (rec.mateExp) g.party.forEach(k => { g.comps[k].exp = Math.max(0, (g.comps[k].exp || 0) - rec.mateExp); });
 }
 
 function showAnswer(){
-  const R = S.run, w = cur(), out = R.last.out;
+  const R = S.run, w = cur(), rec = R.last, out = rec.out;
   const heardLine = R.byVoice && R.heard ? `<p class="heard">きこえた：${esc(R.heardAll || R.heard)}</p>` : '';
   const ans = `<div class="win ans"><div class="en">${esc(w.en)}</div><div class="ja">${esc(w.main)}</div>${exHtml(w)}</div>`;
+  const bg = `background-image:url(${bgOf()})`;
   if (out === 'o' || out === 'd') {
-    const lines = [`${USER.name}の こうげき！`,
-      R.phase === 'retry' ? `${R.mon}を こんどこそ たおした！` : (out === 'd' ? `ヒントの ちからで ${R.mon}を たおした！` : `${R.mon}を たおした！`),
-      `けいけんち ${R.last.add}ポイント かくとく${R.last.comboBonus ? '（れんげきボーナス！）' : ''}`];
+    const lines = [`${USER.name}の こうげき！${rec.crit ? ' ひっさつの いちげき！' : ''}`, `${R.mon}に ${rec.dmg}の ダメージ！`];
+    if (rec.mates.length) lines.push(`なかまも こうげき！（${rec.mates.map(m => `${compName(m.k)} ${m.d}`).join('・')}）`);
+    lines.push(`${R.mon}を ${R.phase === 'retry' ? 'こんどこそ ' : ''}たおした！ けいけんち ${rec.add}${rec.comboBonus ? '（れんげき！）' : ''}`);
+    if (rec.drop) lines.push(`${R.mon}は たからばこを おとした！ ${gotLine(rec.drop)}`);
     render(`
-<div class="top">${progressHtml()}${R.phase === 'main' && out === 'o' && R.combo >= 2 ? `<span class="tag cmb">れんげき ${R.combo}</span>` : ''}</div>
-<div class="field short">${pix(w.mon, 110, R.strong, 'vanish')}</div>
+${battleTop()}
+<div class="field short" style="${bg}">${pix(w.mon, 110, R.strong, 'vanish')}<span class="dmg ${rec.crit ? 'crit' : ''}">${rec.dmg}</span>${rec.mates.map((m, i) => `<span class="dmg mate${i}">${m.d}</span>`).join('')}</div>
 <div class="win msg" id="msg"></div>
+${rec.drop ? `<div class="win got"><span class="ic">${pix(rec.drop.icon, 34)}</span><span>${esc(gotLine(rec.drop))}</span></div>` : ''}
 ${ans}
 ${R.phase === 'main' && out === 'd' ? '<p class="small center">このあと もう1回の たたかいで また でてくる</p>' : ''}
 ${heardLine}
 <button class="btn" data-a="next">つぎへ ▶</button>`, 'battle');
     sfx.hit(); setTimeout(() => sfx.defeat(), 250);
+    if (rec.drop) setTimeout(() => BGM.jingle('item', 'battle'), 900);
     setMsg(lines.join('\n')); speakEx(w, false);
   } else {
-    const lines = [`${R.mon}の こうげき！`, `${R.mon}は にげだした……`,
-      R.phase === 'main' ? 'このあと もう いちど あらわれるぞ！' : 'まだ あきらめるな！'];
+    const st = stats();
+    const lines = [`${R.mon}の こうげき！`, rec.held ? `${USER.name}は なんとか もちこたえた！` : `${USER.name}は ${rec.taken}の ダメージを うけた！`,
+      `${R.mon}は にげだした……`, R.phase === 'main' ? 'このあと もう いちど あらわれるぞ！' : 'まだ あきらめるな！'];
     render(`
-<div class="top">${progressHtml()}</div>
-<div class="field short">${pix(w.mon, 110, R.strong, 'flee')}</div>
+${battleTop()}
+<div class="field short" style="${bg}">${pix(w.mon, 110, R.strong, 'flee')}<span class="dmg hurt">-${rec.taken}</span></div>
 <div class="win msg" id="msg"></div>
 ${ans}
-${R.phase === 'main' ? '<p class="small center">けいけんち 2ポイント（チャレンジ）</p>' : ''}
+${R.phase === 'main' ? '<p class="small center">けいけんち 2（チャレンジ）</p>' : ''}
 ${heardLine}
 ${R.byVoice ? '<div class="center"><button class="sbtn" data-a="override">いまのは あっていた（○にする）</button></div>' : ''}
 <button class="btn" data-a="next">つぎへ ▶</button>`, 'battle');
     shake(); sfx.ng(); setTimeout(() => sfx.flee(), 450);
     setMsg(lines.join('\n')); speakEx(w, true);
+    void st;
   }
 }
 
-function nextCard(){
+/* 仲間になりたがる場面 */
+function showJoin(){
+  const R = S.run, k = R.joinKey, nm = compName(k), g = S.game;
+  R.joinShown = true;
+  render(`
+<div class="field" style="background-image:url(${bgOf()})"><div>${pix(k.split('_')[0], 150, k.endsWith('_s'), 'idle')}</div></div>
+<div class="win msg" id="msg"></div>
+<div class="win menu"><button class="cmd" data-a="joinyes">はい</button><button class="cmd" data-a="joinno">いいえ</button></div>
+<p class="small center">${g.party.length >= 3 ? 'いまの パーティーは いっぱい。なかまにすると「まっている」に はいる' : 'なかまにすると いっしょに たたかう'}</p>`, 'battle');
+  BGM.jingle('join', 'battle');
+  setMsg(`${nm}が ${USER.name}を じっと みている……\nついて きたそうに している！\nなかまに しますか？`);
+}
+function afterJoin(yes){
+  const R = S.run, k = R.joinKey, g = S.game;
+  R.joinKey = null; R.joinShown = false;
+  if (yes) {
+    g.comps[k] = {exp:0, joined:today()}; g.pity[k] = 0;
+    if (g.party.length < 3) g.party.push(k);
+    save();
+    render(`
+<div class="field" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroId(), 100, false, 'idle')}</div><div class="mate">${pix(k.split('_')[0], 100, k.endsWith('_s'), 'idle')}</div></div>
+<div class="win msg" id="msg"></div>
+<button class="btn" data-a="next2">つぎへ ▶</button>`, 'battle');
+    setMsg(`${compName(k)}が なかまに なった！${g.party.includes(k) ? '' : '\n（パーティーが いっぱいなので まっている）'}`);
+  } else { g.pity[k] = 0; save(); nextCard(true); }
+}
+
+function nextCard(skipJoin){
   const R = S.run;
+  if (!skipJoin && R.joinKey && !R.joinShown) { showJoin(); return; }
   R.idx++;
   if (R.idx < R.queue.length) showCard(); else endRound();
 }
@@ -603,37 +804,45 @@ function endRound(){
 function retryIntro(){
   const R = S.run, n = R.queue.length;
   const msg = R.round === 1 ? `にげた モンスターが もどってきた！\nのこり ${n}ひき。ぜんぶ たおそう！` : `${R.round}かいめの たたかい！\nのこり ${n}ひき`;
-  const group = R.queue.slice(0, 3).map(w => pix(w.mon, 76, isStrong(w), 'idle')).join('');
+  const group = R.queue.slice(0, 3).map(w => pix(w.mon, 84, isStrong(w), 'idle')).join('');
   render(`
-<div class="field group">${group}</div>
+<div class="field group" style="background-image:url(${bgOf()})">${group}</div>
 <div class="win msg" id="msg"></div>
 ${R.round >= 3 ? '<p class="small center">こんどは さいしょから ヒントが でる</p>' : ''}
 <button class="btn" data-a="go">たたかう ▶</button>`, 'battle');
+  BGM.bgm('battle');
   sfx.encounter(); setMsg(msg);
 }
 
 function finish(){
-  const R = S.run, t = today();
+  const R = S.run, t = today(), g = S.game;
   const stampNow = R.mode === 'daily' && S.stampDate !== t;
   if (R.mode === 'daily') { const p = S.plans[S.level]; if (p) p.finished = true; }
-  let full = false;
+  let full = false, chestGot = null;
   if (stampNow) {
     S.stampDate = t; S.stamps++; S.medalTotal++;
     R.gains.stamp = 50; addExp(50);
     full = S.stamps >= 7;
     if (full) { R.gains.full = 200; addExp(200); }
+    g.chests++;
+    chestGot = g.chests % 2 === 1 ? giveItem() : giveSeed();
   }
+  /* レベル5ごとの ごほうび */
+  const fromL = lvInfo(R.expStart).l, toL = lvInfo(S.lvExp[S.level] || 0).l, bonus = [];
+  for (let l = fromL + 1; l <= toL; l++) if (l % 5 === 0) bonus.push({l, got:giveItem()});
   queueLog(R.log); R.log = [];
   save();
-  pushSave().then(ok => { const g = $('#savemsg'); if (g) g.textContent = ok ? 'ぼうけんの きろくを Googleに かきこみました' : (G.url ? 'Googleには あとで かきこみます' : ''); });
-  const g = R.gains, from = lvInfo(R.expStart);
+  pushSave().then(ok => { const s = $('#savemsg'); if (s) s.textContent = ok ? 'ぼうけんの きろくを Googleに かきこみました' : (G.url ? 'Googleには あとで かきこみます' : ''); });
+  const gn = R.gains, from = lvInfo(R.expStart);
   const rows = [
-    ['○ たおした', g.o, true], ['△ ヒントで たおした', g.d], ['× チャレンジ', g.x], ['れんげき ボーナス', g.combo],
-    ['もう1回の たたかい', g.retry], ['たからばこ', g.stamp, stampNow], ['メダル7まい ボーナス', g.full]
+    ['○ たおした', gn.o, true], ['△ ヒントで たおした', gn.d], ['× チャレンジ', gn.x], ['れんげき ボーナス', gn.combo],
+    ['もう1回の たたかい', gn.retry], ['たからばこ', gn.stamp, stampNow], ['メダル7まい ボーナス', gn.full]
   ].filter(r => r[2] || r[1] > 0).map(r => `<div class="gr"><span>${r[0]}</span><span>+${r[1]}</span></div>`).join('');
   const total = (S.lvExp[S.level] || 0) - R.expStart;
+  const gotList = R.got.concat(chestGot ? [chestGot] : [], bonus.map(b => b.got));
   render(`
 <div class="win msg big" id="msg"></div>
+${partyScene(64)}
 <div class="win"><p class="lbl">さいしょの こたえ</p><div class="cnts">
 <div>たおした<b>${R.cnt.o}</b></div><div>ヒント<b>${R.cnt.d}</b></div><div>にげられた<b>${R.cnt.x}</b></div></div>
 ${R.maxCombo >= 2 ? `<p class="small center">さいこう ${R.maxCombo}れんげき</p>` : ''}</div>
@@ -643,36 +852,39 @@ ${stampNow ? `<div class="win center"><div id="chest">${pix('chest', 96)}</div><
 <p class="small r" id="xnext">&nbsp;</p>
 <p class="small" id="lvmsg"></p>
 <div class="gains">${rows}<div class="gr tot"><span>ごうけい</span><span>+${total}</span></div></div></div>
+${gotList.length ? `<div class="win"><p class="lbl">きょう てにいれた もの</p>${gotList.map(r => `<div class="got"><span class="ic">${pix(r.icon, 28)}</span><span>${esc(r.name)}${r.kind === 'item' && r.equipped ? '（そうびした）' : ''}</span></div>`).join('')}</div>` : ''}
 <p class="small center" id="savemsg"></p>
 <button class="btn" data-a="home">ホームへ ▶</button>`, '');
-  sfx.clear();
+  BGM.jingle('victory', 'field');
   setMsg(`クエスト クリア！\n${R.recovered ? `にげた モンスター ${R.recovered}ひきも たおした。` : 'すべての モンスターを たおした！'}`);
   const tk = S.tok;
   if (stampNow) setTimeout(() => {
     if (tk !== S.tok) return;
     const c = $('#chest'); if (c) c.innerHTML = pix('chestOpen', 96, false, 'pop');
-    const m = $('#chestmsg'); if (m) m.textContent = full ? 'たからばこを あけた！ メダルが 7まい そろった！ ボーナス +200' : `たからばこを あけた！ メダルを 1まい てにいれた！（あと ${7 - S.stamps}まいで ボーナス）`;
-    const s = $('#lastslot'); if (s) { s.className = 'slot on drop'; s.innerHTML = pix('medal', 30); }
-    sfx.chest();
-  }, 1200);
-  setTimeout(() => { if (tk === S.tok) animateExp(R.expStart, S.lvExp[S.level] || 0, tk); }, stampNow ? 2600 : 1400);
+    const m = $('#chestmsg'); if (m) m.textContent = `たからばこを あけた！ ${gotLine(chestGot)}　メダルも 1まい てにいれた！${full ? ' メダルが 7まい そろった！ ボーナス +200' : `（あと ${7 - S.stamps}まいで ボーナス）`}`;
+    const s = $('#lastslot'); if (s) { s.className = 'slot on drop'; s.innerHTML = pix('medal', 26); }
+    BGM.jingle('item', 'field'); sfx.chest();
+  }, 3300);
+  setTimeout(() => { if (tk === S.tok) animateExp(R.expStart, S.lvExp[S.level] || 0, tk, bonus); }, stampNow ? 5000 : 3300);
 }
-async function animateExp(fromExp, toExp, tk){
+async function animateExp(fromExp, toExp, tk, bonus){
   let a = lvInfo(fromExp);
   const b = lvInfo(toExp);
   const bar = $('#xbar'), lvn = $('#lvn'), up = $('#lvup'), nx = $('#xnext'), ttl = $('#ttl'), lm = $('#lvmsg');
   if (!bar) return;
-  const t0 = titleOf(a.l);
+  const t0 = titleOf(a.l), notes = [];
   while (a.l < b.l) {
     bar.style.transition = 'width .7s steps(10)'; bar.style.width = '100%';
     await sleep(750); if (tk !== S.tok) return;
     bar.style.transition = 'none'; bar.style.width = '0%';
-    a = {l:a.l + 1}; lvn.textContent = a.l; up.classList.add('on'); flash(); sfx.lvup();
+    a = {l:a.l + 1}; lvn.textContent = a.l; up.classList.add('on'); flash(); BGM.jingle('levelup', 'field');
     ttl.textContent = titleOf(a.l);
-    if (lm) lm.textContent = `${USER.name}は レベル ${a.l}に あがった！`;
-    await sleep(1300); if (tk !== S.tok) return;
+    const bz = (bonus || []).find(x => x.l === a.l);
+    if (lm) lm.textContent = `${USER.name}は レベル ${a.l}に あがった！${bz ? ` ごほうびに ${bz.got.name}を てにいれた！` : ''}`;
+    if (bz) notes.push(`Lv${bz.l}の ごほうび：${bz.got.name}`);
+    await sleep(2000); if (tk !== S.tok) return;
   }
-  if (titleOf(b.l) !== t0 && lm) lm.textContent = `${USER.name}は レベル ${b.l}に あがった！ しょうごう「${titleOf(b.l)}」を てにいれた！`;
+  if (lm && b.l > lvInfo(fromExp).l) lm.textContent = `${USER.name}は レベル ${b.l}に あがった！${titleOf(b.l) !== t0 ? ` しょうごう「${titleOf(b.l)}」を てにいれた！` : ''}${notes.length ? '\n' + notes.join('・') : ''}`;
   void bar.offsetWidth;
   bar.style.transition = 'width .7s steps(10)'; bar.style.width = pct(b) + '%';
   nx.textContent = b.l >= 99 ? 'さいこうレベル！' : `つぎの レベルまで あと ${b.need - b.cur}`;
@@ -684,6 +896,19 @@ const ACT = {
   review: startReview,
   select: select,
   pick(d){ S.level = d.l; save(); pushSave(); home(); },
+  equip(){ equipScreen(''); },
+  eqslot(d){ equipScreen(d.s); },
+  eqset(d){ const g = S.game; if (d.s === 'w' && !d.i) return; g.equip[d.s] = d.i || ''; save(); sfx.chest(); equipScreen(''); },
+  party: partyScreen,
+  ptoggle(d){
+    const g = S.game, k = d.k, i = g.party.indexOf(k);
+    if (i >= 0) g.party.splice(i, 1);
+    else if (g.party.length < 3) g.party.push(k);
+    else { setMsg('つれていけるのは 3匹まで。だれかを まっているに してね。'); return; }
+    save(); partyScreen();
+  },
+  zukan: zukanScreen,
+  music(){ BGM.toggle(); const b = $app.querySelector('[data-a=music]'); if (b) b.textContent = BGM.isOn() ? '♪ オン' : '♪ オフ'; },
   gasopen(){ const b = $('#gasbox'); if (b) b.style.display = 'block'; const i = $('#gasurl'); if (i) i.value = G.url || ''; },
   async gasok(){
     const i = $('#gasurl'), m = $('#gasmsg'); const u = (i ? i.value : '').trim();
@@ -699,7 +924,7 @@ const ACT = {
     const b = $('#resetb');
     if (!S.resetArm) { S.resetArm = true; if (b) b.textContent = 'もう一度 おすと けします'; return; }
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(LOG_KEY()); } catch (e) {}
-    S.exp = 0; S.lvExp = {p1:0}; S.wst = {p1:{}}; S.plans = {}; S.stampDate = ''; S.stamps = 0; S.medalTotal = 0; S.level = 'p1';
+    S.exp = 0; S.lvExp = {p1:0}; S.wst = {p1:{}}; S.plans = {}; S.stampDate = ''; S.stamps = 0; S.medalTotal = 0; S.level = 'p1'; S.game = freshGame();
     save(); pushSave();
     select();
   },
@@ -709,11 +934,15 @@ const ACT = {
   selfng(){ stopRec(); judge(false, false); },
   override(){ const R = S.run; revertResult(); applyResult(R.hint ? 'd' : 'o'); R.byVoice = false; showAnswer(); },
   sayex(){ speakEx(cur(), false); },
-  next: nextCard,
+  next(){ nextCard(false); },
+  next2(){ nextCard(true); },
+  joinyes(){ afterJoin(true); },
+  joinno(){ afterJoin(false); },
   go: showCard,
   home(){ if (S.stamps >= 7) { S.stamps = 0; save(); } S.run = null; home(); }
 };
 $app.addEventListener('click', e => {
+  BGM.unlock();
   const b = e.target.closest('[data-a]'); if (!b) return;
   sfx.tap();
   const f = ACT[b.dataset.a]; if (f) f(b.dataset);
