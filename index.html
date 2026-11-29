@@ -173,6 +173,9 @@ button.mark .badge{color:#b23a62}
 .fSave b{font-size:15px}
 .fSave small{font-size:12px;color:inherit;opacity:.8;word-break:break-all}
 .fSave button{min-height:46px;border-radius:12px;background:#3a2a2c;font-weight:700;font-size:14px;color:#fff}
+.fSave .row{display:flex;gap:8px}
+.fSave .row button{flex:1}
+.fSave button.primary{background:#4f8cff}
 .fBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 14px 16px}
 .fBar button{min-height:52px;border-radius:14px;background:#262a33;font-weight:700;font-size:15px}
 .fBar button.primary{background:#4f8cff;color:#fff}
@@ -350,7 +353,9 @@ button.mark .badge{color:#b23a62}
     <h1>スキャン（補正あり）</h1>
   </div>
   <div class="fBody" id="fBody">
-    <div class="fSave" id="fSave" hidden><b id="fSaveTitle"></b><small id="fSaveSub"></small><button id="fShare" hidden>共有メニューからドライブに送る</button></div>
+    <div class="fSave" id="fSave" hidden><b id="fSaveTitle"></b><small id="fSaveSub"></small>
+      <div class="row"><button class="primary" id="fSetup" hidden>設定リンクを貼り付ける</button><button class="primary" id="fRetry" hidden>もう一度保存する</button></div>
+      <button id="fShare" hidden>共有メニューからドライブに送る</button></div>
     <div class="fPages" id="fPages"></div>
   </div>
   <div class="fBar"><button id="fHome">ホームへ</button><button class="primary" id="fAgain">続けて撮る</button></div>
@@ -1692,7 +1697,7 @@ async function openExisting(page, back){
 // 選ばずに「マイドライブ › スマホスキャン」へ保存する（受け取り係の 'phone-scan'）
 const NATIVE_FIX = NATIVE && typeof window.Android.scanFix === 'function';
 const FIX_DEST = { key:'phone-scan', name:'マイドライブ › スマホスキャン' };
-const Fix = { outs:[], file:null };
+const Fix = { outs:[], file:null, saved:false };
 $('#fixBtn').onclick = fixShoot;
 function fixShoot(){
   if(!NATIVE){ toast('補正ありスキャンは、スマホのアプリ（復習Scan）の中で使えます'); return; }
@@ -1737,19 +1742,24 @@ function fixStatus(st, name){
   $('#fSaveTitle').textContent = st==='ok' ? '✓ '+FIX_DEST.name+' に保存しました（'+Fix.outs.length+'ページ）' : FIX_DEST.name+' に保存できませんでした';
   $('#fSaveSub').textContent = st==='ok' ? name : (why[st] || st);
   $('#fShare').hidden = st==='ok';
+  $('#fSetup').hidden = !(st==='nosetup' || st==='key');           // 受け取り係の設定（設定リンクを貼る）
+  $('#fRetry').hidden = st==='ok' || st==='nosetup';               // 撮り直さずに、同じページをもう一度保存
 }
 async function fixSave(){
+  if(!Fix.outs.length || Fix.saved) return;
   await busy('PDFにして保存しています…（'+Fix.outs.length+'ページ）');
-  const name = 'スマホスキャン_'+stamp()+'.pdf';
-  try{ Fix.file = new File([await buildPdf(Fix.outs)], name, {type:'application/pdf'}); }
-  catch(e){ console.error(e); unbusy(); toast('PDFを作れませんでした'); return; }
+  if(!Fix.file){
+    try{ Fix.file = new File([await buildPdf(Fix.outs)], 'スマホスキャン_'+stamp()+'.pdf', {type:'application/pdf'}); }
+    catch(e){ console.error(e); unbusy(); toast('PDFを作れませんでした'); return; }
+  }
+  const name = Fix.file.name;
   if(!upload){ unbusy(); fixStatus('nosetup'); return; }
   try{
     const data = await blobToB64(Fix.file);
     const res = await fetch(upload.u, {method:'POST', body:JSON.stringify({key:upload.k, dest:FIX_DEST.key, name, data})});
     const j = await res.json();
     unbusy();
-    if(j && j.ok){ fixStatus('ok', j.name || name); return; }
+    if(j && j.ok){ Fix.saved = true; fixStatus('ok', j.name || name); return; }
     console.warn('upload', j);
     fixStatus(j && (j.error==='dest' || j.error==='key') ? (j.error==='dest' ? 'nodest' : 'key') : 'fail');
   }catch(e){ console.error(e); unbusy(); fixStatus('fail'); }
@@ -1758,14 +1768,17 @@ $('#fShare').onclick = async ()=>{
   if(!Fix.file) return;
   try{ window.Android.sharePdf(await blobToB64(Fix.file), Fix.file.name); }catch(e){ toast('共有できませんでした'); }
 };
-function fixClear(){ for(const o of Fix.outs) URL.revokeObjectURL(o.url); Fix.outs = []; Fix.file = null; }
+$('#fSetup').onclick = ()=>{ $('#setupText').value=''; $('#setupWrap').classList.add('on'); };
+$('#fRetry').onclick = ()=>fixSave();
+function fixClear(){ for(const o of Fix.outs) URL.revokeObjectURL(o.url); Fix.outs = []; Fix.file = null; Fix.saved = false; }
 function fixLeave(){ fixClear(); show('home'); }
 $('#fBack').onclick = fixLeave; $('#fHome').onclick = fixLeave;
 $('#fAgain').onclick = ()=>{ fixClear(); show('home'); fixShoot(); };
 $('#setupBtn').onclick = ()=>{ $('#setupText').value=''; $('#setupWrap').classList.add('on'); };
 $('#setupCancel').onclick = ()=>$('#setupWrap').classList.remove('on');
 $('#setupOk').onclick = ()=>{ const m = $('#setupText').value.match(/#setup=([A-Za-z0-9_-]+)/); if(!m){ toast('設定リンクが見つかりませんでした'); return; }
-  if(applySetup(m[1])){ $('#setupWrap').classList.remove('on'); syncHomeFoot(); } };
+  if(applySetup(m[1])){ $('#setupWrap').classList.remove('on'); syncHomeFoot();
+    if($('#fix').classList.contains('active') && Fix.outs.length && !Fix.saved) setTimeout(fixSave, 600); } };   // 補正ありスキャンの保存をやり直す
 syncHomeFoot(); refreshDrive();
 // テスト用に中の処理を外から呼べるようにしておく
 window.Scan={detect,renderPage,buildPdf,loadFile,imageDataOf,state,settings,DEST,Cam};
