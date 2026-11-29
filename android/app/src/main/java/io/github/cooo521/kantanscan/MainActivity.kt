@@ -22,6 +22,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.chaquo.python.Python
+import com.chaquo.python.android.AndroidPlatform
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -39,6 +41,8 @@ import java.io.File
  *     アプリから開き、ドライブが返してきた「開き方」を覚えておく。
  *  2. つながっていない・開けなかったときは、Google のドキュメントスキャナー（ML Kit）を開き、
  *     できた PDF を画面側に渡す（送り先のフォルダへの保存は画面側＝受け取り係が行う）。
+ *  3. 「スキャン（補正あり）」（テスト版）は、Google のドキュメントスキャナーで撮った写真を、
+ *     アプリの中の Python（src/main/python/dewarp_scan.py）で直して（縁取り・歪み）画面側に渡す。
  */
 class MainActivity : ComponentActivity() {
 
@@ -50,9 +54,9 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var web: WebView
     private var pendingDest: String? = null
-    private var pendingImage = false               // true: 丸付け用に写真（JPEG）を受け取る
+    private var pendingFix = false                 // true: 補正ありスキャン（写真で受け取って直す）
     @Volatile private var lastPdfB64: String? = null
-    @Volatile private var lastImgB64: String? = null
+    @Volatile private var lastFixJson: String? = null
 
     // ドライブのスキャンとつなぐ
     private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
@@ -67,27 +71,19 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
             val dest = pendingDest ?: ""
             pendingDest = null
-            val asImage = pendingImage
-            pendingImage = false
+            val fix = pendingFix
+            pendingFix = false
             if (result.resultCode != RESULT_OK) {
                 js("window.onNativeScanCancel && window.onNativeScanCancel()")
                 return@registerForActivityResult
             }
-            if (asImage) {
-                val page = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.firstOrNull()
-                if (page == null) {
+            if (fix) {
+                val pages = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages
+                if (pages.isNullOrEmpty()) {
                     js("window.onNativeScanError && window.onNativeScanError('noimage')")
                     return@registerForActivityResult
                 }
-                Thread {
-                    try {
-                        val bytes = contentResolver.openInputStream(page.imageUri)!!.use { it.readBytes() }
-                        lastImgB64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-                        runOnUiThread { jsCall("onNativeImage", dest) }
-                    } catch (e: Exception) {
-                        runOnUiThread { js("window.onNativeScanError && window.onNativeScanError(${JSONObject.quote(e.message ?: "read")})") }
-                    }
-                }.start()
+                fixPages(dest, pages.map { it.imageUri })
                 return@registerForActivityResult
             }
             val pdf = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pdf
@@ -163,14 +159,14 @@ class MainActivity : ComponentActivity() {
         js("window.$fn && window.$fn($a)")
     }
 
-    // ---------------- Google のドキュメントスキャナー（予備） ----------------
+    // ---------------- Google のドキュメントスキャナー（予備・補正ありスキャン） ----------------
 
-    private fun startScan(dest: String, asImage: Boolean = false) {
+    private fun startScan(dest: String, fix: Boolean = false) {
         val b = GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(true)
             .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-        if (asImage) {
-            b.setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG).setPageLimit(1)
+        if (fix) {
+            b.setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
         } else {
             b.setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
         }
@@ -178,12 +174,42 @@ class MainActivity : ComponentActivity() {
             .getStartScanIntent(this)
             .addOnSuccessListener { sender ->
                 pendingDest = dest
-                pendingImage = asImage
+                pendingFix = fix
                 scanLauncher.launch(IntentSenderRequest.Builder(sender).build())
             }
             .addOnFailureListener { e ->
                 js("window.onNativeScanError && window.onNativeScanError(${JSONObject.quote(e.message ?: "start")})")
             }
+    }
+
+    /**
+     * 補正ありスキャン：撮った写真を 1 枚ずつ Python で直す（時間がかかるので裏で）。
+     * 進みぐあいは window.onFixProgress(何枚目, 全部)、終わったら window.onNativeFixed(送り先, ページ数)。
+     * 直した結果（JSON）は takeFixed() で渡す
+     */
+    private fun fixPages(dest: String, uris: List<Uri>) {
+        Thread {
+            try {
+                if (!Python.isStarted()) {
+                    runOnUiThread { jsCall("onFixProgress", "0", uris.size.toString()) }   // 最初の 1 回は準備
+                    Python.start(AndroidPlatform(applicationContext))
+                }
+                val mod = Python.getInstance().getModule("dewarp_scan")
+                val all = JSONArray()
+                uris.forEachIndexed { i, uri ->
+                    runOnUiThread { jsCall("onFixProgress", (i + 1).toString(), uris.size.toString()) }
+                    val bytes = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                    val json = mod.callAttr("fix_b64", Base64.encodeToString(bytes, Base64.NO_WRAP)).toString()
+                    val got = JSONObject(json).getJSONArray("pages")
+                    for (j in 0 until got.length()) all.put(got.getJSONObject(j))
+                }
+                lastFixJson = JSONObject().put("pages", all).toString()
+                runOnUiThread { jsCall("onNativeFixed", dest, all.length().toString()) }
+            } catch (e: Throwable) {
+                val msg = "補正: " + (e.message ?: e.toString()).take(300)
+                runOnUiThread { js("window.onNativeScanError && window.onNativeScanError(${JSONObject.quote(msg)})") }
+            }
+        }.start()
     }
 
     // ---------------- ドライブの「ドライブ スキャン」（ショートカット） ----------------
@@ -378,24 +404,24 @@ class MainActivity : ComponentActivity() {
     /** 画面（ホームページ）から呼べる機能 */
     inner class Bridge {
         @JavascriptInterface
-        fun version(): String = "6"
+        fun version(): String = "7"
 
         @JavascriptInterface
         fun scan(dest: String) {
             runOnUiThread { startScan(dest) }
         }
 
-        /** 丸付け用：Googleのスキャナーで1枚撮って、写真（JPEG）で受け取る */
+        /** 補正ありスキャン（テスト版）：Googleのスキャナーで撮って、アプリの中で直す */
         @JavascriptInterface
-        fun scanImage(tag: String) {
-            runOnUiThread { startScan(tag, asImage = true) }
+        fun scanFix(dest: String) {
+            runOnUiThread { startScan(dest, fix = true) }
         }
 
-        /** 直前に撮った写真（base64）を1回だけ渡す */
+        /** 直したページ（JSON: {"pages":[{"b64","w","h","info"}]}）を1回だけ渡す */
         @JavascriptInterface
-        fun takeImage(): String {
-            val s = lastImgB64 ?: ""
-            lastImgB64 = null
+        fun takeFixed(): String {
+            val s = lastFixJson ?: ""
+            lastFixJson = null
             return s
         }
 

@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.chaquo.python")
 }
 
 android {
@@ -11,8 +12,12 @@ android {
         applicationId = "io.github.cooo521.kantanscan"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
+        // Pixel（64ビットのスマホ）用だけを入れて、アプリを小さくする
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     // 署名の鍵：毎回同じ鍵を使う（組み立ての場所が KANTAN_KEYSTORE に鍵を用意する）
@@ -42,4 +47,14 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     // Googleのドキュメントスキャナー（撮影・切り抜き・汚れ消しの画面はGoogle Play開発者サービスが用意する）
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+}
+
+// スマホの中で動かす Python と部品（補正ありスキャンで使う。プログラムは src/main/python/dewarp_scan.py）
+chaquopy {
+    defaultConfig {
+        version = "3.10"
+        pip {
+            install("opencv-python")
+        }
+    }
 }
