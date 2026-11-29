@@ -158,17 +158,21 @@ button.mark .badge{color:#b23a62}
 .fHead h1{margin:0;font-size:19px;font-weight:700}
 .iconBtn{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .fBody{flex:1;overflow:auto;padding:0 14px 10px;display:flex;flex-direction:column;gap:14px}
-.fNote{margin:0;font-size:13.5px;line-height:1.7;color:#c9ced8}
 .fPages{display:flex;flex-direction:column;gap:14px}
 .fPage{background:#fff;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.45);overflow:hidden}
 .fPage img{display:block;width:100%;height:auto}
 .fInfo{margin:6px 2px 0;font-size:12.5px;line-height:1.5;color:#a9afbb}
-.fDest{background:#1b1e25;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-.fDest h2{margin:0;font-size:15px}
-.fDest small{font-size:12px;line-height:1.6;color:#a9afbb}
-.fGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fGrid button{min-height:48px;border-radius:12px;background:#262a33;font-weight:700;font-size:14px;color:#fff;text-align:left;padding:0 12px;display:flex;align-items:center;gap:8px}
-.fGrid i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.fixNote{position:relative;margin:-4px 8px 0;background:#fff;border:2px dashed #ffbfd0;border-radius:18px;padding:10px 14px 10px 12px;display:flex;align-items:flex-start;gap:8px;font-family:'Klee One','Zen Maru Gothic',system-ui,sans-serif;font-size:14px;font-weight:600;line-height:1.65;color:#8a2d4b}
+.fixNote::before{content:"";position:absolute;top:-9px;left:38px;width:14px;height:14px;background:#fff;border-left:2px dashed #ffbfd0;border-top:2px dashed #ffbfd0;transform:rotate(45deg);border-top-left-radius:3px}
+.fixNote svg{flex:0 0 auto;margin-top:2px}
+.fixNote p{margin:0}
+.fixNote b{color:#d14f74}
+.fSave{border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.6}
+.fSave.ok{background:#16301f;color:#bff0cc}
+.fSave.ng{background:#2a1c1d;color:#ffd6d3}
+.fSave b{font-size:15px}
+.fSave small{font-size:12px;color:inherit;opacity:.8;word-break:break-all}
+.fSave button{min-height:46px;border-radius:12px;background:#3a2a2c;font-weight:700;font-size:14px;color:#fff}
 .fBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 14px 16px}
 .fBar button{min-height:52px;border-radius:14px;background:#262a33;font-weight:700;font-size:15px}
 .fBar button.primary{background:#4f8cff;color:#fff}
@@ -225,6 +229,7 @@ button.mark .badge{color:#b23a62}
       <div><b>スキャン（補正あり）</b><small>撮ると、縁取りとゆがみを直します</small></div>
       <span class="badge">テスト</span>
     </button>
+    <div class="fixNote"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#ff8fab"><path d="M12 2.5l2.3 6.2 6.6.3-5.2 4.1 1.8 6.4L12 15.8l-5.5 3.7 1.8-6.4-5.2-4.1 6.6-.3z"/></svg><p>※佑莉のテストは、スキャンして<b>「読み込む」</b>を指示すると、テストとくわしい解答が出ます</p></div>
 
     <div class="homeFoot"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d14f74" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span id="homeFootText">ボタンを押すとカメラが起動します</span></div>
     <button id="driveBtn" hidden style="min-height:48px;border-radius:999px;background:#fff;color:#8a2d4b;font-weight:700;font-size:14px;border:2px solid #ffd9e2">ドライブのスキャンとつなぐ</button>
@@ -345,15 +350,10 @@ button.mark .badge{color:#b23a62}
     <h1>スキャン（補正あり）</h1>
   </div>
   <div class="fBody" id="fBody">
-    <p class="fNote" id="fNote"></p>
+    <div class="fSave" id="fSave" hidden><b id="fSaveTitle"></b><small id="fSaveSub"></small><button id="fShare" hidden>共有メニューからドライブに送る</button></div>
     <div class="fPages" id="fPages"></div>
-    <div class="fDest">
-      <h2>送り先をえらぶ</h2>
-      <div class="fGrid" id="fGrid"></div>
-      <small>えらぶと、PDFにして、いつもの取込フォルダに送ります。</small>
-    </div>
   </div>
-  <div class="fBar"><button id="fHome">送らずにやめる</button><button class="primary" id="fAgain">撮り直す</button></div>
+  <div class="fBar"><button id="fHome">ホームへ</button><button class="primary" id="fAgain">続けて撮る</button></div>
 </section>
 
 <!-- 送る前の確認 -->
@@ -1565,8 +1565,8 @@ function finishSent(mode){
   clearBatch(); Send.file=null; Send.b64=null; updateCamBar();
   show('sent');
 }
-$('#sMore').onclick = ()=>{ if(Fix.sent){ Fix.sent=false; fixShoot(); return; } if(NATIVE){ toast('スキャナーを開いています…'); window.Android.scan(state.dest); return; } show('camera'); };
-$('#sHome').onclick = ()=>{ Fix.sent=false; fixClear(); show('home'); };
+$('#sMore').onclick = ()=>{ if(NATIVE){ toast('スキャナーを開いています…'); window.Android.scan(state.dest); return; } show('camera'); };
+$('#sHome').onclick = ()=>show('home');
 
 /* ======================= 枠の調整 ======================= */
 /* ---------- 枠の調整 ---------- */
@@ -1688,9 +1688,11 @@ async function openExisting(page, back){
 }
 
 /* ======================= 補正ありスキャン（テスト版） ======================= */
-// Googleのスキャナーで撮った写真を、アプリの中の Python（dewarp_scan.py）で直す（縁取り・ゆがみ）
+// Googleのスキャナーで撮った写真を、アプリの中の Python（dewarp_scan.py）で直して（縁取り・ゆがみ）、
+// 選ばずに「マイドライブ › スマホスキャン」へ保存する（受け取り係の 'phone-scan'）
 const NATIVE_FIX = NATIVE && typeof window.Android.scanFix === 'function';
-const Fix = { outs:[], sent:false };
+const FIX_DEST = { key:'phone-scan', name:'マイドライブ › スマホスキャン' };
+const Fix = { outs:[], file:null };
 $('#fixBtn').onclick = fixShoot;
 function fixShoot(){
   if(!NATIVE){ toast('補正ありスキャンは、スマホのアプリ（復習Scan）の中で使えます'); return; }
@@ -1701,18 +1703,18 @@ function fixShoot(){
 window.onFixProgress = (i, n)=>{
   busy(+i===0 ? '補正の準備をしています…（最初の1回だけ時間がかかります）' : '補正しています…（'+i+'／'+n+'枚）');
 };
-window.onNativeFixed = ()=>{
+window.onNativeFixed = async ()=>{
   let j = null;
   try{ j = JSON.parse(window.Android.takeFixed() || 'null'); }catch(e){ console.error(e); }
-  unbusy();
-  if(!j || !j.pages || !j.pages.length){ toast('直した写真を受け取れませんでした'); return; }
+  if(!j || !j.pages || !j.pages.length){ unbusy(); toast('直した写真を受け取れませんでした'); return; }
   fixClear();
   for(const p of j.pages){
     const bin = atob(p.b64), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
     const blob = new Blob([u8], {type:'image/jpeg'});
     Fix.outs.push({blob, w:p.w, h:p.h, url:URL.createObjectURL(blob), info:p.info||''});
   }
-  fixRender(); show('fix'); $('#fBody').scrollTop = 0;
+  fixRender(); fixStatus(null); show('fix'); $('#fBody').scrollTop = 0;
+  await fixSave();
 };
 function fixRender(){
   const box = $('#fPages'); box.innerHTML = '';
@@ -1722,31 +1724,44 @@ function fixRender(){
     inf.className = 'fInfo'; inf.textContent = (i+1)+'ページ目'+(o.info ? '：'+o.info : '');
     wrap.appendChild(pg); wrap.appendChild(inf); box.appendChild(wrap);
   });
-  $('#fNote').textContent = Fix.outs.length+'ページを直しました。よければ、いちばん下で送り先をえらんでください。';
-  const g = $('#fGrid'); g.innerHTML = '';
-  for(const k of Object.keys(DEST)){
-    const d = DEST[k], b = document.createElement('button');
-    b.innerHTML = '<i></i><span></span>'; b.querySelector('i').style.background = d.color; b.querySelector('span').textContent = d.child+' › '+d.kind;
-    b.onclick = ()=>fixSend(k);
-    g.appendChild(b);
-  }
 }
-async function fixSend(k){
-  if(!Fix.outs.length) return;
-  state.dest = k; const d = DEST[k];
-  await busy('PDFを作っています…');
+// 保存のようす: 'ok' 保存できた ／ それ以外は保存できなかった理由（共有メニューから送れる）
+function fixStatus(st, name){
+  const box = $('#fSave');
+  if(!st){ box.hidden = true; return; }
+  const why = { nodest:'受け取り係に「スマホスキャン」がまだ入っていないようです（受け取り係に1行足して、デプロイし直してください）',
+    key:'合言葉が合いません。設定用のリンクを開き直してください',
+    nosetup:'受け取り係の設定がまだのようです',
+    fail:'電波を確かめてください' };
+  box.hidden = false; box.className = 'fSave '+(st==='ok' ? 'ok' : 'ng');
+  $('#fSaveTitle').textContent = st==='ok' ? '✓ '+FIX_DEST.name+' に保存しました（'+Fix.outs.length+'ページ）' : FIX_DEST.name+' に保存できませんでした';
+  $('#fSaveSub').textContent = st==='ok' ? name : (why[st] || st);
+  $('#fShare').hidden = st==='ok';
+}
+async function fixSave(){
+  await busy('PDFにして保存しています…（'+Fix.outs.length+'ページ）');
+  const name = 'スマホスキャン_'+stamp()+'.pdf';
+  try{ Fix.file = new File([await buildPdf(Fix.outs)], name, {type:'application/pdf'}); }
+  catch(e){ console.error(e); unbusy(); toast('PDFを作れませんでした'); return; }
+  if(!upload){ unbusy(); fixStatus('nosetup'); return; }
   try{
-    const pdf = await buildPdf(Fix.outs);
-    Send.file = new File([pdf], d.child+'_'+d.kind+'_'+stamp()+'.pdf', {type:'application/pdf'}); Send.count = Fix.outs.length; Send.b64 = null;
-  }catch(e){ console.error(e); unbusy(); toast('PDFを作れませんでした'); return; }
-  Fix.sent = true;
-  if(upload && !d.root){ await sendDirect(); return; }
-  unbusy(); openShareSheet();
+    const data = await blobToB64(Fix.file);
+    const res = await fetch(upload.u, {method:'POST', body:JSON.stringify({key:upload.k, dest:FIX_DEST.key, name, data})});
+    const j = await res.json();
+    unbusy();
+    if(j && j.ok){ fixStatus('ok', j.name || name); return; }
+    console.warn('upload', j);
+    fixStatus(j && (j.error==='dest' || j.error==='key') ? (j.error==='dest' ? 'nodest' : 'key') : 'fail');
+  }catch(e){ console.error(e); unbusy(); fixStatus('fail'); }
 }
-function fixClear(){ for(const o of Fix.outs) URL.revokeObjectURL(o.url); Fix.outs = []; }
-function fixLeave(){ fixClear(); Fix.sent = false; show('home'); }
+$('#fShare').onclick = async ()=>{
+  if(!Fix.file) return;
+  try{ window.Android.sharePdf(await blobToB64(Fix.file), Fix.file.name); }catch(e){ toast('共有できませんでした'); }
+};
+function fixClear(){ for(const o of Fix.outs) URL.revokeObjectURL(o.url); Fix.outs = []; Fix.file = null; }
+function fixLeave(){ fixClear(); show('home'); }
 $('#fBack').onclick = fixLeave; $('#fHome').onclick = fixLeave;
-$('#fAgain').onclick = ()=>{ fixClear(); fixShoot(); };
+$('#fAgain').onclick = ()=>{ fixClear(); show('home'); fixShoot(); };
 $('#setupBtn').onclick = ()=>{ $('#setupText').value=''; $('#setupWrap').classList.add('on'); };
 $('#setupCancel').onclick = ()=>$('#setupWrap').classList.remove('on');
 $('#setupOk').onclick = ()=>{ const m = $('#setupText').value.match(/#setup=([A-Za-z0-9_-]+)/); if(!m){ toast('設定リンクが見つかりませんでした'); return; }
