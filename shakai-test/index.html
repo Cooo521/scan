@@ -114,6 +114,14 @@ h1{font-size:21px;margin:0;padding:14px 12px 6px;text-align:center;color:#7a2d12
 .gauge i{display:block;height:100%;width:100%;background:#35c24b}
 #qstat{font-size:14px;color:#555;min-height:22px;margin-top:5px;display:flex;justify-content:space-between}
 #btns{display:flex;gap:8px}#btns .btn{margin:8px 0 0}
+#bang{position:absolute;left:44%;bottom:50%;font-size:64px;color:#e8452c;-webkit-text-stroke:3px #fff;text-shadow:0 4px 0 #33231a;z-index:6;display:none}
+#bang.on{display:block;animation:pop .5s}
+.walking .hpbox,.walking .plat.e{display:none}
+.walking #bg svg{width:135%;animation:scrollbg 2.6s linear infinite}
+@keyframes scrollbg{from{translate:0}to{translate:-25%}}
+.walking .sprite.player{left:24%;bottom:8%}
+.walking .sprite.player .flip{animation:hop .42s infinite}
+@keyframes hop{50%{translate:0 -7%}}
 /* overlay */
 #ovl{position:absolute;inset:0;z-index:40;background:radial-gradient(#3b4a9a,#0c0e22);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff}
 #ovl.on{display:flex}
@@ -147,7 +155,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
   <div class="pad" style="flex:1;overflow:auto">
     <div class="card mis" onclick="show('mis')"><span>📜 きょうのミッション <span id="hMis"></span></span><span id="hItems" class="note"></span></div>
     <div class="card" id="hSet" style="text-align:center;font-size:15px;background:#fff6cf"></div><div id="map"></div>
-    <p class="note">たたかう場所（出てくるモンスター）は すきな時代をえらべるよ。問題は セットごとに決まった範囲から出る。問題が出たらすぐ声で答える。5秒以内、速いほど攻撃が強い！</p>
+    <p class="note">場所をえらぶと、3セットつづけて進むよ。問題は セットごとに決まった範囲から出る。問題が出たらすぐ声で答える。5秒以内、速いほど攻撃が強い！</p>
   </div>
   <div class="nav">
     <button class="btn small" onclick="show('zukan')">ずかん</button>
@@ -164,7 +172,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
     <div class="sprite player" id="pSp"><div class="flip"><div class="in"></div></div></div>
     <div class="hpbox p"><span id="pName"></span><small>Lv<span id="pLv"></span></small><div class="hp">HP<div class="hpbar"><i id="pHp"></i></div></div></div>
     <div id="burst"><svg viewBox="0 0 100 100"><path d="M50 2 L60 34 L92 20 L70 46 L98 62 L66 64 L72 96 L50 72 L28 96 L34 64 L2 62 L30 46 L8 20 L40 34Z" fill="#fff6a8" stroke="#f0751e" stroke-width="5" stroke-linejoin="round"/></svg></div>
-    <div id="dmg"></div><div id="combo"></div><div id="flash"></div>
+    <div id="bang">！</div><div id="dmg"></div><div id="combo"></div><div id="flash"></div>
     <div id="scroll"><svg viewBox="0 0 44 44"><rect x="6" y="12" width="32" height="20" rx="3" fill="#f3e2b0" stroke="#33231a" stroke-width="3"/><rect x="2" y="9" width="7" height="26" rx="3" fill="#7a2d12" stroke="#33231a" stroke-width="2"/><rect x="35" y="9" width="7" height="26" rx="3" fill="#7a2d12" stroke="#33231a" stroke-width="2"/><path d="M14 22h16" stroke="#c21" stroke-width="3"/></svg></div>
   </div>
   <div class="panel">
@@ -1098,18 +1106,31 @@ function openEra(i){const e=ERAS[i],st=S.era[e.id],n=S.days[today()]||0;
   const lab=['ふつう','★レア','ぬし'];
   $('shIn').innerHTML=`<h1 style="padding-top:2px">${e.place}（${e.name}時代）</h1>
    <div class="slots">${e.mons.map((m,j)=>`<div>${slot(m)}${S.caught[m]?monName(m):S.seen[m]?'？？？':'？'}<div class="note">${lab[j]}</div></div>`).join('')}</div>
-   <div class="card" style="font-size:14px">${st.badge?'🏅 '+e.name+'バッジを もっている':st.wins>=3?'ぬしが あらわれた！ いどんでみよう':'ここで あと '+(3-st.wins)+'回 かつと、ぬしが あらわれる'}</div>
+   <div class="card" style="font-size:14px">${st.badge?'🏅 '+e.name+'バッジを もっている':st.wins>=3?'つぎの たたかいで ぬしが あらわれる！':'ここで あと '+(3-st.wins)+'回 かつと、ぬしが あらわれる'}</div>
    ${S.items.power?`<label class="item"><input type="checkbox" id="uP"> ${ITEM.power}を つかう（こうげき1.2ばい）のこり${S.items.power}</label>`:''}
    ${S.items.flute?`<label class="item"><input type="checkbox" id="uF"> ${ITEM.flute}を つかう（レアが かならず出る）のこり${S.items.flute}</label>`:''}
    <div class="note">きょうの たたかい ${Math.min(n,3)} / 3 ／ つぎの問題は「${SETS[setNow()].name}」</div>
-   <button class="btn main" onclick="go(${i},false)">たたかう！</button>
-   ${st.wins>=3||st.badge?`<button class="btn gold" onclick="go(${i},true)">👑 ぬしに いどむ</button>`:''}
+   <button class="btn main" onclick="go(${i})">${n>=3?'たたかう！':n?'つづきから（'+(3-n)+'セット）':'3セット スタート！'}</button>
    <button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
   $('sheet').classList.add('on');}
-function go(i,boss){const n=S.days[today()]||0;
-  if(n>=3&&!confirm('きょうの3回は終わりました。\n（テスト版）もう1回やりますか？'))return;
-  const use={power:!!($('uP')&&$('uP').checked),flute:!!($('uF')&&$('uF').checked)&&!boss};
-  $('sheet').classList.remove('on');battle(i,boss,use);}
+function go(i){const n=S.days[today()]||0;
+  if(n>=3&&!confirm('きょうの3セットは終わりました。\n（テスト版）もう1回やりますか？'))return;
+  const use={power:!!($('uP')&&$('uP').checked),flute:!!($('uF')&&$('uF').checked)};
+  $('sheet').classList.remove('on');run(i,use);}
+// 3セットを続けて進める。セットの前に「歩いていたら出会った」場面をはさむ
+async function run(ei,use){const res=[];
+  for(;;){const extra=(S.days[today()]||0)>=3,first=!res.length;
+    if(!await walk(ei,first?'てくてく…\n'+ERAS[ei].place+'を あるいている':'てくてく…\nつぎの あいてを さがそう',!first))break;
+    res.push(await battle(ei,first?use:{power:false,flute:false}));
+    if(extra||(S.days[today()]||0)>=3)break;}
+  showResult(res);}
+async function walk(ei,msg,canQuit){music.init();const f=$('field'),pSp=$('pSp'),eSp=$('eSp');let quit=false;
+  show('battle');music.play('map');$('bg').innerHTML=bgSvg(ERAS[ei].id);pSp.querySelector('.in').innerHTML=artSvg(S.partner);
+  eSp.className='sprite enemy off';pSp.className='sprite player';$('combo').className='';$('scroll').className='';$('bang').className='';f.classList.add('walking');
+  const b=$('btns');b.innerHTML='';if(canQuit){const x=document.createElement('button');x.className='btn small ng';x.textContent='きょうは ここまで';x.onclick=()=>{quit=true;};b.appendChild(x);}
+  say(msg,0);for(let i=0;i<26&&!quit;i++)await sleep(100);
+  b.innerHTML='';if(quit){f.classList.remove('walking');return false;}
+  $('bang').className='on';sfx.appear();await sleep(900);$('bang').className='';f.classList.remove('walking');return true;}
 
 async function say(t,wait=600){$('qbox').style.display='none';$('mbox').style.display='flex';const m=$('msg');m.textContent='';
   for(const c of t){m.textContent+=c;await sleep(20);}await sleep(wait);}
@@ -1168,16 +1189,16 @@ async function evolve(from,to){if(S.caught[to]){if(S.partner===from)S.partner=to
   S.caught[to]=1;S.seen[to]=1;if(S.partner===from)S.partner=to;save();await sleep(3200);o.classList.remove('on');}
 
 // ---------- たたかい ----------
-async function battle(ei,boss,use){
+async function battle(ei,use){
   music.init();ensureDay();
   let streakMsg='';
   if(S.streak.d!==today()){S.streak.n=S.streak.d===yesterday()?S.streak.n+1:1;S.streak.d=today();
     if(S.streak.n%7===0){S.items.flute+=2;streakMsg=`🔥 ${S.streak.n}日れんぞく！ ${ITEM.flute}を 2こ もらった`;}
     else if(S.streak.n%3===0){S.items.flute+=1;streakMsg=`🔥 ${S.streak.n}日れんぞく！ ${ITEM.flute}を もらった`;}}
-  const era=ERAS[ei],st=S.era[era.id];
+  const era=ERAS[ei],st=S.era[era.id],boss=(st.wins>=3&&!st.badge)||(st.badge&&Math.random()<.08);if(boss)use.flute=false;
   const eid=boss?era.mons[2]:era.mons[(use.flute||Math.random()<.15)?1:0],kind=kindOf(eid);
   if(use.power)S.items.power--;if(use.flute)S.items.flute--;
-  const maxHp=kind==='b'?850+30*ei:kind==='r'?700+25*ei:550+25*ei;
+  const maxHp=kind==='b'?700+30*ei:kind==='r'?575+25*ei:450+25*ei;
   const pid=S.partner,si=setNow(),pk=pick2(S.mix,S.rec,boss?era.ks:null,si),qs=pk.qs;
   const revSet=pk.due;
   let eHp=maxHp,pHp=10,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
@@ -1210,7 +1231,7 @@ async function battle(ei,boss,use){
       const dm=$('dmg');dm.textContent=d;anim(dm,'go',1000);
       const cb=$('combo');if(combo>=2){cb.textContent=combo+'コンボ！'+(combo>=5?' ×1.5':combo>=3?' ×1.2':'');cb.className='on';anim(cb,'pop',400);}else cb.className='';
       setHp($('eHp'),eHp/maxHp);await anim(eSp,crit?'flashS':'shake',400);
-      await say(t.toFixed(1)+'秒！ '+d+'ダメージ！'+(crit?'\nきゅうしょに あたった！':'')+(isRev?'\nリベンジ せいこう！':''),crit||isRev?450:200);
+      await say(q.a+'\n\n'+t.toFixed(1)+'秒！ '+d+'ダメージ！'+(crit?'\nきゅうしょに あたった！':'')+(isRev?'\nリベンジ せいこう！':''),crit||isRev?900:700);
       if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！\nのこりも きめろ！',250);}}
     else{combo=0;$('combo').className='';}
     rows.push({q,ok,t});
@@ -1226,9 +1247,9 @@ async function battle(ei,boss,use){
         $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'')+'\nあとで もういちど 出るよ';
         const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);
         ok=await choose(opts);}
-      if(ok){const was=eHp;total+=30;eHp=Math.max(0,eHp-30);await anim(pSp,'lunge-p',300);sfx.hit();anim($('burst'),'go',450);
-        const dm=$('dmg');dm.textContent=30;anim(dm,'go',1000);setHp($('eHp'),eHp/maxHp);await anim(eSp,'shake',400);
-        await say('とどめ！ 30ダメージ！',200);
+      if(ok){const was=eHp;total+=50;eHp=Math.max(0,eHp-50);await anim(pSp,'lunge-p',300);sfx.hit();anim($('burst'),'go',450);
+        const dm=$('dmg');dm.textContent=50;anim(dm,'go',1000);setHp($('eHp'),eHp/maxHp);await anim(eSp,'shake',400);
+        await say(q.a+'\n\nとどめ！ 50ダメージ！',700);
         if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！',250);}}
       else retry.push(q);}
     await say('ぜんぶ ○に なった！',400);}
@@ -1242,7 +1263,7 @@ async function battle(ei,boss,use){
     if(boss){if(!st.badge){st.badge=true;rw.push('🏅 '+era.name+'バッジを 手に入れた！');
         await say(era.name+'バッジを 手に入れた！\n'+(ei<ERAS.length-1?'つぎの時代への 道が ひらいた！':'ぜんぶの時代を せいは した！'),900);}}
     else st.wins++;
-    if(!boss&&st.wins===3&&!st.badge)rw.push('👑 '+era.name+'時代の ぬしが あらわれた！');}
+    if(!boss&&st.wins===3&&!st.badge)rw.push('👑 '+era.name+'時代の ぬしが つぎに あらわれる！');}
   else{sfx.lose();await say(monName(eid)+'は '+(boss?'まだ たおせない…':'にげてしまった…')+'\n（のこりHP '+eHp+'）もっと速く！',800);}
   // けいけんち
   let gain=Math.round(total/10)+revOk*20+(win?30:0)+(boss&&win?100:0);
@@ -1254,12 +1275,16 @@ async function battle(ei,boss,use){
   if(L1.l>L0.l){sfx.lvup();$('pLv').textContent=L1.l;await say(monName(pid)+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ レベル'+L1.l+'に あがった');}
   if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
   const ts=rows.filter(r=>r.ok).map(r=>r.t),avg=ts.length?(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1):'-';
-  $('rTitle').textContent=win?monName(eid)+' ゲット！':boss?'ぬしに まけた…':'にげられた…';
-  $('rSum').innerHTML=`正解 <b>${okN} / 10</b>　平均 <b>${avg}秒</b>　さいだい <b>${maxCombo}コンボ</b><br>合計ダメージ <b>${total}</b>（相手のHP ${maxHp}）<br>けいけんち <b>+${gain}</b>${retryN?'<br>やりなおし <b>'+retryN+'問</b> → ぜんぶ○':''}`;
-  $('rRw').innerHTML=rw.map(x=>`<div class="rw">${x}</div>`).join('');
-  $('rTable').innerHTML=rows.map(r=>`<tr><td class="${r.ok?'o':'x'}">${r.ok?'○':'×→○'}</td><td>${r.q.q}<br><b>${r.q.a}</b></td><td>${r.ok?r.t.toFixed(1)+'秒':''}</td><td>L${r.q.lv}</td></tr>`).join('');
-  show('result');music.play('map');
+  return {si,eid,boss,win,okN,avg,maxCombo,total,maxHp,gain,retryN,rw,rows};
 }
+function showResult(res){if(!res.length){goHome();return;}
+  const one=res.length===1,wins=res.filter(r=>r.win).length;
+  $('rTitle').textContent=one?(res[0].win?monName(res[0].eid)+' ゲット！':res[0].boss?'ぬしに まけた…':'にげられた…'):res.length+'セット おつかれさま！ '+wins+'ひき ゲット';
+  $('rSum').innerHTML=res.map(r=>`<div style="margin:4px 0"><b>${r.si+1}セット目（${SETS[r.si].name}）</b>：${r.win?monName(r.eid)+' ゲット！':r.boss?'ぬしに まけた…':'にげられた…'}<br>
+    <span class="note">正解 ${r.okN}/10　平均 ${r.avg}秒　さいだい ${r.maxCombo}コンボ　ダメージ ${r.total}（相手のHP ${r.maxHp}）　けいけんち +${r.gain}${r.retryN?'　やりなおし '+r.retryN+'問→ぜんぶ○':''}</span></div>`).join('');
+  $('rRw').innerHTML=res.flatMap(r=>r.rw).map(x=>`<div class="rw">${x}</div>`).join('');
+  $('rTable').innerHTML=res.map(r=>`<tr><th colspan="4">${r.si+1}セット目（${SETS[r.si].name}）</th></tr>`+r.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b></td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('')).join('');
+  show('result');music.play('map');}
 
 // ---------- ずかん・ミッション・きろく・せってい ----------
 function drawZukan(){const cell=id=>{const c=S.caught[id],s=S.seen[id];
