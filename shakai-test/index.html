@@ -729,9 +729,9 @@ function sparks(xp,yp,n=14){const f=$('field');for(let i=0;i<n;i++){const s=docu
 // ---------- 1問：声で答える ----------
 const LIMIT=5;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function ask(q,no,revenge){return new Promise(async resolve=>{
+function ask(q,no,revenge,label){return new Promise(async resolve=>{
   $('mbox').style.display='none';$('qbox').style.display='flex';
-  $('qno').innerHTML='<span>問 '+no+' / 10　レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':'');
+  $('qno').innerHTML='<span>'+(label||'問 '+no+' / 10')+'　レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':'');
   $('qtext').textContent=q.q;$('heard').textContent='';$('sec').textContent='';
   const g=$('gauge');g.style.width='100%';g.style.background='#35c24b';
   let done=false,t0=0,raf=0,rec=null,heard='',stopping=false;
@@ -824,6 +824,20 @@ async function battle(ei,boss,use){
     S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();
   }
   $('combo').className='';
+  // やりなおしタイム：×だった問題を、ぜんぶ○になるまで
+  const retry=rows.filter(r=>!r.ok).map(r=>r.q),retryN=retry.length;
+  if(retryN){await say('やりなおしタイム！\n×だった '+retryN+'問を ぜんぶ ○にしよう！',500);
+    while(retry.length){const q=retry.shift(),r=await ask(q,0,false,'やりなおし（のこり'+(retry.length+1)+'問）');let ok=r.ok;
+      if(!ok){sfx.miss();$('qbox').style.display='none';$('mbox').style.display='flex';
+        $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'')+'\nあとで もういちど 出るよ';
+        const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);
+        ok=await choose(opts);}
+      if(ok){const was=eHp;total+=30;eHp=Math.max(0,eHp-30);await anim(pSp,'lunge-p',300);sfx.hit();anim($('burst'),'go',450);
+        const dm=$('dmg');dm.textContent=30;anim(dm,'go',1000);setHp($('eHp'),eHp/maxHp);await anim(eSp,'shake',400);
+        await say('とどめ！ 30ダメージ！',200);
+        if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！',250);}}
+      else retry.push(q);}
+    await say('ぜんぶ ○に なった！',400);}
   S.days[today()]=(S.days[today()]||0)+1;
   const win=eHp===0,okN=rows.filter(r=>r.ok).length,rw=[];
   S.day.battles++;S.day.ok+=okN;S.day.best=Math.max(S.day.best,okN);S.day.combo=Math.max(S.day.combo,maxCombo);
@@ -847,9 +861,9 @@ async function battle(ei,boss,use){
   if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
   const ts=rows.filter(r=>r.ok).map(r=>r.t),avg=ts.length?(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1):'-';
   $('rTitle').textContent=win?monName(eid)+' ゲット！':boss?'ぬしに まけた…':'にげられた…';
-  $('rSum').innerHTML=`正解 <b>${okN} / 10</b>　平均 <b>${avg}秒</b>　さいだい <b>${maxCombo}コンボ</b><br>合計ダメージ <b>${total}</b>（相手のHP ${maxHp}）<br>けいけんち <b>+${gain}</b>`;
+  $('rSum').innerHTML=`正解 <b>${okN} / 10</b>　平均 <b>${avg}秒</b>　さいだい <b>${maxCombo}コンボ</b><br>合計ダメージ <b>${total}</b>（相手のHP ${maxHp}）<br>けいけんち <b>+${gain}</b>${retryN?'<br>やりなおし <b>'+retryN+'問</b> → ぜんぶ○':''}`;
   $('rRw').innerHTML=rw.map(x=>`<div class="rw">${x}</div>`).join('');
-  $('rTable').innerHTML=rows.map(r=>`<tr><td class="${r.ok?'o':'x'}">${r.ok?'○':'×'}</td><td>${r.q.q}<br><b>${r.q.a}</b></td><td>${r.ok?r.t.toFixed(1)+'秒':''}</td><td>L${r.q.lv}</td></tr>`).join('');
+  $('rTable').innerHTML=rows.map(r=>`<tr><td class="${r.ok?'o':'x'}">${r.ok?'○':'×→○'}</td><td>${r.q.q}<br><b>${r.q.a}</b></td><td>${r.ok?r.t.toFixed(1)+'秒':''}</td><td>L${r.q.lv}</td></tr>`).join('');
   show('result');music.play('map');
 }
 
