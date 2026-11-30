@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
   </div>
   <div class="pad" style="flex:1;overflow:auto">
     <div class="card mis" onclick="show('mis')"><span>📜 きょうのミッション <span id="hMis"></span></span><span id="hItems" class="note"></span></div>
-    <div id="map"></div>
+    <div id="hRev" style="font-size:14px;color:#d8402c;text-align:center"></div><div id="map"></div>
     <p class="note">時代をえらんで たたかおう。問題が出たらすぐ声で答える。5秒以内、速いほど攻撃が強い！</p>
   </div>
   <div class="nav">
@@ -193,7 +193,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 
 <div class="screen" id="s-rec"><h1>きろく</h1><div class="pad">
   <div class="card" id="recSum"></div>
-  <div class="card"><div>にがてな問題（さいごが×）→ つぎに「リベンジ」で出るよ</div><table id="recWeak"></table></div>
+  <div class="card"><div>にがてな問題（さいごが×）→ つぎの日に「リベンジ」で かならず出るよ</div><table id="recWeak"></table></div>
   <button class="btn" onclick="goHome()">もどる</button></div></div>
 
 <div class="screen" id="s-set"><h1>せってい</h1><div class="pad">
@@ -604,15 +604,24 @@ const eraOfMon=id=>ERAS.find(e=>e.mons.includes(id));
 const kindOf=id=>{const e=eraOfMon(id);return e?['c','r','b'][e.mons.indexOf(id)]:'s';};
 const ALLMON=[...STARTERS,...ERAS.flatMap(e=>e.mons)];
 
-function pick2(mixArr,rec,pref,rnd=Math.random){
-  const rev=new Set(QS.filter(q=>rec[q.id]&&rec[q.id].lastOk===false).sort((a,b)=>rec[a.id].last-rec[b.id].last).slice(0,4).map(q=>q.id));
-  const used=new Set(),out=[];
-  const pri=q=>{const r=rec[q.id];const tier=rev.has(q.id)?0:!r?1:2;return ((pref&&!pref.includes(q.k)?10:0)+tier)*1e15+(r?r.last:0)+rnd();};
-  const take=(pool,n)=>{pool.slice().sort((a,b)=>pri(a)-pri(b)).forEach(q=>{if(n>0&&!used.has(q.k)){used.add(q.k);out.push(q);n--;}});return n;};
-  let lack=0;for(let l=0;l<3;l++)lack+=take(QS.filter(q=>q.lv===l+1),mixArr[l]);
-  if(lack)take(QS,lack);
+const dayNum=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);};
+const isDue=r=>!!r&&r.lastOk===false&&(r.due||0)<=dayNum();
+const dueList=rec=>QS.filter(q=>isDue(rec[q.id])).sort((a,b)=>rec[a.id].last-rec[b.id].last);
+// ×だった問題は翌日から「リベンジ」。きょう残っている戦いの回数に散らして、レベルの配合より先に入れる
+function pick2(mixArr,rec,pref,left,rnd=Math.random){
+  const due=dueList(rec),quota=Math.min(10,Math.ceil(due.length/Math.max(1,left)));
+  const used=new Set(),ids=new Set(),out=[];
+  for(const q of due)if(out.length<quota&&!used.has(q.k)){used.add(q.k);ids.add(q.id);out.push(q);}
+  for(const q of due)if(out.length<quota&&!ids.has(q.id)){ids.add(q.id);out.push(q);}
+  const dueIds=new Set(ids),m=10-out.length;
+  const want=[0,1,2].map(l=>Math.max(0,mixArr[l]-out.filter(q=>q.lv===l+1).length));
+  while(want[0]+want[1]+want[2]>m)want[want.indexOf(Math.max(...want))]--;
+  const pri=q=>{const r=rec[q.id];const tier=!r?1:r.lastOk===false?3:2;return ((pref&&!pref.includes(q.k)?10:0)+tier)*1e15+(r?r.last:0)+rnd();};
+  const take=(pool,n,anyK)=>{pool.filter(q=>!ids.has(q.id)).sort((a,b)=>pri(a)-pri(b)).forEach(q=>{if(n>0&&(anyK||!used.has(q.k))){used.add(q.k);ids.add(q.id);out.push(q);n--;}});return n;};
+  let lack=m-want[0]-want[1]-want[2];for(let l=0;l<3;l++)lack+=take(QS.filter(q=>q.lv===l+1),want[l]);
+  if(lack)lack=take(QS,lack);if(lack)take(QS,lack,true);
   for(let i=out.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
-  return out;}
+  return {qs:out,due:dueIds};}
 
 // ---------- 保存 ----------
 const KEY='shakai_test_v1';
@@ -691,7 +700,7 @@ function goHome(){ensureDay();const L=lvInfo(S.exp);
   $('hSp').innerHTML=artSvg(S.partner);$('hName').textContent=monName(S.partner);$('hLv').textContent=L.l;$('hExp').style.width=(L.cur/L.need*100)+'%';
   $('hStreak').textContent=S.streak.n>0&&(S.streak.d===today()||S.streak.d===yesterday())?'🔥 '+S.streak.n+'日れんぞく':'';
   const n=S.days[today()]||0;$('dots').textContent='●'.repeat(Math.min(n,3))+'○'.repeat(Math.max(0,3-n));
-  $('hMis').textContent=S.day.done.length+' / 3';
+  $('hMis').textContent=S.day.done.length+' / 3';const dn=dueList(S.rec).length;$('hRev').textContent=dn?'🔁 きょうのリベンジ のこり '+dn+'問':'';
   $('hItems').textContent=(S.items.power?'まが玉×'+S.items.power+' ':'')+(S.items.flute?'ふえ×'+S.items.flute:'');
   $('map').innerHTML=ERAS.map((e,i)=>{const st=S.era[e.id],open=i===0||S.era[ERAS[i-1].id].badge;
     return (i?'<div class="link"></div>':'')+`<div class="era ${open?'':'lock'}" ${open?`onclick="openEra(${i})"`:''}><div class="ebg">${bgSvg(e.id)}</div>
@@ -784,8 +793,8 @@ async function battle(ei,boss,use){
   const eid=boss?era.mons[2]:era.mons[(use.flute||Math.random()<.15)?1:0],kind=kindOf(eid);
   if(use.power)S.items.power--;if(use.flute)S.items.flute--;
   const maxHp=kind==='b'?850+30*ei:kind==='r'?700+25*ei:550+25*ei;
-  const pid=S.partner,qs=pick2(S.mix,S.rec,boss?era.ks:null);
-  const revSet=new Set(qs.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).map(q=>q.id));
+  const pid=S.partner,pk=pick2(S.mix,S.rec,boss?era.ks:null,3-(S.days[today()]||0)),qs=pk.qs;
+  const revSet=pk.due;
   let eHp=maxHp,pHp=10,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
   S.seen[eid]=1;save();
   // 画面の準備
@@ -820,7 +829,7 @@ async function battle(ei,boss,use){
       if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！\nのこりも きめろ！',250);}}
     else{combo=0;$('combo').className='';}
     rows.push({q,ok,t});
-    const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;
+    const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;if(!ok)rc.due=dayNum()+1;
     S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();
   }
   $('combo').className='';
