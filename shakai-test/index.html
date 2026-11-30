@@ -1951,7 +1951,7 @@ function micTest(){if(!SR){$('micOut').textContent='このブラウザは声の�
   const r=new SR();r.lang='ja-JP';r.interimResults=true;$('micOut').textContent='なにか話してください…';
   r.onresult=e=>{$('micOut').textContent='きこえた：'+Array.from(e.results).map(x=>x[0].transcript).join('');};
   r.onerror=e=>{$('micOut').textContent='エラー：'+e.error;};try{r.start();}catch(e){}}
-syncStart().then(()=>{if($('s-home').classList.contains('on'))goHome();});
+syncStart().then(()=>{if(G.url&&G.status==='ok')pushSave();if($('s-home').classList.contains('on'))goHome();});
 // 進化ずみなのに前のすがたのままの場合をそろえる
 (()=>{const f=formOf(lvInfo(S.exp).l);for(let i=1;i<=f;i++){S.caught[STARTERS[i]]=S.caught[STARTERS[i]]||1;}})();
 goHome();
