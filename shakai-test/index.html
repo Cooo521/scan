@@ -212,6 +212,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
     <div class="note" id="mixNote"></div></div>
   <div class="card"><label><input type="checkbox" id="bgmC" onchange="setBgm(this.checked)"> 音楽をならす</label><br>
     <label><input type="checkbox" id="manual" onchange="S.manual=this.checked;save()"> 声を使わない（答えを見て自分で○×）</label></div>
+  <div class="card"><div>Google（スプレッドシート）</div><div class="note" id="gasst"></div>
+    <input id="gasurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;font-size:14px;padding:8px;margin-top:6px;border:2px solid #33231a;border-radius:8px">
+    <button class="btn small" onclick="gasConnect()">Googleと つなぐ</button><div class="note" id="gasmsg"></div>
+    <a class="note" href="setup.html" target="_blank">つなぐ手順を見る</a></div>
   <div class="card"><button class="btn small" onclick="micTest()">マイクのテスト</button><div id="micOut" class="note"></div></div>
   <div class="card"><button class="btn small" onclick="if(confirm('記録をぜんぶ消しますか？')){localStorage.removeItem(KEY);location.reload()}">記録をぜんぶ消す</button></div>
   <button class="btn" onclick="goHome()">もどる</button></div></div>
@@ -1310,16 +1314,23 @@ function kanjiNum(n){let s='';const u=['','十','百','千'];const d=String(n).s
 function norm(s){return String(s).normalize('NFKC').toLowerCase()
   .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))
   .replace(/[\s、。，．,.・「」『』！？!?ー〜~\-]/g,'');}
-const QS=(()=>{const cnt={};return Q.map(r=>{cnt[r[0]]=(cnt[r[0]]||0)+1;const yr=typeof r[3]==='number';
-  let acc=yr?[String(r[3]),kanjiNum(r[3]),...(r[4]||[])]:[r[3],...r[4]];
-  return{id:r[0]+'-'+cnt[r[0]],k:r[0],lv:r[1],q:r[2],a:yr?r[3]+'年':r[3],y:yr?r[3]:0,acc:acc.filter(x=>x[0]!=='!').map(norm).filter(Boolean),ng:acc.filter(x=>x[0]==='!').map(x=>norm(x.slice(1)))};});})();
-// 年号の問題から「何世紀？」「何時代？」の問題を自動でつくる
+// 問題の行（内蔵データ or スプレッドシート）から、出題用の一覧をつくる
+const SETRANGE=[[1,38],[39,66],[67,99]];
+function rowsFromQ(){const cnt={};return Q.map(r=>{cnt[r[0]]=(cnt[r[0]]||0)+1;const c='abc'.indexOf(r[0][0]),n=+r[0].slice(1);
+  const acc=r[4]||[];return{id:r[0]+'-'+cnt[r[0]],set:c>=0?c:SETRANGE.findIndex(x=>n>=x[0]&&n<=x[1]),k:r[0],lv:r[1],q:r[2],a:typeof r[3]==='number'?r[3]+'年':r[3],
+    acc:acc.filter(x=>x[0]!=='!'),ng:acc.filter(x=>x[0]==='!').map(x=>x.slice(1))};});}
 const ERA_Y=[[593,710,'飛鳥時代',['飛鳥','あすか']],[710,794,'奈良時代',['奈良','なら']],[794,1185,'平安時代',['平安','へいあん']],[1185,1333,'鎌倉時代',['鎌倉','かまくら']],[1338,1467,'室町時代',['室町','むろまち']],[1467,1573,'室町時代（戦国時代）',['室町','むろまち','戦国','せんごく']],[1573,1603,'安土桃山時代',['安土','桃山','あづち','あずち','ももやま']],[1603,1868,'江戸時代',['江戸','えど']],[1868,1912,'明治時代',['明治','めいじ']],[1912,1926,'大正時代',['大正','たいしょう']],[1926,1989,'昭和時代',['昭和','しょうわ']]];
-QS.slice().forEach(q=>{if(!q.y||!/何年？$/.test(q.q))return;const c=Math.floor((q.y-1)/100)+1,re=/(西暦)?何年？$/;
-  QS.push({id:q.id+'c',k:q.k,lv:Math.min(3,q.lv+1),q:q.q.replace(re,'何世紀？'),a:c+'世紀',y:0,acc:[c+'世紀',kanjiNum(c)+'世紀'].map(norm)});
-  const e=ERA_Y.find(e=>q.y>e[0]&&q.y<e[1]);
-  if(e&&!q.q.includes(e[2].slice(0,2)))QS.push({id:q.id+'e',k:q.k,lv:1,q:q.q.replace(re,'何時代？'),a:e[2],y:0,acc:e[3].map(norm)});});
-
+function buildQS(rows){
+  const out=rows.filter(r=>r.q&&r.a&&r.set>=0&&r.set<=2).map(r=>{const m=/^(\d{1,4})年$/.exec(r.a),y=m?+m[1]:0;
+    const acc=y?[String(y),kanjiNum(y),...r.acc]:[r.a.replace(/（.*?）/g,''),...r.acc];
+    return{id:r.id,set:r.set,k:r.k||r.id,lv:Math.min(3,Math.max(1,+r.lv||1)),q:r.q,a:r.a,y,acc:acc.map(norm).filter(Boolean),ng:(r.ng||[]).map(norm).filter(Boolean)};});
+  // 年号の問題から「何世紀？」「何時代？」の問題を自動でつくる
+  out.slice().forEach(q=>{if(!q.y||!/何年？$/.test(q.q))return;const c=Math.floor((q.y-1)/100)+1,re=/(西暦)?何年？$/;
+    out.push({id:q.id+'c',set:q.set,k:q.k,lv:Math.min(3,q.lv+1),q:q.q.replace(re,'何世紀？'),a:c+'世紀',y:0,auto:1,acc:[c+'世紀',kanjiNum(c)+'世紀'].map(norm),ng:[]});
+    const e=ERA_Y.find(e=>q.y>e[0]&&q.y<e[1]);
+    if(e&&!q.q.includes(e[2].slice(0,2)))out.push({id:q.id+'e',set:q.set,k:q.k,lv:1,q:q.q.replace(re,'何時代？'),a:e[2],y:0,auto:1,acc:e[3].map(norm),ng:[]});});
+  return out;}
+let QS=buildQS(rowsFromQ());
 // 数字で始まる・終わる答えは、前後に別の数字が続くときは不正解（「1世紀」に「11世紀」など）
 function hit(n,a){for(let i=n.indexOf(a);i>=0;i=n.indexOf(a,i+1)){const b=n[i-1]||'',c=n[i+a.length]||'';
   if(!(/\d/.test(a[0])&&/\d/.test(b))&&!(/\d/.test(a[a.length-1])&&/\d/.test(c)))return true;}return false;}
@@ -1575,7 +1586,7 @@ const dueList=rec=>QS.filter(q=>isDue(rec[q.id])).sort((a,b)=>rec[a.id].last-rec
 // 1日3セット：1回目=古代〜鎌倉、2回目=室町〜江戸、3回目=近代・現代（順番は固定）
 const SETS=[{name:'古代〜鎌倉',lo:1,hi:38},{name:'室町〜江戸',lo:39,hi:66},{name:'近代・現代',lo:67,hi:99}];
 const kNum=q=>+q.k.slice(1);
-const setOf=q=>{const c='abc'.indexOf(q.k[0]);return c>=0?c:SETS.findIndex(r=>kNum(q)>=r.lo&&kNum(q)<=r.hi);};
+const setOf=q=>q.set;
 const setNow=()=>(S.days[today()]||0)%3;
 // ×だった問題は翌日、同じ範囲のセットで「リベンジ」。レベルの配合より先に入れる
 function pick2(mixArr,rec,pref,si,rnd=Math.random){
@@ -1597,11 +1608,50 @@ function pick2(mixArr,rec,pref,si,rnd=Math.random){
 const KEY='shakai_test_v1';
 let S={rec:{},log:[],days:{},caught:{dokidon:1},seen:{},partner:'dokidon',items:{power:0,flute:0},era:{},day:{},streak:{d:'',n:0},mix:[5,3,2],manual:false,bgm:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
-if(S.exp==null)S.exp=(S.wins||0)*100;
-ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
-if(!ALLMON.includes(S.partner)||!S.caught[S.partner])S.partner='dokidon';
-if(S.mix[0]+S.mix[1]+S.mix[2]!==10)S.mix=[5,3,2];
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+normS();
+function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};
+  ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
+  if(!ALLMON.includes(S.partner)||!S.caught[S.partner])S.partner='dokidon';
+  if(!S.mix||S.mix[0]+S.mix[1]+S.mix[2]!==10)S.mix=[5,3,2];}
+// ---------- Google（スプレッドシート）とつなぐ：問題を読みこみ、記録を書きこむ ----------
+const USER={id:'yuri',name:'佑莉'},GAS_KEY='shakai-gas',QCACHE='shakai-q-cache',LOGQ='shakai-logq',PEND='shakai-pending';
+const G={url:'',status:'',loading:false};
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+(()=>{const m=/[#&]gas=([^&]+)/.exec(location.hash);if(m){lsSet(GAS_KEY,decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search);}G.url=lsGet(GAS_KEY)||'';})();
+const sheetRows=v=>v.map((r,i)=>{const sp=x=>String(x||'').split(/[、,，]/).map(t=>t.trim()).filter(Boolean),q=String(r[4]).trim();
+  let h=0;for(const c of q)h=(h*31+c.charCodeAt(0))>>>0;const id=String(r[0]).trim()||'n'+h.toString(36);
+  return{id,set:(parseInt(r[1])||0)-1,k:String(r[2]).trim()||id,lv:parseInt(r[3])||1,q,a:String(r[5]).trim().replace(/%/g,'％'),acc:sp(r[6]),ng:sp(r[7])};});
+function useRows(v){try{const q=buildQS(sheetRows(v));if(q.length>=30){QS=q;return true;}}catch(e){}return false;}
+(()=>{try{const c=JSON.parse(lsGet(QCACHE)||'null');if(G.url&&c)useRows(c);}catch(e){}})();
+function gasGet(params){const q=Object.keys(params).map(k=>k+'='+encodeURIComponent(params[k])).join('&');
+  return fetch(G.url+(G.url.includes('?')?'&':'?')+q,{redirect:'follow'}).then(r=>r.json());}
+function gasPost(body){return fetch(G.url,{method:'POST',body:JSON.stringify(body),redirect:'follow'}).then(r=>r.json());}
+const pendingLog=()=>{try{return JSON.parse(lsGet(LOGQ)||'[]');}catch(e){return [];}};
+function queueLog(it){if(!G.url)return;const a=pendingLog();a.push(it);lsSet(LOGQ,JSON.stringify(a.slice(-2000)));}
+const dayStr=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate();};
+function tableRows(){return QS.filter(q=>S.rec[q.id]).map(q=>{const r=S.rec[q.id],bad=r.lastOk===false;
+    return[q.set+1,q.lv,q.q,q.a,bad?'×（リベンジ待ち）':'○',bad&&r.due?dayStr(r.due):'',r.ok||0,(r.n||0)-(r.ok||0),r.last?dayStr(Math.floor((r.last-new Date().getTimezoneOffset()*6e4)/864e5)):'',r.t==null?'':r.t];})
+  .sort((a,b)=>(a[4]==='○')-(b[4]==='○')||a[0]-b[0]);}
+function summary(){const L=lvInfo(S.exp),o=S.log.filter(x=>x.ok).length;
+  return{exp:S.exp,lv:L.l,caught:ALLMON.filter(m=>S.caught[m]).length+'/'+ALLMON.length,badges:ERAS.filter(e=>S.era[e.id].badge).length,due:QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).length,
+    right:o+'/'+S.log.length,streak:S.streak.n||0};}
+function pushSave(){if(!G.url)return Promise.resolve(false);lsSet(PEND,'1');const log=pendingLog();
+  return gasPost({a:'save',c:USER.id,name:USER.name,data:Object.assign({},S,{summary:summary()}),log,table:tableRows()})
+    .then(j=>{if(!j||!j.ok)throw new Error('save');try{localStorage.removeItem(PEND);}catch(e){}lsSet(LOGQ,JSON.stringify(pendingLog().slice(log.length)));G.status='ok';return true;})
+    .catch(()=>{G.status='err';return false;});}
+async function syncStart(){if(!G.url)return;G.loading=true;
+  try{const [w,r]=await Promise.all([gasGet({a:'words'}),gasGet({a:'load',kid:USER.id})]);
+    if(w&&w.ok&&w.rows&&useRows(w.rows))lsSet(QCACHE,JSON.stringify(w.rows));
+    if(r&&r.ok&&r.rec&&((r.rec.savedAt||0)>(S.savedAt||0)||!S.log.length)){const keep={manual:S.manual,bgm:S.bgm};S=Object.assign(S,r.rec,keep);delete S.summary;normS();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+    G.status='ok';if(lsGet(PEND))await pushSave();
+  }catch(e){G.status='err';}
+  G.loading=false;}
+async function gasConnect(){const u=$('gasurl').value.trim(),m=$('gasmsg');
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){m.textContent='URLが ちがうようです（https://script.google.com/… を はりつけてください）';return;}
+  G.url=u;m.textContent='たしかめています…';
+  try{const j=await gasGet({});if(!j||!j.ok)throw 0;}catch(e){m.textContent='つながりませんでした。URLと「アクセスできるユーザー：全員」を たしかめてください';G.url=lsGet(GAS_KEY)||'';return;}
+  lsSet(GAS_KEY,u);await syncStart();await pushSave();drawSet();}
 const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>dstr(new Date());
 const yesterday=()=>dstr(new Date(Date.now()-864e5));
@@ -1690,7 +1740,7 @@ function openEra(i){const e=ERAS[i],st=S.era[e.id],n=S.days[today()]||0;
    <button class="btn main" onclick="go(${i})">${n>=3?'たたかう！':n?'つづきから（'+(3-n)+'セット）':'3セット スタート！'}</button>
    <button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
   $('sheet').classList.add('on');}
-function go(i){const n=S.days[today()]||0;
+function go(i){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}const n=S.days[today()]||0;
   if(n>=3&&!confirm('きょうの3セットは終わりました。\n（テスト版）もう1回やりますか？'))return;
   const use={power:!!($('uP')&&$('uP').checked),flute:!!($('uF')&&$('uF').checked)};
   $('sheet').classList.remove('on');run(i,use);}
@@ -1812,6 +1862,7 @@ async function battle(ei,use){
       if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！\nのこりも きめろ！',250);}}
     else{combo=0;$('combo').className='';}
     rows.push({q,ok,t});
+    queueLog({t:Date.now(),set:si+1,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:ok?+t.toFixed(1):'',kind:isRev?'リベンジ':'ふつう',heard:r.heard||''});
     const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;if(!ok)rc.due=dayNum()+1;
     S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();
   }
@@ -1824,6 +1875,7 @@ async function battle(ei,use){
         $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'')+'\nあとで もういちど 出るよ';
         const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);
         ok=await choose(opts);}
+      queueLog({t:Date.now(),set:si+1,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':'×',sec:r.ok?+r.t.toFixed(1):'',kind:'やりなおし',heard:r.heard||''});
       if(ok){const was=eHp;total+=50;eHp=Math.max(0,eHp-50);await anim(pSp,'lunge-p',300);sfx.hit();anim($('burst'),'go',450);
         const dm=$('dmg');dm.textContent=50;anim(dm,'go',1000);setHp($('eHp'),eHp/maxHp);await anim(eSp,'shake',400);
         await say(q.a+'\n\nとどめ！ 50ダメージ！',700);
@@ -1851,6 +1903,7 @@ async function battle(ei,use){
   await say(monName(pid)+'は けいけんちを\n'+gain+' もらった！',400);
   if(L1.l>L0.l){sfx.lvup();$('pLv').textContent=L1.l;await say(monName(pid)+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ レベル'+L1.l+'に あがった');}
   if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
+  pushSave();
   const ts=rows.filter(r=>r.ok).map(r=>r.t),avg=ts.length?(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1):'-';
   return {si,eid,boss,win,okN,avg,maxCombo,total,maxHp,gain,retryN,rw,rows};
 }
@@ -1887,7 +1940,8 @@ function drawRec(){const L=S.log,td=L.filter(x=>x.d===today());
   const weak=QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false);
   $('recWeak').innerHTML=weak.length?weak.map(q=>`<tr><td>${q.q}<br><b>${q.a}</b></td><td>L${q.lv}</td></tr>`).join(''):'<tr><td>いまはなし</td></tr>';}
 function drawSet(){mixTmp=null;for(let i=0;i<3;i++)$('m'+i).textContent=S.mix[i];const s=S.mix[0]+S.mix[1]+S.mix[2];
-  $('mixNote').textContent=s===10?'合計10問 OK':'合計が'+s+'問です。10問になるようにしてください。';$('mixNote').style.color=s===10?'#1a9a3a':'#d22';$('manual').checked=!!S.manual;$('bgmC').checked=!!S.bgm;}
+  $('mixNote').textContent=s===10?'合計10問 OK':'合計が'+s+'問です。10問になるようにしてください。';$('mixNote').style.color=s===10?'#1a9a3a':'#d22';$('manual').checked=!!S.manual;$('bgmC').checked=!!S.bgm;
+  $('gasst').textContent=G.url?(G.status==='err'?'つながっていますが、いま 読み書きできませんでした（あとで自動でやり直します）':'つながっています（問題 '+QS.filter(q=>!q.auto).length+'問＋自動 '+QS.filter(q=>q.auto).length+'問）'):'まだ つながっていません（記録はこの端末の中だけ）';}
 let mixTmp=null;
 function mix(i,d){mixTmp=mixTmp||S.mix.slice();const v=mixTmp[i]+d;if(v<0||v>10)return;mixTmp[i]=v;
   const s=mixTmp[0]+mixTmp[1]+mixTmp[2];for(let j=0;j<3;j++)$('m'+j).textContent=mixTmp[j];
@@ -1897,6 +1951,7 @@ function micTest(){if(!SR){$('micOut').textContent='このブラウザは声の�
   const r=new SR();r.lang='ja-JP';r.interimResults=true;$('micOut').textContent='なにか話してください…';
   r.onresult=e=>{$('micOut').textContent='きこえた：'+Array.from(e.results).map(x=>x[0].transcript).join('');};
   r.onerror=e=>{$('micOut').textContent='エラー：'+e.error;};try{r.start();}catch(e){}}
+syncStart().then(()=>{if($('s-home').classList.contains('on'))goHome();});
 // 進化ずみなのに前のすがたのままの場合をそろえる
 (()=>{const f=formOf(lvInfo(S.exp).l);for(let i=1;i<=f;i++){S.caught[STARTERS[i]]=S.caught[STARTERS[i]]||1;}})();
 goHome();
