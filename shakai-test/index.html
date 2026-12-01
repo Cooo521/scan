@@ -419,14 +419,17 @@ function mapSvg(name){
   const m=/^([\d.]+)[,、 ]+([\d.]+)$/.exec(name),g=m?['','C',[+m[1],+m[2]]]:geoBy(name);if(!g)return '';
   const t=g[1],sh=g[2],line=Array.isArray(sh[0]),pt=!line&&sh.length===2;
   let la0,lo0,span;
-  if(line){const las=sh.map(p=>p[0]),los=sh.map(p=>p[1]);la0=(Math.min(...las)+Math.max(...las))/2;lo0=(Math.min(...los)+Math.max(...los))/2;span=Math.max(Math.max(...las)-Math.min(...las),(Math.max(...los)-Math.min(...los))*.8)*1.5+1.2;}
-  else if(pt){la0=sh[0];lo0=sh[1];span=2.6;}
-  else{la0=sh[0];lo0=sh[1];span=Math.max(sh[2],sh[3])/111*2*2.2+1.4;}
+  if(line){const las=sh.map(p=>p[0]),los=sh.map(p=>p[1]);la0=(Math.min(...las)+Math.max(...las))/2;lo0=(Math.min(...los)+Math.max(...los))/2;span=Math.max(Math.max(...las)-Math.min(...las),(Math.max(...los)-Math.min(...los))*.8)*1.6+3;}
+  else if(pt){la0=sh[0];lo0=sh[1];span=5.5;}
+  else{la0=sh[0];lo0=sh[1];span=Math.max(sh[2],sh[3])/111*2*2.4+4;}
+  span=Math.max(span,5.5);
   const kx=Math.cos(la0*Math.PI/180),S=400/span,X=lo=>((lo-lo0)*kx*S+200).toFixed(1),Y=la=>((la0-la)*S+150).toFixed(1);
   const land=(XX,YY)=>JPR.map(p=>p.map(r=>'M'+r.map(c=>XX(c[0])+' '+YY(c[1])).join('L')+'Z').join('')).join('');
   let s=`<rect width="400" height="300" fill="#bfe3f5"/><path d="${land(X,Y)}" fill="#eef4dc" stroke="#8aa57a" stroke-width="1" stroke-linejoin="round"/>`;
   const pl=(c,w,d)=>`<polyline points="${sh.map(p=>X(p[1])+','+Y(p[0])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${d||''}/>`;
-  const el=(f,st,d)=>`<ellipse cx="${X(sh[1])}" cy="${Y(sh[0])}" rx="${(sh[2]/111/kx*kx*S).toFixed(1)}" ry="${(sh[3]/111*S).toFixed(1)}" fill="${f}" stroke="${st}" stroke-width="3" ${d||''} transform="rotate(${sh[4]||0} ${X(sh[1])} ${Y(sh[0])})"/>`;
+  const el=(f,st,d)=>{const rx=sh[2]/111*S,ry=sh[3]/111*S,small=Math.max(rx,ry)<14;
+    return `<ellipse cx="${X(sh[1])}" cy="${Y(sh[0])}" rx="${Math.max(rx,8).toFixed(1)}" ry="${Math.max(ry,8).toFixed(1)}" fill="${small?f.replace(/[\d.]+\)$/,'.9)'):f}" stroke="${st}" stroke-width="3" ${d||''} transform="rotate(${sh[4]||0} ${X(sh[1])} ${Y(sh[0])})"/>`
+      +(small?`<circle cx="${X(sh[1])}" cy="${Y(sh[0])}" r="26" fill="none" stroke="#e0241a" stroke-width="3" stroke-dasharray="5 5"/>`:'');};
   if(t==='R')s+=pl('#fff',9)+pl('#1e6fd8',5);
   else if(t==='S')s+=pl('#fff',12)+pl('#9a5a22',8);
   else if(t==='B')s+=pl('rgba(232,69,44,.55)',26);
