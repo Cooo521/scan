@@ -528,7 +528,13 @@ let busy=false;
 function startSet(maou){if(busy)return;if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}sfx.sel();battle(maou?null:setNow());}
 function mark(q,r,kind){const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});const t=+r.t.toFixed(1);
   if(kind!=='やりなおし'){rc.n++;if(r.ok)rc.ok++;rc.lastOk=r.ok;rc.last=Date.now();rc.t=t;rc.due=r.ok?0:dayNum()+1;S.log.push({d:today(),id:q.id,s:q.set,ok:r.ok,t});}
-  queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:qFull(q),a:q.a,res:r.ok?'○':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:t,kind,heard:r.heard||''});save();}
+  queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:qFull(q),a:q.a,res:r.ok?(r.self?'○（自己申告）':'○'):r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:t,kind,heard:r.heard||''});save();}
+// ×になったとき、ダメージの前に「合っていた？」を聞く（声のときだけ。「わからない」を押したときは聞かない）
+async function recheck(q,r){if(r.ok||r.why==='pass'||r.why==='mic'||S.manual||!SR)return r;
+  $('qbox').style.display='none';$('mbox').style.display='block';sfx.miss();
+  $('msg').innerHTML=(r.why==='time'?'じかんぎれ！':'ざんねん…')+'　こたえは\n<span class="ans">'+esc(q.a)+'</span>\n<span class="small">'+(r.heard?'🎤 聞きとった言葉：'+esc(r.heard):'🎤 聞きとれませんでした')+'</span>';
+  const v=await choose([['○ 合っていた（聞きとりミス）',true,'ok'],['× まちがえた',false,'ng']]);
+  if(v){r.ok=true;r.t=3;r.self=true;}else r.shown=true;return r;}
 async function battle(ck){busy=true;music.init();ensureDay();
   if(S.streak.d!==today()){S.streak.n=S.streak.d===yesterday()?S.streak.n+1:1;S.streak.d=today();}
   const maou=!ck,sg=maou?{name:'3分野',place:'うちゅうの はて',bg:'bg_e',walk:'うちゅうの はてに たどりつくと…'}:SETS[ck],fl=maou?null:S.field[ck];
@@ -557,12 +563,12 @@ async function battle(ck){busy=true;music.init();ensureDay();
   flash();sfx.appear();music.play(boss?'boss':'battle');draw();document.querySelectorAll('.mon').forEach(e=>anim(e,'appear',450));
   await say(boss?`${mn(group[0].id)}が あらわれた！`:`${mn(group[0].id)}たちが あらわれた！`,700);
   for(let i=0;i<qs.length;i++){if(!alive())return;const q=qs[i],rev=pk.due.has(q.id);
-    const r=await ask(q,'問 '+(i+1)+' / 10',rev);if(!alive())return;mark(q,r,rev?'リベンジ':'本番');res.push({q,ok:r.ok,t:r.t});
+    let r=await ask(q,'問 '+(i+1)+' / 10',rev);if(!alive())return;r=await recheck(q,r);if(!alive())return;mark(q,r,rev?'リベンジ':'本番');res.push({q,ok:r.ok,t:r.t,self:r.self});
     const m=group[cur],me=$('m'+cur);
     if(r.ok){combo++;maxCombo=Math.max(maxCombo,combo);const crit=r.t<=2,base=crit?120:r.t<=3.5?80:50;
       const dmg=Math.round(base*(1+st.atk/60)*(1+Math.min(combo-1,5)*.04)+partyAtk()*(.8+Math.random()*.4));total+=dmg;
       $('cmb').textContent=combo>1?combo+'れんぞく！':'';
-      $('qbox').style.display='none';$('mbox').style.display='block';$('msg').innerHTML='せいかい！　'+r.t.toFixed(1)+'秒\n<span class="ans">'+esc(q.a)+'</span>';await sleep(750);
+      $('qbox').style.display='none';$('mbox').style.display='block';$('msg').innerHTML='せいかい！　'+(r.self?'（自分で○）':r.t.toFixed(1)+'秒')+'\n<span class="ans">'+esc(q.a)+'</span>';await sleep(750);
       if(crit){sfx.crit();flash();}else sfx.hit();popDmg(dmg,crit);m.hp=Math.max(0,m.hp-dmg);bar();await anim(me,'hurt',380);
       await say((crit?'だいはっけん！ かいしんの いちげき！\n':`${HERO}${S.party.length?'たち':''}の こうげき！\n`)+`${mn(m.id)}に ${dmg}の ダメージ！`,420);
       if(m.hp<=0){sfx.down();await anim(me,'vanish',900);kills++;defeated.push(m.id);S.beat[m.id]=(S.beat[m.id]||0)+1;
@@ -571,8 +577,8 @@ async function battle(ck){busy=true;music.init();ensureDay();
         if(cur<0){if(!won&&kills>=first)won=true;
           if(i<qs.length-1){const nid=rnd(maou?SKEY.map(k=>SETS[k].boss):sg.mons);group=[mk(nid)];cur=0;S.seen[nid]=1;draw();anim($('m0'),'appear',450);sfx.appear();await say(`${mn(nid)}が とびだしてきた！`,420);}}
         else draw();}
-    }else{combo=0;$('cmb').textContent='';sfx.miss();
-      $('qbox').style.display='none';$('mbox').style.display='block';$('msg').innerHTML=(r.why==='time'?'じかんぎれ！':'ざんねん…')+'　こたえは\n<span class="ans">'+esc(q.a)+'</span>';await sleep(1500);
+    }else{combo=0;$('cmb').textContent='';
+      if(!r.shown){sfx.miss();$('qbox').style.display='none';$('mbox').style.display='block';$('msg').innerHTML=(r.why==='time'?'じかんぎれ！':'ざんねん…')+'　こたえは\n<span class="ans">'+esc(q.a)+'</span>';await sleep(1500);}
       const ed=Math.max(1,Math.round((5+stage*2+(isBoss(m.id)?4:0))*(.8+Math.random()*.4)-st.def/4));pHp=Math.max(1,pHp-ed);
       anim(me,'lunge',400);await sleep(200);anim($app.querySelector('.scr'),'shake',400);bar();
       await say(`${mn(m.id)}の こうげき！\n${HERO}は ${ed}の ダメージを うけた！`+(pHp===1?'\nでも ふんばった！':''),420);}
@@ -581,10 +587,10 @@ async function battle(ck){busy=true;music.init();ensureDay();
   // やりなおしタイム
   let wrong=res.filter(x=>!x.ok).map(x=>x.q);
   if(wrong.length){music.play('town');await say(`やりなおしタイム！\nまちがえた ${wrong.length}問を、合うまで もういちど。`,900);
-    let guard=0;while(wrong.length&&alive()&&guard++<40){const q=wrong.shift(),r=await ask(q,'やりなおし（のこり '+(wrong.length+1)+'問）',false);if(!alive())return;mark(q,r,'やりなおし');
+    let guard=0;while(wrong.length&&alive()&&guard++<40){const q=wrong.shift();let r=await ask(q,'やりなおし（のこり '+(wrong.length+1)+'問）',false);if(!alive())return;r=await recheck(q,r);if(!alive())return;mark(q,r,'やりなおし');
       $('qbox').style.display='none';$('mbox').style.display='block';
       if(r.ok){sfx.pico();$('msg').innerHTML='せいかい！\n<span class="ans">'+esc(q.a)+'</span>';await sleep(800);}
-      else{sfx.miss();$('msg').innerHTML='こたえは\n<span class="ans">'+esc(q.a)+'</span>\nもういちど 出るよ';await sleep(1800);wrong.push(q);}}}
+      else{if(!r.shown)sfx.miss();$('msg').innerHTML='こたえは\n<span class="ans">'+esc(q.a)+'</span>\nもういちど 出るよ';await sleep(r.shown?900:1800);wrong.push(q);}}}
   if(!alive())return;
   // けっか
   const okN=res.filter(x=>x.ok).length;music.stop();music.cur='town';
@@ -610,7 +616,7 @@ async function battle(ck){busy=true;music.init();ensureDay();
     ${L1>L0?`<p class="big">レベルが ${L1}に 上がった！</p><p class="center small">HP +${(L1-L0)*4}　こうげき +${(L1-L0)*2}　まもり +${L1-L0}${titleOf(L1)!==titleOf(L0)?'<br>しょうごう「'+titleOf(L1)+'」':''}</p>`:''}
     ${lines.map(l=>`<p style="margin-top:4px">${l}</p>`).join('')}
     ${maxCombo>=3?`<p class="small center">さいだい ${maxCombo}れんぞく せいかい</p>`:''}</div>
-   <div class="win res">${res.map((x,i)=>`<div class="ln"><b class="${x.ok?'o':'x'}">${x.ok?'○':'×'}</b><span style="flex:1">${esc(x.q.q)}<br><span class="a">${esc(x.q.a)}</span>${x.ok?'　<span class="small">'+x.t.toFixed(1)+'秒</span>':'　<span class="small">→ あした リベンジ</span>'}</span></div>`).join('')}</div>
+   <div class="win res">${res.map((x,i)=>`<div class="ln"><b class="${x.ok?'o':'x'}">${x.ok?'○':'×'}</b><span style="flex:1">${esc(x.q.q)}<br><span class="a">${esc(x.q.a)}</span>${x.ok?'　<span class="small">'+(x.self?'自分で○':x.t.toFixed(1)+'秒')+'</span>':'　<span class="small">→ あした リベンジ</span>'}</span></div>`).join('')}</div>
    <div class="small center" id="syncNote"></div>
    ${nxt?`<button class="btn" onclick="startSet()">つぎへ すすむ（${nxt.place}〔${nxt.name}〕）</button>`:''}
    <button class="btn sub" onclick="sfx.sel();goHome()">研究所に もどる</button>`);}
@@ -662,7 +668,7 @@ function settings(){mixTmp=null;render(`<div class="top"><span class="hd">せっ
    <button class="btn sub" onclick="micTest()">マイクの テスト</button><div class="small" id="micOut"></div></div>
   <div class="win"><div>Google スプレッドシート</div><div class="small">${G.url?(G.status==='err'?'⚠ つながりません':'接続中')+'：社会と同じシートに 記録します（なまえ「'+USER.name+'」）':'未接続：この端末だけに 保存しています。社会のゲームで つないだ URLを はりつけると、同じシートに 記録されます。'}</div>
    <input type="text" id="gasurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(G.url)}"><button class="btn sub" onclick="gasConnect()">つなぐ</button><div class="small" id="gasmsg"></div></div>
-  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 1.0</div>${back}`);}
+  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 1.1</div>${back}`);}
 
 // ---------- はじまり ----------
 goHome();
