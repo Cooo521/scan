@@ -274,7 +274,7 @@ const SETS={
  b:{name:'生物',place:'いのちの森',bg:'bg_b',mons:['mijinko','zouri','tentou','haetori'],boss:'kabuto',walk:'いのちの森を 歩いていると…'},
  e:{name:'地学',place:'星ふる丘',bg:'bg_e',mons:['hoshinoko','kaminari','anmo','ganseki'],boss:'gesshoku',walk:'星ふる丘を のぼっていくと…'},
  c:{name:'化学',place:'ひみつの実験室',bg:'bg_c',mons:['furasuko','ritomasu','ranpu','kessho'],boss:'biikaa',walk:'実験室の おくへ 進むと…'}};
-const SKEY=['b','e','c'],SHEETSET={'生物':'b','地学':'e','化学':'c'},NEED=4;
+const SKEY=['b','e','c'],SHEETSET={'生物':'b','地学':'e','化学':'c'},NEED=4,LAPS=3;
 const MON={
  mijinko:['ミジンコン','ミジンコは エビやカニのなかま。体がすきとおっていて、心臓が動くのが けんび鏡で見える。'],
  zouri:['ゾウリン','ゾウリムシは たった1つの細胞でできた生物。まわりの細かい毛を動かして泳ぐ。'],
@@ -463,7 +463,7 @@ function popDmg(n,crit){const d=document.createElement('div');d.className='dmg'+
 function setHp(el,r){el.style.width=Math.max(0,r*100)+'%';el.style.background=r>.5?'#35c24b':r>.2?'#e8b923':'#e0452c';}
 
 // ---------- ホーム ----------
-function goHome(){ensureDay();music.play('town');const st=stats(),L=lvInfo(S.exp),n=dayN(),k=setNow(),f=S.field[k],w=waiting();
+function goHome(){mic.close();ensureDay();music.play('town');const st=stats(),L=lvInfo(S.exp),n=dayN(),k=setNow(),f=S.field[k],w=waiting(),allDone=n>=LAPS*3,lap=Math.min(Math.floor(n/3),LAPS-1),inLap=allDone?3:n-lap*3;
   const maouOn=SKEY.every(x=>S.field[x].boss>S.maou);
   const sync=G.url?(G.loading?'Google 読みこみ中…':G.status==='err'?'⚠ Googleに つながりません':'Google 接続中'):'Google 未接続（この端末だけに保存）';
   render(`<div class="top"><div class="logo"><h1>理科クエスト</h1></div>${musBtn()}</div>
@@ -471,10 +471,10 @@ function goHome(){ensureDay();music.play('town');const st=stats(),L=lvInfo(S.exp
   <div class="win stat"><div class="nm"><span>${HERO}　Lv ${st.l}</span><span class="ttl">${titleOf(st.l)}</span></div>
     <div class="grid"><div><span>HP</span><span>${st.hp}</span></div><div><span>こうげき</span><span>${st.atk}${S.party.length?' +'+partyAtk():''}</span></div><div><span>まもり</span><span>${st.def}</span></div><div><span>かしこさ</span><span>${st.wis}</span></div><div><span>ゴールド</span><span class="gold">${S.gold} G</span></div><div><span>バッジ</span><span>${badges()} こ</span></div></div>
     <div class="xbar"><i style="width:${Math.round(L.cur/L.need*100)}%"></i></div><div class="small">つぎの レベルまで あと ${L.need-L.cur}</div></div>
-  <div class="win"><div class="today"><span>きょう</span>${SKEY.map((x,i)=>`<span class="s ${n>i?'done':n===i?'now':''}">${n>i?'✔':''}${SETS[x].name}</span>`).join('')}${n>=3?'<span class="gold">たっせい！</span>':''}</div>
+  <div class="win"><div class="today"><span>きょう ${lap+1}しゅう目</span>${SKEY.map((x,i)=>`<span class="s ${inLap>i?'done':inLap===i?'now':''}">${inLap>i?'✔':''}${SETS[x].name}</span>`).join('')}${allDone?'<span class="gold">3しゅう たっせい！</span>':lap?'<span class="gold">'+lap+'しゅう クリア</span>':''}</div>
     <div class="small">${w?'リベンジ待ち '+w+'問（×の問題は つぎの日に また出ます）':'リベンジ待ちは ありません'}${S.streak.n>1?'　🔥'+S.streak.n+'日れんぞく':''}</div></div>
   <div class="win" style="padding:4px 6px">
-    <button class="cmd first" onclick="startSet()"><span>ぼうけんに 出る</span><span class="side">${SETS[k].place}〔${SETS[k].name}〕${f.since>=NEED?' ボス！':''}</span></button>
+    ${allDone?`<button class="cmd dim" onclick="startSet()"><span>きょうは ここまで</span><span class="side">1日3しゅうまで。また あした！</span></button>`:`<button class="cmd first" onclick="startSet()"><span>${lap&&!inLap?(lap+1)+'しゅう目に 出る':'ぼうけんに 出る'}</span><span class="side">${SETS[k].place}〔${SETS[k].name}〕${f.since>=NEED?' ボス！':''}</span></button>`}
     ${maouOn?`<button class="cmd alert" onclick="startSet(true)"><span>大魔王に いどむ</span><span class="side">3分野ミックス</span></button>`:''}
     <button class="cmd" onclick="sfx.sel();shop()"><span>ばいてん</span><span class="side">そうびを 買う</span></button>
     <button class="cmd" onclick="sfx.sel();equip()"><span>そうび</span><span class="side"></span></button>
@@ -487,18 +487,32 @@ function goHome(){ensureDay();music.play('town');const st=stats(),L=lvInfo(S.exp
 // ---------- 1問：声で答える ----------
 const LIMIT=5;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// ---------- マイク：セットの間ずっと聞いておく（問題が出た瞬間から聞きとれるように） ----------
+const mic={rec:null,live:false,want:false,h:null,onlive:null,denied:null,fin:0,last:'',base:0,pre:'',
+  open(){this.want=true;if(this.rec||!SR||S.manual)return;let r;try{r=new SR();}catch(e){return;}
+    r.lang='ja-JP';r.interimResults=true;r.continuous=true;r.maxAlternatives=5;this.rec=r;this.fin=0;this.last='';this.base=0;this.pre='';
+    r.onstart=()=>{if(this.rec!==r)return;this.live=true;const f=this.onlive;this.onlive=null;f&&f();};
+    r.onresult=ev=>{if(this.rec!==r)return;let f=0;while(f<ev.results.length&&ev.results[f].isFinal)f++;this.fin=f;this.last=f<ev.results.length?ev.results[f][0].transcript:'';this.h&&this.h(ev);};
+    r.onerror=ev=>{if(this.rec!==r)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){this.want=false;const f=this.denied;f&&f();}};
+    r.onend=()=>{if(this.rec!==r)return;this.rec=null;this.live=false;if(this.want)setTimeout(()=>this.open(),60);};
+    try{r.start();}catch(e){this.rec=null;}},
+  mark(){this.base=this.rec?this.fin:0;this.pre=this.rec?this.last:'';},   // ここより前に聞こえた言葉は使わない
+  drop(){const r=this.rec;this.rec=null;this.live=false;this.h=null;this.onlive=null;this.denied=null;try{r&&r.abort();}catch(e){}},
+  fresh(){this.drop();if(this.want)setTimeout(()=>this.open(),120);},     // 1問おわるごとに新しくしておく
+  close(){this.want=false;this.drop();}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mic.close();});
 function ask(q,label,revenge){return new Promise(resolve=>{window.__q=q;
   $('mbox').style.display='none';$('qbox').style.display='block';
   $('qno').innerHTML='<span>'+label+'　'+SETS[q.set].name+' レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':'');
   $('qtext').textContent=q.q;$('figbox').innerHTML=q.fig?figSvg(q.fig):'';$('figbox').className=q.fig?'on':'';$('field').classList.toggle('short',!!q.fig);$('heard').textContent='';$('sec').textContent='';
   const g=$('gauge');g.style.width='100%';g.style.background='#35c24b';
-  let done=false,t0=0,raf=0,rec=null,heard='',stopping=false;
+  let done=false,t0=0,raf=0,heard='',stopping=false;
   const el=()=>(performance.now()-t0)/1000;
   const end=()=>{music.duck(false);$('btns').innerHTML='';$('figbox').className='';$('field').classList.remove('short');};
-  const finish=(ok,t,why)=>{if(done)return;done=true;cancelAnimationFrame(raf);try{rec&&rec.abort();}catch(e){}end();resolve({ok,t:Math.min(t,LIMIT),heard,why});};
+  const finish=(ok,t,why)=>{if(done)return;done=true;cancelAnimationFrame(raf);mic.fresh();end();resolve({ok,t:Math.min(t,LIMIT),heard,why});};
   const tick=()=>{if(done)return;const e=el();g.style.width=Math.max(0,100-e/LIMIT*100)+'%';
     g.style.background=e<2?'#35c24b':e<3.5?'#e8b923':'#e0452c';$('sec').textContent=Math.min(e,LIMIT).toFixed(1)+'秒';
-    if(e>=LIMIT&&!stopping){stopping=true;if(rec){try{rec.stop();}catch(e){}setTimeout(()=>finish(false,LIMIT,'time'),1200);}else if(!(S.manual||!SR))finish(false,LIMIT,'time');}
+    if(e>=LIMIT&&!stopping){stopping=true;if(S.manual||!SR){}else if(mic.rec){try{mic.rec.stop();}catch(e){}setTimeout(()=>finish(false,LIMIT,'time'),1200);}else finish(false,LIMIT,'time');}
     raf=requestAnimationFrame(tick);};
   const begin=()=>{if(t0)return;t0=performance.now();sfx.pico();tick();};
   music.duck(true);
@@ -506,26 +520,19 @@ function ask(q,label,revenge){return new Promise(resolve=>{window.__q=q;
     x.onclick=async()=>{const t=el();done=true;cancelAnimationFrame(raf);$('qtext').innerHTML='こたえ：<span class="ans">'+esc(q.a)+'</span>';
       const v=await choose([['○ あってた',true,'ok'],['× ちがった',false,'ng']]);end();resolve({ok:v&&t<=LIMIT,t:Math.min(t,LIMIT),heard:'',why:t>LIMIT?'time':'self'});};
     b.appendChild(x);return;}
-  const start=()=>{if(done)return;rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=5;
-    rec.onstart=begin;
-    rec.onresult=ev=>{if(done)return;let all='',ok=false;
-      for(let i=0;i<ev.results.length;i++){const r=ev.results[i];all+=r[0].transcript;
-        for(let j=0;j<r.length;j++)if(isMatch(q,r[j].transcript))ok=true;}
-      if(isMatch(q,all))ok=true;
-      if(all){heard=all;$('heard').textContent='🎤 '+all;}
-      if(ok)finish(true,el());};
-    rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){S.manual=true;save();
-      alert('マイクが使えないので、自分で○×をつける方式に切りかえます。');finish(false,LIMIT,'mic');}};
-    rec.onend=()=>{if(done)return;if(stopping){finish(false,LIMIT,'time');return;}
-      if(LIMIT-el()>0.6)setTimeout(start,30);};
-    try{rec.start();}catch(e){}
-    setTimeout(begin,900);};
-  $('btns').innerHTML='';const p=document.createElement('button');p.className='btn sub ng';p.textContent='わからない';p.onclick=()=>finish(false,t0?el():0,'pass');$('btns').appendChild(p);
-  start();});}
+  const onres=ev=>{if(done)return;let all='',ok=false;
+    for(let i=mic.base;i<ev.results.length;i++){const r=ev.results[i];let t=r[0].transcript;if(i===mic.base&&mic.pre&&t.startsWith(mic.pre))t=t.slice(mic.pre.length);all+=t;
+      if(isMatch(q,t))ok=true;for(let j=1;j<r.length;j++)if(isMatch(q,r[j].transcript))ok=true;}
+    if(isMatch(q,all))ok=true;
+    if(all){heard=all;$('heard').textContent='🎤 '+all;}
+    if(ok)finish(true,el());};
+  mic.mark();mic.h=onres;mic.denied=()=>{S.manual=true;save();alert('マイクが使えないので、自分で○×をつける方式に切りかえます。');finish(false,LIMIT,'mic');};
+  mic.open();if(mic.live)begin();else{mic.onlive=begin;setTimeout(begin,900);}
+  $('btns').innerHTML='';const p=document.createElement('button');p.className='btn sub ng';p.textContent='わからない';p.onclick=()=>finish(false,t0?el():0,'pass');$('btns').appendChild(p);});}
 
 // ---------- たたかい ----------
 let busy=false;
-function startSet(maou){if(busy)return;if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}sfx.sel();battle(maou?null:setNow());}
+function startSet(maou){if(busy)return;if(!maou&&dayN()>=LAPS*3){alert('きょうの 3しゅうは おわりました。おつかれさま！ また あした。');return;}if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}sfx.sel();battle(maou?null:setNow());}
 function mark(q,r,kind){const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});const t=+r.t.toFixed(1);
   if(kind!=='やりなおし'){rc.n++;if(r.ok)rc.ok++;rc.lastOk=r.ok;rc.last=Date.now();rc.t=t;rc.due=r.ok?0:dayNum()+1;S.log.push({d:today(),id:q.id,s:q.set,ok:r.ok,t});}
   queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:qFull(q),a:q.a,res:r.ok?(r.self?'○（自己申告）':'○'):r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:t,kind,heard:r.heard||''});save();}
@@ -546,14 +553,14 @@ async function battle(ck){busy=true;music.init();ensureDay();
   let group=boss?[mk(maou?'maou':sg.boss)]:(()=>{const a=sg.mons.slice().sort(()=>Math.random()-.5).slice(0,3);return a.map(mk);})();
   const first=group.length;let kills=0,cur=0,pHp=st.hp,total=0,combo=0,maxCombo=0,won=false;const res=[],L0=lvInfo(S.exp).l,defeated=[];
   group.forEach(m=>{S.seen[m.id]=1;});save();
-  render(`<div class="top"><span class="tag">${maou?'大魔王':sg.name+'　'+(dayN()%3+1)+'/3'}</span><span class="small" id="cmb"></span><button class="sbtn" id="quit">やめる</button></div>
+  render(`<div class="top"><span class="tag">${maou?'大魔王':(Math.floor(dayN()/3)+1)+'しゅう目　'+sg.name+' '+(dayN()%3+1)+'/3'}</span><span class="small" id="cmb"></span><button class="sbtn" id="quit">やめる</button></div>
    <div class="field ${maou?'dark':''}" id="field"><img class="bgimg" src="${SPR[sg.bg]}"><div class="mons" id="mons"></div></div>
    <div class="ebar"><span id="eName"></span><span class="hpbar"><i id="eHp"></i></span></div>
    <div class="win party">${img(heroId(),'hero')}<div class="st"><div>${HERO}　Lv ${st.l}</div><div class="hpline">HP<span class="hpbar"><i id="pHp"></i></span><span id="pHpN">${pHp}</span></div></div><div class="comps">${S.party.map(id=>img(id)).join('')}</div></div>
    <div class="win" id="mbox"><p class="msg" id="msg"></p></div>
    <div class="win" id="qbox" style="display:none"><div class="qno" id="qno"></div><div id="figbox"></div><p id="qtext"></p><div class="gauge"><i id="gauge"></i></div><div class="qfoot"><span id="heard"></span><span id="sec"></span></div></div>
    <div id="btns"></div>`);
-  let quit=false;$('quit').onclick=()=>{if(confirm('ぼうけんを やめて もどりますか？（答えた問題の記録は のこります）')){quit=true;busy=false;music.duck(false);try{window.__q=null;}catch(e){}goHome();}};
+  let quit=false;$('quit').onclick=()=>{if(confirm('ぼうけんを やめて もどりますか？（答えた問題の記録は のこります）')){quit=true;busy=false;mic.close();music.duck(false);try{window.__q=null;}catch(e){}goHome();}};
   const alive=()=>!quit&&!!$('mons');
   const draw=()=>{if(!alive())return;$('mons').innerHTML=group.map((m,i)=>m.hp>0?`<div class="mon ${isBoss(m.id)?'boss':''} ${i===cur?'cur':'wait'}" id="m${i}">${img(m.id,'idle')}</div>`:'').join('');bar();};
   const bar=()=>{if(!alive())return;const m=group[cur];$('eName').textContent=m?mn(m.id):'';if(m)setHp($('eHp'),m.hp/m.max);else $('eHp').style.width='0';setHp($('pHp'),pHp/st.hp);$('pHpN').textContent=pHp;};
@@ -593,7 +600,7 @@ async function battle(ck){busy=true;music.init();ensureDay();
       else{if(!r.shown)sfx.miss();$('msg').innerHTML='こたえは\n<span class="ans">'+esc(q.a)+'</span>\nもういちど 出るよ';await sleep(r.shown?900:1800);wrong.push(q);}}}
   if(!alive())return;
   // けっか
-  const okN=res.filter(x=>x.ok).length;music.stop();music.cur='town';
+  const okN=res.filter(x=>x.ok).length;mic.close();music.stop();music.cur='town';
   if(won){sfx.win();await say(boss?`${mn(maou?'maou':sg.boss)}を やっつけた！！`:'まものの むれを やっつけた！',1300);}
   else{sfx.lose();document.querySelectorAll('.mon').forEach(e=>e.classList.add('flee'));await say('まものは にげていった…\nつぎは ぜんぶ たおそう！',1000);}
   const lines=[];let exp=okN*10+res.filter(x=>x.ok&&x.t<=2).length*5+(won?20:0)+(boss&&won?60:0);
@@ -610,7 +617,7 @@ async function battle(ck){busy=true;music.init();ensureDay();
   ensureDay();if(!maou&&dayN()>=3&&!S.day.bonus){S.day.bonus=true;const b=100+(S.streak.n%3===0?100:0);S.gold+=b;gold+=b;lines.push(`🌟 きょうの 3つの ぼうけん たっせい！ ボーナス ${b}G`+(S.streak.n%3===0?`（${S.streak.n}日れんぞく！）`:''));}
   const L1=lvInfo(S.exp).l;save();pushSave().then(()=>{const e=$('syncNote');if(e)e.textContent=G.url?(G.status==='ok'?'Googleに 記録しました':'⚠ Googleに 送れませんでした（つぎの回に 送ります）'):'';});
   busy=false;if(L1>L0)sfx.lvup();else sfx.coin();
-  const nxt=!maou&&dayN()<3?SETS[setNow()]:null;
+  const dn=dayN(),nxt=!maou&&dn<LAPS*3?SETS[setNow()]:null,lapEnd=!maou&&dn%3===0;
   render(`<div class="win"><p class="big">${won?'しょうり！':'おしい！'}　${okN} / 10</p>
     <p class="center">けいけんち +${exp}　<span class="gold">+${gold} G</span></p>
     ${L1>L0?`<p class="big">レベルが ${L1}に 上がった！</p><p class="center small">HP +${(L1-L0)*4}　こうげき +${(L1-L0)*2}　まもり +${L1-L0}${titleOf(L1)!==titleOf(L0)?'<br>しょうごう「'+titleOf(L1)+'」':''}</p>`:''}
@@ -618,7 +625,7 @@ async function battle(ck){busy=true;music.init();ensureDay();
     ${maxCombo>=3?`<p class="small center">さいだい ${maxCombo}れんぞく せいかい</p>`:''}</div>
    <div class="win res">${res.map((x,i)=>`<div class="ln"><b class="${x.ok?'o':'x'}">${x.ok?'○':'×'}</b><span style="flex:1">${esc(x.q.q)}<br><span class="a">${esc(x.q.a)}</span>${x.ok?'　<span class="small">'+(x.self?'自分で○':x.t.toFixed(1)+'秒')+'</span>':'　<span class="small">→ あした リベンジ</span>'}</span></div>`).join('')}</div>
    <div class="small center" id="syncNote"></div>
-   ${nxt?`<button class="btn" onclick="startSet()">つぎへ すすむ（${nxt.place}〔${nxt.name}〕）</button>`:''}
+   ${lapEnd?`<p class="big">${dn/3}しゅう目 クリア！${dn>=LAPS*3?'　きょうは ここまで':''}</p>`:''}${nxt?`<button class="btn ${lapEnd?'sub':''}" onclick="startSet()">${lapEnd?(dn/3+1)+'しゅう目を はじめる':'つぎへ すすむ'}（${nxt.place}〔${nxt.name}〕）</button>`:''}
    <button class="btn sub" onclick="sfx.sel();goHome()">研究所に もどる</button>`);}
 
 // ---------- ばいてん・そうび・なかま・ずかん ----------
@@ -668,7 +675,7 @@ function settings(){mixTmp=null;render(`<div class="top"><span class="hd">せっ
    <button class="btn sub" onclick="micTest()">マイクの テスト</button><div class="small" id="micOut"></div></div>
   <div class="win"><div>Google スプレッドシート</div><div class="small">${G.url?(G.status==='err'?'⚠ つながりません':'接続中')+'：社会と同じシートに 記録します（なまえ「'+USER.name+'」）':'未接続：この端末だけに 保存しています。社会のゲームで つないだ URLを はりつけると、同じシートに 記録されます。'}</div>
    <input type="text" id="gasurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(G.url)}"><button class="btn sub" onclick="gasConnect()">つなぐ</button><div class="small" id="gasmsg"></div></div>
-  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 1.1</div>${back}`);}
+  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 1.2</div>${back}`);}
 
 // ---------- はじまり ----------
 goHome();

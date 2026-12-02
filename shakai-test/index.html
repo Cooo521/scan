@@ -2157,16 +2157,16 @@ function show(n){document.querySelectorAll('.screen').forEach(s=>s.classList.rem
   if(n==='zukan')drawZukan();if(n==='rec')drawRec();if(n==='set')drawSet();if(n==='mis')drawMis();}
 const badgeSvg=(e,ch)=>`<svg viewBox="0 0 44 44"><path d="M14 2h16l-3 14h-10z" fill="${e.col}" stroke="#33231a" stroke-width="2"/><circle cx="22" cy="27" r="14" fill="#ffd95a" stroke="#33231a" stroke-width="2.5"/><circle cx="22" cy="27" r="10" fill="none" stroke="#c9972e" stroke-width="1.5"/><text x="22" y="32" font-size="13" font-weight="700" text-anchor="middle" fill="#7a2d12">${ch||e.name[0]}</text></svg>`;
 function slot(id,cls=''){const c=S.caught[id],s=S.seen[id];return `<div class="in ${c?'':'sil'} ${cls}">${c||s?artSvg(id):'<svg viewBox="0 0 120 120"><text x="60" y="78" font-size="50" text-anchor="middle" fill="#33231a" opacity=".3">？</text></svg>'}</div>`;}
-function goHome(){ensureDay();const L=lvInfo(S.exp);
+function goHome(){mic.close();ensureDay();const L=lvInfo(S.exp);
   $('hSp').innerHTML=artSvg(S.partner);$('hName').textContent=monName(S.partner);$('hLv').textContent=L.l;$('hExp').style.width=(L.cur/L.need*100)+'%';
   $('hStreak').textContent=S.streak.n>0&&(S.streak.d===today()||S.streak.d===yesterday())?'🔥 '+S.streak.n+'日れんぞく':'';
-  const n=S.days[today()]||0,NQ=seq().length;$('dots').textContent='●'.repeat(Math.min(n,NQ))+'○'.repeat(Math.max(0,NQ-n));
-  $('hMis').textContent=S.day.done.length+' / 3';const si=setNow(),dn=dueList(S.rec);$('hSet').innerHTML=(n>=NQ?'きょうの'+NQ+'セットは おわり！':'つぎは <b>'+(n+1)+'セット目：'+SETS[si].name+'</b>')+'<br><span class="note">きょうの順番：'+seq().map((k,i)=>(i<n?'✔':'')+SETS[k].name.replace('歴史：','')).join(' → ')+'</span>'+(dn.length?'<br><span style="color:#d8402c;font-size:13px">🔁 リベンジ待ち '+['地理','歴史','公民'].map(x=>x+' '+dn.filter(q=>SETS[q.set].sub===x).length+'問').join('・')+'</span>':'');
+  const nAll=S.days[today()]||0,NQ=seq().length,allDone=nAll>=LAPS*NQ,lap=Math.min(Math.floor(nAll/NQ),LAPS-1),n=allDone?NQ:nAll-lap*NQ;$('dots').textContent='●'.repeat(n)+'○'.repeat(NQ-n);
+  $('hMis').textContent=S.day.done.length+' / 3';const si=setNow(),dn=dueList(S.rec);$('hSet').innerHTML=(allDone?'きょうの '+LAPS+'しゅうは おわり！ おつかれさま':'<b>'+(lap+1)+'しゅう目</b>（1日'+LAPS+'しゅうまで）　つぎは <b>'+(n+1)+'セット目：'+SETS[si].name+'</b>')+'<br><span class="note">'+(lap+1)+'しゅう目の順番：'+seq().map((k,i)=>(i<n?'✔':'')+SETS[k].name.replace('歴史：','')).join(' → ')+'</span>'+(dn.length?'<br><span style="color:#d8402c;font-size:13px">🔁 リベンジ待ち '+['地理','歴史','公民'].map(x=>x+' '+dn.filter(q=>SETS[q.set].sub===x).length+'問').join('・')+'</span>':'');
   $('hItems').textContent=(S.items.power?'まが玉×'+S.items.power+' ':'')+(S.items.flute?'ふえ×'+S.items.flute:'');
-  const done=n>=NQ;
+  const done=allDone;
   $('map').innerHTML=`${S.items.power?`<label class="item"><input type="checkbox" id="uP"> ${ITEM.power}を つかう（さいしょのセットの こうげき1.2ばい）のこり${S.items.power}</label>`:''}
     ${S.items.flute?`<label class="item"><input type="checkbox" id="uF"> ${ITEM.flute}を つかう（さいしょのセットで レアが出る）のこり${S.items.flute}</label>`:''}
-    <button class="btn main" onclick="go()">${done?'もう1セット（テスト）':n?'つづきから（のこり'+(NQ-n)+'セット）':NQ+'セット スタート！'}</button>`
+    <button class="btn main" onclick="go()" ${done?'disabled style="opacity:.5"':''}>${done?'きょうは ここまで（また あした）':n?'つづきから（のこり'+(NQ-n)+'セット）':lap?(lap+1)+'しゅう目を はじめる（'+NQ+'セット）':NQ+'セット スタート！'}</button>`
    +CKEY.map(k=>{const c=COURSES[k],st=S.course[k],sg=stage(k),bc=bossCount(k),all=st.nushi>=bc,nx=seq().includes(k)&&seq().indexOf(k)===n%NQ&&!done;
     return `<div class="era" style="${nx?'outline:4px solid #e8452c':''}" onclick="openCourse('${k}')"><div class="ebg">${bgSvg(k==='h1'?ERAS[Math.min(st.nushi,ERAS.length-1)].id:c.bg)}</div>
       <div class="et">${c.name}<small>${SETS[k].name}${k==='h1'?'／いま：'+ERAS[Math.min(st.nushi,ERAS.length-1)].place:''}</small></div>
@@ -2181,15 +2181,15 @@ function openCourse(k){const c=COURSES[k],st=S.course[k],lab={c:'ふつう',r:'�
    <button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
   $('sheet').classList.add('on');}
 function go(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}const n=S.days[today()]||0;
-  if(n>=seq().length&&!confirm('きょうの'+seq().length+'セットは終わりました。\nもう1セット やりますか？'))return;
+  if(n>=LAPS*seq().length){alert('きょうの '+LAPS+'しゅうは おわりました。おつかれさま！ また あした。');return;}
   const use={power:!!($('uP')&&$('uP').checked),flute:!!($('uF')&&$('uF').checked)};
   run(use);}
 // 3セットを続けて進める。セットの前に「歩いていたら出会った」場面をはさむ
 async function run(use){const res=[];
-  for(;;){const extra=dayN()>=seq().length,first=!res.length,k=setNow(),sg=stage(k);
+  for(;;){const first=!res.length,k=setNow(),sg=stage(k);
     if(!await walk(sg,first?'てくてく…\n'+sg.place+'を あるいている':'てくてく…\nつぎは '+sg.place+'へ',!first))break;
     res.push(await battle(k,sg,first?use:{power:false,flute:false}));
-    if(extra||dayN()>=seq().length)break;}
+    if(dayN()%seq().length===0)break;}
   showResult(res);}
 async function walk(sg,msg,canQuit){music.init();const f=$('field'),pSp=$('pSp'),eSp=$('eSp');let quit=false;
   show('battle');music.play('map');$('bg').innerHTML=bgSvg(sg.bg);pSp.querySelector('.in').innerHTML=artSvg(S.partner);
@@ -2211,18 +2211,33 @@ function sparks(xp,yp,n=14){const f=$('field');for(let i=0;i<n;i++){const s=docu
 // ---------- 1問：声で答える ----------
 const LIMIT=5;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LAPS=3;
+// ---------- マイク：セットの間ずっと聞いておく（問題が出た瞬間から聞きとれるように） ----------
+const mic={rec:null,live:false,want:false,h:null,onlive:null,denied:null,fin:0,last:'',base:0,pre:'',
+  open(){this.want=true;if(this.rec||!SR||S.manual)return;let r;try{r=new SR();}catch(e){return;}
+    r.lang='ja-JP';r.interimResults=true;r.continuous=true;r.maxAlternatives=5;this.rec=r;this.fin=0;this.last='';this.base=0;this.pre='';
+    r.onstart=()=>{if(this.rec!==r)return;this.live=true;const f=this.onlive;this.onlive=null;f&&f();};
+    r.onresult=ev=>{if(this.rec!==r)return;let f=0;while(f<ev.results.length&&ev.results[f].isFinal)f++;this.fin=f;this.last=f<ev.results.length?ev.results[f][0].transcript:'';this.h&&this.h(ev);};
+    r.onerror=ev=>{if(this.rec!==r)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){this.want=false;const f=this.denied;f&&f();}};
+    r.onend=()=>{if(this.rec!==r)return;this.rec=null;this.live=false;if(this.want)setTimeout(()=>this.open(),60);};
+    try{r.start();}catch(e){this.rec=null;}},
+  mark(){this.base=this.rec?this.fin:0;this.pre=this.rec?this.last:'';},   // ここより前に聞こえた言葉は使わない
+  drop(){const r=this.rec;this.rec=null;this.live=false;this.h=null;this.onlive=null;this.denied=null;try{r&&r.abort();}catch(e){}},
+  fresh(){this.drop();if(this.want)setTimeout(()=>this.open(),120);},     // 1問おわるごとに新しくしておく
+  close(){this.want=false;this.drop();}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mic.close();});
 function ask(q,no,revenge,label){return new Promise(async resolve=>{window.__q=q;
   $('mbox').style.display='none';$('qbox').style.display='flex';
   $('qno').innerHTML='<span>'+(label||'問 '+no+' / 10')+'　レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':'');
   $('qtext').textContent=q.q;$('figbox').innerHTML=figSvg(q.fig);$('figbox').className=q.fig?'on '+(q.fig.t==='記号'?'kigo':''):'';$('heard').textContent='';$('sec').textContent='';
   const g=$('gauge');g.style.width='100%';g.style.background='#35c24b';
-  let done=false,t0=0,raf=0,rec=null,heard='',stopping=false;
+  let done=false,t0=0,raf=0,heard='',stopping=false;
   const el=()=>(performance.now()-t0)/1000;
-  const finish=(ok,t,why)=>{if(done)return;done=true;cancelAnimationFrame(raf);try{rec&&rec.abort();}catch(e){}
+  const finish=(ok,t,why)=>{if(done)return;done=true;cancelAnimationFrame(raf);mic.fresh();
     music.duck(false);$('btns').innerHTML='';$('figbox').className='';resolve({ok,t:Math.min(t,LIMIT),heard,why});};
   const tick=()=>{if(done)return;const e=el();g.style.width=Math.max(0,100-e/LIMIT*100)+'%';
     g.style.background=e<2?'#35c24b':e<3.5?'#e8b923':'#e0452c';$('sec').textContent=Math.min(e,LIMIT).toFixed(1)+'秒';
-    if(e>=LIMIT&&!stopping){stopping=true;if(rec){try{rec.stop();}catch(e){}setTimeout(()=>finish(false,LIMIT,'time'),1200);}else finish(false,LIMIT,'time');}
+    if(e>=LIMIT&&!stopping){stopping=true;if(mic.rec){try{mic.rec.stop();}catch(e){}setTimeout(()=>finish(false,LIMIT,'time'),1200);}else finish(false,LIMIT,'time');}
     raf=requestAnimationFrame(tick);};
   const begin=()=>{if(t0)return;t0=performance.now();sfx.pico();tick();};
   music.duck(true);
@@ -2230,22 +2245,15 @@ function ask(q,no,revenge,label){return new Promise(async resolve=>{window.__q=q
     x.onclick=async()=>{const t=el();cancelAnimationFrame(raf);$('qtext').textContent='こたえ：'+q.a;
       const v=await choose([['○ あってた',true,'ok'],['× ちがった',false,'ng']]);done=true;music.duck(false);$('figbox').className='';resolve({ok:v&&t<=LIMIT,t:Math.min(t,LIMIT),heard:'',why:t>LIMIT?'time':'self'});};
     b.appendChild(x);return;}
-  const start=()=>{if(done)return;rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=5;
-    rec.onstart=begin;
-    rec.onresult=ev=>{if(done)return;let all='',hit=false;
-      for(let i=0;i<ev.results.length;i++){const r=ev.results[i];all+=r[0].transcript;
-        for(let j=0;j<r.length;j++)if(isMatch(q,r[j].transcript))hit=true;}
-      if(isMatch(q,all))hit=true;
-      if(all){heard=all;$('heard').textContent='🎤 '+all;}
-      if(hit)finish(true,el());};
-    rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){S.manual=true;save();
-      alert('マイクが使えないので、自分で○×をつける方式に切りかえます。');finish(false,LIMIT,'mic');}};
-    rec.onend=()=>{if(done)return;if(stopping){finish(false,LIMIT,'time');return;}
-      if(LIMIT-el()>0.6)setTimeout(start,30);};
-    try{rec.start();}catch(e){}
-    setTimeout(begin,900);};
-  $('btns').innerHTML='';const p=document.createElement('button');p.className='btn small ng';p.textContent='わからない';p.onclick=()=>finish(false,t0?el():0,'pass');$('btns').appendChild(p);
-  start();});}
+  const onres=ev=>{if(done)return;let all='',ok=false;
+    for(let i=mic.base;i<ev.results.length;i++){const r=ev.results[i];let t=r[0].transcript;if(i===mic.base&&mic.pre&&t.startsWith(mic.pre))t=t.slice(mic.pre.length);all+=t;
+      if(isMatch(q,t))ok=true;for(let j=1;j<r.length;j++)if(isMatch(q,r[j].transcript))ok=true;}
+    if(isMatch(q,all))ok=true;
+    if(all){heard=all;$('heard').textContent='🎤 '+all;}
+    if(ok)finish(true,el());};
+  mic.mark();mic.h=onres;mic.denied=()=>{S.manual=true;save();alert('マイクが使えないので、自分で○×をつける方式に切りかえます。');finish(false,LIMIT,'mic');};
+  mic.open();if(mic.live)begin();else{mic.onlive=begin;setTimeout(begin,900);}
+  $('btns').innerHTML='';const p=document.createElement('button');p.className='btn small ng';p.textContent='わからない';p.onclick=()=>finish(false,t0?el():0,'pass');$('btns').appendChild(p);});}
 
 // ---------- 進化 ----------
 async function evolve(from,to){if(S.caught[to]){if(S.partner===from)S.partner=to;return;}const o=$('ovl');o.classList.add('on');music.stop();
@@ -2347,9 +2355,10 @@ async function battle(ck,sg,use){
   const ts=rows.filter(r=>r.ok).map(r=>r.t),avg=ts.length?(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1):'-';
   return {si,no,eid,boss,win,okN,avg,maxCombo,total,maxHp,gain,retryN,rw,rows};
 }
-function showResult(res){if(!res.length){goHome();return;}
+function showResult(res){mic.close();if(!res.length){goHome();return;}
   const one=res.length===1,wins=res.filter(r=>r.win).length;
-  $('rTitle').textContent=one?(res[0].win?monName(res[0].eid)+' ゲット！':res[0].boss?'ぬしに まけた…':'にげられた…'):res.length+'セット おつかれさま！ '+wins+'ひき ゲット';
+  const dn=dayN(),NQ=seq().length,lapMsg=dn&&dn%NQ===0?(dn/NQ)+'しゅう目 クリア！'+(dn>=LAPS*NQ?' きょうは ここまで':'')+'　':'';
+  $('rTitle').textContent=lapMsg+(one?(res[0].win?monName(res[0].eid)+' ゲット！':res[0].boss?'ぬしに まけた…':'にげられた…'):res.length+'セット おつかれさま！ '+wins+'ひき ゲット');
   $('rSum').innerHTML=res.map(r=>`<div style="margin:4px 0"><b>${r.no}セット目（${SETS[r.si].name}）</b>：${r.win?monName(r.eid)+' ゲット！':r.boss?'ぬしに まけた…':'にげられた…'}<br>
     <span class="note">正解 ${r.okN}/10　平均 ${r.avg}秒　さいだい ${r.maxCombo}コンボ　ダメージ ${r.total}（相手のHP ${r.maxHp}）　けいけんち +${r.gain}${r.retryN?'　やりなおし '+r.retryN+'問→ぜんぶ○':''}</span></div>`).join('');
   $('rRw').innerHTML=res.flatMap(r=>r.rw).map(x=>`<div class="rw">${x}</div>`).join('');
