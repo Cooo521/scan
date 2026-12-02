@@ -173,6 +173,10 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 .ctile .cb{position:absolute;left:0;right:0;bottom:0;background:rgba(51,35,26,.82);color:#ffd95a;font-size:11px;text-align:center;padding:1px 0;letter-spacing:1px}
 .ctile .cbd{position:absolute;right:4px;top:24px;font-size:11px;background:rgba(255,253,244,.94);border:1.5px solid #33231a;border-radius:8px;padding:0 5px}
 .ctile.nx{outline:3px solid #e8452c;outline-offset:1px}
+
+.bcase{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}
+.bcase div{text-align:center;font-size:11px;line-height:1.3}.bcase svg{width:46px;height:46px;display:block;margin:0 auto}
+.bcase .off svg{filter:grayscale(1) brightness(.5);opacity:.35}.bcase .off{color:#9a8c70}
 </style>
 </head>
 <body>
@@ -1824,6 +1828,120 @@ let uid=0;
 const artSvg=id=>`<svg viewBox="0 0 120 120">${ART[id]().replace(/ID_/g,'u'+(uid++)+'_')}</svg>`;
 
 // ---------- 背景 ----------
+// ================= ついかの モンスター =================
+const crownS=(x,y,w=34)=>`<path d="M${x-w/2} ${y} L${x-w/2+3} ${y-10} L${x-w/4} ${y-3} L${x} ${y-13} L${x+w/4} ${y-3} L${x+w/2-3} ${y-10} L${x+w/2} ${y}Z" fill="#f6c945" ${SK}/>`;
+Object.assign(ART,{
+jagapote:()=>rg('b','#f0d8a0','#b88a48')+shadow
+ +`<path d="M60 22 Q98 24 100 62 Q102 102 60 106 Q20 104 20 62 Q22 22 60 22Z" fill="${U('b')}" ${SK}/><circle cx="34" cy="50" r="3" fill="#8a6230"/><circle cx="88" cy="84" r="3" fill="#8a6230"/><circle cx="80" cy="40" r="2.5" fill="#8a6230"/><path d="M56 22 Q52 8 62 6 Q60 14 66 22" fill="#8fd45a" ${SK}/>`
+ +eye(47,60,7,'#5a3a14')+eye(73,60,7,'#5a3a14')+cheek(38,72)+cheek(82,72)+smile(60,74,6,5)+shine(40,38,9,4)+limb('M44 104 v6','#b88a48',5)+limb('M76 104 v6','#b88a48',5),
+ringoro:()=>rg('b','#ff7a6a','#c8201c')+shadow
+ +`<path d="M60 26 Q58 12 66 6" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="M64 14 Q84 4 92 18 Q76 26 64 14Z" fill="#6fbe52" ${SK}/>`
+ +`<path d="M60 30 Q78 18 94 34 Q110 60 92 92 Q78 110 60 102 Q42 110 28 92 Q10 60 26 34 Q42 18 60 30Z" fill="${U('b')}" ${SK}/>`
+ +eye(46,60,7.5,'#7a1010')+eye(74,60,7.5,'#7a1010')+brow(36,48,52,52)+brow(84,48,68,52)+smile(60,76,6,4)+shine(38,42,10,5),
+namahagen:()=>rg('b','#e8483a','#9a1c14')+rg('m','#e8d08a','#b89a48')+shadow
+ +`<path d="M22 70 Q10 96 18 112 H102 Q110 96 98 70Z" fill="${U('m')}" ${SK}/><path d="M26 80 v28M38 78 v32M50 78 v32M62 78 v32M74 78 v32M86 78 v32" stroke="#8a7030" stroke-width="2"/>`
+ +`<path d="M36 22 L28 2 L46 16Z M84 22 L92 2 L74 16Z" fill="#fff6c8" ${SK}/><path d="M24 50 Q22 16 60 14 Q98 16 96 50 Q96 80 60 82 Q24 80 24 50Z" fill="${U('b')}" ${SK}/><path d="M24 40 Q8 44 10 64 Q20 56 26 60Z M96 40 Q112 44 110 64 Q100 56 94 60Z" fill="#33231a"/>`
+ +eye(46,44,8,'#ffd84a')+eye(74,44,8,'#ffd84a')+brow(34,30,54,38)+brow(86,30,66,38)+`<path d="M42 62 Q60 54 78 62 Q60 76 42 62Z" fill="#40222e" ${SK}/><path d="M46 62 l3 7 3 -6M68 62 l3 7 3 -6" fill="#fff" stroke="${OL}" stroke-width="1.5"/>`+crownS(60,16,26),
+chabashira:()=>rg('b','#b8e87a','#5a9a2a')+shadow
+ +`<path d="M38 40 q-6 -12 2 -20M56 36 q-6 -12 2 -22M74 40 q-6 -12 2 -20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`
+ +`<path d="M22 50 H98 Q98 100 60 104 Q22 100 22 50Z" fill="#f4ead2" ${SK}/><ellipse cx="60" cy="52" rx="38" ry="9" fill="${U('b')}" ${SK}/><rect x="56" y="38" width="6" height="20" rx="2" fill="#6b4a1a" ${SK}/><path d="M98 60 Q116 62 112 78 Q108 88 94 84" fill="none" ${SK}/>`
+ +eye(48,76,6.5,'#3a5a14')+eye(72,76,6.5,'#3a5a14')+cheek(40,86)+cheek(80,86)+smile(60,88,5,4),
+kurumakku:()=>rg('b','#6ab8ff','#2a6ad8')+shadow
+ +`<path d="M10 78 Q10 60 28 58 L40 36 H84 L98 58 Q112 60 112 78 V92 H10Z" fill="${U('b')}" ${SK}/><path d="M44 42 H60 V58 H36Z M66 42 H80 L90 58 H66Z" fill="#dff3ff" ${SK}/><circle cx="34" cy="94" r="13" fill="#33333a" ${SK}/><circle cx="34" cy="94" r="5" fill="#c8ccd6"/><circle cx="88" cy="94" r="13" fill="#33333a" ${SK}/><circle cx="88" cy="94" r="5" fill="#c8ccd6"/>`
+ +eye(22,70,5.5,'#123')+eye(40,70,5.5,'#123')+`<path d="M24 80 q7 4 14 0" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><path d="M112 70 h6M112 80 h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`+star(96,30,6),
+raichoo:()=>rg('b','#ffffff','#d8e4f0')+shadow
+ +`<path d="M30 70 Q20 30 52 22 Q64 10 78 20 Q96 28 92 60 Q108 78 96 96 Q80 108 54 104 Q30 100 30 70Z" fill="${U('b')}" ${SK}/><path d="M84 60 Q112 60 114 84 Q98 82 86 92Z" fill="${U('b')}" ${SK}/><path d="M56 24 Q62 12 70 20" fill="#e8342a" ${SK}/><path d="M30 50 L12 54 L30 60Z" fill="#33333a" ${SK}/>`
+ +eye(46,42,6.5,'#222')+`<path d="M38 34 L54 36" stroke="#e8342a" stroke-width="4" stroke-linecap="round"/>`+limb('M52 104 v8','#c8a060',4)+limb('M70 104 v8','#c8a060',4)+crownS(62,18,24)+star(100,30,6)+star(18,24,5),
+biwakoi:()=>rg('b','#ffb07a','#e85a2a')+shadow
+ +`<path d="M90 60 L114 38 Q108 60 114 84Z" fill="#fff" ${SK}/><path d="M52 36 L60 18 L80 30Z" fill="#fff" ${SK}/>`
+ +`<path d="M8 60 Q30 28 66 34 Q92 40 98 60 Q92 82 66 88 Q30 94 8 60Z" fill="#fff" ${SK}/><path d="M30 42 Q50 30 70 38 Q60 56 36 58Z M56 78 Q74 70 90 66 Q84 84 62 86Z" fill="${U('b')}"/>`
+ +eye(28,54,8,'#222')+`<path d="M10 62 q5 4 10 2" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><path d="M12 66 q-4 6 -8 4M16 68 q-2 8 -6 8" fill="none" stroke="${OL}" stroke-width="2"/><circle cx="20" cy="26" r="4" fill="#bfe3f5" stroke="${OL}" stroke-width="1.5"/><circle cx="32" cy="14" r="3" fill="#bfe3f5" stroke="${OL}" stroke-width="1.5"/>`,
+toriinu:()=>rg('b','#ffe0b0','#d8a060')+shadow
+ +`<path d="M14 16 Q60 4 106 16 L102 26 Q60 16 18 26Z" fill="#e8342a" ${SK}/><rect x="22" y="30" width="76" height="8" fill="#e8342a" ${SK}/><rect x="26" y="26" width="10" height="84" fill="#e8342a" ${SK}/><rect x="84" y="26" width="10" height="84" fill="#e8342a" ${SK}/>`
+ +`<path d="M40 70 Q38 46 60 44 Q82 46 80 70 Q84 98 60 102 Q36 98 40 70Z" fill="${U('b')}" ${SK}/><path d="M42 54 L36 40 L50 48Z M78 54 L84 40 L70 48Z" fill="${U('b')}" ${SK}/><ellipse cx="60" cy="78" rx="10" ry="7" fill="#fff"/><circle cx="60" cy="74" r="3.5" fill="#33231a"/>`
+ +eye(50,64,5.5,'#5a3a14')+eye(70,64,5.5,'#5a3a14')+smile(60,82,4,3)+`<path d="M4 108 q8 -5 16 0 q8 5 16 0M84 108 q8 -5 16 0 q8 5 16 0" fill="none" stroke="#6ab8ff" stroke-width="3"/>`,
+sakurajiman:()=>rg('b','#8a8a96','#3a3a46',50,20)+rg('g','#fff2a0','#ff4a1a',50,60)+shadow
+ +`<path d="M44 22 Q30 8 42 0 Q46 8 56 4 Q60 -4 70 2 Q80 6 74 16 Q86 12 84 24Z" fill="#b8b8c4" opacity=".85" ${SK}/>`
+ +`<path d="M4 110 Q28 92 42 32 H78 Q92 92 116 110Z" fill="${U('b')}" ${SK}/><path d="M40 36 Q46 22 52 32 Q58 16 64 32 Q72 18 76 32 Q82 26 80 38 Q72 54 62 44 Q54 58 46 44 Q40 46 40 36Z" fill="${U('g')}" ${SK}/>`
+ +`<path d="M34 68 L52 76 L48 86 L34 80Z M86 68 L68 76 L72 86 L86 80Z" fill="#ffe04a" stroke="${OL}" stroke-width="2"/><path d="M48 100 q12 -8 24 0" fill="none" stroke="${OL}" stroke-width="3.5" stroke-linecap="round"/><path d="M14 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z M100 40 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#ffb0c8"/>`+crownS(60,32,24),
+bushineko:()=>rg('b','#e8e0d0','#a89a84')+shadow
+ +`<path d="M30 40 L22 14 L46 28Z M90 40 L98 14 L74 28Z" fill="${U('b')}" ${SK}/><circle cx="60" cy="50" r="30" fill="${U('b')}" ${SK}/><path d="M34 34 Q60 10 86 34 Q60 26 34 34Z" fill="#2a3a6a" ${SK}/><path d="M60 14 V2M54 6 H66" stroke="#f6c945" stroke-width="4"/>`
+ +`<path d="M34 78 Q32 108 60 108 Q88 108 86 78Z" fill="#2a3a6a" ${SK}/><path d="M40 84 H80M40 94 H80" stroke="#f6c945" stroke-width="2.5"/>`+limb('M88 84 L108 60','#c8ccd6',3)+`<path d="M104 62 L112 44" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M104 62 L112 44" stroke="#eef" stroke-width="3" stroke-linecap="round"/>`
+ +eye(48,50,6.5,'#3a2a14')+eye(72,50,6.5,'#3a2a14')+brow(40,40,54,44)+brow(80,40,66,44)+`<path d="M56 60 l4 4 l4 -4" fill="none" stroke="${OL}" stroke-width="2.4"/><path d="M34 58 h-12M34 64 h-10M86 58 h12M86 64 h10" stroke="${OL}" stroke-width="1.6"/>`,
+genkurage:()=>rg('b','#b0e0ff','#3a7ad8')+shadow
+ +[30,45,60,75,90].map((x,i)=>`<path d="M${x} 64 q${i%2?8:-8} 14 0 24 q${i%2?-8:8} 10 0 22" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M${x} 64 q${i%2?8:-8} 14 0 24 q${i%2?-8:8} 10 0 22" fill="none" stroke="#8ac8ff" stroke-width="3" stroke-linecap="round"/>`).join('')
+ +`<path d="M14 62 Q14 14 60 12 Q106 14 106 62 Q84 70 60 66 Q36 70 14 62Z" fill="${U('b')}" ${SK} opacity=".95"/><path d="M40 20 L60 6 L80 20 Q60 14 40 20Z" fill="#e8342a" ${SK}/><circle cx="60" cy="6" r="4" fill="#f6c945" ${SK}/>`
+ +eye(46,42,7.5,'#12306a')+eye(74,42,7.5,'#12306a')+brow(36,30,52,36)+brow(84,30,68,36)+`<path d="M52 56 q8 -5 16 0" fill="none" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/>`+shine(34,30,9,4),
+daibutsun:()=>rg('b','#a8d0b8','#4a8a72')+shadow
+ +`<path d="M10 110 Q8 84 30 80 H90 Q112 84 110 110Z" fill="${U('b')}" ${SK}/><path d="M30 80 Q26 56 40 52 H80 Q94 56 90 80 Q100 96 60 98 Q20 96 30 80Z" fill="${U('b')}" ${SK}/><ellipse cx="60" cy="92" rx="20" ry="7" fill="#7ab8a0" ${SK}/>`
+ +`<path d="M38 36 Q36 8 60 8 Q84 8 82 36 Q82 56 60 58 Q38 56 38 36Z" fill="${U('b')}" ${SK}/><path d="M40 22 Q60 2 80 22 Q60 14 40 22Z" fill="#33524a" ${SK}/><circle cx="60" cy="6" r="6" fill="#33524a" ${SK}/><circle cx="60" cy="26" r="2.4" fill="#f6c945"/>`
+ +`<path d="M46 36 q5 -3 10 0M64 36 q5 -3 10 0" fill="none" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/><path d="M54 48 q6 3 12 0" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round"/><path d="M36 34 q-6 8 -2 18M84 34 q6 8 2 18" fill="none" stroke="${OL}" stroke-width="3"/>`+crownS(60,10,22),
+kinkakujaku:()=>rg('b','#fff0a0','#e8a81a')+shadow
+ +[-60,-36,-12,12,36,60].map(a=>`<g transform="rotate(${a} 60 80)"><path d="M60 80 Q52 40 60 10 Q68 40 60 80Z" fill="#3aa87a" ${SK}/><circle cx="60" cy="24" r="6" fill="#2a6ad8" stroke="#f6c945" stroke-width="2.5"/></g>`).join('')
+ +`<path d="M44 108 Q36 76 50 62 Q48 40 60 38 Q72 40 70 62 Q84 76 76 108Z" fill="${U('b')}" ${SK}/><path d="M56 40 l-2 -10M60 38 v-12M64 40 l2 -10" stroke="${OL}" stroke-width="2"/><circle cx="54" cy="29" r="2.5" fill="#f6c945"/><circle cx="60" cy="25" r="2.5" fill="#f6c945"/><circle cx="66" cy="29" r="2.5" fill="#f6c945"/>`
+ +eye(54,52,5,'#5a3a00')+eye(66,52,5,'#5a3a00')+`<path d="M57 60 L60 68 L63 60Z" fill="#e87a1a" ${SK}/>`,
+sumipanda:()=>rg('b','#ffffff','#d8d8d8')+shadow
+ +`<circle cx="32" cy="26" r="13" fill="#2a2a30" ${SK}/><circle cx="88" cy="26" r="13" fill="#2a2a30" ${SK}/><path d="M24 96 Q16 70 30 62 H90 Q104 70 96 96 Q90 110 60 110 Q30 110 24 96Z" fill="${U('b')}" ${SK}/><path d="M26 74 Q14 84 20 100M94 74 Q106 84 100 100" stroke="#2a2a30" stroke-width="12" stroke-linecap="round" fill="none"/>`
+ +`<circle cx="60" cy="48" r="32" fill="${U('b')}" ${SK}/><ellipse cx="46" cy="46" rx="9" ry="11" fill="#2a2a30" transform="rotate(18 46 46)"/><ellipse cx="74" cy="46" rx="9" ry="11" fill="#2a2a30" transform="rotate(-18 74 46)"/><circle cx="47" cy="45" r="3" fill="#fff"/><circle cx="73" cy="45" r="3" fill="#fff"/><ellipse cx="60" cy="58" rx="4" ry="3" fill="#2a2a30"/>`+smile(60,64,4,3)
+ +`<path d="M96 84 L112 52" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path d="M96 84 L112 52" stroke="#c89a5a" stroke-width="2.5" stroke-linecap="round"/><path d="M112 52 q6 -10 2 -16 q-8 4 -6 14Z" fill="#2a2a30"/>`,
+oninoni:()=>rg('b','#7a8ae8','#2a3a9a')+rg('f','#fff2a0','#ff5a1a',50,80)+shadow
+ +`<path d="M14 96 Q4 70 22 60 Q14 40 34 40 Q30 60 44 70Z M106 96 Q116 70 98 60 Q106 40 86 40 Q90 60 76 70Z" fill="${U('f')}" ${SK}/>`
+ +`<path d="M40 26 L34 4 L52 18Z M80 26 L86 4 L68 18Z" fill="#fff6c8" ${SK}/><path d="M24 62 Q22 20 60 18 Q98 20 96 62 Q98 106 60 108 Q22 106 24 62Z" fill="${U('b')}" ${SK}/><path d="M36 22 Q46 32 44 14 Q54 26 60 12 Q66 26 76 14 Q74 32 84 22" fill="#33231a" ${SK}/>`
+ +eye(46,54,8,'#ffd84a')+eye(74,54,8,'#ffd84a')+brow(34,40,54,48)+brow(86,40,66,48)+`<path d="M42 78 Q60 68 78 78 Q60 94 42 78Z" fill="#40222e" ${SK}/><path d="M46 77 l3 -8 3 7M68 77 l3 -8 3 7" fill="#fff" stroke="${OL}" stroke-width="1.5"/>`+crownS(60,18,24),
+teppouo:()=>rg('b','#c8d4e0','#6a7a8e')+shadow
+ +`<path d="M92 58 L114 40 Q108 58 114 78Z" fill="#8a9ab0" ${SK}/><path d="M52 44 L58 28 L76 38Z" fill="#8a9ab0" ${SK}/>`
+ +`<path d="M26 60 Q40 34 70 38 Q92 42 96 60 Q92 78 70 82 Q40 86 26 60Z" fill="${U('b')}" ${SK}/><rect x="2" y="52" width="30" height="12" rx="3" fill="#4a3424" ${SK}/><rect x="0" y="54" width="8" height="8" fill="#2a2a30" ${SK}/><path d="M44 62 q10 8 22 2" fill="none" stroke="#4a5a6e" stroke-width="2"/>`
+ +eye(46,52,7,'#222')+brow(38,42,54,46)+`<circle cx="-2" cy="58" r="0"/><path d="M4 40 l-4 -8M12 38 l0 -9M-2 46 l-8 -4" stroke="#ffb02a" stroke-width="3" stroke-linecap="round"/>`,
+kasutera:()=>rg('b','#ffe890','#f0b830')+shadow
+ +`<path d="M16 50 L60 34 L104 50 V90 L60 108 L16 90Z" fill="${U('b')}" ${SK}/><path d="M16 50 L60 66 L104 50 L60 34Z" fill="#8a5220" ${SK}/><path d="M16 84 L60 102 L104 84 V90 L60 108 L16 90Z" fill="#8a5220" ${SK}/><path d="M60 66 V102" stroke="${OL}" stroke-width="2"/>`
+ +eye(34,72,6,'#5a3a10')+eye(48,78,6,'#5a3a10')+cheek(28,82)+smile(41,88,3,3)+`<path d="M60 34 V16" stroke="${OL}" stroke-width="3"/><path d="M60 16 L84 22 L60 28Z" fill="#e8342a" ${SK}/>`+star(98,28,6),
+tenkabuto:()=>rg('b','#3a3a4a','#14141e')+shadow
+ +`<path d="M60 44 L26 4 Q34 30 44 42Z M60 44 L94 4 Q86 30 76 42Z" fill="#f6c945" ${SK}/><path d="M24 70 Q22 30 60 28 Q98 30 96 70Z" fill="${U('b')}" ${SK}/><path d="M60 28 V70M40 34 Q36 52 36 70M80 34 Q84 52 84 70" stroke="#f6c945" stroke-width="2.5" fill="none"/><circle cx="60" cy="40" r="8" fill="#f6c945" ${SK}/>`
+ +`<path d="M14 70 H106 L112 86 H8Z" fill="#8a1c1c" ${SK}/><path d="M30 86 Q30 110 60 110 Q90 110 90 86Z" fill="#2a2a34" ${SK}/><path d="M38 90 L54 94 L52 100 L38 98Z M82 90 L66 94 L68 100 L82 98Z" fill="#ff3a2a" stroke="#fff" stroke-width="1.2"/>`,
+kurodenwa:()=>rg('b','#4a4a56','#18181e')+shadow
+ +`<path d="M22 40 Q22 22 40 22 H80 Q98 22 98 40 V46 H84 V38 H36 V46 H22Z" fill="${U('b')}" ${SK}/><path d="M22 106 Q20 56 44 50 H76 Q100 56 98 106Z" fill="${U('b')}" ${SK}/><circle cx="60" cy="78" r="20" fill="#e8e8ee" ${SK}/><circle cx="60" cy="78" r="8" fill="${U('b')}" ${SK}/>`
+ +[...Array(8)].map((_,i)=>`<circle cx="${(60+Math.cos(i*.7-2)*14).toFixed(1)}" cy="${(78+Math.sin(i*.7-2)*14).toFixed(1)}" r="2.6" fill="#333"/>`).join('')
+ +eye(52,32,4.5,'#fff')+eye(68,32,4.5,'#fff')+`<path d="M100 44 q10 6 4 16 q-6 8 2 16" fill="none" stroke="${OL}" stroke-width="2.6"/>`,
+terebin:()=>rg('b','#c8a070','#8a6238')+shadow
+ +`<path d="M44 20 L30 2M76 20 L90 2" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><rect x="14" y="20" width="92" height="74" rx="8" fill="${U('b')}" ${SK}/><rect x="22" y="28" width="60" height="52" rx="8" fill="#dfe6e0" ${SK}/><circle cx="94" cy="40" r="6" fill="#33231a" ${SK}/><circle cx="94" cy="60" r="6" fill="#33231a" ${SK}/><path d="M88 76 h12M88 82 h12" stroke="${OL}" stroke-width="2"/>`
+ +`<path d="M24 50 H80M24 62 H80" stroke="#b8c0b8" stroke-width="2"/>`+eye(42,48,6.5,'#333')+eye(62,48,6.5,'#333')+smile(52,64,6,5)+limb('M36 94 v14','#5a4028',5)+limb('M84 94 v14','#5a4028',5),
+tawan:()=>rg('b','#ff6a4a','#d8301c')+shadow
+ +`<path d="M60 4 V26" stroke="${OL}" stroke-width="4"/><path d="M54 26 H66 L74 62 H46Z" fill="${U('b')}" ${SK}/><rect x="42" y="56" width="36" height="12" fill="#fff" ${SK}/><path d="M46 68 H74 L96 110 H78 L60 86 L42 110 H24Z" fill="${U('b')}" ${SK}/><path d="M50 40 H70M38 84 H82" stroke="#fff" stroke-width="4"/><path d="M48 74 L72 74M52 68 L60 86 L68 68" stroke="${OL}" stroke-width="1.6" fill="none"/>`
+ +eye(54,46,4.5,'#333')+eye(66,46,4.5,'#333')+brow(48,38,57,41)+brow(72,38,63,41)+crownS(60,22,20)+star(96,30,6)+star(20,40,5),
+sumahon:()=>rg('b','#3a4a6a','#14182a')+rg('s','#bff0ff','#5ab8f0')+shadow
+ +`<rect x="30" y="8" width="60" height="100" rx="10" fill="${U('b')}" ${SK}/><rect x="35" y="16" width="50" height="78" rx="4" fill="${U('s')}" ${SK}/><circle cx="60" cy="101" r="3.5" fill="#8a9ab8"/>`
+ +eye(50,44,7,'#12306a')+eye(70,44,7,'#12306a')+cheek(42,56)+cheek(78,56)+smile(60,58,6,5)+`<rect x="40" y="70" width="10" height="10" rx="2" fill="#ff8ab0"/><rect x="55" y="70" width="10" height="10" rx="2" fill="#ffe04a"/><rect x="70" y="70" width="10" height="10" rx="2" fill="#8ae88a"/>`
+ +limb('M30 60 Q14 56 12 42','#3a4a6a',5)+limb('M90 60 Q106 56 108 42','#3a4a6a',5)+`<path d="M98 20 q8 0 8 8M98 12 q16 0 16 16" fill="none" stroke="#5ab8f0" stroke-width="3" stroke-linecap="round"/>`,
+hayabusa:()=>rg('b','#f6e8b0','#c8a848')+shadow
+ +`<rect x="2" y="44" width="34" height="30" fill="#2a4a9a" ${SK}/><rect x="84" y="44" width="34" height="30" fill="#2a4a9a" ${SK}/><path d="M13 44 V74M24 44 V74M95 44 V74M106 44 V74M2 59 H36M84 59 H118" stroke="#8ab0ff" stroke-width="1.5"/>`
+ +`<rect x="36" y="34" width="48" height="50" rx="5" fill="${U('b')}" ${SK}/><ellipse cx="60" cy="28" rx="20" ry="8" fill="#eef2f8" ${SK}/><path d="M60 28 V12" stroke="${OL}" stroke-width="3"/><circle cx="60" cy="10" r="4" fill="#e8342a" ${SK}/><path d="M54 84 L50 104 H70 L66 84Z" fill="#8a94a8" ${SK}/>`
+ +eye(50,54,6.5,'#5a4a10')+eye(70,54,6.5,'#5a4a10')+smile(60,68,5,4)+star(18,20,6)+star(104,22,5)+`<circle cx="100" cy="98" r="9" fill="#9a8a7a" ${SK}/><circle cx="97" cy="96" r="2.4" fill="#6a5a4a"/>`,
+sukaitsurin:()=>rg('b','#e8f4ff','#8ab4d8')+shadow
+ +`<path d="M60 0 V20" stroke="${OL}" stroke-width="3"/><path d="M56 18 H64 L68 44 H52Z" fill="${U('b')}" ${SK}/><rect x="46" y="42" width="28" height="10" rx="3" fill="#5a8ad8" ${SK}/><rect x="48" y="54" width="24" height="8" rx="3" fill="#5a8ad8" ${SK}/><path d="M50 62 H70 L84 110 H36Z" fill="${U('b')}" ${SK}/>`
+ +`<path d="M52 66 L78 106M68 66 L42 106M47 80 L73 80M43 94 L77 94" stroke="#7a9ac0" stroke-width="1.6"/>`+eye(55,30,3.6,'#12306a')+eye(65,30,3.6,'#12306a')+crownS(60,16,18)
+ +`<path d="M20 30 q10 -8 20 0 q-10 4 -20 0Z M84 50 q10 -8 20 0 q-10 4 -20 0Z" fill="#fff" stroke="#9ab8d8" stroke-width="1.5"/>`+star(98,20,6),
+naikakujira:()=>rg('b','#7ab8f0','#2a5aa8')+shadow
+ +`<path d="M56 30 q-10 -14 -16 -8M60 30 q0 -18 10 -18M64 30 q12 -12 18 -4" fill="none" stroke="#bfe3f5" stroke-width="4" stroke-linecap="round"/>`
+ +`<path d="M96 66 Q112 54 116 34 Q104 44 96 44 Q104 56 96 66Z" fill="${U('b')}" ${SK}/><path d="M8 70 Q8 34 52 34 Q96 34 100 62 Q100 96 52 98 Q8 98 8 70Z" fill="${U('b')}" ${SK}/><path d="M10 78 Q50 96 96 74 Q90 96 52 98 Q16 98 10 78Z" fill="#eaf6ff"/>`
+ +eye(34,60,7,'#12306a')+`<path d="M14 76 q10 6 22 2" fill="none" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/><path d="M58 50 H82 V62 H58Z" fill="#fff" ${SK}/><path d="M62 54 h16M62 58 h10" stroke="${OL}" stroke-width="1.4"/>`,
+zeikin:()=>rg('b','#ffd84a','#e89a1a')+shadow
+ +`<path d="M86 62 Q110 40 116 52 Q104 62 116 76 Q108 86 86 62Z" fill="#ffe890" ${SK}/><path d="M50 36 Q56 18 74 28Z" fill="#ffe890" ${SK}/>`
+ +`<path d="M10 62 Q24 34 58 36 Q88 40 92 62 Q88 86 58 88 Q24 90 10 62Z" fill="${U('b')}" ${SK}/><circle cx="62" cy="62" r="14" fill="#fff6c8" ${SK}/><text x="62" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="#b87a00">税</text>`
+ +eye(30,56,7.5,'#5a3a00')+`<path d="M12 66 q6 4 12 0" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`+shine(40,44,9,3,-10)+star(100,24,6),
+saikousai:()=>rg('b','#b8b8c4','#6a6a7a')+shadow
+ +`<path d="M26 60 Q24 32 52 28 Q84 22 100 44 Q112 62 104 84 V108 H88 V94 H50 V108 H34 V88 Q26 78 26 60Z" fill="${U('b')}" ${SK}/><path d="M30 44 L18 14 L42 34Z" fill="#fff6e0" ${SK}/><path d="M44 30 L48 16 L58 28Z" fill="#fff6e0" ${SK}/><path d="M92 36 Q104 26 110 34 Q104 40 98 44Z" fill="${U('b')}" ${SK}/>`
+ +eye(44,56,6.5,'#2a2a34')+brow(34,46,52,50)+`<path d="M30 72 q8 5 16 2" fill="none" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/><path d="M62 52 H96M79 52 V44M66 52 l-5 14 h10Z M92 52 l-5 14 h10Z" fill="#f6c945" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`+crownS(70,26,22),
+chikyun:()=>rg('b','#6ab8ff','#1a5ac8')+shadow
+ +`<circle cx="60" cy="60" r="44" fill="${U('b')}" ${SK}/><path d="M34 34 Q48 26 56 36 Q52 50 40 52 Q30 48 34 34Z M70 30 Q88 30 94 46 Q84 52 76 44Z M64 66 Q84 60 96 72 Q90 92 74 96 Q62 84 64 66Z M26 68 Q38 66 42 80 Q36 92 28 86Z" fill="#6fd06a" stroke="#2f7a3f" stroke-width="1.6"/>`
+ +eye(48,60,7,'#12306a')+eye(70,58,7,'#12306a')+cheek(40,72)+cheek(78,70)+smile(59,72,5,4)+`<path d="M22 104 Q30 112 42 108M98 104 Q90 112 78 108" fill="none" stroke="#8ad0ff" stroke-width="5" stroke-linecap="round"/>`+shine(40,30,9,4),
+esudin:()=>shadow+[...Array(17)].map((_,i)=>{const a=i/17*Math.PI*2-Math.PI/2,b=a+Math.PI*2/17,c=['#e5243b','#dda63a','#4c9f38','#c5192d','#ff3a21','#26bde2','#fcc30b','#a21942','#fd6925','#dd1367','#fd9d24','#bf8b2e','#3f7e44','#0a97d9','#56c02b','#00689d','#19486a'][i];
+   const p=(r,t)=>`${(60+Math.cos(t)*r).toFixed(1)} ${(60+Math.sin(t)*r).toFixed(1)}`;return `<path d="M${p(46,a)} A46 46 0 0 1 ${p(46,b)} L${p(26,b)} A26 26 0 0 0 ${p(26,a)}Z" fill="${c}" stroke="${OL}" stroke-width="1.2"/>`}).join('')
+ +`<circle cx="60" cy="60" r="26" fill="#fffdf4" ${SK}/><circle cx="60" cy="60" r="46" fill="none" ${SK}/>`+eye(51,56,6,'#333')+eye(69,56,6,'#333')+cheek(44,66,4)+cheek(76,66,4)+smile(60,68,5,4),
+hatopisu:()=>rg('b','#ffffff','#dfe8f4')+shadow
+ +`<path d="M52 56 Q20 20 6 34 Q14 44 10 56 Q22 54 24 66 Q36 60 48 72Z" fill="${U('b')}" ${SK}/><path d="M74 60 Q96 26 114 36 Q106 46 110 58 Q98 56 96 68 Q86 64 78 74Z" fill="${U('b')}" ${SK}/>`
+ +`<path d="M34 70 Q36 40 60 38 Q84 40 86 70 Q88 100 60 104 Q32 100 34 70Z" fill="${U('b')}" ${SK}/><path d="M56 104 L50 114 M64 104 L70 114" stroke="#e87a4a" stroke-width="3.5" stroke-linecap="round"/>`
+ +eye(50,60,6,'#333')+eye(70,60,6,'#333')+`<path d="M56 68 L60 76 L64 68Z" fill="#f6b84a" ${SK}/><path d="M60 74 Q76 78 84 90" fill="none" stroke="#3f9450" stroke-width="3"/><path d="M70 78 q6 -6 12 -2 q-6 4 -12 2Z M76 86 q8 -4 12 2 q-8 2 -12 -2Z" fill="#6fbe52" stroke="${OL}" stroke-width="1.4"/>`+cheek(42,72)+cheek(78,72)+crownS(60,40,22),
+});
 function bgSvg(era){
   const lg=(id,a,b)=>`<linearGradient id="ID_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const base=(s1,s2,g1,g2)=>lg('s',s1,s2)+lg('g',g1,g2)+`<rect width="400" height="140" fill="${U('s')}"/>`;
@@ -1848,6 +1966,22 @@ function bgSvg(era){
   else if(era==='chiri'){s=base('#8fd0f5','#eaf7ff','#9ad86a','#5aa646')+cloud(70,34)+cloud(300,50,.9)
     +`<path d="M120 134 Q170 60 196 34 Q204 28 212 34 Q240 62 290 134Z" fill="#6f84c8"/><path d="M196 34 Q204 28 212 34 L224 52 L214 46 L206 56 L198 46 L184 54Z" fill="#fff"/><path d="M0 134 Q60 108 140 128 Q260 112 400 130 V134Z" fill="#7fb8a0"/>`+ground
     +`<path d="M0 200 Q200 170 400 205 V260 H0Z" fill="#6fb7e6" opacity=".9"/><path d="M40 160 h60M150 150 h70M260 162 h60M330 150 h50" stroke="#e9c85a" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;}
+  else if(era==='yuki'){s=base('#bfe0f8','#f4fbff','#ffffff','#d8e8f4')+cloud(80,30)+`<path d="M0 134 L70 60 L130 120 L200 44 L280 122 L340 70 L400 134Z" fill="#9ab8d8"/><path d="M200 44 L224 72 L210 66 L200 78 L188 66 L176 72Z M70 60 L88 80 L72 76 L58 82Z M340 70 L358 90 L342 84 L326 92Z" fill="#fff"/>`+ground;
+    for(let i=0;i<7;i++)s+=`<path d="M${30+i*56} 150 l-14 26 h28Z M${30+i*56} 138 l-10 18 h20Z" fill="#3f8a5a"/><path d="M${30+i*56} 138 l-6 10 h12Z" fill="#fff"/>`;
+    for(let i=0;i<24;i++)s+=`<circle cx="${(i*67)%400}" cy="${(i*41)%130}" r="2" fill="#fff"/>`;}
+  else if(era==='kamakura'){s=base('#8fd0f5','#eaf7ff','#e8d8a8','#c8b47c')+cloud(70,30)+cloud(320,44,.9)+`<path d="M0 134 Q80 96 170 120 Q280 90 400 126 V134Z" fill="#5a9a6a"/>`+ground
+    +`<path d="M0 196 Q100 180 200 196 Q300 212 400 192 V260 H0Z" fill="#6fb7e6"/><path d="M0 204 q25 -8 50 0 q25 8 50 0 q25 -8 50 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`
+    +`<path d="M250 136 Q246 112 262 108 H318 Q334 112 330 136Z" fill="#6aa890" stroke="#33524a" stroke-width="2"/><path d="M270 96 Q268 70 290 70 Q312 70 310 96 Q310 110 290 110 Q270 110 270 96Z" fill="#6aa890" stroke="#33524a" stroke-width="2"/><circle cx="290" cy="68" r="5" fill="#33524a"/>`
+    +`<path d="M60 136 v-30M110 136 v-30" stroke="#d8402c" stroke-width="6"/><path d="M48 106 Q85 96 122 106" fill="none" stroke="#d8402c" stroke-width="7"/><path d="M58 116 H112" stroke="#d8402c" stroke-width="5"/>`;}
+  else if(era==='muromachi'){s=base('#ffc890','#fff0d8','#8fc86a','#5a9a46')+`<circle cx="330" cy="50" r="24" fill="#fff6c8"/><path d="M0 134 Q100 100 200 124 Q300 96 400 128 V134Z" fill="#6aa870"/>`+ground
+    +`<ellipse cx="200" cy="200" rx="190" ry="44" fill="#6fb7e6"/><rect x="150" y="96" width="100" height="40" fill="#f6c945" stroke="#8a6a10" stroke-width="2"/><path d="M136 98 Q200 84 264 98 L250 88 H150Z" fill="#5a4a3a"/><rect x="164" y="62" width="72" height="28" fill="#f6c945" stroke="#8a6a10" stroke-width="2"/><path d="M152 64 Q200 50 248 64 L236 54 H164Z" fill="#5a4a3a"/><path d="M200 54 v-14" stroke="#8a6a10" stroke-width="3"/><circle cx="200" cy="38" r="4" fill="#f6c945"/>`
+    +`<rect x="160" y="176" width="80" height="26" fill="#f6c945" opacity=".35"/><path d="M40 136 v-34" stroke="#6b4426" stroke-width="6"/><ellipse cx="40" cy="92" rx="26" ry="16" fill="#2f7a3f"/><ellipse cx="60" cy="104" rx="18" ry="10" fill="#3f9450"/>`;}
+  else if(era==='showa'){s=base('#7ab8f0','#e8f4ff','#b8b8b0','#8a8a84')+cloud(70,34)+cloud(300,28,.9);
+    for(let x=0;x<400;x+=40)s+=`<rect x="${x}" y="${84+(x%3)*10}" width="34" height="${52-(x%3)*10}" fill="${['#c8c0b0','#a8b0c0','#d8c8a8'][x%3]}"/>`+[0,1,2].map(r=>`<rect x="${x+6}" y="${92+(x%3)*10+r*12}" width="8" height="7" fill="#fff6c8"/><rect x="${x+20}" y="${92+(x%3)*10+r*12}" width="8" height="7" fill="#fff6c8"/>`).join('');
+    s+=`<path d="M200 6 V30" stroke="#d8301c" stroke-width="3"/><path d="M196 30 H204 L210 70 H190Z" fill="#e8483a"/><rect x="186" y="66" width="28" height="9" fill="#fff"/><path d="M190 75 H210 L232 136 H216 L200 104 L184 136 H168Z" fill="#e8483a"/>`+ground+`<path d="M0 190 H400" stroke="#fff" stroke-width="4" stroke-dasharray="26 18"/>`;}
+  else if(era==='sekai'){s=base('#12204a','#3a5aa0','#5aa66a','#2f7a4a');for(let i=0;i<26;i++)s+=`<circle cx="${(i*83)%400}" cy="${(i*37)%110}" r="${1+i%2*.6}" fill="#fff" opacity=".8"/>`;
+    s+=`<circle cx="200" cy="96" r="54" fill="#4a9ae8"/><path d="M168 70 Q186 60 196 74 Q190 92 176 94 Q162 88 168 70Z M212 64 Q236 64 244 86 Q230 92 220 82Z M204 104 Q228 98 240 112 Q232 136 214 140 Q200 124 204 104Z" fill="#6fd06a"/>`+ground
+    +[40,90,310,360].map((x,i)=>`<path d="M${x} 140 V96" stroke="#e8e8ee" stroke-width="3"/><rect x="${x}" y="96" width="24" height="15" fill="${['#e8483a','#f6c945','#4a9ae8','#6fd06a'][i]}"/>`).join('');}
   else if(era==='edo'){s=base('#ffd9a0','#fff5e0','#c8b88a','#9a8a5c')+cloud(80,36)+`<path d="M0 134 Q120 110 260 126 Q340 116 400 128 V134Z" fill="#a9b88a"/>`
     +`<path d="M270 134 L282 96 H338 L350 134Z" fill="#8c867a"/><rect x="288" y="74" width="44" height="24" fill="#fbf8f0"/><path d="M278 78 Q290 70 300 62 H320 Q330 70 342 78Z" fill="#3a4050"/><rect x="298" y="50" width="24" height="14" fill="#fbf8f0"/><path d="M290 54 Q300 48 306 40 H314 Q320 48 330 54Z" fill="#3a4050"/>`;
     for(let x=10;x<250;x+=46)s+=`<rect x="${x}" y="112" width="38" height="24" fill="#f4ead2"/><path d="M${x-5} 114 L${x+19} 98 L${x+43} 114Z" fill="#4a5060"/>`;
@@ -1986,7 +2120,9 @@ const ERAS=[
  {id:'asuka',name:'飛鳥',place:'飛鳥の里',ks:['k11','k12','k13','k14','k15'],mons:['imokobato','gojuto','toyomimizuku'],col:'#a05ac0'},
  {id:'nara',name:'奈良',place:'平城京',ks:['k16','k17','k18','k19','k20'],mons:['narajika','kaichin','azekura'],col:'#d8402c'},
  {id:'heian',name:'平安',place:'平安の都',ks:['k21','k22','k23','k24','k25','k26','k27','k28','k29','k30','k31'],mons:['miyabineko','genjibotaru','heikegani'],col:'#5a4ab0'},
+ {id:'kamakura',name:'鎌倉',place:'鎌倉の浜',ks:['k32','k33','k34','k35','k36','k37','k38'],mons:['bushineko','genkurage','daibutsun'],col:'#2f8a72'},
 ];
+const kr=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push('k'+i);return o;};
 const STARTERS=['dokidon','homuradoki','kaenou'];
 const MON={
  dokidon:['ドキドン','縄文土器のモンスター。頭のほのおは、やる気のしるし。'],
@@ -2026,25 +2162,73 @@ const MON={
  kenpon:['ケンポン','日本国憲法の本。1946年11月3日に公布、1947年5月3日に施行。'],
  tenbinba:['テンビンバ','てんびんのモンスター。裁判所は司法権を担当する。'],
  gijidon:['ギジドン','国会議事堂のモンスター。国会は国権の最高機関で、唯一の立法機関。公民のぬし。'],
+ jagapote:['ジャガポテ','じゃがいものモンスター。じゃがいもの生産量は北海道が日本一。'],
+ ringoro:['リンゴロウ','りんごのモンスター。りんごの生産量は青森県が日本一、2位は長野県。'],
+ namahagen:['ナマハゲン','秋田県・男鹿半島の行事「なまはげ」がモデル。北の大地のぬし。'],
+ chabashira:['チャバシラ','茶のモンスター。茶の生産は静岡県と鹿児島県がさかん。静岡県の牧ノ原が有名。'],
+ kurumakku:['クルマック','自動車のモンスター。愛知県豊田市を中心とする中京工業地帯は、工業生産額が日本一。'],
+ raichoo:['ライチョウオー','高い山にすむライチョウがモデル。飛驒・木曽・赤石山脈をまとめて日本アルプスという。日本アルプスのぬし。'],
+ biwakoi:['ビワコイ','琵琶湖のコイ。琵琶湖は滋賀県にある、日本一大きい湖。'],
+ toriinu:['トリイヌ','厳島神社の鳥居がモデル。広島県にあり、世界文化遺産。'],
+ sakurajiman:['サクラジマン','鹿児島県の桜島がモデル。九州南部には火山灰が積もったシラス台地が広がる。西の海道のぬし。'],
+ bushineko:['ブシネコ','鎌倉武士のネコ。将軍と御家人は「御恩と奉公」の関係で結ばれた。'],
+ genkurage:['ゲンコウクラゲ','元寇のモンスター。1274年（文永の役）と1281年（弘安の役）に元軍がせめてきた。'],
+ daibutsun:['ダイブツン','鎌倉の大仏がモデル。1192年、源頼朝が征夷大将軍になった。鎌倉のぬし。'],
+ kinkakujaku:['キンカクジャク','金閣のクジャク。金閣は足利義満が京都の北山に建てた。'],
+ sumipanda:['スミパンダ','水墨画のパンダ。雪舟は室町時代に、日本の水墨画を大成した。'],
+ oninoni:['オウニンオニ','1467年に始まった応仁の乱のオニ。乱のあと、戦国時代になった。室町のぬし。'],
+ teppouo:['テッポウオ','鉄砲のウオ。1543年、種子島に鉄砲が伝わった。'],
+ kasutera:['カステラン','南蛮菓子カステラのモンスター。ポルトガルやスペインとの貿易を南蛮貿易という。'],
+ tenkabuto:['テンカブト','天下統一のかぶと。豊臣秀吉は1590年に全国を統一した。戦国のぬし。'],
+ kurodenwa:['クロデンワ','ダイヤル式の黒電話。1925年には普通選挙法ができ、25歳以上の男子が選挙権をもった。'],
+ terebin:['テレビン','白黒テレビのモンスター。テレビ放送は1953年に始まった。白黒テレビ・洗濯機・冷蔵庫は「三種の神器」。'],
+ tawan:['タワーン','東京タワーがモデル。1958年に完成した、高度経済成長のころのシンボル。昭和のぬし。'],
+ sumahon:['スマホン','スマートフォンのモンスター。インターネットで、世界中の情報がすぐ手に入る情報社会。'],
+ hayabusa:['ハヤブサット','小惑星探査機「はやぶさ」がモデル。2010年、小惑星イトカワのかけらを持ち帰った。'],
+ sukaitsurin:['スカイツリン','東京スカイツリーがモデル。2012年に開業、高さ634m。現代のぬし。'],
+ naikakujira:['ナイカクジラ','内閣のクジラ。内閣は行政権を担当し、内閣総理大臣は国会が指名する。'],
+ zeikin:['ゼイキン','税金の金魚。消費税は、税を負担する人と納める人がちがう間接税。'],
+ saikousai:['サイコウサイ','最高裁判所のサイ。法律が憲法に合っているかを最終的に判断する「憲法の番人」。三権の広場のぬし。'],
+ chikyun:['チキュウン','地球のモンスター。国際連合は1945年に発足した。本部はニューヨーク。'],
+ esudin:['エスディーン','SDGs（持続可能な開発目標）のモンスター。2030年までの達成をめざす17の目標。'],
+ hatopisu:['ハトピース','平和のハト。日本国憲法第9条は、戦争の放棄を定めている。世界の広場のぬし。'],
 };
 const monName=id=>MON[id][0];
 // コース：その日のセットと同じ5つ。古代〜鎌倉の道は、縄文→…→平安の6つのステージを順に進む
-const COURSES={g:{name:'日本列島の旅',bg:'chiri',type:'地理',col:'#2f9a72',mons:['mikanbo','byunsen','fujiyaman','karuderagon']},
+const COURSES={
+ g:{name:'日本列島の旅',col:'#2f9a72',stages:[
+  {id:'chiri',name:'地理',place:'日本列島の旅',mons:['mikanbo','byunsen','fujiyaman','karuderagon']},
+  {id:'yuki',name:'地理',place:'北の大地',mons:['jagapote','ringoro','namahagen']},
+  {id:'alps',bg:'chiri',name:'地理',place:'日本アルプス',mons:['chabashira','kurumakku','raichoo']},
+  {id:'nishi',bg:'kamakura',name:'地理',place:'西の海道',mons:['biwakoi','toriinu','sakurajiman']}]},
  h1:{name:'古代〜鎌倉の道',col:'#3f9450'},
- h2:{name:'室町〜江戸の道',bg:'edo',type:'室町〜江戸',col:'#e0a52a',mons:['chagamaru','kobanko','kabukitsune','tenshukaku']},
- h3:{name:'近代・現代の道',bg:'kindai',type:'近代・現代',col:'#d8402c',mons:['akarito','posuton','rajion','kuroganego']},
- p:{name:'国会への道',bg:'kokkai',type:'公民',col:'#2f6fd8',mons:['hyobako','kenpon','tenbinba','gijidon']}};
+ h2:{name:'室町〜江戸の道',col:'#e0a52a',stages:[
+  {id:'muromachi',name:'室町',place:'室町の庭',ks:kr(39,43),mons:['kinkakujaku','sumipanda','oninoni']},
+  {id:'sengoku',bg:'edo',name:'戦国',place:'戦国の城下',ks:kr(44,48),mons:['teppouo','kasutera','tenkabuto']},
+  {id:'edo',name:'江戸',place:'江戸の町',ks:kr(49,66),mons:['chagamaru','kobanko','kabukitsune','tenshukaku']}]},
+ h3:{name:'近代・現代の道',col:'#d8402c',stages:[
+  {id:'kindai',name:'明治',place:'文明開化の町',ks:kr(67,80),mons:['akarito','posuton','rajion','kuroganego']},
+  {id:'showa',name:'大正・昭和',place:'昭和の大通り',ks:kr(81,93),mons:['kurodenwa','terebin','tawan']},
+  {id:'gendai',bg:'showa',name:'現代',place:'現代の街',ks:kr(92,99),mons:['sumahon','hayabusa','sukaitsurin']}]},
+ p:{name:'国会への道',col:'#2f6fd8',stages:[
+  {id:'kokkai',name:'公民',place:'国会への道',mons:['hyobako','kenpon','tenbinba','gijidon']},
+  {id:'sanken',bg:'kokkai',name:'公民',place:'三権の広場',mons:['naikakujira','zeikin','saikousai']},
+  {id:'sekai',name:'公民',place:'世界の広場',mons:['chikyun','esudin','hatopisu']}]}};
 const CKEY=['g','h1','h2','h3','p'],NEED=5;
-const courseMons=k=>k==='h1'?ERAS.flatMap(e=>e.mons):COURSES[k].mons;
-const bossCount=k=>k==='h1'?ERAS.length:1;
-// いまのステージ：出てくるモンスター・背景・場所の名前
-function stage(k){const c=COURSES[k],st=S.course[k];
-  if(k==='h1'){const i=st.nushi<ERAS.length?st.nushi:Math.floor(Math.random()*ERAS.length),e=ERAS[i];
-    return{i,bg:e.id,place:e.place,type:e.name,commons:[e.mons[0]],rare:e.mons[1],boss:st.nushi<ERAS.length?e.mons[2]:ERAS[Math.floor(Math.random()*ERAS.length)].mons[2],pref:q=>e.ks.includes(q.k)||q.k.startsWith('a'+e.id[0])};}
-  return{i:2,bg:c.bg,place:c.name,type:c.type,commons:c.mons.slice(0,2),rare:c.mons[2],boss:c.mons[3],pref:null};}
+const STG=k=>k==='h1'?ERAS:COURSES[k].stages;
+const courseMons=k=>STG(k).flatMap(e=>e.mons);
+const bossCount=k=>STG(k).length;
+const stgNow=k=>STG(k)[Math.min(S.course[k].nushi,STG(k).length-1)];
+// いまのステージ：出てくるモンスター・背景・場所の名前。ぬしを たおすと つぎのステージへ
+function stage(k){const L=STG(k),st=S.course[k],done=st.nushi>=L.length,i=done?Math.floor(Math.random()*L.length):st.nushi,e=L[i],n=e.mons.length;
+  return{i,bg:e.bg||e.id,place:e.place,type:e.name,commons:e.mons.slice(0,n-2),rare:e.mons[n-2],boss:done?L[Math.floor(Math.random()*L.length)].mons.slice(-1)[0]:e.mons[n-1],
+    pref:e.ks?(q=>e.ks.includes(q.k)||(k==='h1'&&q.k.startsWith('a'+e.id[0]))):null};}
+const monStage=id=>{for(const k of CKEY)for(const e of STG(k))if(e.mons.includes(id))return e;return null;};
+const MOVES={dokidon:['どきどきタックル','つちけむりダッシュ','ひばなアタック'],homuradoki:['もんようスピン','ほむらタックル','しゃくねつスピン'],kaenou:['かえんの まい','おうじゃの いちげき','かえんどきバースト']};
+const moveOf=(id,t)=>{const m=MOVES[id]||['たいあたり',monName(id)+'アタック',monName(id)+'スペシャル'];return m[t<=2?2:t<=3.5?1:0];};
 const monCourse=id=>CKEY.find(k=>courseMons(k).includes(id));
-const kindOf=id=>{const k=monCourse(id);if(!k)return 's';if(k==='h1'){const e=ERAS.find(e=>e.mons.includes(id));return ['c','r','b'][e.mons.indexOf(id)];}return ['c','c','r','b'][COURSES[k].mons.indexOf(id)];};
-const typeOf=id=>{const k=monCourse(id);return !k?'':k==='h1'?ERAS.find(e=>e.mons.includes(id)).name:COURSES[k].type;};
+const kindOf=id=>{const e=monStage(id);if(!e)return 's';const i=e.mons.indexOf(id),n=e.mons.length;return i===n-1?'b':i===n-2?'r':'c';};
+const typeOf=id=>{const e=monStage(id);return e?e.name:'';};
 const ALLMON=[...STARTERS,...CKEY.flatMap(courseMons)];
 
 // 1日のセット：地理 → 歴史3セット（古代〜鎌倉／室町〜江戸／近代・現代）→ 公民。地理と公民の回数は「せってい」で変えられる
@@ -2080,6 +2264,7 @@ normS();
 function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};
   ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
+  if(!S.mig2){S.mig2=1;if(S.course&&S.course.h2&&S.course.h2.nushi>=1){S.course.h2.nushi=0;S.course.h2.since=0;}}
   if(!S.course){S.course={};let n=0;while(n<ERAS.length&&S.era[ERAS[n].id].badge)n++;
     S.course.h1={wins:ERAS.reduce((a,e)=>a+S.era[e.id].wins,0),since:n<ERAS.length?Math.min(NEED,S.era[ERAS[n].id].wins):0,nushi:n};}
   CKEY.forEach(k=>{S.course[k]=S.course[k]||{wins:0,since:0,nushi:0};});
@@ -2193,7 +2378,7 @@ function goHome(){mic.close();ensureDay();const L=lvInfo(S.exp);
   $('hSp').innerHTML=artSvg(S.partner);$('hName').textContent=monName(S.partner);$('hLv').textContent=L.l;$('hExp').style.width=(L.cur/L.need*100)+'%';
   $('hStreak').textContent=S.streak.n>0&&(S.streak.d===today()||S.streak.d===yesterday())?'🔥 '+S.streak.n+'日れんぞく':'';
   const nAll=S.days[today()]||0,sq=seq(),NQ=sq.length,allDone=nAll>=LAPS*NQ,lap=Math.min(Math.floor(nAll/NQ),LAPS-1),n=allDone?NQ:nAll-lap*NQ,si=setNow(),dn=dueList(S.rec);
-  const cbg=k=>bgSvg(k==='h1'?ERAS[Math.min(S.course[k].nushi,ERAS.length-1)].id:COURSES[k].bg);
+  const cbg=k=>{const e=stgNow(k);return bgSvg(e.bg||e.id);};
   $('hBg').innerHTML=cbg(allDone?sq[0]:si);
   const short=k=>SETS[k].sub==='歴史'?SETS[k].name.replace('歴史：','').replace('・現代','').replace(/〜.*/,'〜'):SETS[k].sub;
   $('hSet').innerHTML=`<div class="lapl"><span>${allDone?'きょうの '+LAPS+'しゅう クリア！':'きょう <b>'+(lap+1)+'しゅう目</b>'}</span><small>1日 ${LAPS}しゅうまで ${'●'.repeat(allDone?LAPS:lap)+'○'.repeat(allDone?0:LAPS-lap)}</small></div>
@@ -2202,16 +2387,25 @@ function goHome(){mic.close();ensureDay();const L=lvInfo(S.exp);
   $('map').innerHTML=`<button class="btn main" onclick="go()" ${allDone?'disabled style="opacity:.5"':''}>${allDone?'きょうは ここまで（また あした）':n?'つづきから ▶ '+SETS[si].name:lap?(lap+1)+'しゅう目 スタート ▶':'スタート ▶ '+NQ+'セット'}</button>
     <div class="chips"><button class="chip ${rv.length?'rv':''}" onclick="show('rec')">🔁 リベンジ待ち ${dn.length}問<small>${rv.length?rv.map(x=>x[0]+' '+x[1]).join('・'):'ありません'}</small></button>
       <button class="chip" onclick="show('mis')">📜 ミッション ${S.day.done.length} / 3<small>${S.items.power||S.items.flute?(S.items.power?'まが玉×'+S.items.power+' ':'')+(S.items.flute?'ふえ×'+S.items.flute:''):'クリアで どうぐが もらえる'}</small></button>
+      <button class="chip" onclick="openBadges()">🏅 バッジ ${badgeGot()} / ${badgeAll()}<small>${badgeGot()>=badgeAll()?'👑 でんどう入り！':'ぬしを たおして あつめよう'}</small></button>
+      <button class="chip" onclick="show('zukan')">📖 ずかん ${ALLMON.filter(m=>S.caught[m]).length} / ${ALLMON.length}<small>あいぼうも ここで かえられる</small></button>
       ${S.items.power&&!allDone?`<label class="chip"><input type="checkbox" id="uP"><span>${ITEM.power}を つかう<small>さいしょのセット こうげき1.2ばい</small></span></label>`:''}
       ${S.items.flute&&!allDone?`<label class="chip"><input type="checkbox" id="uF"><span>${ITEM.flute}を つかう<small>さいしょのセットで レアが出る</small></span></label>`:''}</div>`;
   $('hCourses').innerHTML=CKEY.map(k=>{const c=COURSES[k],st=S.course[k],bc=bossCount(k),all=st.nushi>=bc,nx=!allDone&&k===si;
-    const ms=(k==='h1'?ERAS[Math.min(st.nushi,ERAS.length-1)].mons:c.mons),top=ms.filter(m=>S.caught[m]).pop()||ms[0];
-    return `<div class="ctile ${nx?'nx':''}" onclick="openCourse('${k}')"><div class="ebg">${cbg(k)}</div><div class="ct">${c.name}</div><div class="cm">${slot(top)}</div>
+    const ms=stgNow(k).mons,top=ms.filter(m=>S.caught[m]).pop()||ms[0];
+    return `<div class="ctile ${nx?'nx':''}" onclick="openCourse('${k}')"><div class="ebg">${cbg(k)}</div><div class="ct">${stgNow(k).place}</div><div class="cm">${slot(top)}</div>
       ${st.nushi?`<div class="cbd">🏅${st.nushi}${bc>1?'/'+bc:''}</div>`:''}<div class="cb">${all?'ぬし ぜんぶ たおした':st.since>=NEED?'👑 ぬしが 出る！':'ぬしまで '+'●'.repeat(st.since)+'○'.repeat(NEED-st.since)}</div></div>`;}).join('');
   const nxEl=$('hCourses').querySelector('.nx');if(nxEl)nxEl.scrollIntoView({block:'nearest',inline:'center'});
   show('home');music.play('map');}
+const badgeAll=()=>CKEY.reduce((a,k)=>a+STG(k).length,0),badgeGot=()=>CKEY.reduce((a,k)=>a+Math.min(S.course[k].nushi,STG(k).length),0);
+function openBadges(){const all=badgeAll(),got=badgeGot();
+  $('shIn').innerHTML=`<h1 style="padding-top:2px">バッジケース</h1><div class="note" style="text-align:center">ぬしを たおすと バッジが もらえる（${got} / ${all}）</div>`
+   +(got>=all?'<div class="card" style="text-align:center;background:#fff1b8;font-size:17px">👑 でんどう入り！ ぜんぶの ぬしを たおした！</div>':'')
+   +CKEY.map(k=>`<div class="zh">${COURSES[k].name}</div><div class="bcase">${STG(k).map((e,i)=>{const ok=S.course[k].nushi>i;return `<div class="${ok?'':'off'}">${badgeSvg({col:e.col||COURSES[k].col,name:e.place},e.place[0])}<span>${ok?e.place:'？？？'}</span></div>`;}).join('')}</div>`).join('')
+   +`<button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
+  $('sheet').classList.add('on');}
 function openCourse(k){const c=COURSES[k],st=S.course[k],lab={c:'ふつう',r:'★レア',b:'ぬし'};
-  const grp=k==='h1'?ERAS.map(e=>[e.place,e.mons]):[[c.name,c.mons]];
+  const grp=STG(k).map(e=>[e.place,e.mons]);
   $('shIn').innerHTML=`<h1 style="padding-top:2px">${c.name}</h1><div class="note" style="text-align:center">${SETS[k].name}の セットで ここを進むよ</div>`
    +grp.map(g=>`${grp.length>1?`<div class="zh">${g[0]}</div>`:''}<div class="slots" style="flex-wrap:wrap">${g[1].map(m=>`<div style="width:${g[1].length>3?'23%':'31%'}">${slot(m)}${S.caught[m]?monName(m):S.seen[m]?'？？？':'？'}<div class="note">${lab[kindOf(m)]}</div></div>`).join('')}</div>`).join('')
    +`<div class="card" style="font-size:14px">${st.nushi>=bossCount(k)?'🏅 ぬしを ぜんぶ たおした！':st.since>=NEED?'つぎに このコースを通ると、ぬしが あらわれる！':'このコースで あと '+(NEED-st.since)+'回 かつと、ぬしが あらわれる'}<br>これまでの かち：${st.wins}回${st.nushi?'／バッジ '+st.nushi+'こ':''}</div>
@@ -2317,7 +2511,7 @@ async function battle(ck,sg,use){
   S.seen[eid]=1;save();
   // 画面の準備
   show('battle');const app=$('app'),iv=document.createElement('div');iv.className='intro';app.appendChild(iv);setTimeout(()=>iv.remove(),950);sfx.appear();
-  music.play(boss?'boss':'battle');
+  SONGS.battle.tr={g:0,h1:-2,h2:2,h3:-4,p:3}[ck]||0;music.play(boss?'boss':'battle');
   const eSp=$('eSp'),pSp=$('pSp');
   $('bg').innerHTML=bgSvg(sg.bg);$('btns').innerHTML='';$('msg').textContent='';$('qbox').style.display='none';$('mbox').style.display='flex';
   eSp.querySelector('.in').innerHTML=artSvg(eid);pSp.querySelector('.in').innerHTML=artSvg(pid);
@@ -2343,7 +2537,7 @@ async function battle(ck,sg,use){
       const dm=$('dmg');dm.textContent=d;anim(dm,'go',1000);
       const cb=$('combo');if(combo>=2){cb.textContent=combo+'コンボ！'+(combo>=5?' ×1.5':combo>=3?' ×1.2':'');cb.className='on';anim(cb,'pop',400);}else cb.className='';
       setHp($('eHp'),eHp/maxHp);await anim(eSp,crit?'flashS':'shake',400);
-      await say(q.a+'\n\n'+t.toFixed(1)+'秒！ '+d+'ダメージ！'+(crit?'\nきゅうしょに あたった！':'')+(isRev?'\nリベンジ せいこう！':''),crit||isRev?900:700);
+      await say(q.a+'\n\n'+monName(pid)+'の '+moveOf(pid,t)+'！\n'+t.toFixed(1)+'秒！ '+d+'ダメージ！'+(crit?' きゅうしょに あたった！':'')+(isRev?'\nリベンジ せいこう！':''),crit||isRev?900:700);
       if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！\nのこりも きめろ！',250);}}
     else{combo=0;$('combo').className='';}
     rows.push({q,ok,t});
@@ -2375,8 +2569,8 @@ async function battle(ck,sg,use){
     const first=!S.caught[eid];S.caught[eid]=(S.caught[eid]||0)+1;
     await say('やった！ '+monName(eid)+'を\nまきものに ふうじこめた！'+(first?'\nずかんに とうろくされた！':''),800);
     st.wins++;
-    if(boss){if(st.nushi<bc){st.nushi++;st.since=0;rw.push('🏅 '+sg.place+'の バッジを 手に入れた！');
-        await say(sg.place+'の バッジを 手に入れた！'+(ck==='h1'&&st.nushi<bc?'\nつぎは '+ERAS[st.nushi].place+'へ！':st.nushi>=bc?'\n'+COURSES[ck].name+'を せいは した！':''),900);}}
+    if(boss){if(st.nushi<bc){st.nushi++;st.since=0;rw.push('🏅 '+sg.place+'の バッジを 手に入れた！');if(badgeGot()>=badgeAll())rw.push('👑 でんどう入り！ ぜんぶの ぬしを たおした！');
+        await say(sg.place+'の バッジを 手に入れた！'+(st.nushi<bc?'\nつぎは '+STG(ck)[st.nushi].place+'へ！':st.nushi>=bc?'\n'+COURSES[ck].name+'を せいは した！':''),900);}}
     else if(st.nushi<bc){st.since=Math.min(NEED,st.since+1);if(st.since===NEED)rw.push('👑 '+sg.place+'の ぬしが つぎに あらわれる！');}}
   else{sfx.lose();await say(monName(eid)+'は '+(boss?'まだ たおせない…':'にげてしまった…')+'\n（のこりHP '+eHp+'）もっと速く！',800);}
   // けいけんち
@@ -2407,7 +2601,7 @@ function drawZukan(){const cell=id=>{const c=S.caught[id],s=S.seen[id];
     return `<div class="card ${S.partner===id?'sel':''}" ${c?`onclick="zDetail('${id}')"`:''}>${slot(id)}<div>${c?monName(id):s?'？？？':'？'}</div></div>`;};
   $('zkN').textContent='（'+ALLMON.filter(m=>S.caught[m]).length+' / '+ALLMON.length+'）';
   $('zk').innerHTML=`<div class="zh">あいぼう</div><div class="zk">${STARTERS.map(cell).join('')}</div>`
-    +CKEY.map(k=>`<div class="zh">${COURSES[k].name}</div><div class="zk">${courseMons(k).map(cell).join('')}</div>`).join('');}
+    +CKEY.map(k=>`<div class="zh">${COURSES[k].name}</div>`+STG(k).map(e=>`<div class="note" style="margin:4px 2px 0">${e.place}</div><div class="zk">${e.mons.map(cell).join('')}</div>`).join('')).join('');}
 function zDetail(id){const e=monCourse(id),kd={c:'ふつう',r:'★レア',b:'ぬし'}[kindOf(id)];$('zdIn').innerHTML=`<div class="in" style="width:190px;height:190px;margin:0 auto">${artSvg(id)}</div>
   <h1 style="padding:4px">${monName(id)}</h1><div class="note" style="text-align:center">${e?typeOf(id)+'タイプ ／ '+kd:'あいぼう'}${S.caught[id]>1?' ／ '+S.caught[id]+'回ゲット':''}</div>
   <div class="card" style="font-size:15px;line-height:1.7">${MON[id][1]}</div>
