@@ -143,22 +143,54 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .step b{display:inline-block;width:36px;text-align:center;font-size:22px}
 .mrow{margin:8px 0;font-size:15px}.mrow .bar{margin-top:4px}.mrow.done{color:#1a9a3a}.mrow .bar i{background:linear-gradient(#ffe04a,#eaa51c)}
 .rw{background:#fff6cf;border:2px dashed #eaa51c;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:14px}
+
+.hhero{position:relative;height:200px;border-bottom:4px solid #33231a;overflow:hidden;flex:none;background:#8fd0f5}
+.hhero .hbg{position:absolute;inset:0}.hhero .hbg svg{width:100%;height:100%;display:block}
+.hlogo{position:absolute;left:0;top:0;background:#33231a;color:#ffd95a;font-size:15px;padding:4px 14px 5px 12px;border-radius:0 0 14px 0;letter-spacing:1px}
+.hstreak{position:absolute;right:8px;top:6px;background:rgba(255,253,244,.94);border:2px solid #33231a;border-radius:12px;padding:1px 9px;font-size:13px}
+.hstreak:empty{display:none}
+.hpm{position:absolute;left:50%;bottom:52px;width:128px;height:128px;margin-left:-64px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.hst{position:absolute;left:10px;right:10px;bottom:6px;background:rgba(255,253,244,.94);border:2.5px solid #33231a;border-radius:12px;padding:3px 12px 5px;font-size:13px}
+.hst b{font-size:16px}.hst .bar{height:8px;margin-top:2px}
+#hSet{padding:8px 10px;margin-top:10px}
+.lapl{display:flex;justify-content:space-between;align-items:baseline;font-size:16px}.lapl small{font-size:12px;color:#7a6a58;font-weight:400}
+.steps{display:flex;gap:4px;margin-top:6px}
+.steps div{flex:1;text-align:center;font-size:12px;line-height:1.25;padding:5px 0;border:2px solid #cbbd98;border-radius:9px;color:#9a8c70;background:#f3ead2}
+.steps div b{display:block;font-size:14px}
+.steps .dn{background:#dff3d0;border-color:#3f9450;color:#2f7a3f}
+.steps .nw{background:#fff1b8;border-color:#e8452c;color:#33231a;box-shadow:0 2px 0 #e8452c}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.chip{flex:1;min-width:46%;background:#fffdf4;border:2px solid #33231a;border-radius:11px;padding:5px 8px;font-size:12.5px;line-height:1.35;text-align:left;font-family:inherit;color:#33231a;font-weight:700}
+.chip small{display:block;font-weight:400;color:#7a6a58;font-size:11.5px}
+.chip.rv{border-color:#d8402c;background:#fff0ea}
+label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip input{width:18px;height:18px;flex:none}
+.hsub{font-size:14px;margin:10px 2px 4px}
+.crow{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.ctile{position:relative;flex:none;width:112px;height:104px;border:3px solid #33231a;border-radius:12px;overflow:hidden;box-shadow:0 3px 0 #33231a;cursor:pointer}
+.ctile .ebg{position:absolute;inset:0}.ctile .ebg svg{width:100%;height:100%;display:block}
+.ctile .ct{position:absolute;left:0;right:0;top:0;background:rgba(255,253,244,.94);font-size:12px;text-align:center;padding:2px 0;border-bottom:2px solid #33231a}
+.ctile .cm{position:absolute;left:4px;bottom:22px;width:44px;height:44px}
+.ctile .cb{position:absolute;left:0;right:0;bottom:0;background:rgba(51,35,26,.82);color:#ffd95a;font-size:11px;text-align:center;padding:1px 0;letter-spacing:1px}
+.ctile .cbd{position:absolute;right:4px;top:24px;font-size:11px;background:rgba(255,253,244,.94);border:1.5px solid #33231a;border-radius:8px;padding:0 5px}
+.ctile.nx{outline:3px solid #e8452c;outline-offset:1px}
 </style>
 </head>
 <body>
 <div id="app">
 
 <div class="screen on" id="s-home">
-  <div class="top">
-    <div class="pm"><div class="in" id="hSp"></div></div>
-    <div class="st"><b id="hName"></b>　Lv <span id="hLv"></span>
-      <div class="bar"><i id="hExp"></i></div>
-      <div class="row"><span id="hStreak"></span><span>きょう <span class="dots" id="dots"></span></span></div></div>
+  <div class="hhero">
+    <div class="hbg" id="hBg"></div>
+    <div class="hlogo">歴史モンスターバトル</div>
+    <div class="hstreak" id="hStreak"></div>
+    <div class="hpm"><div class="in" id="hSp"></div></div>
+    <div class="hst"><b id="hName"></b>　Lv <span id="hLv"></span><div class="bar"><i id="hExp"></i></div></div>
   </div>
-  <div class="pad" style="flex:1;overflow:auto">
-    <div class="card mis" onclick="show('mis')"><span>📜 きょうのミッション <span id="hMis"></span></span><span id="hItems" class="note"></span></div>
-    <div class="card" id="hSet" style="text-align:center;font-size:15px;background:#fff6cf"></div><div id="map"></div>
-    <p class="note">スタートすると、地理→歴史3セット→公民と つづけて進むよ。セットごとに、そのコースを歩く。問題が出たらすぐ声で答える。5秒以内、速いほど攻撃が強い！</p>
+  <div class="pad" style="flex:1;overflow:auto;padding-top:2px">
+    <div class="card" id="hSet"></div>
+    <div id="map"></div>
+    <div class="hsub">コース<span class="note">　おすと くわしく</span></div>
+    <div class="crow" id="hCourses"></div>
   </div>
   <div class="nav">
     <button class="btn small" onclick="show('zukan')">ずかん</button>
@@ -2160,18 +2192,23 @@ function slot(id,cls=''){const c=S.caught[id],s=S.seen[id];return `<div class="i
 function goHome(){mic.close();ensureDay();const L=lvInfo(S.exp);
   $('hSp').innerHTML=artSvg(S.partner);$('hName').textContent=monName(S.partner);$('hLv').textContent=L.l;$('hExp').style.width=(L.cur/L.need*100)+'%';
   $('hStreak').textContent=S.streak.n>0&&(S.streak.d===today()||S.streak.d===yesterday())?'🔥 '+S.streak.n+'日れんぞく':'';
-  const nAll=S.days[today()]||0,NQ=seq().length,allDone=nAll>=LAPS*NQ,lap=Math.min(Math.floor(nAll/NQ),LAPS-1),n=allDone?NQ:nAll-lap*NQ;$('dots').textContent='●'.repeat(n)+'○'.repeat(NQ-n);
-  $('hMis').textContent=S.day.done.length+' / 3';const si=setNow(),dn=dueList(S.rec);$('hSet').innerHTML=(allDone?'きょうの '+LAPS+'しゅうは おわり！ おつかれさま':'<b>'+(lap+1)+'しゅう目</b>（1日'+LAPS+'しゅうまで）　つぎは <b>'+(n+1)+'セット目：'+SETS[si].name+'</b>')+'<br><span class="note">'+(lap+1)+'しゅう目の順番：'+seq().map((k,i)=>(i<n?'✔':'')+SETS[k].name.replace('歴史：','')).join(' → ')+'</span>'+(dn.length?'<br><span style="color:#d8402c;font-size:13px">🔁 リベンジ待ち '+['地理','歴史','公民'].map(x=>x+' '+dn.filter(q=>SETS[q.set].sub===x).length+'問').join('・')+'</span>':'');
-  $('hItems').textContent=(S.items.power?'まが玉×'+S.items.power+' ':'')+(S.items.flute?'ふえ×'+S.items.flute:'');
-  const done=allDone;
-  $('map').innerHTML=`${S.items.power?`<label class="item"><input type="checkbox" id="uP"> ${ITEM.power}を つかう（さいしょのセットの こうげき1.2ばい）のこり${S.items.power}</label>`:''}
-    ${S.items.flute?`<label class="item"><input type="checkbox" id="uF"> ${ITEM.flute}を つかう（さいしょのセットで レアが出る）のこり${S.items.flute}</label>`:''}
-    <button class="btn main" onclick="go()" ${done?'disabled style="opacity:.5"':''}>${done?'きょうは ここまで（また あした）':n?'つづきから（のこり'+(NQ-n)+'セット）':lap?(lap+1)+'しゅう目を はじめる（'+NQ+'セット）':NQ+'セット スタート！'}</button>`
-   +CKEY.map(k=>{const c=COURSES[k],st=S.course[k],sg=stage(k),bc=bossCount(k),all=st.nushi>=bc,nx=seq().includes(k)&&seq().indexOf(k)===n%NQ&&!done;
-    return `<div class="era" style="${nx?'outline:4px solid #e8452c':''}" onclick="openCourse('${k}')"><div class="ebg">${bgSvg(k==='h1'?ERAS[Math.min(st.nushi,ERAS.length-1)].id:c.bg)}</div>
-      <div class="et">${c.name}<small>${SETS[k].name}${k==='h1'?'／いま：'+ERAS[Math.min(st.nushi,ERAS.length-1)].place:''}</small></div>
-      <div class="em">${(k==='h1'?ERAS[Math.min(st.nushi,ERAS.length-1)].mons:c.mons).map(m=>`<div>${slot(m)}</div>`).join('')}</div>
-      <div class="er">${all?'ぬし ぜんぶ たおした！':st.since>=NEED?'👑 ぬしが 出る！':'ぬしまで<br>'+'●'.repeat(st.since)+'○'.repeat(NEED-st.since)}${st.nushi?'<br>🏅×'+st.nushi+(bc>1?' / '+bc:''):''}</div></div>`;}).join('');
+  const nAll=S.days[today()]||0,sq=seq(),NQ=sq.length,allDone=nAll>=LAPS*NQ,lap=Math.min(Math.floor(nAll/NQ),LAPS-1),n=allDone?NQ:nAll-lap*NQ,si=setNow(),dn=dueList(S.rec);
+  const cbg=k=>bgSvg(k==='h1'?ERAS[Math.min(S.course[k].nushi,ERAS.length-1)].id:COURSES[k].bg);
+  $('hBg').innerHTML=cbg(allDone?sq[0]:si);
+  const short=k=>SETS[k].sub==='歴史'?SETS[k].name.replace('歴史：','').replace('・現代','').replace(/〜.*/,'〜'):SETS[k].sub;
+  $('hSet').innerHTML=`<div class="lapl"><span>${allDone?'きょうの '+LAPS+'しゅう クリア！':'きょう <b>'+(lap+1)+'しゅう目</b>'}</span><small>1日 ${LAPS}しゅうまで ${'●'.repeat(allDone?LAPS:lap)+'○'.repeat(allDone?0:LAPS-lap)}</small></div>
+    <div class="steps">${sq.map((k,i)=>`<div class="${i<n?'dn':i===n&&!allDone?'nw':''}">${i<n?'✔':i+1}<b>${short(k)}</b></div>`).join('')}</div>`;
+  const rv=['地理','歴史','公民'].map(x=>[x,dn.filter(q=>SETS[q.set].sub===x).length]).filter(x=>x[1]);
+  $('map').innerHTML=`<button class="btn main" onclick="go()" ${allDone?'disabled style="opacity:.5"':''}>${allDone?'きょうは ここまで（また あした）':n?'つづきから ▶ '+SETS[si].name:lap?(lap+1)+'しゅう目 スタート ▶':'スタート ▶ '+NQ+'セット'}</button>
+    <div class="chips"><button class="chip ${rv.length?'rv':''}" onclick="show('rec')">🔁 リベンジ待ち ${dn.length}問<small>${rv.length?rv.map(x=>x[0]+' '+x[1]).join('・'):'ありません'}</small></button>
+      <button class="chip" onclick="show('mis')">📜 ミッション ${S.day.done.length} / 3<small>${S.items.power||S.items.flute?(S.items.power?'まが玉×'+S.items.power+' ':'')+(S.items.flute?'ふえ×'+S.items.flute:''):'クリアで どうぐが もらえる'}</small></button>
+      ${S.items.power&&!allDone?`<label class="chip"><input type="checkbox" id="uP"><span>${ITEM.power}を つかう<small>さいしょのセット こうげき1.2ばい</small></span></label>`:''}
+      ${S.items.flute&&!allDone?`<label class="chip"><input type="checkbox" id="uF"><span>${ITEM.flute}を つかう<small>さいしょのセットで レアが出る</small></span></label>`:''}</div>`;
+  $('hCourses').innerHTML=CKEY.map(k=>{const c=COURSES[k],st=S.course[k],bc=bossCount(k),all=st.nushi>=bc,nx=!allDone&&k===si;
+    const ms=(k==='h1'?ERAS[Math.min(st.nushi,ERAS.length-1)].mons:c.mons),top=ms.filter(m=>S.caught[m]).pop()||ms[0];
+    return `<div class="ctile ${nx?'nx':''}" onclick="openCourse('${k}')"><div class="ebg">${cbg(k)}</div><div class="ct">${c.name}</div><div class="cm">${slot(top)}</div>
+      ${st.nushi?`<div class="cbd">🏅${st.nushi}${bc>1?'/'+bc:''}</div>`:''}<div class="cb">${all?'ぬし ぜんぶ たおした':st.since>=NEED?'👑 ぬしが 出る！':'ぬしまで '+'●'.repeat(st.since)+'○'.repeat(NEED-st.since)}</div></div>`;}).join('');
+  const nxEl=$('hCourses').querySelector('.nx');if(nxEl)nxEl.scrollIntoView({block:'nearest',inline:'center'});
   show('home');music.play('map');}
 function openCourse(k){const c=COURSES[k],st=S.course[k],lab={c:'ふつう',r:'★レア',b:'ぬし'};
   const grp=k==='h1'?ERAS.map(e=>[e.place,e.mons]):[[c.name,c.mons]];
