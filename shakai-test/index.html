@@ -2339,6 +2339,7 @@ const hz=(n,tr=0)=>{const m=n.match(/^([A-G]#?)(\d)$/);return 440*Math.pow(2,(NT
 const SONGS={
  battle:{bpm:150,wave:'square',drum:1,tr:0,lead:'A4 C5 E5 A5 G5 E5 C5 E5 F4 A4 C5 F5 E5 C5 A4 C5 G4 B4 D5 G5 F5 D5 B4 D5 E5 E5 G#4 B4 E5 D5 C5 B4 A4 C5 E5 A5 B5 A5 G5 E5 F5 E5 D5 C5 D5 C5 A4 F4 G4 A4 B4 D5 G5 B5 A5 G5 A5 - E5 - A4 - - -'.split(' '),bass:'A2 F2 G2 E2 A2 F2 G2 A2'.split(' ')},
  boss:{bpm:168,wave:'sawtooth',drum:1,tr:-5,lead:'A4 A4 C5 A4 E5 A4 C5 A4 G#4 G#4 B4 G#4 E5 G#4 B4 G#4 G4 G4 B4 G4 D5 G4 B4 D5 F5 E5 D5 C5 B4 C5 D5 E5 A4 A4 C5 A4 E5 A4 A5 E5 F5 F5 A5 F5 D5 F5 A5 F5 E5 D5 C5 B4 C5 D5 E5 G#5 A5 - A5 - A5 - E5 -'.split(' '),bass:'A2 E2 G2 F2 A2 D2 E2 A2'.split(' ')},
+ walk:{bpm:120,wave:'square',drum:0,tr:0,lead:'G4 C5 E5 G5 E5 C5 D5 E5 F5 A5 G5 F5 E5 - C5 - A4 D5 F5 A5 F5 D5 E5 F5 G5 B5 A5 G5 F5 - D5 - G4 C5 E5 G5 C6 G5 E5 G5 A5 C6 B5 A5 G5 - E5 - F5 E5 D5 F5 E5 D5 C5 E5 D5 - G4 - C5 - - -'.split(' '),bass:'C3 F2 D3 G2 C3 F2 F2 G2'.split(' ')},
  map:{bpm:104,wave:'triangle',drum:0,tr:0,lead:'C5 E5 G5 E5 C5 E5 G5 - A4 C5 E5 C5 A4 C5 E5 - F4 A4 C5 A4 F4 A4 C5 D5 G4 B4 D5 B4 G4 - D5 - E5 G5 C6 G5 E5 G5 C6 - D5 F5 A5 F5 D5 F5 A5 - C5 E5 G5 E5 F5 E5 D5 C5 B4 D5 G5 D5 C5 - - -'.split(' '),bass:'C3 A2 F2 G2 C3 D3 F2 G2'.split(' ')},
 };
 const music={cur:null,timer:0,step:0,next:0,gain:null,noise:null,
@@ -2423,7 +2424,7 @@ async function run(use){const res=[];
     if(dayN()%seq().length===0)break;}
   showResult(res);}
 async function walk(sg,msg,canQuit){music.init();const f=$('field'),pSp=$('pSp'),eSp=$('eSp');let quit=false;
-  show('battle');music.play('map');$('bg').innerHTML=bgSvg(sg.bg);pSp.querySelector('.in').innerHTML=artSvg(S.partner);
+  show('battle');music.play('walk');$('bg').innerHTML=bgSvg(sg.bg);pSp.querySelector('.in').innerHTML=artSvg(S.partner);
   eSp.className='sprite enemy off';pSp.className='sprite player';$('combo').className='';$('scroll').className='';$('bang').className='';f.classList.add('walking');
   const b=$('btns');b.innerHTML='';if(canQuit){const x=document.createElement('button');x.className='btn small ng';x.textContent='きょうは ここまで';x.onclick=()=>{quit=true;};b.appendChild(x);}
   say(msg,0);for(let i=0;i<26&&!quit;i++)await sleep(100);
