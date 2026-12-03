@@ -1,0 +1,154 @@
+/* 牧場のルールのテスト。 node tools/test-logic.js */
+const assert = require('assert');
+const L = require('../farm-logic.js');
+let n = 0;
+const t = (name, fn) => { fn(); n++; console.log('ok  ' + name); };
+
+t('ひっこし：コインは 100＋経験値÷20（上限400）、かぶのタネ6こ、にわとり1わ', () => {
+  assert.strictEqual(L.newFarm(0).coins, 100);
+  assert.strictEqual(L.newFarm(2400).coins, 220);
+  assert.strictEqual(L.newFarm(999999).coins, 400);
+  const f = L.newFarm(0);
+  assert.strictEqual(f.seeds.turnip, 6); assert.strictEqual(f.hens.length, 1); assert.strictEqual(f.plotN, 6);
+});
+t('コイン：○3 △2 ×0、3コンボで＋2、もう1回タイムの○は1', () => {
+  assert.strictEqual(L.coinFor('o', 'main', false), 3);
+  assert.strictEqual(L.coinFor('o', 'main', true), 5);
+  assert.strictEqual(L.coinFor('d', 'main', false), 2);
+  assert.strictEqual(L.coinFor('x', 'main', false), 0);
+  assert.strictEqual(L.coinFor('o', 'retry', false), 1);
+  assert.strictEqual(L.coinFor('x', 'retry', false), 0);
+});
+t('かぶ：まいて2日で収穫、タネが減る', () => {
+  const f = L.newFarm(0);
+  assert.ok(L.plant(f, 0, 'turnip').ok);
+  assert.strictEqual(f.seeds.turnip, 5);
+  assert.strictEqual(L.stageOf(f.plots[0]), 'seed');
+  assert.ok(!L.harvest(f, 0).ok);
+  L.dayEnd(f, '2026-12-05'); assert.strictEqual(L.stageOf(f.plots[0]), 'sprout');
+  const r = L.dayEnd(f, '2026-12-06'); assert.deepStrictEqual(r.ripe, [0]);
+  assert.ok(L.harvest(f, 0).ok);
+  assert.strictEqual(f.bag.turnip, 1); assert.strictEqual(f.plots[0], null); assert.strictEqual(f.harvested, 1);
+});
+t('同じ日に2回おわっても、育つのは1回ぶん', () => {
+  const f = L.newFarm(0); L.plant(f, 0, 'turnip');
+  assert.ok(L.dayEnd(f, '2026-12-05'));
+  assert.strictEqual(L.dayEnd(f, '2026-12-05'), null);
+  assert.strictEqual(f.plots[0].g, 1); assert.strictEqual(f.day, 1);
+});
+t('休んでも枯れない（日付があいても1日ぶん進むだけ）', () => {
+  const f = L.newFarm(0); f.seeds.potato = 1; assert.ok(L.plant(f, 0, 'potato').ok);
+  L.dayEnd(f, '2026-12-05'); L.dayEnd(f, '2026-12-20');
+  assert.strictEqual(f.plots[0].g, 2); assert.strictEqual(f.day, 2);
+});
+t('まけない場所：ロック中・使用中・タネなし', () => {
+  const f = L.newFarm(0);
+  assert.strictEqual(L.plant(f, 6, 'turnip').why, 'locked');
+  L.plant(f, 0, 'turnip'); assert.strictEqual(L.plant(f, 0, 'turnip').why, 'used');
+  assert.strictEqual(L.plant(f, 1, 'potato').why, 'noseed');
+});
+t('出荷：もちもの全部がコインになる', () => {
+  const f = L.newFarm(0); f.bag = {turnip:2, egg:1, bigegg:1};
+  assert.strictEqual(L.sellValue(f), 110);
+  const r = L.shipAll(f);
+  assert.strictEqual(r.coins, 110); assert.strictEqual(f.coins, 210); assert.deepStrictEqual(f.bag, {});
+});
+t('お店：コインが足りないと買えない／収穫6こでキャベツ・15こでいちごが出る', () => {
+  const f = L.newFarm(0);
+  assert.strictEqual(L.buySeed(f, 'cabbage').why, 'locked');
+  f.harvested = 6; assert.ok(L.buySeed(f, 'cabbage').ok); assert.strictEqual(f.coins, 60);
+  assert.strictEqual(L.buySeed(f, 'cabbage', 5).why, 'coins');
+  assert.ok(!L.isUnlocked(f, 'berry')); f.harvested = 15; assert.ok(L.isUnlocked(f, 'berry'));
+});
+t('収穫したとき、新しく出たタネがわかる', () => {
+  const f = L.newFarm(0); f.harvested = 5; f.plots[0] = {c:'turnip', g:2};
+  assert.deepStrictEqual(L.harvest(f, 0).newCrops, ['cabbage']);
+});
+t('いちご：収穫しても株が残り、2日でまた実る', () => {
+  const f = L.newFarm(0); f.plots[0] = {c:'berry', g:4};
+  L.harvest(f, 0);
+  assert.strictEqual(L.stageOf(f.plots[0]), 'mid');
+  L.dayEnd(f, 'a'); L.dayEnd(f, 'b');
+  assert.strictEqual(L.stageOf(f.plots[0]), 'ripe');
+});
+t('畑をひろげる：6→9（250）→12（600）', () => {
+  const f = L.newFarm(0); f.coins = 900;
+  assert.strictEqual(L.buyPlots(f).n, 9); assert.strictEqual(f.coins, 650);
+  assert.strictEqual(L.buyPlots(f).n, 12); assert.strictEqual(f.coins, 50);
+  assert.strictEqual(L.buyPlots(f).why, 'max');
+});
+t('にわとり：1日1こ たまご、ハート5で大きいたまご、なでるのは1日1回', () => {
+  const f = L.newFarm(0);
+  assert.strictEqual(L.dayEnd(f, 'd1').eggs, 1);
+  assert.strictEqual(f.nest.egg, 1);
+  assert.ok(L.petHen(f, 0, 'd1').up); assert.ok(!L.petHen(f, 0, 'd1').up);
+  f.hens[0].heart = 5; L.dayEnd(f, 'd2');
+  assert.strictEqual(f.nest.bigegg, 1);
+  const got = L.collectEggs(f);
+  assert.deepStrictEqual(got, {egg:1, bigegg:1}); assert.strictEqual(L.nestCount(f), 0); assert.strictEqual(f.bag.egg, 1);
+});
+t('ひよこ：300コイン、3日で大人、3わまで', () => {
+  const f = L.newFarm(0); f.coins = 1000;
+  assert.ok(L.buyChick(f).ok); assert.ok(!L.isAdult(f.hens[1]));
+  L.dayEnd(f, 'a'); L.dayEnd(f, 'b');
+  assert.strictEqual(L.dayEnd(f, 'c').grownUp[0], 1);
+  assert.strictEqual(L.dayEnd(f, 'd').eggs, 2);
+  assert.ok(L.buyChick(f).ok); assert.strictEqual(L.buyChick(f).why, 'max');
+});
+t('ひりょう：ふくしゅうだけで1日1こ、使うと1段階すすむ', () => {
+  const f = L.newFarm(0);
+  assert.ok(L.reviewBonus(f, 'd1')); assert.ok(!L.reviewBonus(f, 'd1')); assert.strictEqual(f.fert, 1);
+  L.plant(f, 0, 'turnip');
+  assert.ok(L.useFert(f, 0).ok); assert.strictEqual(f.plots[0].g, 1); assert.strictEqual(f.fert, 0);
+  assert.ok(!L.useFert(f, 0).ok);
+});
+t('雑草：復習まち15こまでは0、そのあと15こごとに1つ（最大6）', () => {
+  assert.strictEqual(L.weedCount(0), 0); assert.strictEqual(L.weedCount(15), 0);
+  assert.strictEqual(L.weedCount(16), 1); assert.strictEqual(L.weedCount(45), 2); assert.strictEqual(L.weedCount(999), 6);
+});
+t('花畑：0語は0本、1語でも1本、全部で満開', () => {
+  assert.strictEqual(L.meadowFlowers(0, 2100, 48), 0);
+  assert.strictEqual(L.meadowFlowers(1, 2100, 48), 1);
+  assert.strictEqual(L.meadowFlowers(2100, 2100, 48), 48);
+  assert.ok(L.meadowFlowers(90, 2100, 48) >= 8);
+});
+t('かざり：1つずつ買える。同じものは2回買えない', () => {
+  const f = L.newFarm(0); f.coins = 450;
+  assert.ok(L.buyDecor(f, 'scarecrow').ok); assert.strictEqual(f.coins, 250);
+  assert.strictEqual(L.buyDecor(f, 'scarecrow').why, 'have');
+  assert.strictEqual(L.buyDecor(f, 'bench').why, 'coins');
+});
+t('こわれた保存を受け取っても動く', () => {
+  const bad = [null, 5, 'x', {}, {plots:'no', hens:7, coins:-50, seeds:[], pet:'dog'}, {plots:[{c:'dragon', g:1}, {c:'turnip', g:-3}], plotN:99, lastSeed:'zzz'}];
+  bad.forEach(b => {
+    const f = L.fix(b);
+    assert.strictEqual(f.plots.length, 12); assert.ok(f.coins >= 0); assert.ok(f.plotN >= 6 && f.plotN <= 12);
+    assert.ok(Array.isArray(f.hens)); assert.ok(L.dayEnd(f, 'z')); L.shipAll(f);
+  });
+  const f = L.fix({plots:[{c:'dragon', g:1}, {c:'turnip', g:-3}]});
+  assert.strictEqual(f.plots[0], null); assert.strictEqual(f.plots[1].g, 0);
+});
+t('28日ぶんのお金の流れ：2週間は買うものが残っている', () => {
+  const f = L.newFarm(2400); let spentOut = 0;
+  for (let d = 0; d < 28; d++) {
+    for (let i = 0; i < 22; i++) L.earn(f, L.coinFor('o', 'main', i % 3 === 2));
+    for (let i = 0; i < 4; i++) L.earn(f, L.coinFor('d', 'main', false));
+    for (let i = 0; i < 8; i++) L.earn(f, L.coinFor('o', 'retry', false));
+    L.dayEnd(f, 'day' + d); L.collectEggs(f);
+    for (let i = 0; i < f.plotN; i++) if (L.stageOf(f.plots[i]) === 'ripe') L.harvest(f, i);
+    L.shipAll(f);
+    if (L.nextPlotStep(f) && f.coins >= L.nextPlotStep(f).cost + 100) L.buyPlots(f);
+    else if (f.hens.length < 3 && f.coins >= 400) L.buyChick(f);
+    else { const want = Object.keys(L.DECOR).find(k => !f.decor[k]); if (want && f.coins >= L.DECOR[want].cost + 100) L.buyDecor(f, want); }
+    for (let i = 0; i < f.plotN; i++) {
+      if (f.plots[i]) continue;
+      const pick = ['berry', 'cabbage', 'potato', 'turnip'].find(c => L.isUnlocked(f, c) && (f.seeds[c] > 0 || L.buySeed(f, c).ok));
+      if (pick) L.plant(f, i, pick);
+    }
+    if (d === 6) console.log('    7日め: コイン', f.coins, '畑', f.plotN, 'とり', f.hens.length, '収穫', f.harvested);
+    if (d === 13) { console.log('   14日め: コイン', f.coins, '畑', f.plotN, 'とり', f.hens.length, 'かざり', Object.keys(f.decor).length, '収穫', f.harvested); assert.ok(Object.keys(f.decor).length < 4, '14日めにまだ買うものがある'); }
+  }
+  console.log('   28日め: コイン', f.coins, '畑', f.plotN, 'とり', f.hens.length, '収穫', f.harvested);
+  assert.strictEqual(f.plotN, 12); assert.strictEqual(f.hens.length, 3);
+});
+console.log(n + ' tests passed');

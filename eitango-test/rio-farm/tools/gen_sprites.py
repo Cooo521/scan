@@ -1,0 +1,575 @@
+#!/usr/bin/env python3
+"""リオのぼくじょう：オリジナルのドット絵を作って img/atlas.png と atlas.js に書き出す。
+使い方: python3 tools/gen_sprites.py   （rio-farm フォルダで）
+"""
+import os, random, json, sys
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..')
+T = 16
+
+def hx(s, a=255):
+    s = s.lstrip('#'); return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16), a)
+
+K = '#4a3222'   # りんかく（こげ茶）
+PAL = {
+    '.': (0, 0, 0, 0), 'k': hx(K), 'w': hx('#ffffff'), 'W': hx('#e9e2d2'), 'v': hx('#cfc6b3'),
+    # ぼうし・かみ・はだ・ふく
+    'y': hx('#f8dc7c'), 'Y': hx('#dcb450'), 'R': hx('#f27ea6'), 'h': hx('#9a6238'), 'H': hx('#7a4826'),
+    's': hx('#ffdfc0'), 'S': hx('#f3bd96'), 'e': hx('#3a2a22'), 'c': hx('#f9a8a8'), 'm': hx('#d9667a'),
+    'p': hx('#f58fb4'), 'P': hx('#d96a94'), 't': hx('#ffffff'), 'T': hx('#dfe7f1'), 'b': hx('#8a5630'), 'B': hx('#6a3e1e'),
+    # どうぶつ
+    'r': hx('#e8564e'), 'o': hx('#f7a531'), 'O': hx('#d98416'), 'd': hx('#eeb169'), 'D': hx('#c98842'), 'f': hx('#fff3dc'),
+    'a': hx('#c3c7d2'), 'A': hx('#9a9fae'), 'n': hx('#ffb3c1'), 'l': hx('#ffe36e'), 'L': hx('#f2c53a'),
+    # みどり・花
+    'g': hx('#63b84a'), 'G': hx('#3f9140'), 'i': hx('#93da6c'), 'j': hx('#2f7636'),
+    '1': hx('#ff8fb8'), '2': hx('#ffd84a'), '3': hx('#ffffff'), '4': hx('#7db7ff'), '5': hx('#c79bff'), '6': hx('#ffa860'),
+    'q': hx('#e2558a'), 'u': hx('#e0a81c'), 'x': hx('#d6dcea'), 'z': hx('#4f86d9'), 'Z': hx('#8e62d6'), 'X': hx('#e07a2c'),
+    # 赤・土
+    'E': hx('#c73a3e'), 'M': hx('#a9763f'), 'N': hx('#8a5a2c'), 'Q': hx('#d9a868'),
+    'V': hx('#f4f0ff'), 'U': hx('#f6c8dc'), 'C': hx('#7fc8f0'), 'F': hx('#b7906a'),
+}
+
+def grid(rows, w=None):
+    w = w or len(rows[0])
+    for i, r in enumerate(rows):
+        assert len(r) == w, 'row %d has %d cols (want %d): %s' % (i, len(r), w, r)
+    im = Image.new('RGBA', (w, len(rows)))
+    px = im.load()
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            px[x, y] = PAL[ch]
+    return im
+
+def flip(im): return im.transpose(Image.FLIP_LEFT_RIGHT)
+
+def outline(im, col=K):
+    """不透明な部分のまわり（4方向）に りんかく線を足す"""
+    w, h = im.size; src = im.load()
+    out = im.copy(); o = out.load(); c = hx(col)
+    for y in range(h):
+        for x in range(w):
+            if src[x, y][3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and src[nx, ny][3] > 0:
+                        o[x, y] = c; break
+    return out
+
+def canvas(w, h): return Image.new('RGBA', (w, h), (0, 0, 0, 0))
+
+def speckle(im, cols, n, seed, box=None):
+    rnd = random.Random(seed); px = im.load(); w, h = im.size
+    x0, y0, x1, y1 = box or (0, 0, w, h)
+    for _ in range(n):
+        x, y = rnd.randrange(x0, x1), rnd.randrange(y0, y1)
+        if px[x, y][3] > 0: px[x, y] = hx(rnd.choice(cols))
+
+SPR = {}
+
+# ------------------------------------------------------------ 地面
+def grass(seed, tuft=0, flowers=0):
+    im = Image.new('RGBA', (T, T), hx('#86cf5c'))
+    speckle(im, ['#93d968', '#93d968', '#79c452'], 26, seed)
+    px = im.load(); rnd = random.Random(seed * 7 + 1)
+    for _ in range(tuft):
+        x, y = rnd.randrange(2, 13), rnd.randrange(3, 14)
+        px[x, y] = hx('#5fae45'); px[x + 1, y - 1] = hx('#5fae45'); px[x + 2, y] = hx('#5fae45'); px[x + 1, y] = hx('#a4e27c')
+    for i in range(flowers):
+        x, y = rnd.randrange(2, 13), rnd.randrange(2, 13)
+        c = ['#ffffff', '#fff2a0', '#ffd0e2'][i % 3]
+        px[x, y] = hx(c); px[x + 1, y] = hx('#ffe36e'); px[x, y + 1] = hx('#5fae45')
+    return im
+SPR['grass0'] = grass(1); SPR['grass1'] = grass(2, tuft=2); SPR['grass2'] = grass(3, tuft=1, flowers=2); SPR['grass3'] = grass(4, tuft=3)
+
+def path(seed):
+    im = Image.new('RGBA', (T, T), hx('#efdcab'))
+    speckle(im, ['#e3cb92', '#f7eac6', '#e3cb92'], 30, seed)
+    px = im.load(); rnd = random.Random(seed)
+    for _ in range(2):
+        x, y = rnd.randrange(1, 13), rnd.randrange(1, 14)
+        px[x, y] = hx('#d2b577'); px[x + 1, y] = hx('#d2b577'); px[x, y + 1] = hx('#c2a264'); px[x + 1, y + 1] = hx('#c2a264')
+    return im
+SPR['path0'] = path(11); SPR['path1'] = path(12)
+
+def water(seed, phase):
+    im = Image.new('RGBA', (T, T), hx('#62bdec'))
+    px = im.load(); rnd = random.Random(seed)
+    for _ in range(5):
+        x, y = rnd.randrange(0, 12), rnd.randrange(1, 15)
+        x = (x + phase * 3) % 12
+        for i in range(3): px[x + i, y] = hx('#a5e1fa')
+        px[x + 3, y] = hx('#d8f4ff')
+    for _ in range(4):
+        x, y = rnd.randrange(0, 13), rnd.randrange(1, 15)
+        for i in range(2): px[(x + i + phase * 2) % 16, y] = hx('#4ba9dc')
+    return im
+SPR['water0'] = water(21, 0); SPR['water1'] = water(21, 1)
+
+def fringe(side, seed, col='#86cf5c', dark='#5fae45'):
+    """となりが草のとき、道や池のふちに かぶせる 草のぎざぎざ"""
+    im = canvas(T, T); px = im.load(); rnd = random.Random(seed)
+    for i in range(T):
+        d = rnd.choice([1, 2, 2, 3, 2, 1])
+        for j in range(d):
+            c = hx(dark) if j == d - 1 else hx(col)
+            if side == 'n': px[i, j] = c
+            if side == 's': px[i, T - 1 - j] = c
+            if side == 'w': px[j, i] = c
+            if side == 'e': px[T - 1 - j, i] = c
+    return im
+for s_ in 'nsew': SPR['fringe_' + s_] = fringe(s_, ord(s_))
+def shore(side, seed):
+    im = canvas(T, T); px = im.load(); rnd = random.Random(seed)
+    for i in range(T):
+        d = rnd.choice([2, 3, 3, 4, 3, 2])
+        for j in range(d + 2):
+            c = hx('#86cf5c') if j < d - 1 else hx('#5fae45') if j == d - 1 else hx('#e9dba6') if j == d else hx('#9bdcf7')
+            if side == 'n': px[i, j] = c
+            if side == 's': px[i, T - 1 - j] = c
+            if side == 'w': px[j, i] = c
+            if side == 'e': px[T - 1 - j, i] = c
+    return im
+for s_ in 'nsew': SPR['shore_' + s_] = shore(s_, ord(s_) + 9)
+
+def soil(wet):
+    base, dark, lite, edge = ('#9a6c3c', '#80562c', '#ae8150', '#6b4522') if wet else ('#cc9c60', '#b3834a', '#e0b67c', '#94683a')
+    im = canvas(T, T); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, 15, 15), 3, fill=hx(edge))
+    d.rounded_rectangle((1, 1, 14, 14), 2, fill=hx(base))
+    px = im.load()
+    for y in (3, 7, 11):
+        for x in range(2, 14):
+            px[x, y] = hx(dark); px[x, y + 1] = hx(lite)
+    speckle(im, [dark, lite], 8, 5 + wet, box=(2, 2, 14, 14))
+    return im
+SPR['soil'] = soil(0); SPR['soil_wet'] = soil(1)
+
+def locked_plot():
+    im = canvas(T, T); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((1, 1, 14, 14), 3, outline=hx('#6fb94c'))
+    px = im.load()
+    for x, y in ((1, 5), (1, 10), (14, 5), (14, 10), (5, 1), (10, 1), (5, 14), (10, 14)): px[x, y] = (0, 0, 0, 0)
+    g = grid(["..kkkk..", ".kQQQQk.", ".kQkkQk.", ".kQQQQk.", "..kkkk..", "...kk...", "...kk..."])
+    im.alpha_composite(g, (4, 4))
+    return im
+SPR['plot_locked'] = locked_plot()
+
+# ------------------------------------------------------------ 作物（土の上に重ねる）
+SPR['crop_seed'] = grid([
+    "................", "................", "................", "................", "....NN.....NN...", "...NQQN...NQQN..",
+    "...NMMN...NMMN..", "....NN.....NN...", "................", ".......NN.......", "......NQQN......", "......NMMN......",
+    ".......NN.......", "................", "................", "................"])
+SPR['crop_sprout'] = grid([
+    "................", "................", "................", "................", "................",
+    "....kk....kk....", "...kiik..kiik...", "...kigGkkGgik...", "....kkgGGgkk....", "......kggk......",
+    ".......kGk......", ".......kGk......", "......NNNNN.....", "................", "................", "................"])
+# かぶ
+SPR['turnip_mid'] = grid([
+    "................", "................", "................", "...kk..kk..kk...", "..kigk.gik.gik..", "..kiggkgigkgik..",
+    "...kgigggigGk...", "....kgGgGgGk....", ".....kgGGgk.....", "....kkUUUUkk....", "....kUwwwwUk....", ".....kkkkkk.....",
+    "................", "................", "................", "................"])
+SPR['turnip_ripe'] = grid([
+    "...kk..kk..kk...", "..kigk.gik.gik..", "..kiggkgigkgik..", "...kgigggigGk...", "....kgGgGgGk....", ".....kgGGgk.....",
+    "....kkUUUUkk....", "...kUUwwwwUUk...", "..kUwwwwwwwwUk..", "..kwwwwwwwwwWk..", "..kwwwwwwwwWWk..", "...kwwwwwwWWk...",
+    "....kkwwWWkk....", "......kkkk......", "................", "................"])
+# じゃがいも
+SPR['potato_mid'] = grid([
+    "................", "................", "................", "....kk....kk....", "...kiik..kigk...", "..kigggkkgggGk..",
+    "..kgggGggGggGk..", "...kgGgiggGgk...", "..kiggGgGgggGk..", "..kgGggGggGgGk..", "...kkgGGGGgkk...", ".....kkGGkk.....",
+    ".......kk.......", "................", "................", "................"])
+SPR['potato_ripe'] = grid([
+    "................", "....kk..3.kk....", "...kiik3l3igk...", "..kigggk3gggGk..", ".3kgggGggGggGk..", "3l3kgGgiggGgk3..",
+    ".3kiggGgGgggG3l3", "..kgGggGggGgGk3.", "...kkgGGGGgkk...", "....kkkGGkkk....", "...kQQQkkQQQk...", "..kQQFQQkQQFQk..",
+    "..kQQQQFkQFQQk..", "...kkQQk.kQQk...", ".....kk...kk....", "................"])
+# キャベツ
+SPR['cabbage_mid'] = grid([
+    "................", "................", "................", "................", "....kkk..kkk....", "...kiigkkgiik...",
+    "..kiiggiiggiik..", "..kiggiggiggik..", "...kggiiiiggk...", "..kgigiggigigk..", "..kggggiigggGk..", "...kgGgggggGk...",
+    "....kkGGGGkk....", "......kkkk......", "................", "................"])
+SPR['cabbage_ripe'] = grid([
+    "................", "................", ".....kkkkkk.....", "...kkiiiiiikk...", "..kiiiggggiiik..", ".kiigggiigggiik.",
+    ".kigggiiiigggik.", "kGiggiigiiggigGk", "kGiggigiigigiGGk", "kGgiggiiiggigGGk", "kGGgigggggigGGGk", ".kGGggiiiiggGGk.",
+    ".kGGGggggggGGGk.", "..kkGGGGGGGGkk..", "....kkkkkkkk....", "................"])
+# いちご
+SPR['berry_mid'] = grid([
+    "................", "................", "................", "....kk.3..kk....", "...kiik3k3igk...", "..kigggk3gggGk..",
+    "..kgggGggGggGk..", ".3.kgGgiggGgk.3.", "3l3iggGgGgggG3l3", ".3kgGggGggGgGk3.", "...kkgGGGGgkk...", ".....kkGGkk.....",
+    ".......kk.......", "................", "................", "................"])
+SPR['berry_ripe'] = grid([
+    "................", "................", "................", "....kk....kk....", "...kiik..kigk...", "..kigggkkgggGk..",
+    "..kgggGggGggGk..", "..kkgGgiggGgkk..", ".krrkgGgGggkrrk.", ".krwrkgGggkrwrk.", ".krrrkkGGkkrrrk.", "..krk.krrk.krk..",
+    "..... krwrk.....".replace(' ', '.'), "......krrrk.....", ".......krk......", "................"])
+
+# ------------------------------------------------------------ アイコン（もちもの）
+SPR['i_turnip'] = grid([
+    "......k..k......", ".....kgk.gk.....", "....kigkkgik....", "....kgigggGk....", ".....kgGGgk.....", "....kkUUUUkk....",
+    "...kUUwwwwUUk...", "..kUwwwwwwwwUk..", "..kwwwwwwwwwWk..", "..kwwwwwwwwWWk..", "..kwwwwwwwwWWk..", "...kwwwwwwWWk...",
+    "....kwwwwWWk....", ".....kkwWkk.....", ".......kk.......", "................"])
+SPR['i_potato'] = grid([
+    "................", "................", "................", ".....kkkkkk.....", "...kkQQQQQQkk...", "..kQQQQQFQQQQk..",
+    ".kQQFQQQQQQQQQk.", ".kQQQQQQQQQFQQk.", ".kQQQQQFQQQQQMk.", ".kQQQQQQQQQQMMk.", ".kQQFQQQQQQMMMk.", "..kQQQQQFQMMMk..",
+    "...kkQQQMMMkk...", ".....kkkkkk.....", "................", "................"])
+SPR['i_cabbage'] = grid([
+    "................", ".....kkkkkk.....", "...kkiiiiiikk...", "..kiiiggggiiik..", ".kiigggiigggiik.", ".kigggiiiigggik.",
+    "kGiggiigiiggigGk", "kGiggigiigigiGGk", "kGgiggiiiggigGGk", "kGGgigggggigGGGk", ".kGGggiiiiggGGk.", ".kGGGggggggGGGk.",
+    "..kkGGGGGGGGkk..", "....kkkkkkkk....", "................", "................"])
+SPR['i_berry'] = grid([
+    "................", "......kk.kk.....", ".....kgikigk....", "....kkgGgGgkk...", "...krrkgGgkrrk..", "..krrrrkkkrrrrk.",
+    "..krwrrrrrrlrrk.", "..krrrlrrrrrrEk.", "..krrrrrrlrrrEk.", "...krlrrrrrrEk..", "...krrrrwrrEEk..", "....krrrrrEEk...",
+    ".....krrrEEk....", "......krEEk.....", ".......kkk......", "................"])
+SPR['i_egg'] = grid([
+    "................", "......kkkk......", ".....kwwwwk.....", "....kwwwwwwk....", "...kwwwwwwwWk...", "...kwwwwwwwWk...",
+    "..kwwwwwwwwWWk..", "..kwwwwwwwwWWk..", "..kwwwwwwwwWWk..", "..kwwwwwwwWWWk..", "..kwwwwwwWWWvk..", "...kwwwWWWWvk...",
+    "...kWWWWWWvvk...", "....kkWWvvkk....", "......kkkk......", "................"])
+SPR['i_bigegg'] = grid([
+    ".....kkkkkk.....", "....kffffffk....", "...kffwwffffk...", "..kffwwfffffdk..", "..kffwfffffddk..", ".kffffffffffddk.",
+    ".kfffffffffdddk.", ".kfffffffffdddk.", ".kffffffffddddk.", ".kffffffffddddk.", ".kfffffffdddDDk.", "..kfffffddddDk..",
+    "..kffddddddDDk..", "...kkdddDDDkk...", ".....kkkkkk.....", "................"])
+SPR['i_coin'] = grid([
+    "................", "................", ".....kkkkkk.....", "...kkllllllkk...", "..kllwlllllLLk..", "..klwllLLlllLk..",
+    ".kllllLllLlllLk.", ".kllllLlllllLLk.", ".kllllLllLllLLk.", ".kllllLLLLllLLk.", "..klllllllllLk..", "..kLllllllLLLk..",
+    "...kkLLLLLLkk...", ".....kkkkkk.....", "................", "................"])
+SPR['coin_s'] = grid(["..kkkk..", ".kllllk.", "klwllLLk", "kllLllLk", "kllLllLk", "klllLLLk", ".kLLLLk.", "..kkkk.."])
+SPR['i_heart'] = grid([
+    "................", "................", "...kkk....kkk...", "..k111k..k111k..", ".k1w1111k11111k.", ".k1w1111111111k.",
+    ".k111111111111k.", ".k11111111111qk.", "..k111111111qk..", "...k1111111qk...", "....k11111qk....", ".....k111qk.....",
+    "......k1qk......", ".......kk.......", "................", "................"])
+SPR['heart_s'] = grid([".kk..kk.", "k11kk11k", "k1w1111k", "k111111k", ".k1111k.", "..k11k..", "...kk...", "........"])
+SPR['i_fert'] = grid([
+    "................", "....kkkkkkkk....", "...kNNNNNNNNk...", "....kkkkkkkk....", "...kQQQQQQQQk...", "..kQQQQQQQQQQk..",
+    "..kQQkgkkgkQQk..", "..kQQkgGGgkQMk..", "..kQQQkGGkQQMk..", "..kQQQQkkQQQMk..", "..kQQQQQQQQMMk..", "..kQQQQQQQMMMk..",
+    "..kQQMMMMMMMMk..", "...kkkkkkkkkk...", "................", "................"])
+def seedbag(mark, col):
+    rows = [
+        "................", "....kkkkkkkk....", "...kffffffffk...", "....kkRRRRkk....", "...kffffffffk...", "..kffffffffffk..",
+        "..kff......ffk..", "..kff......fdk..", "..kff......fdk..", "..kff......fdk..", "..kff......ddk..", "..kffffffffddk..",
+        "..kffdddddddDk..", "...kkkkkkkkkk...", "................", "................"]
+    im = grid(rows)
+    d = ImageDraw.Draw(im); d.rectangle((5, 6, 10, 10), fill=hx(col))
+    m = grid(mark); im.alpha_composite(m, (5, 6))
+    return im
+SPR['seed_turnip'] = seedbag([".gGGg.", "kwwwwk", "kwwwwk", ".kwwk.", "..kk.."], '#fde4ee')
+SPR['seed_potato'] = seedbag(["......", ".kQQk.", "kQQFQk", "kQFQQk", ".kkkk."], '#e9f5d8')
+SPR['seed_cabbage'] = seedbag([".kiik.", "kiggik", "kgiigk", "kGggGk", ".kkkk."], '#fff2c2')
+SPR['seed_berry'] = seedbag([".gGGg.", "krrrrk", "krwrrk", ".krrk.", "..kk.."], '#e6f0ff')
+SPR['i_chick'] = grid([
+    "................", "................", "......kkkk......", ".....kllllk.....", "....kllllllk....", "....klelleloo...",
+    "....kllllllok...", "...kkllllllkk...", "..klllllllllLk..", "..kllLllllllLk..", "..kllLLlllllLk..", "..kllllllllLLk..",
+    "...kllllllLLk...", "....kkokkokk....", ".....koo.koo....", "................"])
+
+# ------------------------------------------------------------ 花（8×8）
+SPR['fl_sprout'] = grid(["........", "........", "........", "..k..k..", ".kik.gk.", "..kgGk..", "...kG...", "...NN..."])
+SPR['fl_bud'] = grid(["........", "...kk...", "..kUUk..", "..kU1k..", "...kk...", "..kgGk..", ".kg.G...", "...NG..."])
+def bloom(a, b, c):
+    rows = ["..kkkk..", ".kaaaak.", "kaackaak", "kaccccbk", "kabccabk", ".kbbbbk.", "..kGGk..", "...Gg..."]
+    return grid([r.replace('a', a).replace('b', b).replace('c', c) for r in rows])
+SPR['fl_0'] = bloom('1', 'q', '2'); SPR['fl_1'] = bloom('2', 'u', '6'); SPR['fl_2'] = bloom('3', 'x', '2')
+SPR['fl_3'] = bloom('4', 'z', '3'); SPR['fl_4'] = bloom('5', 'Z', '2'); SPR['fl_5'] = bloom('6', 'X', '2')
+def tulip(a, b):
+    rows = ["........", ".ka.ak..", ".kaaabk.", ".kaaabk.", "..kabk..", "...Gk...", ".kgGgk..", "...G...."]
+    return grid([r.replace('a', a).replace('b', b) for r in rows])
+SPR['fl_6'] = tulip('r', 'E'); SPR['fl_7'] = tulip('1', 'q'); SPR['fl_8'] = tulip('2', 'u'); SPR['fl_9'] = tulip('5', 'Z')
+
+# ------------------------------------------------------------ 雑草・ちょうちょ・きらきら
+SPR['weed0'] = grid([
+    "................", "................", "................", "................", "................", "....k......k....",
+    "...kGk.kk.kGk...", "...kGkkGGkkGk...", "..kkGGkGGkGGkk..", ".kGkGGGGGGGGkGk.", ".kGGkGGjGGGkGGk.", "..kGGGjGGjGGGk..",
+    "...kGGjGGjGGk...", "....kkjjjjkk....", "......kkkk......", "................"])
+SPR['weed1'] = grid([
+    "................", "................", "................", "................", "......kk........", ".....kGGk..k....",
+    "..k..kGGk.kGk...", ".kGk.kGjk.kGk...", ".kGGkkGjkkGGk...", "..kGGkGjkGGk.k..", "..kGGGGjGGGkkGk.", "...kGGjjjGGGGGk.",
+    "....kGGjjGGGGk..", ".....kkjjjkkk...", ".......kkk......", "................"])
+SPR['bfly0'] = grid(["........", ".kk..kk.", "k55kk55k", "k5w5k5wk", ".k5kk5k.", ".kZkkZk.", "..k..k..", "........"])
+SPR['bfly1'] = grid(["........", "........", "..k..k..", ".k5kk5k.", ".k5kk5k.", "..kkkk..", "........", "........"])
+SPR['spark0'] = grid(["...w....", "...w....", ".w.l.w..", "wwlwlww.", ".w.l.w..", "...w....", "...w....", "........"])
+SPR['spark1'] = grid(["........", "...w....", "..wlw...", ".wlwlw..", "..wlw...", "...w....", "........", "........"])
+SPR['drop'] = grid(["...kk...", "..kCCk..", "..kCCk..", ".kCwCCk.", ".kCwCCk.", ".kCCCCk.", "..kkkk..", "........"])
+SPR['zzz'] = grid(["kkkk....", "..k.....", ".k..kkk.", "kkkk..k.", ".....k..", "....kkk.", "........", "........"])
+SPR['note'] = grid(["...kk...", "...kkk..", "...k.kk.", "...k..k.", ".kkk....", "kkkk....", "kkkk....", ".kk....."])
+
+# ------------------------------------------------------------ リオ（16×20）
+RIO_HEAD_F = [
+    "....kkkkkkkk....", "...kyyyyyyyyk...", "..kyyyyyyyyyyk..", "..kRRRRRRRRRRk..", ".kyyyyyyyyyyyyk.", "kYYYYYYYYYYYYYYk",
+    ".kkhhhhhhhhhhkk.", ".khhhssssssHhhk.", ".khssssssssssHk.", ".khssessssessHk.", "khhssessssessHHk", "khHscssmmsscsHHk",
+    ".kkkssssssssSkk."]
+RIO_BODY_F = [
+    "...kkppttppkk...", "..kstpppppptsk..", "..kstppppppPsk..", "...kkppppPPkk..."]
+RIO_LEG_STAND = ["....kppkkppk....", "....kbbkkbBk....", "....kkk..kkk...."]
+RIO_LEG_A = ["....kppkkppk....", "....kbbk.kkk....", "....kkk........."]
+RIO_LEG_B = ["....kppkkppk....", "....kkk.kbBk....", ".........kkk...."]
+SPR['rio_f0'] = grid(RIO_HEAD_F + RIO_BODY_F + RIO_LEG_STAND)
+SPR['rio_f1'] = grid(RIO_HEAD_F + RIO_BODY_F + RIO_LEG_A)
+SPR['rio_f2'] = grid(RIO_HEAD_F + RIO_BODY_F + RIO_LEG_B)
+RIO_HEAD_B = [
+    "....kkkkkkkk....", "...kyyyyyyyyk...", "..kyyyyyyyyyyk..", "..kRRRRRRRRRRk..", ".kyyyyyyyyyyyyk.", "kYYYYYYYYYYYYYYk",
+    ".kkhhhhhhhhhhkk.", ".khhhhhhhhhhHhk.", ".khhhhhhhhhhHHk.", ".khhhhhhhhhhHHk.", "khhhhhhhhhhhHHHk", "khHhhhhHHhhhHHHk",
+    ".kkkHHHHHHHHHkk."]
+RIO_BODY_B = [
+    "...kkptppptpkk..".replace('kk..', 'kk..'), "..kstppttppPsk..", "..kstppppppPsk..", "...kkppppPPkk..."]
+SPR['rio_b0'] = grid(RIO_HEAD_B + RIO_BODY_B + RIO_LEG_A)
+SPR['rio_b1'] = grid(RIO_HEAD_B + RIO_BODY_B + RIO_LEG_B)
+RIO_HEAD_S = [
+    "....kkkkkkk.....", "...kyyyyyyyk....", "..kyyyyyyyyyk...", "..kRRRRRRRRRk...", ".kyyyyyyyyyyyk..", "kYYYYYYYYYYYYYYk",
+    ".kkhhhhhhhhkkkk.", "..khhhhhssssk...", "..khhhhsssssk...", "..khhHhsssesk...", ".khhhHhssseskk..", ".khHHHhssscssk..",
+    "..kkkHsssssmk..."]
+RIO_BODY_S0 = ["....kktppkk.....", "....ktpspPk.....", "....ktpspPk.....", "....kkpppPk.....", "....kppkppk.....", "...kbbkkbBk.....", "...kkk..kkk....."]
+RIO_BODY_S1 = ["....kktppkk.....", "....ktppsPk.....", "....ktppsPk.....", "....kkpppPk.....", ".....kpppk......", ".....kbbBk......", ".....kkkkk......"]
+SPR['rio_s0'] = grid(RIO_HEAD_S + RIO_BODY_S0)
+SPR['rio_s1'] = grid(RIO_HEAD_S + RIO_BODY_S1)
+
+# ------------------------------------------------------------ にわとり・ひよこ（16×16、右向き）
+HEN_TOP = [
+    "................", "..........kk.k..", ".........krrkrk.", ".........kwwwwk.", ".kk.....kwwwewkk", "kwwk....kwwwwwoo",
+    "kwwwk..kwwwwwkrk", "kwwwwkkwwwwwwkk.", ".kwwwwwwwwwwwk..", ".kwwwwWWwwwwwk..", ".kwwwWWWWwwwk...", "..kwwwWWwwwwk...",
+    "...kkwwwwwkk...."]
+SPR['hen0'] = grid(HEN_TOP + [".....kokkok.....", ".....ko.ko......", "....koo.koo....."])
+SPR['hen1'] = grid(HEN_TOP + [".....kokkok.....", "....ko...ko.....", "...koo...koo...."])
+SPR['hen2'] = grid([
+    "................", "................", "................", "................", ".kk.............", "kwwk.....kk.k...",
+    "kwwwk...krrkrk..", "kwwwwkkkkwwwwk..", ".kwwwwwwwwwwewk.", ".kwwwwWWwwwwwwk.", ".kwwwWWWWwwkwoo.", "..kwwwWWwwwkkok.",
+    "...kkwwwwwkk.k..", ".....kokkok.....", ".....ko.ko......", "....koo.koo....."])
+SPR['chick0'] = grid([
+    "........", "..kkkk..", ".kllllk.", ".klelloo", "kllllllk", "klLllllk", ".kllllk.", "..ko.ok."])
+SPR['chick1'] = grid([
+    "..kkkk..", ".kllllk.", ".klelloo", "kllllllk", "klLllllk", ".kllllk.", "..okko..", "........"])
+
+# ------------------------------------------------------------ いぬ・ねこ（16×16、右向き）
+SPR['dog0'] = grid([
+    "................", "................", "..........kk.kk.", ".kk......kDDkDDk", "kddk.....kDdddDk", "kdfk....kdddeddk",
+    ".kdk...kkdddddek", ".kddkkkdddfffffk", "..kdddddddkffmk.", "..kdddddddddkk..", "..kdddddddddk...", "..kddfdddfddk...",
+    "..kdk.kdkkdkdk..", "..kfk.kfk.kfkfk.", "..kkk.kkk.kkkkk.", "................"])
+SPR['dog1'] = grid([
+    "................", "................", "..........kk.kk.", "kk.......kDDkDDk", "kdk......kDdddDk", "kdfk....kdddeddk",
+    ".kdk...kkdddddek", ".kddkkkdddfffffk", "..kdddddddkffmk.", "..kdddddddddkk..", "..kdddddddddk...", "..kddfdddfddk...",
+    ".kdk.kdk..kdkdk.", ".kfk.kfk..kfkfk.", ".kkk.kkk..kkkkk.", "................"])
+SPR['dog2'] = grid([   # おすわり（正面）
+    "................", "...kk......kk...", "..kDDk....kDDk..", "..kDDdkkkkdDDk..", "..kDddddddddDk..", "...kddddddddk...",
+    "...kdeddddedk...", "...kdffeeffdk...", "...kdfffmfffk...", "....kkffffkk....", "...kddkkkkddk...", "..kddddffdddk...",
+    "..kdddffffddkk..", "..kdkdffffdkdk..", "..kfkkfkkfkkfk..", "..kkk.kkkk.kkk.."])
+SPR['cat0'] = grid([
+    "................", "................", ".kk......k...k..", "kaak....kak.kak.", "kaak....kaakaak.", ".kak....kaaaaak.",
+    ".kak...kkaeaaek.", ".kaakkkaaaannak.", "..kaaAaaAakaak..", "..kaaaaaaaakk...", "..kaAaaaAaak....", "..kaaaaaaaak....",
+    "..kak.kakkakak..", "..kfk.kfk.kfkfk.", "..kkk.kkk.kkkkk.", "................"])
+SPR['cat1'] = grid([
+    "................", ".kk.............", "kaak.....k...k..", "kaak....kak.kak.", ".kak....kaakaak.", ".kak....kaaaaak.",
+    ".kak...kkaeaaek.", ".kaakkkaaaannak.", "..kaaAaaAakaak..", "..kaaaaaaaakk...", "..kaAaaaAaak....", "..kaaaaaaaak....",
+    ".kak.kak..kakak.", ".kfk.kfk..kfkfk.", ".kkk.kkk..kkkkk.", "................"])
+SPR['cat2'] = grid([   # おすわり（正面）
+    "................", "..kk......kk....", ".kaak....kaak...", ".kanakkkkanak...", ".kaaaaaaaaaak...", ".kaAaaAAaaAak...",
+    ".kaeaaaaaaeak...", ".kaaaannaaaak...", "..kaafmmfaak....", "...kkffffkk.kk..", "..kaaaffaaakaak.", "..kaAaffaAakaak.",
+    "..kaaaffaaakak..", "..kakaffakakk...", "..kfkkfkfkkfk...", "..kkk.kkkk.kk..."])
+
+# ------------------------------------------------------------ 大きいもの（図形で描いて りんかくを足す）
+def tree():
+    im = canvas(32, 40); d = ImageDraw.Draw(im)
+    d.rectangle((14, 26, 18, 37), fill=hx('#9a6238')); d.rectangle((17, 26, 18, 37), fill=hx('#7a4826'))
+    d.polygon([(12, 38), (14, 34), (18, 34), (21, 38)], fill=hx('#9a6238'))
+    for (x, y, r) in ((16, 15, 13), (8, 19, 8), (24, 19, 8), (16, 24, 9)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=hx('#3f9140'))
+    for (x, y, r) in ((15, 13, 11), (8, 17, 6), (23, 17, 6), (15, 22, 7)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=hx('#57ad48'))
+    for (x, y, r) in ((12, 10, 6), (6, 15, 3), (21, 14, 4), (13, 19, 3)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=hx('#7fcf5e'))
+    px = im.load(); rnd = random.Random(3)
+    for _ in range(26):
+        x, y = rnd.randrange(4, 28), rnd.randrange(5, 30)
+        if px[x, y][3] and px[x, y][:3] != hx('#9a6238')[:3]: px[x, y] = hx(rnd.choice(['#2f7636', '#93da6c']))
+    return outline(im)
+SPR['tree'] = tree()
+
+def bush():
+    im = canvas(16, 14); d = ImageDraw.Draw(im)
+    d.ellipse((1, 3, 14, 12), fill=hx('#3f9140')); d.ellipse((2, 2, 12, 10), fill=hx('#57ad48')); d.ellipse((3, 2, 8, 6), fill=hx('#7fcf5e'))
+    px = im.load(); px[10, 6] = hx('#e8564e'); px[6, 8] = hx('#e8564e'); px[12, 9] = hx('#e8564e')
+    return outline(im)
+SPR['bush'] = bush()
+
+def house():
+    im = canvas(48, 50); d = ImageDraw.Draw(im)
+    # かべ
+    d.rectangle((5, 26, 42, 47), fill=hx('#fbeccb')); d.rectangle((5, 44, 42, 47), fill=hx('#b99a78'))
+    d.rectangle((36, 26, 42, 43), fill=hx('#ecd5a8'))
+    for y in (31, 37): d.line((5, y, 42, y), fill=hx('#ecd9b0'))
+    # えんとつ
+    d.rectangle((33, 3, 38, 14), fill=hx('#c9785a')); d.rectangle((32, 2, 39, 4), fill=hx('#a85a40')); d.line((37, 5, 37, 14), fill=hx('#a85a40'))
+    # やね
+    d.polygon([(1, 27), (10, 8), (37, 8), (46, 27)], fill=hx('#e8564e'))
+    d.polygon([(10, 8), (37, 8), (38, 11), (9, 11)], fill=hx('#f58a78'))
+    for i, y in enumerate((14, 18, 22)):
+        x0 = 8 - i * 2 - 1; x1 = 39 + i * 2 + 1
+        d.line((x0, y, x1, y), fill=hx('#c73a3e'))
+        for x in range(x0 + 2 + (i % 2) * 3, x1, 6): d.line((x, y - 3, x, y - 1), fill=hx('#c73a3e'))
+    d.line((1, 27, 46, 27), fill=hx('#a82c34')); d.line((2, 26, 45, 26), fill=hx('#c73a3e'))
+    # ドア
+    d.rectangle((20, 33, 27, 47), fill=hx('#9a6238')); d.rectangle((21, 34, 26, 47), fill=hx('#b97b46')); d.line((26, 34, 26, 47), fill=hx('#8a5630'))
+    d.point((25, 41), fill=hx('#ffe36e')); d.rectangle((19, 32, 28, 32), fill=hx('#7a4826'))
+    # まど
+    for x in (9, 32):
+        d.rectangle((x, 32, x + 6, 39), fill=hx('#7a4826')); d.rectangle((x + 1, 33, x + 5, 38), fill=hx('#9bdcf7'))
+        d.line((x + 3, 33, x + 3, 38), fill=hx('#7a4826')); d.line((x + 1, 35, x + 5, 35), fill=hx('#7a4826'))
+        d.point((x + 1, 33), fill=hx('#ffffff')); d.point((x + 2, 33), fill=hx('#ffffff'))
+        d.rectangle((x - 1, 40, x + 7, 41), fill=hx('#e8564e')); d.point((x + 1, 40), fill=hx('#ffd84a')); d.point((x + 5, 40), fill=hx('#ffffff')); d.point((x + 3, 40), fill=hx('#ff8fb8'))
+    return outline(im)
+SPR['house'] = house()
+
+def coop():
+    im = canvas(48, 36); d = ImageDraw.Draw(im)
+    d.rectangle((6, 16, 41, 33), fill=hx('#e0aa6a')); d.rectangle((36, 16, 41, 33), fill=hx('#c98e50'))
+    for x in range(10, 41, 5): d.line((x, 16, x, 33), fill=hx('#c98e50'))
+    d.rectangle((6, 31, 41, 33), fill=hx('#a9763f'))
+    d.polygon([(2, 17), (9, 4), (38, 4), (45, 17)], fill=hx('#5c94dc'))
+    d.polygon([(9, 4), (38, 4), (39, 7), (8, 7)], fill=hx('#8ebaf0'))
+    for i, y in enumerate((10, 14)):
+        d.line((6 - i * 2, y, 41 + i * 2, y), fill=hx('#4274be'))
+    d.line((2, 17, 45, 17), fill=hx('#345fa3'))
+    d.rectangle((19, 22, 27, 33), fill=hx('#5a3a22')); d.rectangle((20, 23, 26, 33), fill=hx('#3d2716'))
+    d.polygon([(19, 33), (27, 33), (29, 35), (17, 35)], fill=hx('#c98e50'))
+    d.ellipse((30, 20, 36, 26), fill=hx('#7a4826')); d.ellipse((31, 21, 35, 25), fill=hx('#9bdcf7'))
+    d.rectangle((9, 27, 15, 30), fill=hx('#f8dc7c')); d.line((9, 30, 15, 30), fill=hx('#dcb450'))
+    return outline(im)
+SPR['coop'] = coop()
+
+def box():
+    im = canvas(16, 16); d = ImageDraw.Draw(im)
+    d.rectangle((1, 5, 14, 14), fill=hx('#d9a868')); d.rectangle((1, 2, 14, 5), fill=hx('#eec488'))
+    d.line((1, 5, 14, 5), fill=hx('#a9763f')); d.line((1, 9, 14, 9), fill=hx('#b98a52')); d.line((12, 6, 12, 14), fill=hx('#b98a52')); d.line((3, 6, 3, 14), fill=hx('#b98a52'))
+    d.rectangle((6, 7, 9, 11), fill=hx('#f58fb4')); d.point((7, 8), fill=hx('#ffffff'))
+    return outline(im)
+SPR['box'] = box()
+
+def sign(arrow=True):
+    im = canvas(16, 16); d = ImageDraw.Draw(im)
+    d.rectangle((7, 8, 8, 14), fill=hx('#9a6238'))
+    d.rectangle((2, 2, 13, 8), fill=hx('#eec488')); d.line((2, 8, 13, 8), fill=hx('#b98a52'))
+    if arrow:
+        d.line((5, 5, 10, 5), fill=hx('#7a4826')); d.point((9, 4), fill=hx('#7a4826')); d.point((9, 6), fill=hx('#7a4826')); d.point((8, 3), fill=hx('#7a4826')); d.point((8, 7), fill=hx('#7a4826'))
+    else:
+        im.alpha_composite(grid([".1.1.", "11211", ".1.1.", "..G.."]), (5, 3))
+    return outline(im)
+SPR['sign_shop'] = sign(True); SPR['sign_flower'] = sign(False)
+
+def fence_h():
+    im = canvas(16, 13); d = ImageDraw.Draw(im)
+    for y in (3, 8):
+        d.rectangle((0, y, 15, y + 1), fill=hx('#eec488')); d.line((0, y + 1, 15, y + 1), fill=hx('#d9a868'))
+    o = outline(im); px = o.load()
+    for y in (3, 4, 8, 9): px[0, y] = im.load()[0, y]; px[15, y] = im.load()[15, y]
+    post = canvas(6, 13); dp = ImageDraw.Draw(post)
+    dp.rectangle((1, 1, 4, 12), fill=hx('#eec488')); dp.line((4, 1, 4, 12), fill=hx('#b98a52')); dp.point((1, 1), fill=hx('#f7dcae'))
+    o.alpha_composite(outline(post), (5, 0))
+    return o
+SPR['fence_h'] = fence_h()
+def fence_v():
+    im = canvas(6, 16); d = ImageDraw.Draw(im)
+    d.rectangle((1, 0, 4, 15), fill=hx('#eec488')); d.line((4, 0, 4, 15), fill=hx('#b98a52'))
+    return outline(im)
+SPR['fence_v'] = fence_v()
+
+def lily():
+    im = canvas(8, 6); d = ImageDraw.Draw(im)
+    d.ellipse((0, 1, 7, 5), fill=hx('#57ad48')); d.point((3, 3), fill=hx('#62bdec')); d.point((2, 2), fill=hx('#7fcf5e')); d.point((5, 1), fill=hx('#ff8fb8'))
+    return im
+SPR['lily'] = lily()
+
+def shadow(w):
+    im = canvas(w, 5); d = ImageDraw.Draw(im); d.ellipse((0, 0, w - 1, 4), fill=(40, 70, 30, 70)); return im
+SPR['shadow12'] = shadow(12); SPR['shadow8'] = shadow(8)
+
+
+# ------------------------------------------------------------ かざり
+SPR['scarecrow'] = grid([
+    "......kkkk......", ".....kyyyyk.....", "....kyyyyyyk....", "...kkRRRRRRkk...", "..kYYYYYYYYYYk..", "...kkffffffkk...",
+    "....kfeffefk....", "....kffmmffk....", ".....kffffk.....", ".kkkkkk44kkkkkk.", "kQQQk444444kQQQk", ".kkkk4z44z4kkkk.",
+    "....k444444k....", "....k4z44z4k....", "....kkk44kkk....", "......kbbk......", "......kbbk......", "......kbbk......",
+    "......kbBk......", ".....kkkkkk....."])
+SPR['bench'] = grid([
+    ".kkkkkkkkkkkkkk.", "kQQQQQQQQQQQQQQk", "kQMMMMMMMMMMMMQk", "kkkkkkkkkkkkkkkk", "kQQQQQQQQQQQQQQk", "kMMMMMMMMMMMMMMk",
+    ".kkkkkkkkkkkkkk.", ".kbk........kbk.", ".kbk........kbk.", ".kkk........kkk."])
+def pethouse():
+    im = canvas(20, 20); d = ImageDraw.Draw(im)
+    d.rectangle((3, 9, 16, 18), fill=hx('#fbeccb')); d.rectangle((13, 9, 16, 18), fill=hx('#ecd5a8'))
+    d.polygon([(1, 10), (10, 1), (18, 10)], fill=hx('#f58fb4')); d.line((10, 2, 17, 9), fill=hx('#d96a94')); d.line((2, 10, 17, 10), fill=hx('#d96a94'))
+    d.rectangle((7, 12, 12, 18), fill=hx('#5a3a22')); d.ellipse((7, 10, 12, 15), fill=hx('#5a3a22'))
+    d.point((10, 5), fill=hx('#ffffff')); d.point((9, 6), fill=hx('#ffffff'))
+    return outline(im)
+SPR['pethouse'] = pethouse()
+def windmill(turn):
+    im = canvas(34, 48); d = ImageDraw.Draw(im)
+    d.polygon([(11, 46), (14, 18), (20, 18), (23, 46)], fill=hx('#fbeccb'))
+    d.polygon([(19, 18), (20, 18), (23, 46), (21, 46)], fill=hx('#ecd5a8'))
+    d.polygon([(12, 19), (17, 11), (22, 19)], fill=hx('#e8564e')); d.line((17, 12, 21, 18), fill=hx('#c73a3e'))
+    d.rectangle((15, 37, 19, 46), fill=hx('#9a6238')); d.rectangle((16, 38, 18, 46), fill=hx('#b97b46'))
+    d.rectangle((15, 26, 19, 30), fill=hx('#7a4826')); d.rectangle((16, 27, 18, 29), fill=hx('#9bdcf7'))
+    base = outline(im)
+    sails = canvas(34, 48); d = ImageDraw.Draw(sails)
+    cx, cy = 17, 17
+    if not turn:
+        for (x0, y0, x1, y1) in ((cx + 1, cy - 15, cx + 4, cy - 4), (cx + 4, cy + 1, cx + 15, cy + 4), (cx - 4, cy + 4, cx - 1, cy + 15), (cx - 15, cy - 4, cx - 4, cy - 1)):
+            d.rectangle((x0, y0, x1, y1), fill=hx('#ffffff'))
+            if x1 - x0 < y1 - y0:
+                for y in range(y0 + 2, y1, 3): d.line((x0, y, x1, y), fill=hx('#c9d6e6'))
+            else:
+                for x in range(x0 + 2, x1, 3): d.line((x, y0, x, y1), fill=hx('#c9d6e6'))
+        d.line((cx, cy - 15, cx, cy + 15), fill=hx('#9a6238')); d.line((cx - 15, cy, cx + 15, cy), fill=hx('#9a6238'))
+    else:
+        for sx, sy in ((1, -1), (1, 1), (-1, 1), (-1, -1)):
+            px_, py_ = -sy, sx   # うでに直角な向き
+            pts = []
+            for t, wv in ((3, 0), (11, 0), (11, 4), (3, 4)):
+                pts.append((cx + sx * t + px_ * wv * .7, cy + sy * t + py_ * wv * .7))
+            d.polygon(pts, fill=hx('#ffffff'))
+            d.line((cx + sx * 6 + px_ * 0, cy + sy * 6, cx + sx * 6 + px_ * 3, cy + sy * 6 + py_ * 3), fill=hx('#c9d6e6'))
+            d.line((cx, cy, cx + sx * 11, cy + sy * 11), fill=hx('#9a6238'))
+    sails = outline(sails)
+    base.alpha_composite(sails)
+    d = ImageDraw.Draw(base)
+    d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=hx('#f8dc7c'), outline=hx(K))
+    return base
+SPR['windmill0'] = windmill(0); SPR['windmill1'] = windmill(1)
+SPR['bubble_ex'] = grid(["..kkkkkk..", ".kwwwwwwk.", "kwwwrrwwwk", "kwwwrrwwwk", "kwwwrrwwwk", "kwwwwwwwwk", "kwwwrrwwwk", ".kwwwwwwk.", "..kkwkkk..", "....k....."])
+SPR['bubble_egg'] = grid(["..kkkkkk..", ".kwwwwwwk.", "kwwwkkwwwk", "kwwkffkwwk", "kwkffffkwk", "kwkffffkwk", "kwwkkkkwwk", ".kwwwwwwk.", "..kkwkkk..", "....k....."])
+
+# ------------------------------------------------------------ タネやさん（32×32 の かお）
+SPR['shop_lady'] = grid([
+    "................................", "..........kkkkkkkkkkkk..........", "........kkggggggggggggkk........", ".......kgggigggggggigggGk.......",
+    "......kggggggggigggggggGGk......", "......kgggiggggggggigggGGk......", ".....kkGGGGGGGGGGGGGGGGGGkk.....", ".....khhhhhhhhhhhhhhhhhhhHk.....",
+    "....khhhhhsssssssssshhhhhHHk....", "....khhhssssssssssssssshhHHk....", "....khhsssssssssssssssssSHHk....", "....khhsssssssssssssssssSHHk....",
+    "....khssskksssssssskkssssSHk....", "....khssskksssssssskkssssSHk....", "....khsssssssssssssssssssSHk....", "....khscccsssssssssscccssSHk....",
+    "....khscccsskssssksscccssSHk....", ".....ksssssssmmmmsssssssSSk.....", ".....kssssssssssssssssssSSk.....", "......kssssssssssssssssSSk......",
+    ".......kkssssssssssssSSkk.......", ".........kkkssssssSSkkk.........", "......kkkwwwkkkkkkkkwwwkkk......", "....kkoowwwwwwwwwwwwwwwwookk....",
+    "...kooooowwwwwwwwwwwwwwoooook...", "..koooooookwwwwwwwwwwkoooooook..", "..koooooooookkwwwwkkooooooooOk..", ".kooooooooooookkkkoooooooooOOOk.",
+    ".koooooooooooooooooooooooooOOOk.", ".kooooolooooooooooooooolooooOOk.", ".koooooooooooooooooooooooooOOOk.", ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk."])
+
+# ------------------------------------------------------------ 書き出し
+def pack(sprites, width=256):
+    names = sorted(sprites, key=lambda n: (-sprites[n].size[1], n))
+    x = y = rowh = 0; pos = {}
+    for n in names:
+        w, h = sprites[n].size
+        if x + w > width: x = 0; y += rowh + 1; rowh = 0
+        pos[n] = (x, y, w, h); x += w + 1; rowh = max(rowh, h)
+    H = y + rowh
+    atlas = canvas(width, H)
+    for n in names: atlas.alpha_composite(sprites[n], pos[n][:2])
+    return atlas, pos
+
+def sheet(sprites, scale=5, cols=10, bg=(134, 207, 92, 255)):
+    names = list(sprites); cw = max(s.size[0] for s in sprites.values()) + 4; ch = max(s.size[1] for s in sprites.values()) + 4
+    rows = (len(names) + cols - 1) // cols
+    im = Image.new('RGBA', (cols * cw, rows * ch), bg)
+    for i, n in enumerate(names):
+        s = sprites[n]; im.alpha_composite(s, ((i % cols) * cw + 2, (i // cols) * ch + 2))
+    return im.resize((im.size[0] * scale, im.size[1] * scale), Image.NEAREST)
+
+if __name__ == '__main__':
+    os.makedirs(os.path.join(OUT, 'img'), exist_ok=True)
+    atlas, pos = pack(SPR)
+    atlas.save(os.path.join(OUT, 'img', 'atlas.png'), optimize=True)
+    with open(os.path.join(OUT, 'atlas.js'), 'w') as f:
+        f.write('/* tools/gen_sprites.py が作るファイル（手で直さない） */\nconst ATLAS_SIZE = [%d,%d];\nconst ATLAS = ' % atlas.size + json.dumps(pos, separators=(',', ':'), sort_keys=True) + ';\n')
+    print('sprites:', len(SPR), 'atlas:', atlas.size)
+    if len(sys.argv) > 1:
+        pick = {n: s for n, s in SPR.items() if any(n.startswith(p) for p in sys.argv[2:])} if len(sys.argv) > 2 else SPR
+        sheet(pick).save(sys.argv[1])
