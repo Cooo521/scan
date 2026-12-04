@@ -22,6 +22,7 @@ p{margin:0}
 .two .btn{flex:1;margin-left:0;margin-right:0}
 .btn.ok{color:#7dffa0;border-color:#7dffa0;line-height:1.2;padding:8px 6px}
 .btn.ok small{display:block;font-size:13px;color:#cfe3ff}
+.btn .bsub{display:block;font-size:13px;color:#cfe3ff;margin-top:2px}
 .sbtn{background:#000;color:#fff;border:2px solid #f4f4ff;border-radius:8px;font-size:14px;padding:5px 12px}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:34px;gap:8px}
 .tag{border:2px solid #f4f4ff;border-radius:6px;padding:1px 8px;font-size:14px;white-space:nowrap}

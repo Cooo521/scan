@@ -143,7 +143,7 @@ function save(keepTime){
 function addExp(n){ S.exp += n; S.lvExp[S.level] = (S.lvExp[S.level] || 0) + n; }
 
 /* ---------- 1日の出し方とステータス（リオ版と同じ） ---------- */
-const NEW_PER_DAY = 15, REV_PER_DAY = 15, DAY_CAP = 30, HOLD_DAYS = 14;
+const NEW_PER_DAY = 15, REV_PER_DAY = 15, DAY_CAP = 30, HOLD_DAYS = 14, RUNS_PER_DAY = 3;
 const ST_LABEL = {new:'はじめて', redo:'やり直し', hold:'保留', grad:'卒業'};
 const ymd = t => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
 function today(){ return ymd(new Date()); }
@@ -164,12 +164,21 @@ function planFor(id){
     const untouched = Object.keys(p.first).length === 0 && !p.finished;
     if (!(untouched && (items.length === 0 || items.length < p.rev.length + p.nw.length || newList(id).length > p.nw.length && p.nw.length < NEW_PER_DAY))) return p;
   }
+  return makePlan(id, p && p.date === t ? (p.n || 1) : 1);
+}
+/* 1回ぶんのクエストを作る。n は きょう何回目か（1日 RUNS_PER_DAY 回まで） */
+function makePlan(id, n){
   const nw = newList(id), newN = Math.min(NEW_PER_DAY, nw.length);
   const revN = nw.length < NEW_PER_DAY ? DAY_CAP - newN : REV_PER_DAY;
   const rv = dueList(id).slice(0, revN);
-  S.plans[id] = {date:t, rev:rv.map(w => w.en), nw:nw.slice(0, newN).map(w => w.en), first:{}, finished:false};
+  S.plans[id] = {date:today(), n, rev:rv.map(w => w.en), nw:nw.slice(0, newN).map(w => w.en), first:{}, finished:false};
   save(true);
   return S.plans[id];
+}
+function runNo(id){ const p = S.plans[id]; return p && p.date === today() ? (p.n || 1) : 1; }
+function canMore(id){
+  const p = S.plans[id];
+  return !!p && p.date === today() && p.finished && (p.n || 1) < RUNS_PER_DAY && newList(id).length + dueList(id).length > 0;
 }
 function planLeft(p){ return p.rev.concat(p.nw).filter(en => !(en in p.first)); }
 function backlog(id){
@@ -348,6 +357,17 @@ function stats(){
   return {lv:L, hpMax:30 + L * 5, atk:4 + L * 2 + it('w') + g.seeds.atk, def:2 + Math.floor(L * 1.5) + it('a') + it('s') + it('h') + g.seeds.def};
 }
 function heroId(){ const a = ITEMS[S.game.equip.a]; const v = a ? a.v : 0; return v >= 20 ? 'hero3' : v >= 5 ? 'hero2' : 'hero1'; }
+/* 主人公の絵：よろいで体（3段階）が、そうびした武器で手に持つ武器がきまる。体の絵に武器の絵を重ねて1枚にする */
+function heroSpr(){
+  const body = heroId(), wk = WPN[S.game.equip.w] ? S.game.equip.w : 'club', id = body + '+' + wk;
+  if (!SPR[id]) {
+    const b = SPR[body], w = WPN[wk], rows = b.rows.map(r => r.split('')), pal = Object.assign({}, b.pal), key = {};
+    Object.keys(w.pal).forEach((c, i) => { key[c] = '0123456789'[i]; pal[key[c]] = w.pal[c]; });
+    w.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.' && rows[WPN_Y + y] && WPN_X + x < rows[WPN_Y + y].length) rows[WPN_Y + y][WPN_X + x] = key[r[x]]; });
+    SPR[id] = {rows:rows.map(r => r.join('')), pal};
+  }
+  return id;
+}
 function bgOf(){ const L = curLv(); return L >= 35 ? 'img/bg_castle.png' : L >= 15 ? 'img/bg_cave.png' : 'img/bg_field.png'; }
 function compKey(mon, strong){ return mon + (strong ? '_s' : ''); }
 function compName(key){ const [m, s] = key.split('_'); const sp = SPR[m] || SPR.eye; return s ? sp.alt : sp.name; }
@@ -405,7 +425,7 @@ function statusWin(L){
 function partyScene(size){
   const g = S.game;
   const mates = g.party.map(k => `<div class="mate">${pix(k.split('_')[0], size * .8, k.endsWith('_s'), 'idle')}</div>`).join('');
-  return `<div class="field scene" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroId(), size, false, 'idle')}</div>${mates}</div>`;
+  return `<div class="field scene" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroSpr(), size, false, 'idle')}</div>${mates}</div>`;
 }
 function medalRow(n, pend){
   let s = '';
@@ -468,8 +488,8 @@ function select(){
   }).join('');
   render(`
 <div class="top"><span></span>${musicBtn()}</div>
-<div class="logo"><p class="sub">${NAME}の</p><h1>えいたんご<br>クエスト</h1><p class="ver">テスト版 v2</p></div>
-<div class="center stage">${pix(heroId(), 112, false, 'idle')}</div>
+<div class="logo"><p class="sub">${NAME}の</p><h1>えいたんご<br>クエスト</h1><p class="ver">テスト版 v3</p></div>
+<div class="center stage">${pix(heroSpr(), 112, false, 'idle')}</div>
 <div class="win msg" id="msg"></div>
 <div class="win menu">${rows}</div>
 <div class="win note">
@@ -488,7 +508,9 @@ function home(){
   const leftRev = p.rev.filter(en => !(en in p.first) && byEn.has(en)).length, leftNew = p.nw.filter(en => !(en in p.first) && byEn.has(en)).length;
   const started = Object.keys(p.first).length > 0;
   const empty = p.rev.length + p.nw.length === 0;
-  const msg = p.finished ? 'きょうの クエストは クリアした！\nまた あした ぼうけんに でよう。'
+  const more = canMore(S.level), no = runNo(S.level);
+  const msg = more ? `きょうの クエストを クリアした！（${no}かいめ）\nまだ ぼうけんに でられるぞ。`
+    : p.finished ? 'きょうの クエストは クリアした！\nまた あした ぼうけんに でよう。'
     : empty ? (G.status === 'wait' ? 'モンスターを よびだしている…' : G.status === 'ok' ? `${lv.name}の モンスターは ぜんぶ たおした！` : 'モンスターを よびだせなかった…\n（ネットを たしかめてください）')
     : (leftRev + leftNew === 0 ? 'にげた モンスターが まだ のこっている！' : `きょうの クエスト：${leftRev + leftNew}ひき\nあたらしい ${leftNew}・ふくしゅう ${leftRev}`);
   const g = S.game;
@@ -497,13 +519,14 @@ function home(){
 ${statusWin(L)}
 ${partyScene(76)}
 <div class="win msg" id="msg"></div>
-${p.finished || empty ? '' : `<button class="btn" data-a="start">▶ ${started ? 'たたかいの つづき' : 'たたかう'}</button>`}
+${more ? `<button class="btn" data-a="more">▶ もう1回 ぼうけんに でる<small class="bsub">きょう ${no + 1}かいめ（1日${RUNS_PER_DAY}かいまで）</small></button>`
+  : p.finished || empty ? '' : `<button class="btn" data-a="start">▶ ${started ? 'たたかいの つづき' : 'たたかう'}</button>`}
 <div class="win menu grid3">
 <button class="cmd" data-a="equip">そうび</button><button class="cmd" data-a="party">なかま<span class="side">${Object.keys(g.comps).length}</span></button><button class="cmd" data-a="zukan">ずかん<span class="side">${zukanCount()}/20</span></button></div>
 ${backlogWin()}
 ${medalWin()}
-<p class="foot">v2 ／ ${gasLine()} ／ この級 ${(lv.words || []).length}語・まだ出ていない ${newList(S.level).length}語</p>
-<div class="win note"><p>【あそびかた】1日に あたらしい単語${NEW_PER_DAY}＋ふくしゅう${REV_PER_DAY}（上限${DAY_CAP}）。英語が2回 読まれたら、合図の音のあと3秒で 日本語の意味を言います（読み上げと聞き取りの間は音楽が止まります）。最初に○の単語は卒業、×と△は翌日やり直し→○で保留→${HOLD_DAYS}日後に定着確認→○で卒業。2回以上まちがえた単語は「強敵」（色ちがい）で出てきて、たおすと たからばこを おとすことがあります。たおした モンスターが なかまに なりたがることもあります（つれていけるのは3匹）。${SR ? '' : (IN_FRAME ? '<br><b>この画面（Claudeの中）では声の聞き取りが使えません。画面のボタンで答えてください。</b>' : '<br><b>この端末・ブラウザでは声の聞き取りが使えません。Chromeで開いてください（それまでは画面のボタンで答えられます）。</b>')}</p></div>`);
+<p class="foot">v3 ／ ${gasLine()} ／ この級 ${(lv.words || []).length}語・まだ出ていない ${newList(S.level).length}語</p>
+<div class="win note"><p>【あそびかた】1回の クエストは あたらしい単語${NEW_PER_DAY}＋ふくしゅう${REV_PER_DAY}（上限${DAY_CAP}）。1日${RUNS_PER_DAY}回まで できます（たからばこと メダルは 1日1回）。英語が2回 読まれたら、合図の音のあと3秒で 日本語の意味を言います（読み上げと聞き取りの間は音楽が止まります）。最初に○の単語は卒業、×と△は翌日やり直し→○で保留→${HOLD_DAYS}日後に定着確認→○で卒業。2回以上まちがえた単語は「強敵」（色ちがい）で出てきて、たおすと たからばこを おとすことがあります。たおした モンスターが なかまに なりたがることもあります（つれていけるのは3匹）。${SR ? '' : (IN_FRAME ? '<br><b>この画面（Claudeの中）では声の聞き取りが使えません。画面のボタンで答えてください。</b>' : '<br><b>この端末・ブラウザでは声の聞き取りが使えません。Chromeで開いてください（それまでは画面のボタンで答えられます）。</b>')}</p></div>`);
   BGM.bgm('field');
   setMsg(msg);
 }
@@ -528,7 +551,7 @@ ${slot !== 'w' && g.equip[slot] ? `<button class="cmd" data-a="eqset" data-s="${
 <div class="win stat"><div class="row"><b>${NAME}</b><span>Lv ${st.lv}</span><span class="ttl">${titleOf(st.lv)}</span></div>
 <div class="row3"><span>HP ${st.hpMax}</span><span>ちから ${st.atk}</span><span>まもり ${st.def}</span></div>
 <p class="small">ちからのみ ${g.seeds.atk}こ・まもりのみ ${g.seeds.def}こ たべた／道具 ${got}/${all}こ</p></div>
-<div class="field scene short" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroId(), 92, false, 'idle')}</div></div>
+<div class="field scene short" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroSpr(), 92, false, 'idle')}</div></div>
 <div class="win menu">${rows}</div>
 ${pick}
 <p class="small center">道具は、たからばこ（1日のクエストをクリア）・強敵・レベル5ごとに 手に入ります</p>`);
@@ -774,7 +797,7 @@ function afterJoin(yes){
     if (g.party.length < 3) g.party.push(k);
     save();
     render(`
-<div class="field" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroId(), 100, false, 'idle')}</div><div class="mate">${pix(k.split('_')[0], 100, k.endsWith('_s'), 'idle')}</div></div>
+<div class="field" style="background-image:url(${bgOf()})"><div class="mate">${pix(heroSpr(), 100, false, 'idle')}</div><div class="mate">${pix(k.split('_')[0], 100, k.endsWith('_s'), 'idle')}</div></div>
 <div class="win msg" id="msg"></div>
 <button class="btn" data-a="next2">つぎへ ▶</button>`, 'battle');
     setMsg(`${compName(k)}が なかまに なった！${g.party.includes(k) ? '' : '\n（パーティーが いっぱいなので まっている）'}`);
@@ -937,6 +960,7 @@ const ACT = {
   next2(){ nextCard(true); },
   joinyes(){ afterJoin(true); },
   joinno(){ afterJoin(false); },
+  more(){ if (!canMore(S.level)) { home(); return; } makePlan(S.level, runNo(S.level) + 1); startRun(); },
   go: showCard,
   home(){ if (S.stamps >= 7) { S.stamps = 0; save(); } S.run = null; home(); }
 };
