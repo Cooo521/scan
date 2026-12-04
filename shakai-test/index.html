@@ -109,6 +109,7 @@ h1{font-size:21px;margin:0;padding:14px 12px 6px;text-align:center;color:#7a2d12
 #qno{font-size:13px;color:#a33;display:flex;justify-content:space-between}
 #qno .rv{background:#d8402c;color:#fff;border-radius:8px;padding:0 8px;animation:pop .5s}
 #qno .rv.tj{background:#2b6cb0}
+#qno .rv.tk{background:#2f855a}
 #qtext{font-size:23px;line-height:1.45;flex:1;display:flex;align-items:center}
 #msg{font-size:20px;line-height:1.6;flex:1;white-space:pre-wrap}
 .gauge{height:16px;background:#3a3026;border-radius:8px;overflow:hidden;border:2px solid #33231a}
@@ -2275,10 +2276,12 @@ const isDue=r=>!!r&&r.lastOk===false&&(r.due||0)<=dayNum();
 const dueList=rec=>QS.filter(q=>isDue(rec[q.id])).sort((a,b)=>rec[a.id].last-rec[b.id].last);
 // じゅくリベンジ：塾のプリント・テストで まちがえて、復習台帳から うつしてきた問題（ID が T- で始まる）。
 // 各セットで いちばん先に出す。別の日に 3回 正解したら、ふつうの問題に まざる。×なら 今までどおり 翌日リベンジ
-const T_NEED=3,isT=q=>/^T-/.test(q.id),tOpen=r=>!r||(r.td||0)<T_NEED,tWait=q=>isT(q)&&tOpen(S.rec[q.id]);
-const tReady=(q,rec)=>{const r=rec[q.id];return isT(q)&&tOpen(r)&&!(r&&(r.tl===dayNum()||(r.lastOk===false&&(r.due||0)>dayNum())));};
+// じゅくテキスト：塾のプリント（テキスト）から作った問題（ID が K- で始まる）。復習台帳には入れない。
+// 各セットの先頭の わくを、じゅくリベンジと 半分ずつ（10問なら 5問ずつ）使う。足りない分は もう一方で うめる。3回○・×のあつかいは じゅくリベンジと同じ
+const T_NEED=3,isT=q=>/^T-/.test(q.id),isK=q=>/^K-/.test(q.id),isP=q=>isT(q)||isK(q),tOpen=r=>!r||(r.td||0)<T_NEED,tWait=q=>isT(q)&&tOpen(S.rec[q.id]),kWait=q=>isK(q)&&tOpen(S.rec[q.id]);
+const tReady=(q,rec)=>{const r=rec[q.id];return isP(q)&&tOpen(r)&&!(r&&(r.tl===dayNum()||(r.lastOk===false&&(r.due||0)>dayNum())));};
 const tOrder=rec=>(a,b)=>{const x=rec[a.id],y=rec[b.id];return ((x?1+(x.td||0):0)-(y?1+(y.td||0):0))||((x?x.last:0)-(y?y.last:0));};
-const tLeft=()=>QS.filter(tWait).length;
+const tLeft=()=>QS.filter(tWait).length,kLeft=()=>QS.filter(kWait).length;
 // ×だった問題は翌日、同じセットで「リベンジ」。レベルの配合より先に入れる
 function pick2(mixArr,rec,pref,si,rnd=Math.random){
   const pool=QS.filter(q=>setOf(q)===si),due=dueList(rec).filter(q=>setOf(q)===si),quota=Math.min(10,due.length);
@@ -2286,7 +2289,9 @@ function pick2(mixArr,rec,pref,si,rnd=Math.random){
   for(const q of due)if(out.length<quota&&!used.has(q.k)){used.add(q.k);ids.add(q.id);out.push(q);}
   for(const q of due)if(out.length<quota&&!ids.has(q.id)){ids.add(q.id);out.push(q);}
   const dueIds=new Set(ids);
-  for(const q of pool.filter(q=>!ids.has(q.id)&&tReady(q,rec)).sort(tOrder(rec)))if(out.length<10&&!used.has(q.k)){used.add(q.k);ids.add(q.id);out.push(q);}
+  const pr=pool.filter(q=>!ids.has(q.id)&&tReady(q,rec)).sort(tOrder(rec)),room=10-out.length;
+  const takeP=(f,n)=>{let c=0;for(const q of pr){if(c>=n||out.length>=10)break;if(!f(q)||ids.has(q.id)||used.has(q.k))continue;used.add(q.k);ids.add(q.id);out.push(q);c++;}};
+  takeP(isT,Math.ceil(room/2));takeP(isK,Math.floor(room/2));takeP(isT,10);takeP(isK,10);
   const m=10-out.length;
   const want=[0,1,2].map(l=>Math.max(0,mixArr[l]-out.filter(q=>q.lv===l+1).length));
   while(want[0]+want[1]+want[2]>m)want[want.indexOf(Math.max(...want))]--;
@@ -2459,6 +2464,7 @@ function homeLines(h){const L=[],hr=new Date().getHours(),hi=hr<10?'おはよう
     if(h.st.since>=NEED&&h.st.nushi<bossCount(h.si))L.push('👑 '+h.sg.place+'の\nぬしが 出そうだ…！');
     if(h.dn.length)L.push('まえの ×が '+h.dn.length+'問 あるよ。\nリベンジしよう！');
     if(tLeft())L.push('じゅくリベンジが\nあと '+tLeft()+'問。さきに 出るよ！');
+    if(kLeft())L.push('じゅくテキストが\nあと '+kLeft()+'問。さきに 出るよ！');
     if(S.items.power||S.items.flute)L.push('たからばこに\nどうぐが あるよ');
     if(S.day.done.length<3)L.push('けいじばんの ミッションも\n見てみてね');}
   L.push('ずかんは '+ALLMON.filter(m=>S.caught[m]).length+' / '+ALLMON.length+'。\nなかまを ふやそう！');
@@ -2560,7 +2566,7 @@ const mic={rec:null,live:false,want:false,h:null,onlive:null,denied:null,fin:0,l
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mic.close();});
 function ask(q,no,revenge,label){return new Promise(async resolve=>{window.__q=q;
   $('mbox').style.display='none';$('qbox').style.display='flex';
-  $('qno').innerHTML='<span>'+(label||'問 '+no+' / 10')+'　レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':tWait(q)?'<span class="rv tj">じゅくリベンジ</span>':'');
+  $('qno').innerHTML='<span>'+(label||'問 '+no+' / 10')+'　レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':tWait(q)?'<span class="rv tj">じゅくリベンジ</span>':kWait(q)?'<span class="rv tk">じゅくテキスト</span>':'');
   $('qtext').textContent=q.q;$('figbox').innerHTML=figSvg(q.fig);$('figbox').className=q.fig?'on '+(q.fig.t==='記号'?'kigo':''):'';$('heard').textContent='';$('sec').textContent='';
   const g=$('gauge');g.style.width='100%';g.style.background='#35c24b';
   let done=false,t0=0,raf=0,heard='',stopping=false;
@@ -2642,9 +2648,9 @@ async function battle(ck,sg,use){
       if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！\nのこりも きめろ！',250);}}
     else{combo=0;$('combo').className='';}
     rows.push({q,ok,t});
-    queueLog({t:Date.now(),set:SETS[si].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:ok?+t.toFixed(1):'',kind:isRev?'リベンジ':tWait(q)?'じゅくリベンジ':'ふつう',heard:r.heard||''});
+    queueLog({t:Date.now(),set:SETS[si].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:ok?+t.toFixed(1):'',kind:isRev?'リベンジ':tWait(q)?'じゅくリベンジ':kWait(q)?'じゅくテキスト':'ふつう',heard:r.heard||''});
     const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;if(!ok)rc.due=dayNum()+1;
-    if(ok&&isT(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}
+    if(ok&&isP(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}
     S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();
   }
   $('combo').className='';

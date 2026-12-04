@@ -86,7 +86,7 @@ p{margin:0}
 .party .comps{display:flex;gap:2px}.party .comps img{width:36px;height:36px}
 /* 問題 */
 .qno{display:flex;justify-content:space-between;font-size:13px;color:#9ad1ff}
-.qno .rv{color:#ff9d3b}.qno .rv.tj{color:#7fd4ff}
+.qno .rv{color:#ff9d3b}.qno .rv.tj{color:#7fd4ff}.qno .rv.tk{color:#9ae6b4}
 #qtext{font-size:19px;line-height:1.55;margin:4px 0 8px;min-height:3.1em}
 #figbox{display:none;margin:6px auto 4px;max-width:300px}
 #figbox.on{display:block}#figbox svg{display:block;width:100%;height:auto;border:2px solid #f4f4ff;border-radius:8px}
@@ -408,10 +408,12 @@ const isDue=r=>!!r&&r.lastOk===false&&(r.due||0)<=dayNum();
 const waiting=()=>QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).length;
 // じゅくリベンジ：塾のプリント・テストで まちがえて、復習台帳から うつしてきた問題（ID が T- で始まる）。
 // 各分野で いちばん先に出す。別の日に 3回 正解したら、ふつうの問題に まざる。×なら 今までどおり 翌日リベンジ
-const T_NEED=3,isT=q=>/^T-/.test(q.id),tOpen=r=>!r||(r.td||0)<T_NEED,tWait=q=>isT(q)&&tOpen(S.rec[q.id]);
-const tReady=(q,rec)=>{const r=rec[q.id];return isT(q)&&tOpen(r)&&!(r&&(r.tl===dayNum()||(r.lastOk===false&&(r.due||0)>dayNum())));};
+// じゅくテキスト：塾のプリント（テキスト）から作った問題（ID が K- で始まる）。復習台帳には入れない。
+// 各セットの先頭の わくを、じゅくリベンジと 半分ずつ（10問なら 5問ずつ）使う。足りない分は もう一方で うめる。3回○・×のあつかいは じゅくリベンジと同じ
+const T_NEED=3,isT=q=>/^T-/.test(q.id),isK=q=>/^K-/.test(q.id),isP=q=>isT(q)||isK(q),tOpen=r=>!r||(r.td||0)<T_NEED,tWait=q=>isT(q)&&tOpen(S.rec[q.id]),kWait=q=>isK(q)&&tOpen(S.rec[q.id]);
+const tReady=(q,rec)=>{const r=rec[q.id];return isP(q)&&tOpen(r)&&!(r&&(r.tl===dayNum()||(r.lastOk===false&&(r.due||0)>dayNum())));};
 const tOrder=rec=>(a,b)=>{const x=rec[a.id],y=rec[b.id];return ((x?1+(x.td||0):0)-(y?1+(y.td||0):0))||((x?x.last:0)-(y?y.last:0));};
-const tLeft=()=>QS.filter(tWait).length;
+const tLeft=()=>QS.filter(tWait).length,kLeft=()=>QS.filter(kWait).length;
 // ×だった問題は翌日、同じ分野で「リベンジ」。レベルの配合より先に入れる
 function pick(mixArr,rec,si,ar,rnd=Math.random){
   const pool=QS.filter(q=>!si||q.set===si),due=pool.filter(q=>isDue(rec[q.id])).sort((a,b)=>rec[a.id].last-rec[b.id].last),quota=Math.min(10,due.length);
@@ -419,7 +421,9 @@ function pick(mixArr,rec,si,ar,rnd=Math.random){
   for(const q of due)if(out.length<quota&&!used.has(q.k)){used.add(q.k);ids.add(q.id);out.push(q);}
   for(const q of due)if(out.length<quota&&!ids.has(q.id)){ids.add(q.id);out.push(q);}
   const dueIds=new Set(ids);
-  for(const q of pool.filter(q=>!ids.has(q.id)&&tReady(q,rec)).sort(tOrder(rec)))if(out.length<10&&!used.has(q.k)){used.add(q.k);ids.add(q.id);out.push(q);}
+  const pr=pool.filter(q=>!ids.has(q.id)&&tReady(q,rec)).sort(tOrder(rec)),room=10-out.length;
+  const takeP=(f,n)=>{let c=0;for(const q of pr){if(c>=n||out.length>=10)break;if(!f(q)||ids.has(q.id)||used.has(q.k))continue;used.add(q.k);ids.add(q.id);out.push(q);c++;}};
+  takeP(isT,Math.ceil(room/2));takeP(isK,Math.floor(room/2));takeP(isT,10);takeP(isK,10);
   const m=10-out.length;
   const want=[0,1,2].map(l=>Math.max(0,mixArr[l]-out.filter(q=>q.lv===l+1).length));
   while(want[0]+want[1]+want[2]>m)want[want.indexOf(Math.max(...want))]--;
@@ -554,7 +558,7 @@ function goHome(){mic.close();ensureDay();music.play('town');const st=stats(),L=
     <div class="grid"><div><span>HP</span><span>${st.hp}</span></div><div><span>こうげき</span><span>${st.atk}${S.party.length?' +'+partyAtk():''}</span></div><div><span>まもり</span><span>${st.def}</span></div><div><span>かしこさ</span><span>${st.wis}</span></div><div><span>ゴールド</span><span class="gold">${S.gold} G</span></div><div><span>バッジ</span><span>${badges()} こ</span></div></div>
     <div class="xbar"><i style="width:${Math.round(L.cur/L.need*100)}%"></i></div><div class="small">つぎの レベルまで あと ${L.need-L.cur}</div></div>
   <div class="win"><div class="today"><span>きょう ${lap+1}しゅう目</span>${SKEY.map((x,i)=>`<span class="s ${inLap>i?'done':inLap===i?'now':''}">${inLap>i?'✔':''}${SETS[x].name}</span>`).join('')}${allDone?'<span class="gold">3しゅう たっせい！</span>':lap?'<span class="gold">'+lap+'しゅう クリア</span>':''}</div>
-    <div class="small">${tLeft()?'<span class="gold">じゅくリベンジ あと '+tLeft()+'問（さきに 出ます）</span><br>':''}${w?'リベンジ待ち '+w+'問（×の問題は つぎの日に また出ます）':'リベンジ待ちは ありません'}${S.streak.n>1?'　🔥'+S.streak.n+'日れんぞく':''}</div></div>
+    <div class="small">${tLeft()?'<span class="gold">じゅくリベンジ あと '+tLeft()+'問（さきに 出ます）</span><br>':''}${kLeft()?'<span class="gold">じゅくテキスト あと '+kLeft()+'問（さきに 出ます）</span><br>':''}${w?'リベンジ待ち '+w+'問（×の問題は つぎの日に また出ます）':'リベンジ待ちは ありません'}${S.streak.n>1?'　🔥'+S.streak.n+'日れんぞく':''}</div></div>
   <div class="win" style="padding:4px 6px">
     ${allDone?`<button class="cmd dim" onclick="startSet()"><span>きょうは ここまで</span><span class="side">1日3しゅうまで。また あした！</span></button>`:`<button class="cmd first" onclick="startSet()"><span>${lap&&!inLap?(lap+1)+'しゅう目に 出る':'ぼうけんに 出る'}</span><span class="side">${ar.name}〔${SETS[k].name}〕${S.area[aid].since>=NEED?' ボス！':''}</span></button>`}
     ${maouOn?`<button class="cmd alert" onclick="startSet(true)"><span>大魔王に いどむ</span><span class="side">3分野ミックス</span></button>`:''}
@@ -599,7 +603,7 @@ const mic={rec:null,live:false,want:false,h:null,onlive:null,denied:null,fin:0,l
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mic.close();});
 function ask(q,label,revenge){return new Promise(resolve=>{window.__q=q;
   $('mbox').style.display='none';$('qbox').style.display='block';
-  $('qno').innerHTML='<span>'+label+'　'+SETS[q.set].name+' レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':tWait(q)?'<span class="rv tj">じゅくリベンジ</span>':'');
+  $('qno').innerHTML='<span>'+label+'　'+SETS[q.set].name+' レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':tWait(q)?'<span class="rv tj">じゅくリベンジ</span>':kWait(q)?'<span class="rv tk">じゅくテキスト</span>':'');
   $('qtext').textContent=q.q;$('figbox').innerHTML=q.fig?figSvg(q.fig):'';$('figbox').className=q.fig?'on':'';$('field').classList.toggle('short',!!q.fig);$('heard').textContent='';$('sec').textContent='';
   const g=$('gauge');g.style.width='100%';g.style.background='#35c24b';
   let done=false,t0=0,raf=0,heard='',stopping=false;
@@ -630,9 +634,9 @@ function ask(q,label,revenge){return new Promise(resolve=>{window.__q=q;
 let busy=false;
 function startSet(maou){if(busy)return;if(!S.story.op){S.story.op=1;save();story(OPENING,'bg_h','ぼうけんに 出る',()=>startSet(maou));return;}if(!maou&&dayN()>=LAPS*3){alert('きょうの 3しゅうは おわりました。おつかれさま！ また あした。');return;}if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}sfx.sel();battle(maou?null:setNow());}
 function mark(q,r,kind){const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});const t=+r.t.toFixed(1);
-  if(kind==='本番'&&tWait(q))kind='じゅくリベンジ';
+  if(kind==='本番'&&tWait(q))kind='じゅくリベンジ';else if(kind==='本番'&&kWait(q))kind='じゅくテキスト';
   if(kind!=='やりなおし'){rc.n++;if(r.ok)rc.ok++;rc.lastOk=r.ok;rc.last=Date.now();rc.t=t;rc.due=r.ok?0:dayNum()+1;S.log.push({d:today(),id:q.id,s:q.set,ok:r.ok,t});
-    if(r.ok&&isT(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}}
+    if(r.ok&&isP(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}}
   queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:qFull(q),a:q.a,res:r.ok?(r.self?'○（自己申告）':'○'):r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:t,kind,heard:r.heard||''});save();}
 // ×になったとき、ダメージの前に「合っていた？」を聞く（声のときだけ。「わからない」を押したときは聞かない）
 async function recheck(q,r){if(r.ok||r.why==='pass'||r.why==='mic'||S.manual||!SR)return r;
