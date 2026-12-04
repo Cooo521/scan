@@ -18,6 +18,10 @@ p{margin:0}
 .cmd.dim{color:#6c6c80}
 .btn{display:block;width:100%;margin:12px 0 6px;padding:13px;background:#000;color:#ffd84a;border:3px solid #f4f4ff;border-radius:10px;font-size:21px;box-shadow:0 0 0 2px #000}
 .btn:active,.cmd:active{background:#1c1c3a}
+.two{display:flex;gap:10px;align-items:stretch}
+.two .btn{flex:1;margin-left:0;margin-right:0}
+.btn.ok{color:#7dffa0;border-color:#7dffa0;line-height:1.2;padding:8px 6px}
+.btn.ok small{display:block;font-size:13px;color:#cfe3ff}
 .sbtn{background:#000;color:#fff;border:2px solid #f4f4ff;border-radius:8px;font-size:14px;padding:5px 12px}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:34px;gap:8px}
 .tag{border:2px solid #f4f4ff;border-radius:6px;padding:1px 8px;font-size:14px;white-space:nowrap}

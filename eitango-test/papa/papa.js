@@ -747,8 +747,7 @@ ${battleTop()}
 ${ans}
 ${R.phase === 'main' ? '<p class="small center">けいけんち 2（チャレンジ）</p>' : ''}
 ${heardLine}
-${R.byVoice ? '<div class="center"><button class="sbtn" data-a="override">いまのは あっていた（○にする）</button></div>' : ''}
-<button class="btn" data-a="next">つぎへ ▶</button>`, 'battle');
+<div class="two">${R.byVoice ? '<button class="btn ok" data-a="override">あっていた<small>○にする</small></button>' : ''}<button class="btn" data-a="next">つぎへ ▶</button></div>`, 'battle');
     shake(); sfx.ng(); setTimeout(() => sfx.flee(), 450);
     setMsg(lines.join('\n')); speakEx(w, true);
     void st;
