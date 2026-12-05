@@ -151,4 +151,39 @@ t('28日ぶんのお金の流れ：2週間は買うものが残っている', ()
   console.log('   28日め: コイン', f.coins, '畑', f.plotN, 'とり', f.hens.length, '収穫', f.harvested);
   assert.strictEqual(f.plotN, 12); assert.strictEqual(f.hens.length, 3);
 });
+const T = require('../farm-talk.js');
+t('町の人：なかよしは1日1つ。コインは増えない', () => {
+  const f = L.newFarm(0), c = f.coins;
+  assert.deepStrictEqual(L.talkTo(f, 'book', 'd1'), {up:true, heart:1, first:true});
+  assert.strictEqual(L.talkTo(f, 'book', 'd1').up, false);
+  assert.ok(L.talkedToday(f, 'book', 'd1')); assert.ok(!L.talkedToday(f, 'bake', 'd1'));
+  assert.strictEqual(L.talkTo(f, 'book', 'd2').heart, 2); assert.strictEqual(f.coins, c);
+  const g = L.fix({friends:{book:{heart:99, last:5}, x:null}});
+  assert.strictEqual(g.friends.book.heart, 10); assert.strictEqual(g.friends.x.heart, 0);
+});
+t('豆知識：3人×40こ。日がかわると話がかわり、40日で一回り', () => {
+  ['book', 'bake', 'trav'].forEach(id => {
+    assert.strictEqual(T.TALK[id].length, 40);
+    const seen = new Set();
+    for (let d = 1; d <= 40; d++) seen.add(T.pick(id, '2027-01-' + String(d).padStart(2, '0').replace(/^(3[2-9]|40)$/, '31')).index);
+    assert.notStrictEqual(T.pick(id, '2026-12-05').index, T.pick(id, '2026-12-06').index);
+    assert.strictEqual(T.pick(id, '2026-12-05').index, T.pick(id, '2027-01-14').index);
+    T.TALK[id].forEach(x => { assert.ok(x[0] && x[1]); assert.strictEqual((x[0].match(/\{/g) || []).length, (x[0].match(/\}/g) || []).length); });
+  });
+  assert.notStrictEqual(T.pick('book', '2026-12-05').index, T.pick('bake', '2026-12-05').index);
+  assert.strictEqual(T.pick('nobody', '2026-12-05'), null);
+});
+t('豆知識の表示：{…} が英語の見た目になり、記号はそのまま文字として出る', () => {
+  assert.strictEqual(T.html('{I\'m full.} <b>&'), '<span class="en">I\'m full.</span> &lt;b&gt;&amp;');
+});
+t('クイズ：答えが選択肢に1つだけ入る。日がわり。単語が少ないと出さない', () => {
+  const ws = []; for (let i = 0; i < 30; i++) ws.push({en:'w' + i, main:'い' + i});
+  const q = T.quiz(ws, '2026-12-05');
+  assert.strictEqual(q.options.length, 3); assert.strictEqual(q.options.filter(o => o === q.answer).length, 1); assert.strictEqual(new Set(q.options).size, 3);
+  assert.deepStrictEqual(T.quiz(ws, '2026-12-05'), q);
+  const days = new Set(); for (let d = 1; d <= 20; d++) days.add(T.quiz(ws, '2026-12-' + String(d).padStart(2, '0')).answer);
+  assert.ok(days.size >= 10);
+  assert.strictEqual(T.quiz(ws.slice(0, 2), '2026-12-05'), null); assert.strictEqual(T.quiz(null, '2026-12-05'), null);
+  assert.strictEqual(T.quiz([{en:'a', main:'x'}, {en:'b', main:'x'}, {en:'c', main:'x'}], '2026-12-05'), null);
+});
 console.log(n + ' tests passed');

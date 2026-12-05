@@ -9,7 +9,11 @@ const FarmUI = (() => {
   const itemIcon = id => L.CROPS[id] ? 'i_' + id : id === 'bigegg' ? 'i_bigegg' : 'i_egg';
   const seedTotal = () => L.CROP_IDS.reduce((a, c) => a + L.count(F.seeds, c), 0);
 
-  function setMsg(html){ const b = $('#fbub'); if (b) b.innerHTML = html; }
+  /* ふきだし。who を渡すと、話している人の絵に変える（なければピコ） */
+  function setMsg(html, who){
+    const b = $('#fbub'); if (b) b.innerHTML = html;
+    const w = $('#fwho'); if (w) w.innerHTML = who || pico('n', 54);
+  }
   function setAct(html){ const a = $('#fact'); if (a) a.innerHTML = html || ''; }
   function coins(){ const c = $('#fcoin b'); if (c) c.textContent = F.coins; }
   function speakEn(text){
@@ -75,7 +79,7 @@ const FarmUI = (() => {
     render(`
 <div class="fbar"><span class="pill fday">🌸 ${sl.season} ${sl.day}日め</span><span class="pill lvp">Lv ${Lv.l}</span><span class="pill coinp" id="fcoin">${spr('coin_s', 2)} <b>${F.coins}</b></span><span class="fgap"></span><button class="fic" data-a="bgm" id="bgmb" aria-label="おんがく">${BGM.isOn() ? '♪' : '<s>♪</s>'}</button><button class="fic" data-a="select" aria-label="せってい">⚙</button></div>
 <div class="fwrap"><canvas id="farm"></canvas></div>
-<div class="fmsg">${pico(p.finished ? 'h' : 'n', 54)}<div class="fbub" id="fbub">${defaultMsg()}</div></div>
+<div class="fmsg"><div id="fwho">${pico(p.finished ? 'h' : 'n', 54)}</div><div class="fbub" id="fbub">${defaultMsg()}</div></div>
 <div id="fact"></div>
 ${startBtn}
 <div class="chips" id="chips"></div>
@@ -83,7 +87,7 @@ ${startBtn}
 ${revBtn}
 <p class="note" style="font-size:11px;color:#5d7a45;">テスト版 ${FARM_VER} ／ ${gasLine()}</p>`, '#CFEFB4', {bgm:true});
     chips();
-    FarmView.mount($('#farm'), {farm:() => F, today, flowers:flowerCounts, weeds}, onTap);
+    FarmView.mount($('#farm'), {farm:() => F, today, flowers:flowerCounts, weeds, onArea}, onTap, {reset:!!S.farmNews || !!S.welcome});
     if (S.farmNews) { const nw = S.farmNews; S.farmNews = null; const tk = S.tok; setTimeout(() => { if (tk === S.tok) celebrate(nw); }, 600); }
     else if (S.welcome) { S.welcome = false; setMsg(`ようこそ、${NAME}の ぼくじょうへ！<br>まずは はたけを タップして、かぶの タネを まいてみよう`); }
   }
@@ -179,7 +183,10 @@ ${revBtn}
       });
     } else if (h.type === 'shop') FarmView.go(h, () => shop());
     else if (h.type === 'flowers') FarmView.go(h, () => flowers());
-    else if (h.type === 'house') FarmView.go(h, () => bag());
+    else if (h.type === 'npc') FarmView.go(h, () => npcTalk(h));
+    else if (h.type === 'duck') FarmView.go(h, () => { sfx.cluck(); FarmView.fx({name:'note', x:FarmView.at(h).x, y:FarmView.at(h).y, vy:-12, dur:.9}); talk('あひる（duck）'); });
+    else if (h.type === 'thing') FarmView.go(h, () => thing(h));
+    else if (h.type === 'leaving') { /* となりの場所へ歩いている */ }
     else if (h.type === 'weed') {
       FarmView.go(h);
       const extra = backlog(S.level).length;
@@ -187,6 +194,67 @@ ${revBtn}
       if (extra > 0) setAct(`<button class="actb" data-a="review">🔁 ふくしゅうだけ やる（${Math.min(REV_PER_DAY, extra)}こ）</button>`);
     } else if (h.type === 'rio') { sfx.good(); setMsg(defaultMsg()); }
     else FarmView.go(h);
+  }
+
+  /* ---------- 場所の切りかえ ---------- */
+  const AREA_MSG = {
+    farm: () => defaultMsg(),
+    village: () => `ここは むら（<span class="en">village</span>）。<br>むらの 人に はなしかけて みよう。<small>タネやさんにも はいれるよ</small>`,
+    hill: () => { const c = flowerCounts(); return `はなのおか（<span class="en">hill</span>）だよ。<br>${c.grad ? `おぼえた たんごの 花が <b>${c.grad}ぼん</b> さいているよ` : 'たんごを おぼえると、ここに 花が さくよ'}`; },
+    pasture: () => `まきば（<span class="en">pasture</span>）だよ。<br>みずうみに あひるが いるね`,
+    home: () => `${NAME}の へや（<span class="en">room</span>）だよ。<br><small>ベッド・ほんだな・カレンダー・リュックを タップしてね</small>`
+  };
+  function onArea(area){ setAct(''); setMsg((AREA_MSG[area] || AREA_MSG.farm)()); }
+
+  /* ---------- 町の人と話す（日によって内容がちがう） ---------- */
+  function npcTalk(h){
+    const id = h.id, P = FarmTalk.PEOPLE[id]; if (!P) return;
+    const t = today(), r = L.talkTo(F, id, t), who = spr(P.sprite + '0', 3);
+    if (r.first) { Farm.touch(); if (r.up) { sfx.heart(); const p = FarmView.at(h); FarmView.fx({name:'heart_s', x:p.x, y:p.y, vy:-14, dur:1}); } }
+    const head = `<b>${P.name}</b> <small>${P.job}</small> <span class="hearts">♥${r.heart}</span><br>`;
+    if (id === 'kid') {
+      const ws = wsOf(S.level), q = FarmTalk.quiz((lvlOf(S.level).words || []).filter(w => ws[w.en]).map(w => ({en:w.en, main:w.main})), t);
+      if (!q) { setMsg(head + 'えいたんごを もっと れんしゅう したら、クイズを だすね！', who); return; }
+      S.quiz = q; S.quizWho = who;
+      setMsg(head + `クイズ！ 「<b>${esc(q.ja)}</b>」は えいごで どれ？`, who);
+      setAct(q.options.map(o => `<button class="actb qz" data-a="quiz" data-o="${esc(o)}">${esc(o)}</button>`).join(''));
+      return;
+    }
+    const tk = FarmTalk.pick(id, t);
+    setMsg(head + FarmTalk.html(tk.text), who);
+    setAct(`<button class="actb" data-a="sayen" data-t="${esc(tk.say)}">🔊 もういちど きく</button>`);
+    speakEn(tk.say);
+  }
+  function quizAnswer(d){
+    const q = S.quiz; if (!q) return;
+    const P = FarmTalk.PEOPLE.kid, ok = d.o === q.answer;
+    if (ok) sfx.ok(); else sfx.ng();
+    setMsg(`<b>${P.name}</b><br>${ok ? 'せいかい！ すごい！' : 'おしい！'} 「${esc(q.ja)}」は <span class="en">${esc(q.answer)}</span> だよ。<br><small>クイズは 日によって かわるよ</small>`, S.quizWho);
+    setAct(''); S.quiz = null; speakEn(q.answer);
+  }
+  /* ---------- むら・まきば・家の中の物 ---------- */
+  function thing(h){
+    const en = (w, ja) => `<span class="en">${w}</span>（${ja}）`;
+    const say = (html, word) => { setMsg(html); if (word) speakEn(word); };
+    const id = h.id;
+    if (id === 'bakery') say(`${en('bakery', 'パンや')}は じゅんびちゅう。<br>ミミさんに はなしかけて みよう`, 'bakery');
+    else if (id === 'bookshop') say(`${en('bookstore', 'ほんや')}は じゅんびちゅう。<br>モリじいさんに はなしかけて みよう`, 'bookstore');
+    else if (id === 'fountain') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); sfx.good(); say(`${en('fountain', 'ふんすい')}だよ。<br>みずが きらきら！`, 'fountain'); }
+    else if (id === 'barn') say(`${en('barn', 'なや')}だよ。<br>うしや ひつじは、こんど やってくるよ`, 'barn');
+    else if (id === 'lake') say(`${en('lake', 'みずうみ')}だよ。<br>あひるを タップして みよう`, 'lake');
+    else if (id === 'window') say(`${en('window', 'まど')}の そとは、いい てんき！`, 'window');
+    else if (id === 'table') say(`${en('table', 'テーブル')}に ${en('flower', '花')}を かざったよ`, 'table');
+    else if (id === 'petbed') say(F.pet ? `${esc(F.pet.name)}の ${en('bed', 'ベッド')}だよ` : `${en('bed', 'ベッド')}だよ`, 'bed');
+    else if (id === 'backpack') bag();
+    else if (id === 'bookshelf') flowers();
+    else if (id === 'calendar') {
+      say(`${en('calendar', 'カレンダー')}だよ。<br>ぼくじょうは <b>${F.day}日</b> つづいているよ。スタンプは <b>${S.stamps}こ</b>`, 'calendar');
+      setAct(stampCard(S.stamps, false));
+    } else if (id === 'bed') {
+      const p = planFor(S.level), res = Object.keys(p.first).map(k => p.first[k]), o = res.filter(x => x === 'o').length, c = flowerCounts();
+      say(res.length ? `${en('bed', 'ベッド')}で ひとやすみ。<br>きょうは <b>${res.length}まい</b> やって、○が <b>${o}こ</b>。<br>おぼえた たんごは ぜんぶで <b>${c.grad}こ</b>だよ`
+        : `${en('bed', 'ベッド')}だよ。<br>きょうの えいたんごが おわったら、また きてね`, 'bed');
+    }
   }
 
   /* ---------- お店 ---------- */
@@ -328,6 +396,7 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     buy(d){ buy(d); },
     sayen(d){ speakEn(d.t || ''); },
     fl(d, btn){ flowerTap(d, btn); },
+    quiz(d){ quizAnswer(d); },
     intro2(){ intro(2); },
     petpick(d){ const i = $('#petname'); S.introName = i ? i.value : ''; S.introPet = d.k === 'cat' ? 'cat' : 'dog'; intro(2); },
     introdone(){

@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ===================== ここから牧場（上は app.css v12 の写し） ===================== */
 #app{max-width:480px}
-.spr{display:inline-block;background-image:url(img/atlas.png?v=1);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
+.spr{display:inline-block;background-image:url(img/atlas.png?v=2);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
 .spr.dim{filter:grayscale(1) brightness(1.15);opacity:.5}
 .en{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700;color:#0C447C}
 .coinp{background:#FFF1B8;color:#7A4E00;display:inline-flex;align-items:center;gap:4px}
@@ -116,7 +116,7 @@ button{font-family:inherit;cursor:pointer}
 #farm{display:block;border-radius:14px;box-shadow:0 0 0 3px #FFFFFF,0 6px 0 3px #8FC46C;touch-action:manipulation;background:#86cf5c;image-rendering:pixelated}
 .fmsg{display:flex;align-items:center;gap:8px;margin:16px 0 6px}
 .fmsg .pico{margin:0;flex-shrink:0}
-.fbub{position:relative;flex:1;background:#FFFFFF;border-radius:16px;padding:9px 12px;font-size:15px;line-height:1.45;min-height:58px;display:flex;flex-direction:column;justify-content:center}
+.fbub{position:relative;flex:1;background:#FFFFFF;border-radius:16px;padding:10px 12px;font-size:15px;line-height:1.5;min-height:58px;display:block}
 .fbub:before{content:'';position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#FFFFFF;border-left:0}
 .fbub small{font-size:12.5px;color:#5F5E5A}
 .fbub u{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:#ED93B1}
@@ -178,3 +178,7 @@ button{font-family:inherit;cursor:pointer}
 .top .coinp{flex-shrink:0}
 .btn.start{padding:11px 0 9px;font-size:21px;white-space:nowrap}
 .btn.start small{font-size:13px;font-weight:700;opacity:.8}
+#fwho{flex-shrink:0;width:56px;display:flex;justify-content:center;align-items:center}
+#fwho .pico{margin:0}
+.actb.qz{margin:4px 3px;font-size:18px;background:#E6F1FB;color:#0C447C;border-bottom-color:#85B7EB;font-weight:700}
+#fact .stamps{margin:6px auto}

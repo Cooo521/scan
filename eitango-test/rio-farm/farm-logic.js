@@ -30,7 +30,7 @@ const FarmLogic = (() => {
     return {v:1, savedAt:0, intro:false, coins:Math.min(400, 100 + Math.floor((exp || 0) / 20)), day:0, grown:'',
       plotN:6, plots:new Array(MAX_PLOTS).fill(null), seeds:{turnip:6}, bag:{}, nest:{},
       hens:[{name:HEN_NAMES[0], heart:0, age:CHICK_DAYS, pet:''}],
-      pet:null, decor:{}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip'};
+      pet:null, decor:{}, friends:{}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip'};
   }
   /* こわれた・古い保存を受け取っても動くように形をととのえる */
   function fix(f){
@@ -42,7 +42,7 @@ const FarmLogic = (() => {
     if (!Array.isArray(f.plots)) f.plots = [];
     f.plots = f.plots.slice(0, MAX_PLOTS).map(p => p && CROPS[p.c] ? {c:p.c, g:Math.max(0, Math.floor(+p.g || 0))} : null);
     while (f.plots.length < MAX_PLOTS) f.plots.push(null);
-    ['seeds', 'bag', 'nest', 'decor'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
+    ['seeds', 'bag', 'nest', 'decor', 'friends'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
     if (!Array.isArray(f.hens)) f.hens = d.hens;
     f.hens = f.hens.slice(0, MAX_HENS).map((h, i) => ({name:String((h && h.name) || HEN_NAMES[i] || 'コッコ').slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+(h && h.heart) || 0))), age:Math.max(0, Math.floor(+(h && h.age) || 0)), pet:String((h && h.pet) || '')}));
@@ -50,6 +50,7 @@ const FarmLogic = (() => {
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+f.pet.heart || 0))), pet:String(f.pet.pet || '')};
     else f.pet = null;
     if (!CROPS[f.lastSeed]) f.lastSeed = 'turnip';
+    Object.keys(f.friends).forEach(k => { const v = f.friends[k]; f.friends[k] = {heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+(v && v.heart) || 0))), last:String((v && v.last) || '')}; });
     return f;
   }
 
@@ -152,6 +153,14 @@ const FarmLogic = (() => {
     p.pet = today; const up = p.heart < HEART_MAX; if (up) p.heart++;
     return {ok:true, up, heart:p.heart};
   }
+  /* 町の人と話す：なかよし（ハート）は1日1つまで。コインは出ない */
+  function talkTo(f, id, today){
+    const fr = f.friends[id] || (f.friends[id] = {heart:0, last:''});
+    if (fr.last === today) return {up:false, heart:fr.heart, first:false};
+    fr.last = today; const up = fr.heart < HEART_MAX; if (up) fr.heart++;
+    return {up, heart:fr.heart, first:true};
+  }
+  const talkedToday = (f, id, today) => !!(f.friends[id] && f.friends[id].last === today);
   function nestCount(f){ return count(f.nest, 'egg') + count(f.nest, 'bigegg'); }
   function collectEggs(f){
     const got = {egg:count(f.nest, 'egg'), bigegg:count(f.nest, 'bigegg')};
@@ -197,6 +206,6 @@ const FarmLogic = (() => {
 
   return {CROPS, CROP_IDS, GOODS, DECOR, PLOT_STEPS, MAX_PLOTS, MAX_HENS, CHICK_COST, CHICK_DAYS, HEART_MAX, BIG_EGG_HEART, COIN,
     newFarm, fix, count, coinFor, earn, isUnlocked, stageOf, daysLeft, plant, harvest, useFert, sellValue, shipAll, buySeed,
-    nextPlotStep, buyPlots, buyChick, buyDecor, isAdult, petHen, petPet, nestCount, collectEggs, dayEnd, reviewBonus, weedCount, meadowFlowers, seasonLabel};
+    nextPlotStep, buyPlots, buyChick, buyDecor, talkTo, talkedToday, isAdult, petHen, petPet, nestCount, collectEggs, dayEnd, reviewBonus, weedCount, meadowFlowers, seasonLabel};
 })();
 if (typeof module !== 'undefined') module.exports = FarmLogic;
