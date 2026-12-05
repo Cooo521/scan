@@ -2611,7 +2611,7 @@ async function battle(ck,sg,use){
   const st=S.course[ck],bc=bossCount(ck),ei=sg.i,boss=(st.since>=NEED&&st.nushi<bc)||(st.nushi>=bc&&Math.random()<.08);if(boss)use.flute=false;
   const eid=boss?sg.boss:(use.flute||Math.random()<.15)?sg.rare:sg.commons[Math.floor(Math.random()*sg.commons.length)],kind=kindOf(eid);
   if(use.power)S.items.power--;if(use.flute)S.items.flute--;
-  const maxHp=kind==='b'?700+30*ei:kind==='r'?575+25*ei:450+25*ei;
+  const maxHp=kind==='b'?600+20*ei:kind==='r'?575+25*ei:450+25*ei;
   const pid=S.partner,si=ck,no=dayN()%seq().length+1,pk=pick2(S.mix,S.rec,boss?sg.pref:null,si),qs=pk.qs;
   const revSet=pk.due;
   let eHp=maxHp,pHp=10,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
