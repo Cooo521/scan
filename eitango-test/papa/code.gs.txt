@@ -1,12 +1,11 @@
 /** @OnlyCurrentDoc */
 /* パパの えいたんご クエスト — 受け取り係（このスプレッドシート「パパの英単語」専用）
-   ・単語：シート「準1級」（1行目は見出し）
+   ・単語：名前が「〜級」のシート（2級・準1級 など。1行目は見出し）。シートを足せば級が増えます
    ・記録：「パパの単語」「きろく」「れんしゅう記録」と、かくしシート「データ」
    ウェブアプリとしてデプロイ（実行するユーザー：自分／アクセスできるユーザー：全員）して使います。 */
-const WORD_SHEETS = {p1: '準1級', '1': '1級'};
 const KIROKU = 'きろく', LOGS = 'れんしゅう記録', DATA = 'データ';
 const TABLE_HDR = ['級', '英語', '意味', 'ステータス', 'つぎに出す日', '○の回数', '×の回数', 'さいごにやった日'];
-const KIROKU_HDR = ['なまえ', 'さいごに練習した日時', 'けいけんち', '準1級 Lv', '称号', '準1級 おぼえた', '準1級 ふくしゅうまち', 'メダル', 'たおした数'];
+const KIROKU_HDR = ['なまえ', 'さいごに練習した日時', 'けいけんち', 'いまの級', 'Lv', '称号', 'おぼえた', 'ふくしゅうまち', 'メダル', 'たおした数'];
 const LOG_HDR = ['日時', 'なまえ', '級', '英語', '意味', 'さいしょの答え', 'もう1回タイム', 'しゅるい', 'ステータス（前→後）', 'きこえた言葉'];
 const CHUNK = 40000;
 
@@ -68,16 +67,16 @@ function findRow_(sh, key) {
 /* 単語：1行目は見出し。列は 英語｜こたえ｜ひょうじ｜テーマ｜例文｜例文の訳｜似た語・反対語｜相手の英語｜相手の意味 */
 function readWords_() {
   const levels = {};
-  Object.keys(WORD_SHEETS).forEach(function (id) {
-    const sh = ss_().getSheetByName(WORD_SHEETS[id]);
-    if (!sh || sh.getLastRow() < 2) return;
+  ss_().getSheets().forEach(function (sh) {
+    const name = sh.getName();
+    if (!/級$/.test(name) || sh.getLastRow() < 2) return;
     const v = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getDisplayValues();
     const rows = [];
     v.forEach(function (r) {
       if (!String(r[0]).trim()) return;
       rows.push({en: r[0], ja: r[1], main: r[2], theme: r[3], ex: r[4], exJa: r[5], pairLbl: r[6], pairEn: r[7], pairJa: r[8]});
     });
-    levels[id] = rows;
+    levels[name] = rows;
   });
   return levels;
 }
@@ -144,6 +143,7 @@ function writeSummary_(name, s) {
   let row = findRow_(sh, name);
   if (!row) row = Math.max(2, sh.getLastRow() + 1);
   ensureSize_(sh, row, KIROKU_HDR.length);
-  sh.getRange(row, 1, 1, KIROKU_HDR.length).setValues([[name, new Date(), s.exp || 0, s.lv || 1, s.title || '', s.known || '', s.due || 0, s.medals || 0, s.defeated || 0]]);
+  sh.getRange(1, 1, 1, KIROKU_HDR.length).setValues([KIROKU_HDR]);
+  sh.getRange(row, 1, 1, KIROKU_HDR.length).setValues([[name, new Date(), s.exp || 0, s.lvName || '', s.lv || 1, s.title || '', s.known || '', s.due || 0, s.medals || 0, s.defeated || 0]]);
   sh.getRange(row, 2).setNumberFormat('yyyy/MM/dd HH:mm');
 }

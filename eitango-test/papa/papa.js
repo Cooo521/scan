@@ -9,6 +9,7 @@ const SAMPLE = [
  {en:'mock', ja:'からかう、あざける、嘲る、ばかにする、馬鹿にする、バカにする、模擬、もぎ', main:'からかう・ばかにする', theme:'人間関係', ex:'They 【mocked】 his accent.', exJa:'彼らは彼のなまりを【からかった】。', pairLbl:'似た語', pairEn:'tease', pairJa:'からかう'}
 ];
 const LEVELS = [
+  {id:'2', name:'2級', words:[]},
   {id:'p1', name:'準1級', words:[]},
   {id:'1', name:'1級', locked:true}
 ];
@@ -37,11 +38,11 @@ function rowToWord(r){
   return {en, ja:ja.length ? ja : [en], main:r.main || ja[0] || '', theme, mon:THEME_MON[theme] || 'eye',
     ex:ex || [en, '', ''], exJa, pair:r.pairEn ? {lbl:r.pairLbl || '似た語', en:r.pairEn, ja:r.pairJa || ''} : null};
 }
-LEVELS[0].words = SAMPLE.map(rowToWord);
+lvlOf('p1').words = SAMPLE.map(rowToWord);
 function applyWords(levels){
   let n = 0;
   LEVELS.forEach(l => {
-    const rows = (levels || {})[l.id];
+    const lv = levels || {}, rows = lv[l.id] || lv[l.name];
     if (l.locked || !rows || !rows.length) return;
     const ws = rows.map(rowToWord).filter(Boolean);
     if (ws.length) { l.words = ws; n += ws.length; }
@@ -56,9 +57,9 @@ function gasPost(body){
   return fetch(G.url, {method:'POST', body:JSON.stringify(body), redirect:'follow'}).then(r => r.json());
 }
 function summary(){
-  const id = 'p1', L = lvInfo(S.lvExp[id] || 0), ws = wsOf(id);
+  const id = S.level, L = lvInfo(S.lvExp[id] || 0), ws = wsOf(id);
   let def = 0; Object.keys(ws).forEach(en => { def += ws[en].ok || 0; });
-  return {exp:S.exp, lv:L.l, title:titleOf(L.l), known:`${knownCount(id)}/${(lvlOf(id).words || []).length}語`,
+  return {exp:S.exp, lvName:lvlOf(id).name, lv:L.l, title:titleOf(L.l), known:`${knownCount(id)}/${(lvlOf(id).words || []).length}語`,
           due:dueList(id).length, medals:S.medalTotal, defeated:def};
 }
 const LOG_KEY = () => SAVE_KEY + ':log';
@@ -105,7 +106,7 @@ async function syncStart(){
 function gasLine(){
   if (G.status === 'off') return 'Google：まだ つないでいません（ためしの5語で動きます）';
   if (G.status === 'wait') return 'Google：よみこみ中…';
-  if (G.status === 'ok') return `Google：つながっています（準1級 ${(lvlOf('p1').words || []).length}語）`;
+  if (G.status === 'ok') return `Google：つながっています（${LEVELS.filter(l => !l.locked).map(l => `${l.name} ${(l.words || []).length}語`).join('・')}）`;
   return 'Google：つながりませんでした（端末の中の控えで動きます。記録はあとで送ります）';
 }
 
@@ -117,7 +118,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const NAME = esc(USER.name);
 const SAVE_KEY = 'eitango-quest-v1:' + USER.id;
-const S = {exp:0, lvExp:{p1:0}, wst:{p1:{}}, plans:{}, stampDate:'', stamps:0, medalTotal:0, level:'p1', savedAt:0, tok:0, run:null, resetArm:false};
+const S = {exp:0, lvExp:{'2':0, p1:0}, wst:{'2':{}, p1:{}}, plans:{}, stampDate:'', stamps:0, medalTotal:0, level:'2', savedAt:0, tok:0, run:null, resetArm:false};
 /* ぼうけんの中身（道具・仲間・図鑑）。学習のしくみには影響しない */
 function freshGame(){ return {items:['club', 'ar_cloth'], equip:{w:'club', a:'ar_cloth', s:'', h:''}, seeds:{atk:0, def:0}, party:[], comps:{}, mons:{}, pity:{}, chests:0}; }
 S.game = freshGame();
@@ -125,17 +126,17 @@ function loadSave(){
   try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d) adoptSave(d); } catch (e) {}
 }
 function adoptSave(d){
-  S.exp = d.exp || 0; S.lvExp = Object.assign({p1:0}, d.lvExp || {});
-  S.wst = Object.assign({p1:{}}, d.wst || {});
+  S.exp = d.exp || 0; S.lvExp = Object.assign({'2':0, p1:0}, d.lvExp || {});
+  S.wst = Object.assign({'2':{}, p1:{}}, d.wst || {});
   S.plans = d.plans || {}; S.stampDate = d.stampDate || '';
-  S.stamps = d.stamps || 0; S.medalTotal = d.medalTotal || 0; S.level = d.level || 'p1'; S.savedAt = d.savedAt || 0;
+  S.stamps = d.stamps || 0; S.medalTotal = d.medalTotal || 0; S.level = (d.v >= 3 && d.level) || '2'; S.savedAt = d.savedAt || 0;
   const g = freshGame(), dg = d.game || {};
   S.game = {items:Array.isArray(dg.items) && dg.items.length ? dg.items : g.items, equip:Object.assign(g.equip, dg.equip || {}),
             seeds:Object.assign(g.seeds, dg.seeds || {}), party:Array.isArray(dg.party) ? dg.party : [], comps:dg.comps || {},
             mons:dg.mons || {}, pity:dg.pity || {}, chests:dg.chests || 0};
-  if (!lvlOf(S.level) || lvlOf(S.level).locked) S.level = 'p1';
+  if (!lvlOf(S.level) || lvlOf(S.level).locked) S.level = '2';
 }
-function saveData(){ return {v:2, savedAt:S.savedAt, exp:S.exp, lvExp:S.lvExp, wst:S.wst, plans:S.plans, stampDate:S.stampDate, stamps:S.stamps, medalTotal:S.medalTotal, level:S.level, game:S.game}; }
+function saveData(){ return {v:3, savedAt:S.savedAt, exp:S.exp, lvExp:S.lvExp, wst:S.wst, plans:S.plans, stampDate:S.stampDate, stamps:S.stamps, medalTotal:S.medalTotal, level:S.level, game:S.game}; }
 function save(keepTime){
   if (!keepTime) S.savedAt = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData())); } catch (e) {}
@@ -143,7 +144,7 @@ function save(keepTime){
 function addExp(n){ S.exp += n; S.lvExp[S.level] = (S.lvExp[S.level] || 0) + n; }
 
 /* ---------- 1日の出し方とステータス（リオ版と同じ） ---------- */
-const NEW_PER_DAY = 15, REV_PER_DAY = 15, DAY_CAP = 30, HOLD_DAYS = 14, RUNS_PER_DAY = 3;
+const NEW_PER_DAY = 5, REV_PER_DAY = 5, DAY_CAP = 10, HOLD_DAYS = 14, RUNS_PER_DAY = 3;
 const ST_LABEL = {new:'はじめて', redo:'やり直し', hold:'保留', grad:'卒業'};
 const ymd = t => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
 function today(){ return ymd(new Date()); }
@@ -162,7 +163,7 @@ function planFor(id){
   if (p && p.date === t) {
     const items = p.rev.concat(p.nw).filter(en => byEn.has(en));
     const untouched = Object.keys(p.first).length === 0 && !p.finished;
-    if (!(untouched && (items.length === 0 || items.length < p.rev.length + p.nw.length || newList(id).length > p.nw.length && p.nw.length < NEW_PER_DAY))) return p;
+    if (!(untouched && (items.length === 0 || items.length < p.rev.length + p.nw.length || p.nw.length > NEW_PER_DAY || items.length > DAY_CAP || newList(id).length > p.nw.length && p.nw.length < NEW_PER_DAY))) return p;
   }
   return makePlan(id, p && p.date === t ? (p.n || 1) : 1);
 }
@@ -329,10 +330,15 @@ function errMsg(e){
 function toHira(s){ return s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); }
 function norm(s){ return toHira(s).replace(/[\s、。，．,.！？!?・「」『』ー〜~（）()]/g, ''); }
 /* 答えの言い方のどれかが聞こえたら正解。動詞は「〜た」「〜て」でも通るよう語尾1字を落とした形も見る */
+/* 2文字の「守る」「怖い」のような言い方は、漢字のあとに ひらがなが続けば通す（守って・守った・怖がる など） */
 function jaOk(alts, w){
-  const ans = [];
-  w.ja.forEach(a => { const n = norm(a); if (!n) return; ans.push(n); if (n.length >= 3 && /[うくすつぬふむるぐぶ]$/.test(n)) ans.push(n.slice(0, -1)); });
-  return alts.some(a => { const n = norm(a); return ans.some(x => x && (x.length <= 1 ? (n === x || n === x + 'です') : n.includes(x))); });
+  const ans = [], stems = [];
+  w.ja.forEach(a => {
+    const n = norm(a); if (!n) return; ans.push(n);
+    if (n.length >= 3 && /[うくすつぬふむるぐぶい]$/.test(n)) ans.push(n.slice(0, -1));
+    else if (n.length === 2 && /^[\u4e00-\u9fff]/.test(n) && /[うくすつぬふむるぐぶい]$/.test(n)) stems.push(new RegExp(n[0] + '[ぁ-ん]'));
+  });
+  return alts.some(a => { const n = norm(a); return ans.some(x => x && (x.length <= 1 ? (n === x || n === x + 'です') : n.includes(x))) || stems.some(r => r.test(n)); });
 }
 
 /* ---------- ぼうけんのデータ（道具・強さ・仲間） ---------- */
@@ -488,7 +494,7 @@ function select(){
   }).join('');
   render(`
 <div class="top"><span></span>${musicBtn()}</div>
-<div class="logo"><p class="sub">${NAME}の</p><h1>えいたんご<br>クエスト</h1><p class="ver">テスト版 v3</p></div>
+<div class="logo"><p class="sub">${NAME}の</p><h1>えいたんご<br>クエスト</h1><p class="ver">テスト版 v4</p></div>
 <div class="center stage">${pix(heroSpr(), 112, false, 'idle')}</div>
 <div class="win msg" id="msg"></div>
 <div class="win menu">${rows}</div>
@@ -511,7 +517,7 @@ function home(){
   const more = canMore(S.level), no = runNo(S.level);
   const msg = more ? `きょうの クエストを クリアした！（${no}かいめ）\nまだ ぼうけんに でられるぞ。`
     : p.finished ? 'きょうの クエストは クリアした！\nまた あした ぼうけんに でよう。'
-    : empty ? (G.status === 'wait' ? 'モンスターを よびだしている…' : G.status === 'ok' ? `${lv.name}の モンスターは ぜんぶ たおした！` : 'モンスターを よびだせなかった…\n（ネットを たしかめてください）')
+    : empty ? (G.status === 'wait' ? 'モンスターを よびだしている…' : G.status === 'ok' && !(lv.words || []).length ? `${lv.name}の 単語が まだ とどいていない…\n（Apps Script の 貼りかえが ひつようです）` : G.status === 'ok' ? `${lv.name}の モンスターは ぜんぶ たおした！` : 'モンスターを よびだせなかった…\n（ネットを たしかめてください）')
     : (leftRev + leftNew === 0 ? 'にげた モンスターが まだ のこっている！' : `きょうの クエスト：${leftRev + leftNew}ひき\nあたらしい ${leftNew}・ふくしゅう ${leftRev}`);
   const g = S.game;
   render(`
@@ -525,7 +531,7 @@ ${more ? `<button class="btn" data-a="more">▶ もう1回 ぼうけんに で�
 <button class="cmd" data-a="equip">そうび</button><button class="cmd" data-a="party">なかま<span class="side">${Object.keys(g.comps).length}</span></button><button class="cmd" data-a="zukan">ずかん<span class="side">${zukanCount()}/20</span></button></div>
 ${backlogWin()}
 ${medalWin()}
-<p class="foot">v3 ／ ${gasLine()} ／ この級 ${(lv.words || []).length}語・まだ出ていない ${newList(S.level).length}語</p>
+<p class="foot">v4 ／ ${gasLine()} ／ この級 ${(lv.words || []).length}語・まだ出ていない ${newList(S.level).length}語</p>
 <div class="win note"><p>【あそびかた】1回の クエストは あたらしい単語${NEW_PER_DAY}＋ふくしゅう${REV_PER_DAY}（上限${DAY_CAP}）。1日${RUNS_PER_DAY}回まで できます（たからばこと メダルは 1日1回）。英語が2回 読まれたら、合図の音のあと3秒で 日本語の意味を言います（読み上げと聞き取りの間は音楽が止まります）。最初に○の単語は卒業、×と△は翌日やり直し→○で保留→${HOLD_DAYS}日後に定着確認→○で卒業。2回以上まちがえた単語は「強敵」（色ちがい）で出てきて、たおすと たからばこを おとすことがあります。たおした モンスターが なかまに なりたがることもあります（つれていけるのは3匹）。${SR ? '' : (IN_FRAME ? '<br><b>この画面（Claudeの中）では声の聞き取りが使えません。画面のボタンで答えてください。</b>' : '<br><b>この端末・ブラウザでは声の聞き取りが使えません。Chromeで開いてください（それまでは画面のボタンで答えられます）。</b>')}</p></div>`);
   BGM.bgm('field');
   setMsg(msg);
@@ -946,7 +952,7 @@ const ACT = {
     const b = $('#resetb');
     if (!S.resetArm) { S.resetArm = true; if (b) b.textContent = 'もう一度 おすと けします'; return; }
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(LOG_KEY()); } catch (e) {}
-    S.exp = 0; S.lvExp = {p1:0}; S.wst = {p1:{}}; S.plans = {}; S.stampDate = ''; S.stamps = 0; S.medalTotal = 0; S.level = 'p1'; S.game = freshGame();
+    S.exp = 0; S.lvExp = {'2':0, p1:0}; S.wst = {'2':{}, p1:{}}; S.plans = {}; S.stampDate = ''; S.stamps = 0; S.medalTotal = 0; S.level = '2'; S.game = freshGame();
     save(); pushSave();
     select();
   },
