@@ -14,7 +14,8 @@ data class Word(
     val word: String,
     val yomi: String,
     val meaning: String,
-    val example: String
+    val example: String,
+    val exampleEn: String
 )
 
 /**
@@ -91,7 +92,8 @@ object WordRepo {
                     word = o.getString("word"),
                     yomi = o.getString("yomi"),
                     meaning = o.getString("meaning"),
-                    example = o.getString("example")
+                    example = o.getString("example"),
+                    exampleEn = o.optString("exampleEn", "")
                 )
             )
         }

@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private lateinit var yomiView: TextView
     private lateinit var meaningView: TextView
     private lateinit var exampleView: TextView
+    private lateinit var exampleEnView: TextView
     private lateinit var playBtn: Button
     private lateinit var nextBtn: Button
     private lateinit var knownBtn: Button
@@ -124,6 +125,7 @@ class MainActivity : Activity() {
             yomiView.text = ""
             meaningView.text = dataNote
             exampleView.text = ""
+            exampleEnView.text = ""
             footer.text = ""
             setButtonsEnabled(false)
             return
@@ -137,6 +139,7 @@ class MainActivity : Activity() {
             yomiView.text = ""
             meaningView.text = "今日聞く言葉は、もうありません。"
             exampleView.text = ""
+            exampleEnView.text = ""
         } else {
             val pos = WordRepo.pos.coerceIn(0, list.size - 1)
             val w = list[pos]
@@ -146,6 +149,7 @@ class MainActivity : Activity() {
             yomiView.text = if (w.yomi != w.word) w.yomi else ""
             meaningView.text = w.meaning
             exampleView.text = "例文：" + w.example
+            exampleEnView.text = w.exampleEn
         }
         val sb = StringBuilder()
         RadioService.message?.let { sb.append(it).append("\n") }
@@ -186,11 +190,13 @@ class MainActivity : Activity() {
         yomiView = label("", 16f, "#888888", false)
         meaningView = label("", 18f, "#333333", false)
         exampleView = label("", 17f, "#3D5A80", false)
+        exampleEnView = label("", 16f, "#6B7A90", false)
         card.addView(tag)
         card.addView(wordView, lp(top = 4))
         card.addView(yomiView)
         card.addView(meaningView, lp(top = 14))
         card.addView(exampleView, lp(top = 10))
+        card.addView(exampleEnView, lp(top = 6))
 
         playBtn = button("▶ 再生", "#3D5A80", Color.WHITE, 20f) { onPlayPressed() }
         nextBtn = button("次へ", "#E4E0D6", Color.parseColor("#222222"), 16f) { send(RadioService.ACTION_NEXT) }

@@ -30,7 +30,8 @@ import java.util.Locale
  * 読み上げを担当する。音楽アプリと同じ「再生中」の形（フォアグラウンドサービス）で動くので、
  * 画面を消しても止まらない。ロック画面・通知・イヤホンのボタンからも操作できる。
  *
- * 1語の流れ: 読み → 読み（2回目）→ 意味 → 例文 → 2秒あけて次の言葉
+ * 1語の流れ: 読み → 読み（2回目）→ 意味 → 例文 → 10秒 → 例文の英語（英語の声）→ 3秒あけて次の言葉
+ * 英語の声が使えないときは、例文のあと2秒あけて次の言葉へ進む
  */
 class RadioService : Service(), TextToSpeech.OnInitListener {
 
@@ -55,6 +56,8 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var ttsEn: TextToSpeech? = null
+    private var enReady = false
     private var pendingPlay = false
     private var session: MediaSession? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -84,9 +87,13 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         override fun onStart(utteranceId: String?) {}
 
         override fun onDone(utteranceId: String?) {
-            if (utteranceId == null || !utteranceId.endsWith(":end")) return
+            if (utteranceId == null) return
             val t = utteranceId.substringBefore(":").toIntOrNull() ?: return
-            handler.post { if (t == token && playing) wordFinished() }
+            if (utteranceId.endsWith(":end")) {
+                handler.post { if (t == token && playing) wordFinished() }
+            } else if (utteranceId.endsWith(":ja")) {
+                handler.post { if (t == token && playing) speakEnglish(t) }
+            }
         }
 
         @Deprecated("Deprecated in Java")
@@ -126,6 +133,7 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
             isActive = true
         }
         tts = TextToSpeech(this, this)
+        ttsEn = TextToSpeech(this) { status -> onInitEn(status) }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -159,6 +167,25 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         e.setOnUtteranceProgressListener(progressListener)
         ttsReady = true
         if (pendingPlay) play()
+    }
+
+    /** 英語の声（例文の英語を読む） */
+    private fun onInitEn(status: Int) {
+        val e = ttsEn ?: return
+        if (status != TextToSpeech.SUCCESS) {
+            message = "英語の声が使えないため、英文は流しません"
+            publish()
+            return
+        }
+        val r = e.setLanguage(Locale.US)
+        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+            message = "英語の声が使えないため、英文は流しません"
+            publish()
+            return
+        }
+        e.setAudioAttributes(attrs)
+        e.setOnUtteranceProgressListener(progressListener)
+        enReady = true
     }
 
     private fun failStart(msg: String) {
@@ -215,6 +242,7 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         playing = false
         token++
         tts?.stop()
+        ttsEn?.stop()
         handler.removeCallbacks(watchdog)
         releaseWake()
         abandonFocus()
@@ -278,6 +306,8 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         val e = tts ?: return
         val t = ++token
         val p = "$t:${WordRepo.pos}:"
+        val withEnglish = enReady && w.exampleEn.isNotEmpty()
+        ttsEn?.stop()
         e.setSpeechRate(WordRepo.rate)
         e.speak(w.yomi + "。", TextToSpeech.QUEUE_FLUSH, null, p + "a")
         e.playSilentUtterance(500, TextToSpeech.QUEUE_ADD, p + "b")
@@ -286,10 +316,29 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         e.speak(w.meaning, TextToSpeech.QUEUE_ADD, null, p + "e")
         e.playSilentUtterance(600, TextToSpeech.QUEUE_ADD, p + "f")
         e.speak("例文。" + exampleForSpeech(w), TextToSpeech.QUEUE_ADD, null, p + "g")
-        e.playSilentUtterance(2000, TextToSpeech.QUEUE_ADD, p + "end")
+        if (withEnglish) {
+            // 10秒、英語を考える時間。終わったら英語の声で英文を読む（speakEnglish）
+            e.playSilentUtterance(10000, TextToSpeech.QUEUE_ADD, p + "ja")
+        } else {
+            e.playSilentUtterance(2000, TextToSpeech.QUEUE_ADD, p + "end")
+        }
         handler.removeCallbacks(watchdog)
-        handler.postDelayed(watchdog, (60000 / WordRepo.rate).toLong())
+        handler.postDelayed(watchdog, if (withEnglish) 120000L else (60000 / WordRepo.rate).toLong())
         publish()
+    }
+
+    /** 例文の英語を英語の声で読み、3秒あけて次の言葉へ */
+    private fun speakEnglish(t: Int) {
+        val w = WordRepo.todayWords().getOrNull(WordRepo.pos)
+        val en = ttsEn
+        if (w == null || en == null || !enReady || w.exampleEn.isEmpty()) {
+            wordFinished()
+            return
+        }
+        val p = "$t:${WordRepo.pos}:"
+        en.setSpeechRate(WordRepo.rate)
+        en.speak(w.exampleEn, TextToSpeech.QUEUE_FLUSH, null, p + "h")
+        en.playSilentUtterance(3000, TextToSpeech.QUEUE_ADD, p + "end")
     }
 
     /** 例文の中の言葉を読みに置きかえて、読み間違いを防ぐ（画面の表示はそのまま） */
@@ -476,6 +525,9 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         tts?.stop()
         tts?.shutdown()
         tts = null
+        ttsEn?.stop()
+        ttsEn?.shutdown()
+        ttsEn = null
         releaseWake()
         abandonFocus()
         unregisterNoisy()

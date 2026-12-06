@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "count": 300,
  "words": [
   {
@@ -8,7 +8,8 @@
    "word": "落としどころ",
    "yomi": "おとしどころ",
    "meaning": "お互いが納得できる妥協点。",
-   "example": "そろそろ、落としどころを探りましょう。"
+   "example": "そろそろ、落としどころを探りましょう。",
+   "exampleEn": "Let's start looking for a compromise we can both accept."
   },
   {
    "n": 2,
@@ -16,7 +17,8 @@
    "word": "喫緊",
    "yomi": "きっきん",
    "meaning": "差し迫っていて、すぐに取り組むべきこと。",
-   "example": "人員の確保が、喫緊の課題です。"
+   "example": "人員の確保が、喫緊の課題です。",
+   "exampleEn": "Securing enough staff is our most pressing issue."
   },
   {
    "n": 3,
@@ -24,7 +26,8 @@
    "word": "解像度が高い",
    "yomi": "かいぞうどがたかい",
    "meaning": "物事を具体的に、細かく理解していること。",
-   "example": "現場の課題について、解像度が高いですね。"
+   "example": "現場の課題について、解像度が高いですね。",
+   "exampleEn": "You have a really detailed understanding of the issues on site."
   },
   {
    "n": 4,
@@ -32,7 +35,8 @@
    "word": "言い得て妙",
    "yomi": "いいえてみょう",
    "meaning": "実にうまく言い表していること。",
-   "example": "そのたとえ、言い得て妙ですね。"
+   "example": "そのたとえ、言い得て妙ですね。",
+   "exampleEn": "That's a very apt way to put it."
   },
   {
    "n": 5,
@@ -40,7 +44,8 @@
    "word": "腹落ち",
    "yomi": "はらおち",
    "meaning": "心から納得すること。",
-   "example": "その説明で、ようやく腹落ちしました。"
+   "example": "その説明で、ようやく腹落ちしました。",
+   "exampleEn": "That explanation finally made it click for me."
   },
   {
    "n": 6,
@@ -48,7 +53,8 @@
    "word": "壁打ち",
    "yomi": "かべうち",
    "meaning": "考えを整理するために、相談相手になってもらうこと。",
-   "example": "10分だけ、壁打ちに付き合ってもらえますか。"
+   "example": "10分だけ、壁打ちに付き合ってもらえますか。",
+   "exampleEn": "Could you spare ten minutes to help me bounce some ideas around?"
   },
   {
    "n": 7,
@@ -56,7 +62,8 @@
    "word": "是々非々",
    "yomi": "ぜぜひひ",
    "meaning": "良いものは良い、悪いものは悪いと、一つずつ判断すること。",
-   "example": "この案は、是々非々で検討しましょう。"
+   "example": "この案は、是々非々で検討しましょう。",
+   "exampleEn": "Let's evaluate this proposal on its merits, point by point."
   },
   {
    "n": 8,
@@ -64,7 +71,8 @@
    "word": "怪我の功名",
    "yomi": "けがのこうみょう",
    "meaning": "失敗が、思わぬ良い結果につながること。",
-   "example": "まさに、怪我の功名でしたね。"
+   "example": "まさに、怪我の功名でしたね。",
+   "exampleEn": "That was truly a lucky accident."
   },
   {
    "n": 9,
@@ -72,7 +80,8 @@
    "word": "巻き取る",
    "yomi": "まきとる",
    "meaning": "ほかの人の仕事を引き取ること。",
-   "example": "その件は、こちらで巻き取ります。"
+   "example": "その件は、こちらで巻き取ります。",
+   "exampleEn": "We'll take that task off your hands."
   },
   {
    "n": 10,
@@ -80,7 +89,8 @@
    "word": "勘所",
    "yomi": "かんどころ",
    "meaning": "物事のいちばん大事なポイント。",
-   "example": "さすが、勘所を押さえていますね。"
+   "example": "さすが、勘所を押さえていますね。",
+   "exampleEn": "You really know where the key points are."
   },
   {
    "n": 11,
@@ -88,7 +98,8 @@
    "word": "拙速",
    "yomi": "せっそく",
    "meaning": "速いが、出来が粗いこと。",
-   "example": "拙速な判断は、避けたいところです。"
+   "example": "拙速な判断は、避けたいところです。",
+   "exampleEn": "I'd like to avoid a hasty decision."
   },
   {
    "n": 12,
@@ -96,7 +107,8 @@
    "word": "握る",
    "yomi": "にぎる",
    "meaning": "前もって合意しておくこと。",
-   "example": "先方とは、日程を握っています。"
+   "example": "先方とは、日程を握っています。",
+   "exampleEn": "We've already agreed on the schedule with them."
   },
   {
    "n": 13,
@@ -104,7 +116,8 @@
    "word": "肝",
    "yomi": "きも",
    "meaning": "いちばん重要なところ。",
-   "example": "この計画の肝は、初動の速さです。"
+   "example": "この計画の肝は、初動の速さです。",
+   "exampleEn": "The key to this plan is moving quickly at the start."
   },
   {
    "n": 14,
@@ -112,7 +125,8 @@
    "word": "要諦",
    "yomi": "ようてい",
    "meaning": "物事のいちばん大切なところ。",
-   "example": "営業の要諦は、相手の話をよく聞くことです。"
+   "example": "営業の要諦は、相手の話をよく聞くことです。",
+   "exampleEn": "The essence of sales is listening carefully to the other person."
   },
   {
    "n": 15,
@@ -120,7 +134,8 @@
    "word": "ハレーション",
    "yomi": "ハレーション",
    "meaning": "周りに悪い影響や反発を生むこと。",
-   "example": "急に変えると、現場でハレーションが起きます。"
+   "example": "急に変えると、現場でハレーションが起きます。",
+   "exampleEn": "A sudden change could cause pushback on site."
   },
   {
    "n": 16,
@@ -128,7 +143,8 @@
    "word": "渡りに船",
    "yomi": "わたりにふね",
    "meaning": "困っていたところに、ちょうどいい助けが来ること。",
-   "example": "そのお話は、まさに渡りに船です。"
+   "example": "そのお話は、まさに渡りに船です。",
+   "exampleEn": "Your offer comes at just the right time."
   },
   {
    "n": 17,
@@ -136,7 +152,8 @@
    "word": "根回し",
    "yomi": "ねまわし",
    "meaning": "事前に関係者へ話を通しておくこと。",
-   "example": "会議の前に、部長へ根回ししておきます。"
+   "example": "会議の前に、部長へ根回ししておきます。",
+   "exampleEn": "I'll talk to the department head before the meeting to get him on board."
   },
   {
    "n": 18,
@@ -144,7 +161,8 @@
    "word": "言語化",
    "yomi": "げんごか",
    "meaning": "感覚やモヤモヤを、言葉にすること。",
-   "example": "違和感を、うまく言語化できていません。"
+   "example": "違和感を、うまく言語化できていません。",
+   "exampleEn": "I can't quite put my finger on what feels wrong."
   },
   {
    "n": 19,
@@ -152,7 +170,8 @@
    "word": "鑑みる",
    "yomi": "かんがみる",
    "meaning": "先例や状況に照らして、考えること。",
-   "example": "現在の状況に鑑みて、計画を見直します。"
+   "example": "現在の状況に鑑みて、計画を見直します。",
+   "exampleEn": "In light of the current situation, we'll revise the plan."
   },
   {
    "n": 20,
@@ -160,7 +179,8 @@
    "word": "地ならし",
    "yomi": "じならし",
    "meaning": "物事が進みやすいよう、前もって準備すること。",
-   "example": "導入の前に、現場の地ならしが必要です。"
+   "example": "導入の前に、現場の地ならしが必要です。",
+   "exampleEn": "We need to lay the groundwork on site before the rollout."
   },
   {
    "n": 21,
@@ -168,7 +188,8 @@
    "word": "温度感",
    "yomi": "おんどかん",
    "meaning": "関心や本気度の度合い。",
-   "example": "先方の温度感を確かめておきます。"
+   "example": "先方の温度感を確かめておきます。",
+   "exampleEn": "I'll check how interested they really are."
   },
   {
    "n": 22,
@@ -176,7 +197,8 @@
    "word": "瓢箪から駒",
    "yomi": "ひょうたんからこま",
    "meaning": "冗談半分のことが、本当になること。",
-   "example": "雑談の思いつきが商品になるとは、瓢箪から駒ですね。"
+   "example": "雑談の思いつきが商品になるとは、瓢箪から駒ですね。",
+   "exampleEn": "Who would have thought a casual idea would become a product?"
   },
   {
    "n": 23,
@@ -184,7 +206,8 @@
    "word": "忸怩たる思い",
    "yomi": "じくじたるおもい",
    "meaning": "自分の行いを、深く恥じる気持ち。",
-   "example": "目標に届かず、忸怩たる思いです。"
+   "example": "目標に届かず、忸怩たる思いです。",
+   "exampleEn": "I feel deeply ashamed that we fell short of our goal."
   },
   {
    "n": 24,
@@ -192,7 +215,8 @@
    "word": "粒度",
    "yomi": "りゅうど",
    "meaning": "情報の細かさの度合い。",
-   "example": "報告の粒度をそろえましょう。"
+   "example": "報告の粒度をそろえましょう。",
+   "exampleEn": "Let's keep our reports at the same level of detail."
   },
   {
    "n": 25,
@@ -200,7 +224,8 @@
    "word": "段取り",
    "yomi": "だんどり",
    "meaning": "物事を進める手順や準備。",
-   "example": "段取りさえ決まれば、あとは早いです。"
+   "example": "段取りさえ決まれば、あとは早いです。",
+   "exampleEn": "Once the plan of action is set, the rest goes quickly."
   },
   {
    "n": 26,
@@ -208,7 +233,8 @@
    "word": "一石二鳥",
    "yomi": "いっせきにちょう",
    "meaning": "一つのことで、二つの利益を得ること。",
-   "example": "コスト削減と時短ができて、一石二鳥です。"
+   "example": "コスト削減と時短ができて、一石二鳥です。",
+   "exampleEn": "We cut costs and save time, so it kills two birds with one stone."
   },
   {
    "n": 27,
@@ -216,7 +242,8 @@
    "word": "手触り感",
    "yomi": "てざわりかん",
    "meaning": "実感をもって、具体的に分かる感じ。",
-   "example": "数字だけでなく、手触り感のある事例がほしいです。"
+   "example": "数字だけでなく、手触り感のある事例がほしいです。",
+   "exampleEn": "Beyond the numbers, I'd like examples that feel real."
   },
   {
    "n": 28,
@@ -224,7 +251,8 @@
    "word": "矜持",
    "yomi": "きょうじ",
    "meaning": "自分の能力や仕事に対する誇り。",
-   "example": "技術者としての矜持を持って、取り組みます。"
+   "example": "技術者としての矜持を持って、取り組みます。",
+   "exampleEn": "We'll approach this with pride as engineers."
   },
   {
    "n": 29,
@@ -232,7 +260,8 @@
    "word": "叩き台",
    "yomi": "たたきだい",
    "meaning": "議論のもとになる、最初の案。",
-   "example": "まずは叩き台を作ってお持ちします。"
+   "example": "まずは叩き台を作ってお持ちします。",
+   "exampleEn": "I'll put together a first draft for us to work from."
   },
   {
    "n": 30,
@@ -240,7 +269,8 @@
    "word": "肌感",
    "yomi": "はだかん",
    "meaning": "経験から来る、感覚的な実感。",
-   "example": "私の肌感では、需要はまだ伸びます。"
+   "example": "私の肌感では、需要はまだ伸びます。",
+   "exampleEn": "My gut feeling is that demand will keep growing."
   },
   {
    "n": 31,
@@ -248,7 +278,8 @@
    "word": "僭越ながら",
    "yomi": "せんえつながら",
    "meaning": "出過ぎたことですが、とへりくだる言葉。",
-   "example": "僭越ながら、乾杯の音頭をとらせていただきます。"
+   "example": "僭越ながら、乾杯の音頭をとらせていただきます。",
+   "exampleEn": "If I may be so bold, I'd like to propose a toast."
   },
   {
    "n": 32,
@@ -256,7 +287,8 @@
    "word": "素案",
    "yomi": "そあん",
    "meaning": "検討のもとになる、おおまかな案。",
-   "example": "来週までに素案をまとめます。"
+   "example": "来週までに素案をまとめます。",
+   "exampleEn": "I'll have a rough proposal ready by next week."
   },
   {
    "n": 33,
@@ -264,7 +296,8 @@
    "word": "ファクト",
    "yomi": "ファクト",
    "meaning": "事実。根拠となるデータ。",
-   "example": "まずは、ファクトを集めましょう。"
+   "example": "まずは、ファクトを集めましょう。",
+   "exampleEn": "First, let's gather the facts."
   },
   {
    "n": 34,
@@ -272,7 +305,8 @@
    "word": "災い転じて福となす",
    "yomi": "わざわいてんじてふくとなす",
    "meaning": "災難をうまく利用して、良い結果にすること。",
-   "example": "災い転じて福となす、で行きましょう。"
+   "example": "災い転じて福となす、で行きましょう。",
+   "exampleEn": "Let's turn this misfortune into an opportunity."
   },
   {
    "n": 35,
@@ -280,7 +314,8 @@
    "word": "痛み入る",
    "yomi": "いたみいる",
    "meaning": "相手の親切に、恐縮しつつ感謝すること。",
-   "example": "お心遣い、痛み入ります。"
+   "example": "お心遣い、痛み入ります。",
+   "exampleEn": "I'm truly grateful for your kindness."
   },
   {
    "n": 36,
@@ -288,7 +323,8 @@
    "word": "エビデンス",
    "yomi": "エビデンス",
    "meaning": "証拠、根拠。",
-   "example": "その主張のエビデンスはありますか。"
+   "example": "その主張のエビデンスはありますか。",
+   "exampleEn": "Do you have evidence to back that up?"
   },
   {
    "n": 37,
@@ -296,7 +332,8 @@
    "word": "前倒し",
    "yomi": "まえだおし",
    "meaning": "予定より早めて行うこと。",
-   "example": "スケジュールを一週間、前倒しします。"
+   "example": "スケジュールを一週間、前倒しします。",
+   "exampleEn": "We'll move the schedule up by one week."
   },
   {
    "n": 38,
@@ -304,7 +341,8 @@
    "word": "急がば回れ",
    "yomi": "いそがばまわれ",
    "meaning": "急ぐときほど、確実な方法を選ぶほうが早いこと。",
-   "example": "急がば回れで、基本から確認しましょう。"
+   "example": "急がば回れで、基本から確認しましょう。",
+   "exampleEn": "More haste, less speed. Let's go back to the basics."
   },
   {
    "n": 39,
@@ -312,7 +350,8 @@
    "word": "ボトルネック",
    "yomi": "ボトルネック",
    "meaning": "全体の流れを遅くしている、いちばん狭い部分。",
-   "example": "承認の手続きが、ボトルネックになっています。"
+   "example": "承認の手続きが、ボトルネックになっています。",
+   "exampleEn": "The approval process has become the bottleneck."
   },
   {
    "n": 40,
@@ -320,7 +359,8 @@
    "word": "後ろ倒し",
    "yomi": "うしろだおし",
    "meaning": "予定を遅らせること。",
-   "example": "納期を少し後ろ倒しにできませんか。"
+   "example": "納期を少し後ろ倒しにできませんか。",
+   "exampleEn": "Could we push the deadline back a little?"
   },
   {
    "n": 41,
@@ -328,7 +368,8 @@
    "word": "ご放念ください",
    "yomi": "ごほうねんください",
    "meaning": "気にしないでください、という丁寧な言い方。",
-   "example": "先ほどのメールは、ご放念ください。"
+   "example": "先ほどのメールは、ご放念ください。",
+   "exampleEn": "Please disregard my earlier email."
   },
   {
    "n": 42,
@@ -336,7 +377,8 @@
    "word": "クリティカル",
    "yomi": "クリティカル",
    "meaning": "致命的、または決定的に重要なこと。",
-   "example": "この不具合は、サービスにとってクリティカルです。"
+   "example": "この不具合は、サービスにとってクリティカルです。",
+   "exampleEn": "This bug is critical for our service."
   },
   {
    "n": 43,
@@ -344,7 +386,8 @@
    "word": "手応え",
    "yomi": "てごたえ",
    "meaning": "うまくいきそうだという感触。",
-   "example": "先方の反応に、確かな手応えを感じました。"
+   "example": "先方の反応に、確かな手応えを感じました。",
+   "exampleEn": "Their reaction gave me a real sense that this will work."
   },
   {
    "n": 44,
@@ -352,7 +395,8 @@
    "word": "ご査収ください",
    "yomi": "ごさしゅうください",
    "meaning": "よく確認して受け取ってください、という言葉。",
-   "example": "資料を添付しましたので、ご査収ください。"
+   "example": "資料を添付しましたので、ご査収ください。",
+   "exampleEn": "Please find the attached documents for your review."
   },
   {
    "n": 45,
@@ -360,7 +404,8 @@
    "word": "ペイン",
    "yomi": "ペイン",
    "meaning": "お客様が感じている悩みや不便。",
-   "example": "お客様のペインは、どこにあるでしょうか。"
+   "example": "お客様のペインは、どこにあるでしょうか。",
+   "exampleEn": "Where do you think our customers' pain points are?"
   },
   {
    "n": 46,
@@ -368,7 +413,8 @@
    "word": "石橋を叩いて渡る",
    "yomi": "いしばしをたたいてわたる",
    "meaning": "用心のうえにも、用心すること。",
-   "example": "この案件は、石橋を叩いて渡りましょう。"
+   "example": "この案件は、石橋を叩いて渡りましょう。",
+   "exampleEn": "Let's proceed with extra caution on this deal."
   },
   {
    "n": 47,
@@ -376,7 +422,8 @@
    "word": "筋がいい",
    "yomi": "すじがいい",
    "meaning": "見込みがあり、方向性が正しいこと。",
-   "example": "その案は、筋がいいと思います。"
+   "example": "その案は、筋がいいと思います。",
+   "exampleEn": "I think that idea is on the right track."
   },
   {
    "n": 48,
@@ -384,7 +431,8 @@
    "word": "ネクストアクション",
    "yomi": "ネクストアクション",
    "meaning": "次にやるべき、具体的な行動。",
-   "example": "最後に、ネクストアクションを確認しましょう。"
+   "example": "最後に、ネクストアクションを確認しましょう。",
+   "exampleEn": "Finally, let's confirm the next steps."
   },
   {
    "n": 49,
@@ -392,7 +440,8 @@
    "word": "ご高配",
    "yomi": "ごこうはい",
    "meaning": "相手の配慮を、うやまって言う言葉。",
-   "example": "格別のご高配を賜り、ありがとうございます。"
+   "example": "格別のご高配を賜り、ありがとうございます。",
+   "exampleEn": "We sincerely appreciate your special consideration."
   },
   {
    "n": 50,
@@ -400,7 +449,8 @@
    "word": "二兎を追う者は一兎をも得ず",
    "yomi": "にとをおうものはいっとをもえず",
    "meaning": "欲張って二つを狙うと、どちらも失うこと。",
-   "example": "二兎を追う者は一兎をも得ず、まずは一つに絞りましょう。"
+   "example": "二兎を追う者は一兎をも得ず、まずは一つに絞りましょう。",
+   "exampleEn": "If you chase two rabbits, you catch neither, so let's focus on one."
   },
   {
    "n": 51,
@@ -408,7 +458,8 @@
    "word": "ボールを持つ",
    "yomi": "ボールをもつ",
    "meaning": "いま自分が対応する番であること。",
-   "example": "この件は、こちらがボールを持っています。"
+   "example": "この件は、こちらがボールを持っています。",
+   "exampleEn": "The ball is in our court on this one."
   },
   {
    "n": 52,
@@ -416,7 +467,8 @@
    "word": "筋が悪い",
    "yomi": "すじがわるい",
    "meaning": "方向性に無理があること。",
-   "example": "その進め方は、少し筋が悪いですね。"
+   "example": "その進め方は、少し筋が悪いですね。",
+   "exampleEn": "That approach seems a bit off track."
   },
   {
    "n": 53,
@@ -424,7 +476,8 @@
    "word": "ご賢察",
    "yomi": "ごけんさつ",
    "meaning": "相手の推察を、うやまって言う言葉。",
-   "example": "事情をご賢察いただければ幸いです。"
+   "example": "事情をご賢察いただければ幸いです。",
+   "exampleEn": "I would appreciate your understanding of the circumstances."
   },
   {
    "n": 54,
@@ -432,7 +485,8 @@
    "word": "アジェンダ",
    "yomi": "アジェンダ",
    "meaning": "会議で話し合う項目。",
-   "example": "事前に、アジェンダを共有します。"
+   "example": "事前に、アジェンダを共有します。",
+   "exampleEn": "I'll share the agenda in advance."
   },
   {
    "n": 55,
@@ -440,7 +494,8 @@
    "word": "着地点",
    "yomi": "ちゃくちてん",
    "meaning": "最終的に目指す結論。",
-   "example": "今日の会議の着地点を、確認させてください。"
+   "example": "今日の会議の着地点を、確認させてください。",
+   "exampleEn": "Let me confirm where we want this meeting to land."
   },
   {
    "n": 56,
@@ -448,7 +503,8 @@
    "word": "灯台下暗し",
    "yomi": "とうだいもとくらし",
    "meaning": "身近なことほど、かえって気づきにくいこと。",
-   "example": "答えは社内にありました。灯台下暗しですね。"
+   "example": "答えは社内にありました。灯台下暗しですね。",
+   "exampleEn": "The answer was right here in our own company. We often miss what's closest to us."
   },
   {
    "n": 57,
@@ -456,7 +512,8 @@
    "word": "ゴールイメージ",
    "yomi": "ゴールイメージ",
    "meaning": "最終的にめざす姿。",
-   "example": "まず、ゴールイメージをそろえましょう。"
+   "example": "まず、ゴールイメージをそろえましょう。",
+   "exampleEn": "First, let's agree on what the end result should look like."
   },
   {
    "n": 58,
@@ -464,7 +521,8 @@
    "word": "ご鞭撻",
    "yomi": "ごべんたつ",
    "meaning": "強く励まし、指導してくださること。",
-   "example": "今後とも、ご指導ご鞭撻のほど、よろしくお願いいたします。"
+   "example": "今後とも、ご指導ご鞭撻のほど、よろしくお願いいたします。",
+   "exampleEn": "I look forward to your continued guidance and support."
   },
   {
    "n": 59,
@@ -472,7 +530,8 @@
    "word": "腹を割る",
    "yomi": "はらをわる",
    "meaning": "本音で話すこと。",
-   "example": "一度、腹を割って話しましょう。"
+   "example": "一度、腹を割って話しましょう。",
+   "exampleEn": "Let's sit down and have a frank talk."
   },
   {
    "n": 60,
@@ -480,7 +539,8 @@
    "word": "認識合わせ",
    "yomi": "にんしきあわせ",
    "meaning": "関係者の理解をそろえること。",
-   "example": "始める前に、認識合わせをさせてください。"
+   "example": "始める前に、認識合わせをさせてください。",
+   "exampleEn": "Before we start, let's make sure we're on the same page."
   },
   {
    "n": 61,
@@ -488,7 +548,8 @@
    "word": "不躾",
    "yomi": "ぶしつけ",
    "meaning": "礼儀に欠けること。",
-   "example": "不躾なお願いで恐縮ですが、ご検討いただけますか。"
+   "example": "不躾なお願いで恐縮ですが、ご検討いただけますか。",
+   "exampleEn": "I'm sorry for the sudden request, but would you consider it?"
   },
   {
    "n": 62,
@@ -496,7 +557,8 @@
    "word": "一枚岩",
    "yomi": "いちまいいわ",
    "meaning": "組織がしっかりまとまっていること。",
-   "example": "この件は、チームが一枚岩で臨みます。"
+   "example": "この件は、チームが一枚岩で臨みます。",
+   "exampleEn": "Our team will be completely united on this."
   },
   {
    "n": 63,
@@ -504,7 +566,8 @@
    "word": "目線合わせ",
    "yomi": "めせんあわせ",
    "meaning": "立場の違う人どうしで、考えの基準をそろえること。",
-   "example": "経営と現場の目線合わせが必要です。"
+   "example": "経営と現場の目線合わせが必要です。",
+   "exampleEn": "Management and the front line need to get aligned."
   },
   {
    "n": 64,
@@ -512,7 +575,8 @@
    "word": "雨降って地固まる",
    "yomi": "あめふってじかたまる",
    "meaning": "もめごとのあと、かえって関係が良くなること。",
-   "example": "雨降って地固まる、で前より良いチームになりました。"
+   "example": "雨降って地固まる、で前より良いチームになりました。",
+   "exampleEn": "After that conflict, we've become an even stronger team."
   },
   {
    "n": 65,
@@ -520,7 +584,8 @@
    "word": "忌憚のない",
    "yomi": "きたんのない",
    "meaning": "遠慮のない。",
-   "example": "忌憚のないご意見をお聞かせください。"
+   "example": "忌憚のないご意見をお聞かせください。",
+   "exampleEn": "Please give us your honest opinion."
   },
   {
    "n": 66,
@@ -528,7 +593,8 @@
    "word": "地続き",
    "yomi": "じつづき",
    "meaning": "別々に見えて、実はつながっていること。",
-   "example": "この課題は、採用の問題と地続きです。"
+   "example": "この課題は、採用の問題と地続きです。",
+   "exampleEn": "This issue is directly connected to our hiring problem."
   },
   {
    "n": 67,
@@ -536,7 +602,8 @@
    "word": "足並みをそろえる",
    "yomi": "あしなみをそろえる",
    "meaning": "関係者の方針や行動を合わせること。",
-   "example": "各部署で足並みをそろえて進めましょう。"
+   "example": "各部署で足並みをそろえて進めましょう。",
+   "exampleEn": "Let's make sure every department moves forward in step."
   },
   {
    "n": 68,
@@ -544,7 +611,8 @@
    "word": "千里の道も一歩から",
    "yomi": "せんりのみちもいっぽから",
    "meaning": "大きな事も、身近な一歩から始まること。",
-   "example": "千里の道も一歩から、まずは今日の一件です。"
+   "example": "千里の道も一歩から、まずは今日の一件です。",
+   "exampleEn": "A journey of a thousand miles begins with a single step, so let's start with today's task."
   },
   {
    "n": 69,
@@ -552,7 +620,8 @@
    "word": "刺さる",
    "yomi": "ささる",
    "meaning": "相手の心に強く響くこと。",
-   "example": "このコピーは、若い世代に刺さりそうです。"
+   "example": "このコピーは、若い世代に刺さりそうです。",
+   "exampleEn": "This tagline is likely to resonate with younger people."
   },
   {
    "n": 70,
@@ -560,7 +629,8 @@
    "word": "吝かでない",
    "yomi": "やぶさかでない",
    "meaning": "喜んでする、という意味の改まった言い方。",
-   "example": "ご協力することは、やぶさかではありません。"
+   "example": "ご協力することは、やぶさかではありません。",
+   "exampleEn": "I'd be more than happy to help."
   },
   {
    "n": 71,
@@ -568,7 +638,8 @@
    "word": "舵を切る",
    "yomi": "かじをきる",
    "meaning": "方針を大きく変えること。",
-   "example": "会社は、新規事業へ大きく舵を切りました。"
+   "example": "会社は、新規事業へ大きく舵を切りました。",
+   "exampleEn": "The company has made a big shift toward new businesses."
   },
   {
    "n": 72,
@@ -576,7 +647,8 @@
    "word": "伴走",
    "yomi": "ばんそう",
    "meaning": "相手のそばで、継続して支えること。",
-   "example": "導入後も、伴走型で支援します。"
+   "example": "導入後も、伴走型で支援します。",
+   "exampleEn": "We'll keep supporting you hands-on after the rollout."
   },
   {
    "n": 73,
@@ -584,7 +656,8 @@
    "word": "杞憂",
    "yomi": "きゆう",
    "meaning": "必要のない心配。",
-   "example": "心配していましたが、杞憂に終わりました。"
+   "example": "心配していましたが、杞憂に終わりました。",
+   "exampleEn": "I was worried, but it turned out to be unfounded."
   },
   {
    "n": 74,
@@ -592,7 +665,8 @@
    "word": "布石",
    "yomi": "ふせき",
    "meaning": "将来のために、前もって打っておく手。",
-   "example": "今回の提携は、海外進出への布石です。"
+   "example": "今回の提携は、海外進出への布石です。",
+   "exampleEn": "This partnership is a stepping stone to expanding overseas."
   },
   {
    "n": 75,
@@ -600,7 +674,8 @@
    "word": "共創",
    "yomi": "きょうそう",
    "meaning": "立場の違う者が、一緒に価値を生み出すこと。",
-   "example": "お客様との共創で、新サービスを作ります。"
+   "example": "お客様との共創で、新サービスを作ります。",
+   "exampleEn": "We'll create a new service together with our customers."
   },
   {
    "n": 76,
@@ -608,7 +683,8 @@
    "word": "先んずれば人を制す",
    "yomi": "さきんずればひとをせいす",
    "meaning": "人より先に行動すれば、有利になること。",
-   "example": "先んずれば人を制す、早めに提案しましょう。"
+   "example": "先んずれば人を制す、早めに提案しましょう。",
+   "exampleEn": "The early bird gets the worm, so let's make our proposal soon."
   },
   {
    "n": 77,
@@ -616,7 +692,8 @@
    "word": "青写真",
    "yomi": "あおじゃしん",
    "meaning": "将来の計画や構想。",
-   "example": "五年後の青写真を描いてみましょう。"
+   "example": "五年後の青写真を描いてみましょう。",
+   "exampleEn": "Let's sketch out a blueprint for five years from now."
   },
   {
    "n": 78,
@@ -624,7 +701,8 @@
    "word": "越境",
    "yomi": "えっきょう",
    "meaning": "組織や専門の枠を越えて、活動すること。",
-   "example": "部署を越境して、プロジェクトに参加します。"
+   "example": "部署を越境して、プロジェクトに参加します。",
+   "exampleEn": "I'll join the project from outside my own department."
   },
   {
    "n": 79,
@@ -632,7 +710,8 @@
    "word": "危惧",
    "yomi": "きぐ",
    "meaning": "悪い結果になるのではと、心配すること。",
-   "example": "人手不足の深刻化を危惧しています。"
+   "example": "人手不足の深刻化を危惧しています。",
+   "exampleEn": "I'm concerned that the labor shortage will get worse."
   },
   {
    "n": 80,
@@ -640,7 +719,8 @@
    "word": "塵も積もれば山となる",
    "yomi": "ちりもつもればやまとなる",
    "meaning": "わずかなものも、積もれば大きくなること。",
-   "example": "小さな改善も、塵も積もれば山となる、です。"
+   "example": "小さな改善も、塵も積もれば山となる、です。",
+   "exampleEn": "Even small improvements add up over time."
   },
   {
    "n": 81,
@@ -648,7 +728,8 @@
    "word": "ストレッチ目標",
    "yomi": "ストレッチもくひょう",
    "meaning": "背伸びすれば届く、高めの目標。",
-   "example": "今期は、少しストレッチ目標を置きます。"
+   "example": "今期は、少しストレッチ目標を置きます。",
+   "exampleEn": "This term, we'll set a slightly ambitious stretch goal."
   },
   {
    "n": 82,
@@ -656,7 +737,8 @@
    "word": "試金石",
    "yomi": "しきんせき",
    "meaning": "価値や実力をためす物事。",
-   "example": "この案件が、新体制の試金石になります。"
+   "example": "この案件が、新体制の試金石になります。",
+   "exampleEn": "This project will be the real test for the new team."
   },
   {
    "n": 83,
@@ -664,7 +746,8 @@
    "word": "払拭",
    "yomi": "ふっしょく",
    "meaning": "不安や疑いを、すっかり取り除くこと。",
-   "example": "お客様の不安を払拭することが先決です。"
+   "example": "お客様の不安を払拭することが先決です。",
+   "exampleEn": "Our first priority is to put customers' minds at ease."
   },
   {
    "n": 84,
@@ -672,7 +755,8 @@
    "word": "スモールスタート",
    "yomi": "スモールスタート",
    "meaning": "小さく始めて、様子を見ながら広げること。",
-   "example": "まずは、スモールスタートで試しましょう。"
+   "example": "まずは、スモールスタートで試しましょう。",
+   "exampleEn": "Let's start small and test it first."
   },
   {
    "n": 85,
@@ -680,7 +764,8 @@
    "word": "正念場",
    "yomi": "しょうねんば",
    "meaning": "ここぞという、大事な場面。",
-   "example": "今週が、このプロジェクトの正念場です。"
+   "example": "今週が、このプロジェクトの正念場です。",
+   "exampleEn": "This week is the moment of truth for the project."
   },
   {
    "n": 86,
@@ -688,7 +773,8 @@
    "word": "看過",
    "yomi": "かんか",
    "meaning": "見過ごすこと。",
-   "example": "この問題は、看過できません。"
+   "example": "この問題は、看過できません。",
+   "exampleEn": "We can't overlook this problem."
   },
   {
    "n": 87,
@@ -696,7 +782,8 @@
    "word": "クイックウィン",
    "yomi": "クイックウィン",
    "meaning": "短い期間で出せる、小さな成果。",
-   "example": "まずはクイックウィンを作って、勢いをつけましょう。"
+   "example": "まずはクイックウィンを作って、勢いをつけましょう。",
+   "exampleEn": "Let's get a quick win first to build momentum."
   },
   {
    "n": 88,
@@ -704,7 +791,8 @@
    "word": "百聞は一見に如かず",
    "yomi": "ひゃくぶんはいっけんにしかず",
    "meaning": "何度も聞くより、一度見るほうが確かなこと。",
-   "example": "百聞は一見に如かず、現場を見に行きましょう。"
+   "example": "百聞は一見に如かず、現場を見に行きましょう。",
+   "exampleEn": "Seeing is believing, so let's go and look at the site."
   },
   {
    "n": 89,
@@ -712,7 +800,8 @@
    "word": "山場",
    "yomi": "やまば",
    "meaning": "物事のいちばん重要な局面。",
-   "example": "交渉は、いよいよ山場を迎えました。"
+   "example": "交渉は、いよいよ山場を迎えました。",
+   "exampleEn": "The negotiations have finally reached the critical stage."
   },
   {
    "n": 90,
@@ -720,7 +809,8 @@
    "word": "PDCA",
    "yomi": "ピーディーシーエー",
    "meaning": "計画、実行、評価、改善をくり返すこと。",
-   "example": "PDCAを、早く回しましょう。"
+   "example": "PDCAを、早く回しましょう。",
+   "exampleEn": "Let's run the PDCA cycle faster."
   },
   {
    "n": 91,
@@ -728,7 +818,8 @@
    "word": "刷新",
    "yomi": "さっしん",
    "meaning": "悪い点を除き、すっかり新しくすること。",
-   "example": "組織体制を刷新します。"
+   "example": "組織体制を刷新します。",
+   "exampleEn": "We will overhaul our organizational structure."
   },
   {
    "n": 92,
@@ -736,7 +827,8 @@
    "word": "餅は餅屋",
    "yomi": "もちはもちや",
    "meaning": "何事も、その道の専門家に任せるのがよいこと。",
-   "example": "法務の件は、餅は餅屋で専門家に相談しましょう。"
+   "example": "法務の件は、餅は餅屋で専門家に相談しましょう。",
+   "exampleEn": "For legal matters, it's best to ask the experts."
   },
   {
    "n": 93,
@@ -744,7 +836,8 @@
    "word": "KPI",
    "yomi": "ケーピーアイ",
    "meaning": "目標達成までの進み具合を測る指標。",
-   "example": "KPIは、毎週の商談数にします。"
+   "example": "KPIは、毎週の商談数にします。",
+   "exampleEn": "Our KPI will be the number of sales meetings per week."
   },
   {
    "n": 94,
@@ -752,7 +845,8 @@
    "word": "痛し痒し",
    "yomi": "いたしかゆし",
    "meaning": "どちらを選んでも、困ること。",
-   "example": "値下げは売れますが、利益が減るので痛し痒しです。"
+   "example": "値下げは売れますが、利益が減るので痛し痒しです。",
+   "exampleEn": "Cutting prices boosts sales but hurts profits, so it's a double-edged sword."
   },
   {
    "n": 95,
@@ -760,7 +854,8 @@
    "word": "踏襲",
    "yomi": "とうしゅう",
    "meaning": "前のやり方を、そのまま受けつぐこと。",
-   "example": "基本方針は、前年を踏襲します。"
+   "example": "基本方針は、前年を踏襲します。",
+   "exampleEn": "We'll follow last year's basic policy."
   },
   {
    "n": 96,
@@ -768,7 +863,8 @@
    "word": "OKR",
    "yomi": "オーケーアール",
    "meaning": "目標と、その達成度を測る主な成果を、セットで決める手法。",
-   "example": "今期のOKRを、チームで決めましょう。"
+   "example": "今期のOKRを、チームで決めましょう。",
+   "exampleEn": "Let's set this term's OKRs as a team."
   },
   {
    "n": 97,
@@ -776,7 +872,8 @@
    "word": "一長一短",
    "yomi": "いっちょういったん",
    "meaning": "良い点も悪い点もあること。",
-   "example": "どちらの案も、一長一短ですね。"
+   "example": "どちらの案も、一長一短ですね。",
+   "exampleEn": "Both options have their pros and cons."
   },
   {
    "n": 98,
@@ -784,7 +881,8 @@
    "word": "案ずるより産むが易し",
    "yomi": "あんずるよりうむがやすし",
    "meaning": "心配するより、やってみると意外に簡単なこと。",
-   "example": "案ずるより産むが易し、でした。"
+   "example": "案ずるより産むが易し、でした。",
+   "exampleEn": "It turned out to be easier than I feared."
   },
   {
    "n": 99,
@@ -792,7 +890,8 @@
    "word": "1on1",
    "yomi": "ワンオンワン",
    "meaning": "上司と部下が、一対一で定期的に話す面談。",
-   "example": "毎週の1on1で、悩みを聞いています。"
+   "example": "毎週の1on1で、悩みを聞いています。",
+   "exampleEn": "I listen to their concerns in our weekly one-on-ones."
   },
   {
    "n": 100,
@@ -800,7 +899,8 @@
    "word": "俯瞰",
    "yomi": "ふかん",
    "meaning": "高い所から、全体を見渡すこと。",
-   "example": "一度、全体を俯瞰してみましょう。"
+   "example": "一度、全体を俯瞰してみましょう。",
+   "exampleEn": "Let's step back and look at the big picture."
   },
   {
    "n": 101,
@@ -808,7 +908,8 @@
    "word": "二の足を踏む",
    "yomi": "にのあしをふむ",
    "meaning": "決心がつかず、ためらうこと。",
-   "example": "費用を聞いて、先方は二の足を踏んでいます。"
+   "example": "費用を聞いて、先方は二の足を踏んでいます。",
+   "exampleEn": "After hearing the cost, they're having second thoughts."
   },
   {
    "n": 102,
@@ -816,7 +917,8 @@
    "word": "ピボット",
    "yomi": "ピボット",
    "meaning": "事業の方向性を転換すること。",
-   "example": "反応が悪ければ、早めにピボットします。"
+   "example": "反応が悪ければ、早めにピボットします。",
+   "exampleEn": "If the response is poor, we'll pivot early."
   },
   {
    "n": 103,
@@ -824,7 +926,8 @@
    "word": "敷衍",
    "yomi": "ふえん",
    "meaning": "意味をおし広げて、詳しく説明すること。",
-   "example": "今の話を、少し敷衍して説明します。"
+   "example": "今の話を、少し敷衍して説明します。",
+   "exampleEn": "Let me expand on what I just said."
   },
   {
    "n": 104,
@@ -832,7 +935,8 @@
    "word": "水を差す",
    "yomi": "みずをさす",
    "meaning": "うまくいっている所に、邪魔をすること。",
-   "example": "盛り上がっている所に水を差すようですが、一点だけ。"
+   "example": "盛り上がっている所に水を差すようですが、一点だけ。",
+   "exampleEn": "I hate to rain on the parade, but I have one concern."
   },
   {
    "n": 105,
@@ -840,7 +944,8 @@
    "word": "アサイン",
    "yomi": "アサイン",
    "meaning": "仕事や役割を割り当てること。",
-   "example": "この案件には、彼をアサインします。"
+   "example": "この案件には、彼をアサインします。",
+   "exampleEn": "I'll assign him to this project."
   },
   {
    "n": 106,
@@ -848,7 +953,8 @@
    "word": "後の祭り",
    "yomi": "あとのまつり",
    "meaning": "時機を逃して、手遅れになること。",
-   "example": "締め切りを過ぎてからでは、後の祭りです。"
+   "example": "締め切りを過ぎてからでは、後の祭りです。",
+   "exampleEn": "Once the deadline passes, it'll be too late."
   },
   {
    "n": 107,
@@ -856,7 +962,8 @@
    "word": "齟齬",
    "yomi": "そご",
    "meaning": "食い違い。",
-   "example": "認識に齟齬がないよう、確認させてください。"
+   "example": "認識に齟齬がないよう、確認させてください。",
+   "exampleEn": "Let me confirm so there's no misunderstanding between us."
   },
   {
    "n": 108,
@@ -864,7 +971,8 @@
    "word": "パーパス",
    "yomi": "パーパス",
    "meaning": "会社の存在意義。何のためにあるのか。",
-   "example": "わが社のパーパスに立ち返って考えましょう。"
+   "example": "わが社のパーパスに立ち返って考えましょう。",
+   "exampleEn": "Let's go back to our company's purpose and think it through."
   },
   {
    "n": 109,
@@ -872,7 +980,8 @@
    "word": "釘を刺す",
    "yomi": "くぎをさす",
    "meaning": "あとで問題にならないよう、念を押すこと。",
-   "example": "期限は守るよう、釘を刺しておきました。"
+   "example": "期限は守るよう、釘を刺しておきました。",
+   "exampleEn": "I made sure to remind them that the deadline must be met."
   },
   {
    "n": 110,
@@ -880,7 +989,8 @@
    "word": "背水の陣",
    "yomi": "はいすいのじん",
    "meaning": "あとがない状態で、必死に取り組むこと。",
-   "example": "背水の陣で、この商談に臨みます。"
+   "example": "背水の陣で、この商談に臨みます。",
+   "exampleEn": "We'll go into this negotiation with no way back."
   },
   {
    "n": 111,
@@ -888,7 +998,8 @@
    "word": "心理的安全性",
    "yomi": "しんりてきあんぜんせい",
    "meaning": "誰でも遠慮なく、意見を言える状態。",
-   "example": "心理的安全性のあるチームにしたいです。"
+   "example": "心理的安全性のあるチームにしたいです。",
+   "exampleEn": "I want to build a team with psychological safety."
   },
   {
    "n": 112,
@@ -896,7 +1007,8 @@
    "word": "瑕疵",
    "yomi": "かし",
    "meaning": "欠点や不備。",
-   "example": "契約書に瑕疵がないか、確認します。"
+   "example": "契約書に瑕疵がないか、確認します。",
+   "exampleEn": "I'll check the contract for any defects."
   },
   {
    "n": 113,
@@ -904,7 +1016,8 @@
    "word": "白羽の矢が立つ",
    "yomi": "しらはのやがたつ",
    "meaning": "大勢の中から選ばれること。",
-   "example": "新しいリーダーとして、彼に白羽の矢が立ちました。"
+   "example": "新しいリーダーとして、彼に白羽の矢が立ちました。",
+   "exampleEn": "He was singled out as the new leader."
   },
   {
    "n": 114,
@@ -912,7 +1025,8 @@
    "word": "リスキリング",
    "yomi": "リスキリング",
    "meaning": "仕事のために、新しい技能を学び直すこと。",
-   "example": "全社で、リスキリングを進めています。"
+   "example": "全社で、リスキリングを進めています。",
+   "exampleEn": "We're promoting reskilling across the company."
   },
   {
    "n": 115,
@@ -920,7 +1034,8 @@
    "word": "一石を投じる",
    "yomi": "いっせきをとうじる",
    "meaning": "問題を投げかけ、議論を起こすこと。",
-   "example": "その発言は、業界に一石を投じました。"
+   "example": "その発言は、業界に一石を投じました。",
+   "exampleEn": "That remark caused a stir across the industry."
   },
   {
    "n": 116,
@@ -928,7 +1043,8 @@
    "word": "逼迫",
    "yomi": "ひっぱく",
    "meaning": "余裕がなく、差し迫ること。",
-   "example": "現場の人員が、逼迫しています。"
+   "example": "現場の人員が、逼迫しています。",
+   "exampleEn": "Staffing on site is stretched very thin."
   },
   {
    "n": 117,
@@ -936,7 +1052,8 @@
    "word": "人的資本経営",
    "yomi": "じんてきしほんけいえい",
    "meaning": "人材をコストではなく、投資先として扱う経営。",
-   "example": "人的資本経営の考え方で、研修を増やします。"
+   "example": "人的資本経営の考え方で、研修を増やします。",
+   "exampleEn": "Based on human capital management, we'll increase training."
   },
   {
    "n": 118,
@@ -944,7 +1061,8 @@
    "word": "起死回生",
    "yomi": "きしかいせい",
    "meaning": "絶望的な状態を、立て直すこと。",
-   "example": "起死回生の一手を考えましょう。"
+   "example": "起死回生の一手を考えましょう。",
+   "exampleEn": "Let's think of a move that can turn things around."
   },
   {
    "n": 119,
@@ -952,7 +1070,8 @@
    "word": "襟を正す",
    "yomi": "えりをただす",
    "meaning": "気持ちを引き締めて、真剣に取り組むこと。",
-   "example": "今回の件を受け、襟を正して取り組みます。"
+   "example": "今回の件を受け、襟を正して取り組みます。",
+   "exampleEn": "In light of this incident, we will recommit ourselves to doing things right."
   },
   {
    "n": 120,
@@ -960,7 +1079,8 @@
    "word": "ウェルビーイング",
    "yomi": "ウェルビーイング",
    "meaning": "心も体も、社会的にも満たされた良い状態。",
-   "example": "社員のウェルビーイングを大切にしています。"
+   "example": "社員のウェルビーイングを大切にしています。",
+   "exampleEn": "We care about our employees' well-being."
   },
   {
    "n": 121,
@@ -968,7 +1088,8 @@
    "word": "漸進的",
    "yomi": "ぜんしんてき",
    "meaning": "少しずつ進めるさま。",
-   "example": "改革は、漸進的に進めます。"
+   "example": "改革は、漸進的に進めます。",
+   "exampleEn": "We'll carry out the reforms step by step."
   },
   {
    "n": 122,
@@ -976,7 +1097,8 @@
    "word": "捲土重来",
    "yomi": "けんどちょうらい",
    "meaning": "一度敗れた者が、勢いを盛り返すこと。",
-   "example": "来期は、捲土重来を期します。"
+   "example": "来期は、捲土重来を期します。",
+   "exampleEn": "Next term, we'll make a strong comeback."
   },
   {
    "n": 123,
@@ -984,7 +1106,8 @@
    "word": "エンゲージメント",
    "yomi": "エンゲージメント",
    "meaning": "社員が会社に愛着を持ち、自ら貢献しようとする度合い。",
-   "example": "エンゲージメント調査の結果が出ました。"
+   "example": "エンゲージメント調査の結果が出ました。",
+   "exampleEn": "The results of the engagement survey are in."
   },
   {
    "n": 124,
@@ -992,7 +1115,8 @@
    "word": "肝に銘じる",
    "yomi": "きもにめいじる",
    "meaning": "心に深く刻んで、忘れないこと。",
-   "example": "ご指摘、肝に銘じます。"
+   "example": "ご指摘、肝に銘じます。",
+   "exampleEn": "I'll take your advice to heart."
   },
   {
    "n": 125,
@@ -1000,7 +1124,8 @@
    "word": "抜本的",
    "yomi": "ばっぽんてき",
    "meaning": "根本から正すさま。",
-   "example": "抜本的な見直しが必要です。"
+   "example": "抜本的な見直しが必要です。",
+   "exampleEn": "A fundamental review is needed."
   },
   {
    "n": 126,
@@ -1008,7 +1133,8 @@
    "word": "ジョブ型雇用",
    "yomi": "ジョブがたこよう",
    "meaning": "仕事の内容を決めて、それに合う人を雇う仕組み。",
-   "example": "ジョブ型雇用への移行が進んでいます。"
+   "example": "ジョブ型雇用への移行が進んでいます。",
+   "exampleEn": "The shift to job-based employment is moving forward."
   },
   {
    "n": 127,
@@ -1016,7 +1142,8 @@
    "word": "胸を借りる",
    "yomi": "むねをかりる",
    "meaning": "実力が上の相手に、練習や指導をお願いすること。",
-   "example": "今回は、先輩の胸を借りるつもりで臨みます。"
+   "example": "今回は、先輩の胸を借りるつもりで臨みます。",
+   "exampleEn": "This time, I'll go in hoping to learn from my senior."
   },
   {
    "n": 128,
@@ -1024,7 +1151,8 @@
    "word": "蓋然性",
    "yomi": "がいぜんせい",
    "meaning": "ある事が起こる、確からしさ。",
-   "example": "値上げの蓋然性は、高いと見ています。"
+   "example": "値上げの蓋然性は、高いと見ています。",
+   "exampleEn": "We think a price increase is highly likely."
   },
   {
    "n": 129,
@@ -1032,7 +1160,8 @@
    "word": "ダイバーシティ",
    "yomi": "ダイバーシティ",
    "meaning": "性別や年齢など、多様な人材がいること。",
-   "example": "ダイバーシティは、新しい発想につながります。"
+   "example": "ダイバーシティは、新しい発想につながります。",
+   "exampleEn": "Diversity leads to fresh ideas."
   },
   {
    "n": 130,
@@ -1040,7 +1169,8 @@
    "word": "臥薪嘗胆",
    "yomi": "がしんしょうたん",
    "meaning": "目的のために、苦労に耐えること。",
-   "example": "臥薪嘗胆、次のコンペで雪辱します。"
+   "example": "臥薪嘗胆、次のコンペで雪辱します。",
+   "exampleEn": "We'll endure the hardship and win the next competition."
   },
   {
    "n": 131,
@@ -1048,7 +1178,8 @@
    "word": "花を持たせる",
    "yomi": "はなをもたせる",
    "meaning": "相手に手柄をゆずること。",
-   "example": "最後は部長に花を持たせましょう。"
+   "example": "最後は部長に花を持たせましょう。",
+   "exampleEn": "Let's let the department head take the credit in the end."
   },
   {
    "n": 132,
@@ -1056,7 +1187,8 @@
    "word": "インクルージョン",
    "yomi": "インクルージョン",
    "meaning": "多様な人を受け入れ、力を発揮できるようにすること。",
-   "example": "ダイバーシティとインクルージョンを推進します。"
+   "example": "ダイバーシティとインクルージョンを推進します。",
+   "exampleEn": "We promote diversity and inclusion."
   },
   {
    "n": 133,
@@ -1064,7 +1196,8 @@
    "word": "恣意的",
    "yomi": "しいてき",
    "meaning": "自分の思うまま、勝手に決めるさま。",
-   "example": "データを恣意的に選んではいけません。"
+   "example": "データを恣意的に選んではいけません。",
+   "exampleEn": "You must not pick data arbitrarily."
   },
   {
    "n": 134,
@@ -1072,7 +1205,8 @@
    "word": "顔が利く",
    "yomi": "かおがきく",
    "meaning": "信用や人脈があり、無理が通ること。",
-   "example": "彼は、業界に顔が利きます。"
+   "example": "彼は、業界に顔が利きます。",
+   "exampleEn": "He has a lot of pull in the industry."
   },
   {
    "n": 135,
@@ -1080,7 +1214,8 @@
    "word": "オンボーディング",
    "yomi": "オンボーディング",
    "meaning": "新しく入った人が、早くなじめるよう支援すること。",
-   "example": "中途入社の方のオンボーディングを手厚くします。"
+   "example": "中途入社の方のオンボーディングを手厚くします。",
+   "exampleEn": "We'll strengthen onboarding for mid-career hires."
   },
   {
    "n": 136,
@@ -1088,7 +1223,8 @@
    "word": "温故知新",
    "yomi": "おんこちしん",
    "meaning": "昔のことを学び、新しい考えを得ること。",
-   "example": "温故知新で、過去の企画を見直してみましょう。"
+   "example": "温故知新で、過去の企画を見直してみましょう。",
+   "exampleEn": "Let's learn from the past and take another look at our old plans."
   },
   {
    "n": 137,
@@ -1096,7 +1232,8 @@
    "word": "示唆に富む",
    "yomi": "しさにとむ",
    "meaning": "ためになるヒントが、たくさん含まれていること。",
-   "example": "今回の調査結果は、示唆に富んでいます。"
+   "example": "今回の調査結果は、示唆に富んでいます。",
+   "exampleEn": "The results of this survey offer a lot of insight."
   },
   {
    "n": 138,
@@ -1104,7 +1241,8 @@
    "word": "タレントマネジメント",
    "yomi": "タレントマネジメント",
    "meaning": "社員の能力や経験を把握し、育成や配置に生かすこと。",
-   "example": "タレントマネジメントの仕組みを整えます。"
+   "example": "タレントマネジメントの仕組みを整えます。",
+   "exampleEn": "We'll put a talent management system in place."
   },
   {
    "n": 139,
@@ -1112,7 +1250,8 @@
    "word": "渡りをつける",
    "yomi": "わたりをつける",
    "meaning": "相手と話ができるよう、つながりを作ること。",
-   "example": "先方の担当者に、渡りをつけておきます。"
+   "example": "先方の担当者に、渡りをつけておきます。",
+   "exampleEn": "I'll set up a line of contact with their person in charge."
   },
   {
    "n": 140,
@@ -1120,7 +1259,8 @@
    "word": "一期一会",
    "yomi": "いちごいちえ",
    "meaning": "一生に一度の出会いを、大切にすること。",
-   "example": "一期一会の気持ちで、お客様と接します。"
+   "example": "一期一会の気持ちで、お客様と接します。",
+   "exampleEn": "We treat every customer as a once-in-a-lifetime encounter."
   },
   {
    "n": 141,
@@ -1128,7 +1268,8 @@
    "word": "キャリア自律",
    "yomi": "キャリアじりつ",
    "meaning": "自分のキャリアを、自分で考えて築くこと。",
-   "example": "会社として、キャリア自律を後押しします。"
+   "example": "会社として、キャリア自律を後押しします。",
+   "exampleEn": "As a company, we support employees in taking charge of their own careers."
   },
   {
    "n": 142,
@@ -1136,7 +1277,8 @@
    "word": "嚆矢",
    "yomi": "こうし",
    "meaning": "物事の始まり。",
-   "example": "この製品が、業界のデジタル化の嚆矢となりました。"
+   "example": "この製品が、業界のデジタル化の嚆矢となりました。",
+   "exampleEn": "This product was the first step in the industry's digital shift."
   },
   {
    "n": 143,
@@ -1144,7 +1286,8 @@
    "word": "脈がある",
    "yomi": "みゃくがある",
    "meaning": "まだ見込みがあること。",
-   "example": "先方の反応からすると、まだ脈がありそうです。"
+   "example": "先方の反応からすると、まだ脈がありそうです。",
+   "exampleEn": "Judging from their reaction, there's still a chance."
   },
   {
    "n": 144,
@@ -1152,7 +1295,8 @@
    "word": "静かな退職",
    "yomi": "しずかなたいしょく",
    "meaning": "辞めはしないが、最低限の仕事しかしない働き方。",
-   "example": "静かな退職を防ぐには、やりがいが大切です。"
+   "example": "静かな退職を防ぐには、やりがいが大切です。",
+   "exampleEn": "To prevent quiet quitting, meaningful work is essential."
   },
   {
    "n": 145,
@@ -1160,7 +1304,8 @@
    "word": "端緒",
    "yomi": "たんしょ",
    "meaning": "物事の糸口、始まり。",
-   "example": "今回の対話を、関係改善の端緒にしたいです。"
+   "example": "今回の対話を、関係改善の端緒にしたいです。",
+   "exampleEn": "I hope this dialogue will be the start of better relations."
   },
   {
    "n": 146,
@@ -1168,7 +1313,8 @@
    "word": "目処が立つ",
    "yomi": "めどがたつ",
    "meaning": "見通しがつくこと。",
-   "example": "ようやく完成の目処が立ちました。"
+   "example": "ようやく完成の目処が立ちました。",
+   "exampleEn": "We can finally see when it will be finished."
   },
   {
    "n": 147,
@@ -1176,7 +1322,8 @@
    "word": "アルムナイ",
    "yomi": "アルムナイ",
    "meaning": "退職した元社員とのつながり。",
-   "example": "アルムナイからの再入社も歓迎しています。"
+   "example": "アルムナイからの再入社も歓迎しています。",
+   "exampleEn": "We also welcome former employees back through our alumni network."
   },
   {
    "n": 148,
@@ -1184,7 +1331,8 @@
    "word": "呉越同舟",
    "yomi": "ごえつどうしゅう",
    "meaning": "仲の悪い者同士が、同じ場所で協力すること。",
-   "example": "ライバル企業との共同開発は、まさに呉越同舟です。"
+   "example": "ライバル企業との共同開発は、まさに呉越同舟です。",
+   "exampleEn": "Joint development with a rival company is a true case of strange bedfellows."
   },
   {
    "n": 149,
@@ -1192,7 +1340,8 @@
    "word": "及第点",
    "yomi": "きゅうだいてん",
    "meaning": "合格とできる、最低限の水準。",
-   "example": "初回としては、十分に及第点です。"
+   "example": "初回としては、十分に及第点です。",
+   "exampleEn": "For a first attempt, it's more than good enough."
   },
   {
    "n": 150,
@@ -1200,7 +1349,8 @@
    "word": "リテンション",
    "yomi": "リテンション",
    "meaning": "人材や顧客を、引き留めること。",
-   "example": "若手のリテンションが課題です。"
+   "example": "若手のリテンションが課題です。",
+   "exampleEn": "Retaining young employees is a challenge for us."
   },
   {
    "n": 151,
@@ -1208,7 +1358,8 @@
    "word": "奏功",
    "yomi": "そうこう",
    "meaning": "ねらいどおりの成果が出ること。",
-   "example": "早めの対策が奏功しました。"
+   "example": "早めの対策が奏功しました。",
+   "exampleEn": "Our early measures paid off."
   },
   {
    "n": 152,
@@ -1216,7 +1367,8 @@
    "word": "適材適所",
    "yomi": "てきざいてきしょ",
    "meaning": "能力に合った役目につけること。",
-   "example": "適材適所で、チームを組み直します。"
+   "example": "適材適所で、チームを組み直します。",
+   "exampleEn": "We'll reorganize the team to put the right people in the right roles."
   },
   {
    "n": 153,
@@ -1224,7 +1376,8 @@
    "word": "サステナビリティ",
    "yomi": "サステナビリティ",
    "meaning": "環境や社会に配慮し、長く続けられること。",
-   "example": "サステナビリティを、経営の柱にします。"
+   "example": "サステナビリティを、経営の柱にします。",
+   "exampleEn": "We'll make sustainability a pillar of our management."
   },
   {
    "n": 154,
@@ -1232,7 +1385,8 @@
    "word": "先手を打つ",
    "yomi": "せんてをうつ",
    "meaning": "相手より先に、手段を講じること。",
-   "example": "クレームになる前に、先手を打ちましょう。"
+   "example": "クレームになる前に、先手を打ちましょう。",
+   "exampleEn": "Let's get ahead of it before it turns into a complaint."
   },
   {
    "n": 155,
@@ -1240,7 +1394,8 @@
    "word": "枚挙にいとまがない",
    "yomi": "まいきょにいとまがない",
    "meaning": "数えきれないほど多いこと。",
-   "example": "成功例は、枚挙にいとまがありません。"
+   "example": "成功例は、枚挙にいとまがありません。",
+   "exampleEn": "There are too many success stories to count."
   },
   {
    "n": 156,
@@ -1248,7 +1403,8 @@
    "word": "ESG",
    "yomi": "イーエスジー",
    "meaning": "環境、社会、企業統治に配慮した、経営や投資の考え方。",
-   "example": "投資家は、ESGへの取り組みを見ています。"
+   "example": "投資家は、ESGへの取り組みを見ています。",
+   "exampleEn": "Investors are watching our ESG efforts."
   },
   {
    "n": 157,
@@ -1256,7 +1412,8 @@
    "word": "後手に回る",
    "yomi": "ごてにまわる",
    "meaning": "対応が遅れ、受け身になること。",
-   "example": "情報共有が遅れて、後手に回りました。"
+   "example": "情報共有が遅れて、後手に回りました。",
+   "exampleEn": "We were slow to share information and ended up playing catch-up."
   },
   {
    "n": 158,
@@ -1264,7 +1421,8 @@
    "word": "遺憾",
    "yomi": "いかん",
    "meaning": "期待どおりでなく、残念なこと。",
-   "example": "このような結果となり、誠に遺憾です。"
+   "example": "このような結果となり、誠に遺憾です。",
+   "exampleEn": "We deeply regret this outcome."
   },
   {
    "n": 159,
@@ -1272,7 +1430,8 @@
    "word": "GX",
    "yomi": "ジーエックス",
    "meaning": "脱炭素に向けて、経済や社会を変えていく取り組み。",
-   "example": "GXの投資計画をまとめます。"
+   "example": "GXの投資計画をまとめます。",
+   "exampleEn": "We'll put together an investment plan for green transformation."
   },
   {
    "n": 160,
@@ -1280,7 +1439,8 @@
    "word": "有言実行",
    "yomi": "ゆうげんじっこう",
    "meaning": "言ったことを、必ず実行すること。",
-   "example": "有言実行で、目標を達成します。"
+   "example": "有言実行で、目標を達成します。",
+   "exampleEn": "We'll do what we said and achieve our goal."
   },
   {
    "n": 161,
@@ -1288,7 +1448,8 @@
    "word": "棚上げ",
    "yomi": "たなあげ",
    "meaning": "問題の解決を、先送りにすること。",
-   "example": "その議題は、いったん棚上げにしましょう。"
+   "example": "その議題は、いったん棚上げにしましょう。",
+   "exampleEn": "Let's shelve that topic for now."
   },
   {
    "n": 162,
@@ -1296,7 +1457,8 @@
    "word": "DX",
    "yomi": "ディーエックス",
    "meaning": "デジタル技術で、仕事や事業のやり方を変えること。",
-   "example": "DXは、道具ではなく仕事の変革です。"
+   "example": "DXは、道具ではなく仕事の変革です。",
+   "exampleEn": "DX is not about tools. It's about transforming how we work."
   },
   {
    "n": 163,
@@ -1304,7 +1466,8 @@
    "word": "慙愧に堪えない",
    "yomi": "ざんきにたえない",
    "meaning": "深く恥じ入る気持ちで、いっぱいであること。",
-   "example": "このような事態を招き、慙愧に堪えません。"
+   "example": "このような事態を招き、慙愧に堪えません。",
+   "exampleEn": "I am deeply ashamed to have caused this situation."
   },
   {
    "n": 164,
@@ -1312,7 +1475,8 @@
    "word": "本末転倒",
    "yomi": "ほんまつてんとう",
    "meaning": "大事なことと、そうでないことを取り違えること。",
-   "example": "資料づくりに追われて商談が減るのは、本末転倒です。"
+   "example": "資料づくりに追われて商談が減るのは、本末転倒です。",
+   "exampleEn": "Spending so much time on paperwork that we lose sales defeats the purpose."
   },
   {
    "n": 165,
@@ -1320,7 +1484,8 @@
    "word": "カーボンニュートラル",
    "yomi": "カーボンニュートラル",
    "meaning": "温室効果ガスの排出を、実質ゼロにすること。",
-   "example": "2050年のカーボンニュートラルを目指します。"
+   "example": "2050年のカーボンニュートラルを目指します。",
+   "exampleEn": "We aim to be carbon neutral by 2050."
   },
   {
    "n": 166,
@@ -1328,7 +1493,8 @@
    "word": "骨子",
    "yomi": "こっし",
    "meaning": "計画や文章の、中心となる部分。",
-   "example": "提案の骨子をご説明します。"
+   "example": "提案の骨子をご説明します。",
+   "exampleEn": "Let me explain the outline of our proposal."
   },
   {
    "n": 167,
@@ -1336,7 +1502,8 @@
    "word": "粛々と",
    "yomi": "しゅくしゅくと",
    "meaning": "静かに、着実に進めるさま。",
-   "example": "決まったことを、粛々と進めます。"
+   "example": "決まったことを、粛々と進めます。",
+   "exampleEn": "We'll quietly carry out what has been decided."
   },
   {
    "n": 168,
@@ -1344,7 +1511,8 @@
    "word": "ガバナンス",
    "yomi": "ガバナンス",
    "meaning": "組織を正しく管理、統制する仕組み。",
-   "example": "ガバナンスの強化が求められています。"
+   "example": "ガバナンスの強化が求められています。",
+   "exampleEn": "Stronger governance is being called for."
   },
   {
    "n": 169,
@@ -1352,7 +1520,8 @@
    "word": "落とし込む",
    "yomi": "おとしこむ",
    "meaning": "考えを、具体的な形や行動に移すこと。",
-   "example": "方針を、現場の手順に落とし込みます。"
+   "example": "方針を、現場の手順に落とし込みます。",
+   "exampleEn": "We'll translate the policy into concrete procedures on site."
   },
   {
    "n": 170,
@@ -1360,7 +1529,8 @@
    "word": "机上の空論",
    "yomi": "きじょうのくうろん",
    "meaning": "頭の中だけで考えた、役に立たない理論。",
-   "example": "現場を見ないと、机上の空論になります。"
+   "example": "現場を見ないと、机上の空論になります。",
+   "exampleEn": "Without seeing the site, it'll just be armchair theory."
   },
   {
    "n": 171,
@@ -1368,7 +1538,8 @@
    "word": "BCP",
    "yomi": "ビーシーピー",
    "meaning": "災害などのときに、事業を続けるための計画。",
-   "example": "BCPを見直しておきましょう。"
+   "example": "BCPを見直しておきましょう。",
+   "exampleEn": "Let's review our business continuity plan."
   },
   {
    "n": 172,
@@ -1376,7 +1547,8 @@
    "word": "鋭意",
    "yomi": "えいい",
    "meaning": "一生懸命に努めるさま。",
-   "example": "現在、鋭意対応中です。"
+   "example": "現在、鋭意対応中です。",
+   "exampleEn": "We are working hard on it right now."
   },
   {
    "n": 173,
@@ -1384,7 +1556,8 @@
    "word": "詰める",
    "yomi": "つめる",
    "meaning": "細かい点まで話し合って、決めること。",
-   "example": "条件は、来週の打ち合わせで詰めましょう。"
+   "example": "条件は、来週の打ち合わせで詰めましょう。",
+   "exampleEn": "Let's iron out the conditions at next week's meeting."
   },
   {
    "n": 174,
@@ -1392,7 +1565,8 @@
    "word": "サプライチェーン",
    "yomi": "サプライチェーン",
    "meaning": "原材料から消費者に届くまでの、つながり全体。",
-   "example": "サプライチェーンの見直しを進めます。"
+   "example": "サプライチェーンの見直しを進めます。",
+   "exampleEn": "We're reviewing our supply chain."
   },
   {
    "n": 175,
@@ -1400,7 +1574,8 @@
    "word": "善処",
    "yomi": "ぜんしょ",
    "meaning": "うまく処置すること。",
-   "example": "ご要望には、できる限り善処します。"
+   "example": "ご要望には、できる限り善処します。",
+   "exampleEn": "We'll do our best to accommodate your request."
   },
   {
    "n": 176,
@@ -1408,7 +1583,8 @@
    "word": "揉む",
    "yomi": "もむ",
    "meaning": "いろいろな意見を出し合って、検討すること。",
-   "example": "この案は、チームでもう少し揉みましょう。"
+   "example": "この案は、チームでもう少し揉みましょう。",
+   "exampleEn": "Let's kick this idea around a bit more as a team."
   },
   {
    "n": 177,
@@ -1416,7 +1592,8 @@
    "word": "レジリエンス",
    "yomi": "レジリエンス",
    "meaning": "困難から立ち直る力。しなやかな強さ。",
-   "example": "組織のレジリエンスを高めます。"
+   "example": "組織のレジリエンスを高めます。",
+   "exampleEn": "We'll make our organization more resilient."
   },
   {
    "n": 178,
@@ -1424,7 +1601,8 @@
    "word": "絵に描いた餅",
    "yomi": "えにかいたもち",
    "meaning": "計画だけで、実際には役に立たないこと。",
-   "example": "予算がなければ、絵に描いた餅です。"
+   "example": "予算がなければ、絵に描いた餅です。",
+   "exampleEn": "Without a budget, it's just pie in the sky."
   },
   {
    "n": 179,
@@ -1432,7 +1610,8 @@
    "word": "委細承知",
    "yomi": "いさいしょうち",
    "meaning": "細かい事情まで、すべて分かっていること。",
-   "example": "その件は、委細承知しております。"
+   "example": "その件は、委細承知しております。",
+   "exampleEn": "I'm fully aware of the details of that matter."
   },
   {
    "n": 180,
@@ -1440,7 +1619,8 @@
    "word": "両利きの経営",
    "yomi": "りょうききのけいえい",
    "meaning": "今の事業の深掘りと、新しい事業の探索を両立する経営。",
-   "example": "両利きの経営で、新しい柱を育てます。"
+   "example": "両利きの経営で、新しい柱を育てます。",
+   "exampleEn": "With ambidextrous management, we'll grow a new pillar of business."
   },
   {
    "n": 181,
@@ -1448,7 +1628,8 @@
    "word": "引き取る",
    "yomi": "ひきとる",
    "meaning": "その件を、自分の担当として受け持つこと。",
-   "example": "その確認は、私が引き取ります。"
+   "example": "その確認は、私が引き取ります。",
+   "exampleEn": "I'll take over that check."
   },
   {
    "n": 182,
@@ -1456,7 +1637,8 @@
    "word": "目から鱗",
    "yomi": "めからうろこ",
    "meaning": "何かをきっかけに、急に物事がよく分かるようになること。",
-   "example": "その考え方は、目から鱗でした。"
+   "example": "その考え方は、目から鱗でした。",
+   "exampleEn": "That way of thinking was a real eye-opener."
   },
   {
    "n": 183,
@@ -1464,7 +1646,8 @@
    "word": "ROIC",
    "yomi": "ロイック",
    "meaning": "事業に投じたお金から、どれだけ利益を生んだかを示す指標。",
-   "example": "ROICを意識して、事業を選びます。"
+   "example": "ROICを意識して、事業を選びます。",
+   "exampleEn": "We'll choose our businesses with ROIC in mind."
   },
   {
    "n": 184,
@@ -1472,7 +1655,8 @@
    "word": "割愛",
    "yomi": "かつあい",
    "meaning": "惜しみつつ、省略すること。",
-   "example": "時間の都合で、詳細は割愛します。"
+   "example": "時間の都合で、詳細は割愛します。",
+   "exampleEn": "Due to time constraints, I'll skip the details."
   },
   {
    "n": 185,
@@ -1480,7 +1664,8 @@
    "word": "預かる",
    "yomi": "あずかる",
    "meaning": "その場で決めず、いったん持ち帰って検討すること。",
-   "example": "このご提案は、一度預からせてください。"
+   "example": "このご提案は、一度預からせてください。",
+   "exampleEn": "Please let me take this proposal back and think it over."
   },
   {
    "n": 186,
@@ -1488,7 +1673,8 @@
    "word": "資本コスト",
    "yomi": "しほんコスト",
    "meaning": "株主や銀行が期待する、お金を出したことへの見返り。",
-   "example": "資本コストを上回る利益を出す必要があります。"
+   "example": "資本コストを上回る利益を出す必要があります。",
+   "exampleEn": "We need to generate profits that exceed our cost of capital."
   },
   {
    "n": 187,
@@ -1496,7 +1682,8 @@
    "word": "筋を通す",
    "yomi": "すじをとおす",
    "meaning": "道理に合うよう、順序や手続きを守ること。",
-   "example": "まずは課長に話して、筋を通しましょう。"
+   "example": "まずは課長に話して、筋を通しましょう。",
+   "exampleEn": "Let's do this properly and talk to the section chief first."
   },
   {
    "n": 188,
@@ -1504,7 +1691,8 @@
    "word": "自明",
    "yomi": "じめい",
    "meaning": "説明しなくても、明らかなこと。",
-   "example": "その結論は、データから見て自明です。"
+   "example": "その結論は、データから見て自明です。",
+   "exampleEn": "Judging from the data, the conclusion is obvious."
   },
   {
    "n": 189,
@@ -1512,7 +1700,8 @@
    "word": "PBR",
    "yomi": "ピービーアール",
    "meaning": "株価が、会社の純資産の何倍かを示す指標。",
-   "example": "PBR1倍割れの解消が求められています。"
+   "example": "PBR1倍割れの解消が求められています。",
+   "exampleEn": "Companies are being urged to fix price-to-book ratios below one."
   },
   {
    "n": 190,
@@ -1520,7 +1709,8 @@
    "word": "一日の長",
    "yomi": "いちじつのちょう",
    "meaning": "経験や技術が、少しだけ上であること。",
-   "example": "この分野では、彼に一日の長があります。"
+   "example": "この分野では、彼に一日の長があります。",
+   "exampleEn": "In this field, he has a slight edge in experience."
   },
   {
    "n": 191,
@@ -1528,7 +1718,8 @@
    "word": "腰を据える",
    "yomi": "こしをすえる",
    "meaning": "落ち着いて、じっくり取り組むこと。",
-   "example": "この課題には、腰を据えて取り組みます。"
+   "example": "この課題には、腰を据えて取り組みます。",
+   "exampleEn": "I'll take my time and tackle this issue properly."
   },
   {
    "n": 192,
@@ -1536,7 +1727,8 @@
    "word": "人手不足倒産",
    "yomi": "ひとでぶそくとうさん",
    "meaning": "人が集まらず、事業が続けられなくなる倒産。",
-   "example": "人手不足倒産が増えています。"
+   "example": "人手不足倒産が増えています。",
+   "exampleEn": "Bankruptcies caused by labor shortages are increasing."
   },
   {
    "n": 193,
@@ -1544,7 +1736,8 @@
    "word": "顕在化",
    "yomi": "けんざいか",
    "meaning": "隠れていたものが、表に出てくること。",
-   "example": "人手不足の問題が、顕在化してきました。"
+   "example": "人手不足の問題が、顕在化してきました。",
+   "exampleEn": "The labor shortage problem has started to surface."
   },
   {
    "n": 194,
@@ -1552,7 +1745,8 @@
    "word": "老婆心ながら",
    "yomi": "ろうばしんながら",
    "meaning": "余計なお世話かもしれないが、と前置きする言葉。",
-   "example": "老婆心ながら、一点だけ申し上げます。"
+   "example": "老婆心ながら、一点だけ申し上げます。",
+   "exampleEn": "At the risk of being nosy, let me mention one thing."
   },
   {
    "n": 195,
@@ -1560,7 +1754,8 @@
    "word": "2024年問題",
    "yomi": "にせんにじゅうよねんもんだい",
    "meaning": "残業の規制で、物流などの人手が足りなくなる問題。",
-   "example": "2024年問題で、輸送力の確保が課題です。"
+   "example": "2024年問題で、輸送力の確保が課題です。",
+   "exampleEn": "Because of the 2024 problem, securing transport capacity is a challenge."
   },
   {
    "n": 196,
@@ -1568,7 +1763,8 @@
    "word": "手を打つ",
    "yomi": "てをうつ",
    "meaning": "必要な対策をとること。",
-   "example": "早めに手を打っておいて、正解でした。"
+   "example": "早めに手を打っておいて、正解でした。",
+   "exampleEn": "It was a good call to take action early."
   },
   {
    "n": 197,
@@ -1576,7 +1772,8 @@
    "word": "潜在的",
    "yomi": "せんざいてき",
    "meaning": "表には出ていないが、内に存在するさま。",
-   "example": "潜在的な需要は、大きいと見ています。"
+   "example": "潜在的な需要は、大きいと見ています。",
+   "exampleEn": "We see a large potential demand."
   },
   {
    "n": 198,
@@ -1584,7 +1781,8 @@
    "word": "省人化",
    "yomi": "しょうじんか",
    "meaning": "機械化などで、必要な人手を減らすこと。",
-   "example": "ロボットで、省人化を進めます。"
+   "example": "ロボットで、省人化を進めます。",
+   "exampleEn": "We'll use robots to reduce the need for manpower."
   },
   {
    "n": 199,
@@ -1592,7 +1790,8 @@
    "word": "一肌脱ぐ",
    "yomi": "ひとはだぬぐ",
    "meaning": "人のために、本気で力を貸すこと。",
-   "example": "そういうことなら、私が一肌脱ぎましょう。"
+   "example": "そういうことなら、私が一肌脱ぎましょう。",
+   "exampleEn": "In that case, I'll do what I can to help."
   },
   {
    "n": 200,
@@ -1600,7 +1799,8 @@
    "word": "喧々囂々",
    "yomi": "けんけんごうごう",
    "meaning": "多くの人が、口々にやかましく言うさま。",
-   "example": "会議は、喧々囂々の議論になりました。"
+   "example": "会議は、喧々囂々の議論になりました。",
+   "exampleEn": "The meeting turned into a heated uproar."
   },
   {
    "n": 201,
@@ -1608,7 +1808,8 @@
    "word": "内製化",
    "yomi": "ないせいか",
    "meaning": "外に頼んでいた仕事を、社内でやるようにすること。",
-   "example": "システム開発を内製化します。"
+   "example": "システム開発を内製化します。",
+   "exampleEn": "We'll bring system development in-house."
   },
   {
    "n": 202,
@@ -1616,7 +1817,8 @@
    "word": "釈迦に説法",
    "yomi": "しゃかにせっぽう",
    "meaning": "よく知っている人に、教えようとすること。",
-   "example": "釈迦に説法ですが、念のためご説明します。"
+   "example": "釈迦に説法ですが、念のためご説明します。",
+   "exampleEn": "I'm sure you already know this, but let me explain just in case."
   },
   {
    "n": 203,
@@ -1624,7 +1826,8 @@
    "word": "骨を折る",
    "yomi": "ほねをおる",
    "meaning": "苦労して、人のために力を尽くすこと。",
-   "example": "今回は、ずいぶん骨を折っていただきました。"
+   "example": "今回は、ずいぶん骨を折っていただきました。",
+   "exampleEn": "You really went out of your way for us this time."
   },
   {
    "n": 204,
@@ -1632,7 +1835,8 @@
    "word": "カスハラ",
    "yomi": "カスハラ",
    "meaning": "客による、行き過ぎた要求や嫌がらせ。",
-   "example": "カスハラへの対応方針を決めました。"
+   "example": "カスハラへの対応方針を決めました。",
+   "exampleEn": "We've set a policy for dealing with customer harassment."
   },
   {
    "n": 205,
@@ -1640,7 +1844,8 @@
    "word": "侃々諤々",
    "yomi": "かんかんがくがく",
    "meaning": "遠慮せず、盛んに議論するさま。",
-   "example": "侃々諤々の議論の末、方針が決まりました。"
+   "example": "侃々諤々の議論の末、方針が決まりました。",
+   "exampleEn": "After a lively debate, we settled on a direction."
   },
   {
    "n": 206,
@@ -1648,7 +1853,8 @@
    "word": "頭が上がらない",
    "yomi": "あたまがあがらない",
    "meaning": "恩があって、対等にふるまえないこと。",
-   "example": "あの方には、本当に頭が上がりません。"
+   "example": "あの方には、本当に頭が上がりません。",
+   "exampleEn": "I'm truly indebted to that person."
   },
   {
    "n": 207,
@@ -1656,7 +1862,8 @@
    "word": "ギグワーク",
    "yomi": "ギグワーク",
    "meaning": "インターネットで、単発の仕事を請け負う働き方。",
-   "example": "ギグワークで、人手を補う会社も増えています。"
+   "example": "ギグワークで、人手を補う会社も増えています。",
+   "exampleEn": "More companies are using gig work to fill labor gaps."
   },
   {
    "n": 208,
@@ -1664,7 +1871,8 @@
    "word": "言わずもがな",
    "yomi": "いわずもがな",
    "meaning": "言うまでもないこと。",
-   "example": "品質が大事なのは、言わずもがなです。"
+   "example": "品質が大事なのは、言わずもがなです。",
+   "exampleEn": "It goes without saying that quality matters."
   },
   {
    "n": 209,
@@ -1672,7 +1880,8 @@
    "word": "初志貫徹",
    "yomi": "しょしかんてつ",
    "meaning": "最初の志を、最後まで貫くこと。",
-   "example": "初志貫徹で、最後までやり遂げます。"
+   "example": "初志貫徹で、最後までやり遂げます。",
+   "exampleEn": "I'll stick to my original goal and see it through."
   },
   {
    "n": 210,
@@ -1680,7 +1889,8 @@
    "word": "副業解禁",
    "yomi": "ふくぎょうかいきん",
    "meaning": "会社が、社員の副業を認めること。",
-   "example": "当社も、副業解禁に踏み切りました。"
+   "example": "当社も、副業解禁に踏み切りました。",
+   "exampleEn": "Our company has also started allowing side jobs."
   },
   {
    "n": 211,
@@ -1688,7 +1898,8 @@
    "word": "気が置けない",
    "yomi": "きがおけない",
    "meaning": "遠慮がいらず、気楽につきあえること。",
-   "example": "彼とは、気が置けない仲です。"
+   "example": "彼とは、気が置けない仲です。",
+   "exampleEn": "He and I are close enough to be completely at ease with each other."
   },
   {
    "n": 212,
@@ -1696,7 +1907,8 @@
    "word": "推して知るべし",
    "yomi": "おしてしるべし",
    "meaning": "考えれば、容易に分かること。",
-   "example": "この数字を見れば、結果は推して知るべしです。"
+   "example": "この数字を見れば、結果は推して知るべしです。",
+   "exampleEn": "Looking at these numbers, you can easily guess the result."
   },
   {
    "n": 213,
@@ -1704,7 +1916,8 @@
    "word": "AIエージェント",
    "yomi": "エーアイエージェント",
    "meaning": "目標を渡すと、手順を自分で考えて実行するAI。",
-   "example": "定型業務は、AIエージェントに任せたいです。"
+   "example": "定型業務は、AIエージェントに任せたいです。",
+   "exampleEn": "I'd like to hand routine tasks over to AI agents."
   },
   {
    "n": 214,
@@ -1712,7 +1925,8 @@
    "word": "臨機応変",
    "yomi": "りんきおうへん",
    "meaning": "その場に応じて、適切に対応すること。",
-   "example": "現場では、臨機応変に対応してください。"
+   "example": "現場では、臨機応変に対応してください。",
+   "exampleEn": "Please respond flexibly on site."
   },
   {
    "n": 215,
@@ -1720,7 +1934,8 @@
    "word": "役不足",
    "yomi": "やくぶそく",
    "meaning": "本人の力量に対して、役目が軽すぎること。",
-   "example": "彼にこの仕事は、役不足かもしれません。"
+   "example": "彼にこの仕事は、役不足かもしれません。",
+   "exampleEn": "This job may be beneath his abilities."
   },
   {
    "n": 216,
@@ -1728,7 +1943,8 @@
    "word": "生成AI",
    "yomi": "せいせいエーアイ",
    "meaning": "文章や画像などを、新しく作り出すAI。",
-   "example": "企画書の下書きに、生成AIを使っています。"
+   "example": "企画書の下書きに、生成AIを使っています。",
+   "exampleEn": "I use generative AI to draft proposals."
   },
   {
    "n": 217,
@@ -1736,7 +1952,8 @@
    "word": "試行錯誤",
    "yomi": "しこうさくご",
    "meaning": "試みと失敗をくり返して、解決に近づくこと。",
-   "example": "試行錯誤の末、ようやく形になりました。"
+   "example": "試行錯誤の末、ようやく形になりました。",
+   "exampleEn": "After a lot of trial and error, it finally came together."
   },
   {
    "n": 218,
@@ -1744,7 +1961,8 @@
    "word": "汚名返上",
    "yomi": "おめいへんじょう",
    "meaning": "失敗で受けた悪い評判を、取り除くこと。",
-   "example": "次の案件で、汚名返上したいと思います。"
+   "example": "次の案件で、汚名返上したいと思います。",
+   "exampleEn": "I want to clear my name with the next project."
   },
   {
    "n": 219,
@@ -1752,7 +1970,8 @@
    "word": "ハルシネーション",
    "yomi": "ハルシネーション",
    "meaning": "AIが、もっともらしい嘘を答えること。",
-   "example": "ハルシネーションがないか、確認が必要です。"
+   "example": "ハルシネーションがないか、確認が必要です。",
+   "exampleEn": "We need to check for AI hallucinations."
   },
   {
    "n": 220,
@@ -1760,7 +1979,8 @@
    "word": "一事が万事",
    "yomi": "いちじがばんじ",
    "meaning": "一つの事から、他のすべてが推し量れること。",
-   "example": "一事が万事、細かい所に姿勢が表れます。"
+   "example": "一事が万事、細かい所に姿勢が表れます。",
+   "exampleEn": "How you handle small things shows how you handle everything."
   },
   {
    "n": 221,
@@ -1768,7 +1988,8 @@
    "word": "不退転",
    "yomi": "ふたいてん",
    "meaning": "固い決意で、決してあとに引かないこと。",
-   "example": "不退転の決意で、改革に臨みます。"
+   "example": "不退転の決意で、改革に臨みます。",
+   "exampleEn": "We'll tackle the reforms with unwavering determination."
   },
   {
    "n": 222,
@@ -1776,7 +1997,8 @@
    "word": "プロンプト",
    "yomi": "プロンプト",
    "meaning": "AIへの指示文。",
-   "example": "プロンプトを工夫すると、答えが良くなります。"
+   "example": "プロンプトを工夫すると、答えが良くなります。",
+   "exampleEn": "Better prompts lead to better answers."
   },
   {
    "n": 223,
@@ -1784,7 +2006,8 @@
    "word": "名誉挽回",
    "yomi": "めいよばんかい",
    "meaning": "失った信用や評価を、取り戻すこと。",
-   "example": "名誉挽回のチャンスをください。"
+   "example": "名誉挽回のチャンスをください。",
+   "exampleEn": "Please give me a chance to redeem myself."
   },
   {
    "n": 224,
@@ -1792,7 +2015,8 @@
    "word": "能ある鷹は爪を隠す",
    "yomi": "のうあるたかはつめをかくす",
    "meaning": "実力のある人ほど、それをひけらかさないこと。",
-   "example": "彼は、能ある鷹は爪を隠すタイプですね。"
+   "example": "彼は、能ある鷹は爪を隠すタイプですね。",
+   "exampleEn": "He's the type who doesn't show off his talent."
   },
   {
    "n": 225,
@@ -1800,7 +2024,8 @@
    "word": "フィジカルAI",
    "yomi": "フィジカルエーアイ",
    "meaning": "ロボットなど、現実の世界で体を持って動くAI。",
-   "example": "工場では、フィジカルAIの導入が進んでいます。"
+   "example": "工場では、フィジカルAIの導入が進んでいます。",
+   "exampleEn": "Factories are adopting physical AI."
   },
   {
    "n": 226,
@@ -1808,7 +2033,8 @@
    "word": "二つ返事",
    "yomi": "ふたつへんじ",
    "meaning": "ためらわず、すぐに引き受けること。",
-   "example": "先方は、二つ返事で引き受けてくれました。"
+   "example": "先方は、二つ返事で引き受けてくれました。",
+   "exampleEn": "They agreed without a moment's hesitation."
   },
   {
    "n": 227,
@@ -1816,7 +2042,8 @@
    "word": "万全を期す",
    "yomi": "ばんぜんをきす",
    "meaning": "少しの手落ちもないよう、準備すること。",
-   "example": "当日に向けて、万全を期します。"
+   "example": "当日に向けて、万全を期します。",
+   "exampleEn": "We'll make sure everything is perfectly prepared for the day."
   },
   {
    "n": 228,
@@ -1824,7 +2051,8 @@
    "word": "データセンター",
    "yomi": "データセンター",
    "meaning": "たくさんのサーバーを置いて、計算やデータ保存をする施設。",
-   "example": "AIの普及で、データセンターの需要が急増しています。"
+   "example": "AIの普及で、データセンターの需要が急増しています。",
+   "exampleEn": "Demand for data centers is soaring as AI spreads."
   },
   {
    "n": 229,
@@ -1832,7 +2060,8 @@
    "word": "異存はない",
    "yomi": "いぞんはない",
    "meaning": "反対する意見はないこと。",
-   "example": "その進め方に、異存はありません。"
+   "example": "その進め方に、異存はありません。",
+   "exampleEn": "I have no objection to that approach."
   },
   {
    "n": 230,
@@ -1840,7 +2069,8 @@
    "word": "一助",
    "yomi": "いちじょ",
    "meaning": "少しの助け。",
-   "example": "この資料が、ご検討の一助になれば幸いです。"
+   "example": "この資料が、ご検討の一助になれば幸いです。",
+   "exampleEn": "I hope this material will be of some help in your review."
   },
   {
    "n": 231,
@@ -1848,7 +2078,8 @@
    "word": "マルチモーダル",
    "yomi": "マルチモーダル",
    "meaning": "文字、画像、音声など、複数の種類の情報を扱えること。",
-   "example": "マルチモーダルなAIなら、写真を見て質問に答えられます。"
+   "example": "マルチモーダルなAIなら、写真を見て質問に答えられます。",
+   "exampleEn": "A multimodal AI can look at a photo and answer questions."
   },
   {
    "n": 232,
@@ -1856,7 +2087,8 @@
    "word": "青天の霹靂",
    "yomi": "せいてんのへきれき",
    "meaning": "突然起こる、思いがけない出来事。",
-   "example": "今回の異動は、青天の霹靂でした。"
+   "example": "今回の異動は、青天の霹靂でした。",
+   "exampleEn": "This transfer came as a bolt from the blue."
   },
   {
    "n": 233,
@@ -1864,7 +2096,8 @@
    "word": "一任する",
    "yomi": "いちにんする",
    "meaning": "すべてを任せること。",
-   "example": "細かい点は、現場に一任します。"
+   "example": "細かい点は、現場に一任します。",
+   "exampleEn": "We'll leave the details entirely to the people on site."
   },
   {
    "n": 234,
@@ -1872,7 +2105,8 @@
    "word": "ヒューマンインザループ",
    "yomi": "ヒューマンインザループ",
    "meaning": "AIの判断の途中に、人の確認を入れること。",
-   "example": "重要な判断は、ヒューマンインザループで進めます。"
+   "example": "重要な判断は、ヒューマンインザループで進めます。",
+   "exampleEn": "We'll keep a human in the loop for important decisions."
   },
   {
    "n": 235,
@@ -1880,7 +2114,8 @@
    "word": "所存",
    "yomi": "しょぞん",
    "meaning": "心に思っていること、考え。",
-   "example": "全力で取り組む所存です。"
+   "example": "全力で取り組む所存です。",
+   "exampleEn": "I intend to give it my all."
   },
   {
    "n": 236,
@@ -1888,7 +2123,8 @@
    "word": "寝耳に水",
    "yomi": "ねみみにみず",
    "meaning": "突然のことに、驚くこと。",
-   "example": "その話は、寝耳に水です。"
+   "example": "その話は、寝耳に水です。",
+   "exampleEn": "That news comes as a complete surprise to me."
   },
   {
    "n": 237,
@@ -1896,7 +2132,8 @@
    "word": "AIガバナンス",
    "yomi": "エーアイガバナンス",
    "meaning": "AIを安全に、適切に使うためのルールや管理。",
-   "example": "AIガバナンスのルールを、社内で整備します。"
+   "example": "AIガバナンスのルールを、社内で整備します。",
+   "exampleEn": "We'll set up AI governance rules within the company."
   },
   {
    "n": 238,
@@ -1904,7 +2141,8 @@
    "word": "一考の余地",
    "yomi": "いっこうのよち",
    "meaning": "もう一度よく考える価値があること。",
-   "example": "そのご意見は、一考の余地がありますね。"
+   "example": "そのご意見は、一考の余地がありますね。",
+   "exampleEn": "Your opinion is certainly worth considering."
   },
   {
    "n": 239,
@@ -1912,7 +2150,8 @@
    "word": "幸甚",
    "yomi": "こうじん",
    "meaning": "この上なく、ありがたいこと。",
-   "example": "ご回答いただければ、幸甚です。"
+   "example": "ご回答いただければ、幸甚です。",
+   "exampleEn": "I would be most grateful for your reply."
   },
   {
    "n": 240,
@@ -1920,7 +2159,8 @@
    "word": "ノーコード",
    "yomi": "ノーコード",
    "meaning": "プログラムを書かずに、アプリなどを作れること。",
-   "example": "ノーコードで、簡単な業務アプリを作りました。"
+   "example": "ノーコードで、簡単な業務アプリを作りました。",
+   "exampleEn": "I built a simple business app with no code."
   },
   {
    "n": 241,
@@ -1928,7 +2168,8 @@
    "word": "折り合いをつける",
    "yomi": "おりあいをつける",
    "meaning": "お互いにゆずり合って、まとめること。",
-   "example": "価格面で、折り合いをつけましょう。"
+   "example": "価格面で、折り合いをつけましょう。",
+   "exampleEn": "Let's find a middle ground on price."
   },
   {
    "n": 242,
@@ -1936,7 +2177,8 @@
    "word": "一方ならぬ",
    "yomi": "ひとかたならぬ",
    "meaning": "ひととおりでない、格別の。",
-   "example": "在任中は、一方ならぬお世話になりました。"
+   "example": "在任中は、一方ならぬお世話になりました。",
+   "exampleEn": "You helped me tremendously while I was in that position."
   },
   {
    "n": 243,
@@ -1944,7 +2186,8 @@
    "word": "PoC",
    "yomi": "ピーオーシー",
    "meaning": "本格的に導入する前に、効果を確かめる試し。",
-   "example": "まずはPoCで、効果を確かめましょう。"
+   "example": "まずはPoCで、効果を確かめましょう。",
+   "exampleEn": "First, let's confirm the effect with a proof of concept."
   },
   {
    "n": 244,
@@ -1952,7 +2195,8 @@
    "word": "一目置く",
    "yomi": "いちもくおく",
    "meaning": "相手の力を認め、敬意を払うこと。",
-   "example": "彼の企画力には、皆が一目置いています。"
+   "example": "彼の企画力には、皆が一目置いています。",
+   "exampleEn": "Everyone respects his planning skills."
   },
   {
    "n": 245,
@@ -1960,7 +2204,8 @@
    "word": "歩み寄る",
    "yomi": "あゆみよる",
    "meaning": "お互いに主張をゆずって、近づくこと。",
-   "example": "双方が少しずつ歩み寄れば、まとまります。"
+   "example": "双方が少しずつ歩み寄れば、まとまります。",
+   "exampleEn": "If both sides meet each other halfway, we can reach an agreement."
   },
   {
    "n": 246,
@@ -1968,7 +2213,8 @@
    "word": "サイロ化",
    "yomi": "サイロか",
    "meaning": "部署ごとに情報や仕事が孤立し、連携できないこと。",
-   "example": "データのサイロ化を解消したいです。"
+   "example": "データのサイロ化を解消したいです。",
+   "exampleEn": "I want to break down our data silos."
   },
   {
    "n": 247,
@@ -1976,7 +2222,8 @@
    "word": "寡聞にして",
    "yomi": "かぶんにして",
    "meaning": "見聞が狭くて、とへりくだる言葉。",
-   "example": "寡聞にして、存じ上げませんでした。"
+   "example": "寡聞にして、存じ上げませんでした。",
+   "exampleEn": "I'm afraid I wasn't aware of that."
   },
   {
    "n": 248,
@@ -1984,7 +2231,8 @@
    "word": "潮時",
    "yomi": "しおどき",
    "meaning": "物事を始めたり、やめたりするのに、ちょうどよい時。",
-   "example": "そろそろ、撤退の潮時かもしれません。"
+   "example": "そろそろ、撤退の潮時かもしれません。",
+   "exampleEn": "It may be time to pull out."
   },
   {
    "n": 249,
@@ -1992,7 +2240,8 @@
    "word": "デジタルツイン",
    "yomi": "デジタルツイン",
    "meaning": "現実の設備や街を、コンピューターの中に再現すること。",
-   "example": "デジタルツインで、設備の故障を予測します。"
+   "example": "デジタルツインで、設備の故障を予測します。",
+   "exampleEn": "We use a digital twin to predict equipment failures."
   },
   {
    "n": 250,
@@ -2000,7 +2249,8 @@
    "word": "舌を巻く",
    "yomi": "したをまく",
    "meaning": "あまりに見事で、ひどく感心すること。",
-   "example": "あのプレゼンには、舌を巻きました。"
+   "example": "あのプレゼンには、舌を巻きました。",
+   "exampleEn": "I was blown away by that presentation."
   },
   {
    "n": 251,
@@ -2008,7 +2258,8 @@
    "word": "拝察",
    "yomi": "はいさつ",
    "meaning": "相手の事情を推し量ることの、へりくだった言い方。",
-   "example": "ご多忙のことと拝察いたします。"
+   "example": "ご多忙のことと拝察いたします。",
+   "exampleEn": "I imagine you must be very busy."
   },
   {
    "n": 252,
@@ -2016,7 +2267,8 @@
    "word": "ゼロトラスト",
    "yomi": "ゼロトラスト",
    "meaning": "社内も含め、すべての通信を信用せずに確かめる、安全対策の考え方。",
-   "example": "セキュリティを、ゼロトラストに切り替えます。"
+   "example": "セキュリティを、ゼロトラストに切り替えます。",
+   "exampleEn": "We'll switch our security to a zero-trust model."
   },
   {
    "n": 253,
@@ -2024,7 +2276,8 @@
    "word": "頭打ち",
    "yomi": "あたまうち",
    "meaning": "伸びが限界に達して、それ以上伸びないこと。",
-   "example": "売上は、ここ数年頭打ちです。"
+   "example": "売上は、ここ数年頭打ちです。",
+   "exampleEn": "Sales have plateaued over the past few years."
   },
   {
    "n": 254,
@@ -2032,7 +2285,8 @@
    "word": "堂に入る",
    "yomi": "どうにいる",
    "meaning": "すっかり慣れて、見事であること。",
-   "example": "司会ぶりも、すっかり堂に入っていますね。"
+   "example": "司会ぶりも、すっかり堂に入っていますね。",
+   "exampleEn": "You've really become a natural as an emcee."
   },
   {
    "n": 255,
@@ -2040,7 +2294,8 @@
    "word": "ランサムウェア",
    "yomi": "ランサムウェア",
    "meaning": "データを使えなくして、身代金を要求する悪質なプログラム。",
-   "example": "ランサムウェア対策の訓練を行います。"
+   "example": "ランサムウェア対策の訓練を行います。",
+   "exampleEn": "We'll run drills to prepare for ransomware attacks."
   },
   {
    "n": 256,
@@ -2048,7 +2303,8 @@
    "word": "衆知を集める",
    "yomi": "しゅうちをあつめる",
    "meaning": "多くの人の知恵を集めること。",
-   "example": "衆知を集めて、最善の案を作りましょう。"
+   "example": "衆知を集めて、最善の案を作りましょう。",
+   "exampleEn": "Let's pool everyone's ideas to come up with the best plan."
   },
   {
    "n": 257,
@@ -2056,7 +2312,8 @@
    "word": "右肩上がり",
    "yomi": "みぎかたあがり",
    "meaning": "数値がどんどん良くなっていくこと。",
-   "example": "利用者数は、右肩上がりで伸びています。"
+   "example": "利用者数は、右肩上がりで伸びています。",
+   "exampleEn": "The number of users keeps climbing steadily."
   },
   {
    "n": 258,
@@ -2064,7 +2321,8 @@
    "word": "SaaS",
    "yomi": "サース",
    "meaning": "インターネット経由で使う、ソフトウェアのサービス。",
-   "example": "経費精算は、SaaSに切り替えました。"
+   "example": "経費精算は、SaaSに切り替えました。",
+   "exampleEn": "We switched our expense reports to a SaaS tool."
   },
   {
    "n": 259,
@@ -2072,7 +2330,8 @@
    "word": "喧伝",
    "yomi": "けんでん",
    "meaning": "盛んに言いふらすこと。",
-   "example": "効果ばかりが、喧伝されています。"
+   "example": "効果ばかりが、喧伝されています。",
+   "exampleEn": "Only the benefits are being loudly promoted."
   },
   {
    "n": 260,
@@ -2080,7 +2339,8 @@
    "word": "横ばい",
    "yomi": "よこばい",
    "meaning": "数値がほとんど変わらないこと。",
-   "example": "今月の売上は、前の月と横ばいです。"
+   "example": "今月の売上は、前の月と横ばいです。",
+   "exampleEn": "This month's sales are flat compared with last month."
   },
   {
    "n": 261,
@@ -2088,7 +2348,8 @@
    "word": "オーケストレーション",
    "yomi": "オーケストレーション",
    "meaning": "複数のシステムやAIを、指揮者のようにまとめて動かすこと。",
-   "example": "複数のAIエージェントのオーケストレーションが鍵です。"
+   "example": "複数のAIエージェントのオーケストレーションが鍵です。",
+   "exampleEn": "Orchestrating multiple AI agents is the key."
   },
   {
    "n": 262,
@@ -2096,7 +2357,8 @@
    "word": "板につく",
    "yomi": "いたにつく",
    "meaning": "仕事や役割が、その人によく合ってくること。",
-   "example": "リーダー役が、すっかり板についてきましたね。"
+   "example": "リーダー役が、すっかり板についてきましたね。",
+   "exampleEn": "You've really grown into the leader's role."
   },
   {
    "n": 263,
@@ -2104,7 +2366,8 @@
    "word": "費用対効果",
    "yomi": "ひようたいこうか",
    "meaning": "かけたお金に見合う効果。",
-   "example": "費用対効果を考えると、こちらの案です。"
+   "example": "費用対効果を考えると、こちらの案です。",
+   "exampleEn": "In terms of cost-effectiveness, this option is better."
   },
   {
    "n": 264,
@@ -2112,7 +2375,8 @@
    "word": "AIネイティブ",
    "yomi": "エーアイネイティブ",
    "meaning": "最初からAIを前提に、仕事や仕組みを組み立てること。",
-   "example": "AIネイティブな業務設計を目指します。"
+   "example": "AIネイティブな業務設計を目指します。",
+   "exampleEn": "We aim to design our work to be AI-native."
   },
   {
    "n": 265,
@@ -2120,7 +2384,8 @@
    "word": "杓子定規",
    "yomi": "しゃくしじょうぎ",
    "meaning": "一つの基準を何にでも当てはめ、融通がきかないこと。",
-   "example": "杓子定規な対応では、お客様は離れます。"
+   "example": "杓子定規な対応では、お客様は離れます。",
+   "exampleEn": "A rigid, by-the-book response will drive customers away."
   },
   {
    "n": 266,
@@ -2128,7 +2393,8 @@
    "word": "痒い所に手が届く",
    "yomi": "かゆいところにてがとどく",
    "meaning": "細かい所まで、気配りが行き届いていること。",
-   "example": "痒い所に手が届くサービスですね。"
+   "example": "痒い所に手が届くサービスですね。",
+   "exampleEn": "This service really takes care of every little need."
   },
   {
    "n": 267,
@@ -2136,7 +2402,8 @@
    "word": "ディープフェイク",
    "yomi": "ディープフェイク",
    "meaning": "AIで作られた、本物そっくりの偽の映像や音声。",
-   "example": "ディープフェイクによる詐欺に注意が必要です。"
+   "example": "ディープフェイクによる詐欺に注意が必要です。",
+   "exampleEn": "We need to watch out for scams using deepfakes."
   },
   {
    "n": 268,
@@ -2144,7 +2411,8 @@
    "word": "背中を押す",
    "yomi": "せなかをおす",
    "meaning": "迷っている人を励まし、決断させること。",
-   "example": "部長の一言が、背中を押してくれました。"
+   "example": "部長の一言が、背中を押してくれました。",
+   "exampleEn": "A word from the department head gave me the push I needed."
   },
   {
    "n": 269,
@@ -2152,7 +2420,8 @@
    "word": "画餅に帰す",
    "yomi": "がべいにきす",
    "meaning": "計画が実現せず、むだになること。",
-   "example": "予算がなければ、計画は画餅に帰します。"
+   "example": "予算がなければ、計画は画餅に帰します。",
+   "exampleEn": "Without a budget, the plan will come to nothing."
   },
   {
    "n": 270,
@@ -2160,7 +2429,8 @@
    "word": "MaaS",
    "yomi": "マース",
    "meaning": "電車やバスなどの移動を、一つのサービスとしてまとめること。",
-   "example": "MaaSで、駅からの移動もスムーズにします。"
+   "example": "MaaSで、駅からの移動もスムーズにします。",
+   "exampleEn": "With MaaS, we'll make travel from the station smoother."
   },
   {
    "n": 271,
@@ -2168,7 +2438,8 @@
    "word": "角が立つ",
    "yomi": "かどがたつ",
    "meaning": "人間関係が、穏やかでなくなること。",
-   "example": "その言い方だと、角が立ちますよ。"
+   "example": "その言い方だと、角が立ちますよ。",
+   "exampleEn": "Saying it that way could rub people the wrong way."
   },
   {
    "n": 272,
@@ -2176,7 +2447,8 @@
    "word": "一顧だにしない",
    "yomi": "いっこだにしない",
    "meaning": "少しも気にかけないこと。",
-   "example": "現場の声を一顧だにしないのは、問題です。"
+   "example": "現場の声を一顧だにしないのは、問題です。",
+   "exampleEn": "Completely ignoring the voices from the field is a problem."
   },
   {
    "n": 273,
@@ -2184,7 +2456,8 @@
    "word": "タイパ",
    "yomi": "タイパ",
    "meaning": "かけた時間に対する満足度。タイムパフォーマンス。",
-   "example": "若い世代は、タイパを重視します。"
+   "example": "若い世代は、タイパを重視します。",
+   "exampleEn": "Younger people value time efficiency."
   },
   {
    "n": 274,
@@ -2192,7 +2465,8 @@
    "word": "縁の下の力持ち",
    "yomi": "えんのしたのちからもち",
    "meaning": "目立たない所で、人のために努力すること。",
-   "example": "彼女は、このチームの縁の下の力持ちです。"
+   "example": "彼女は、このチームの縁の下の力持ちです。",
+   "exampleEn": "She's the unsung hero of this team."
   },
   {
    "n": 275,
@@ -2200,7 +2474,8 @@
    "word": "腑に落ちる",
    "yomi": "ふにおちる",
    "meaning": "十分に納得できること。",
-   "example": "ご説明を聞いて、腑に落ちました。"
+   "example": "ご説明を聞いて、腑に落ちました。",
+   "exampleEn": "After hearing your explanation, it all made sense."
   },
   {
    "n": 276,
@@ -2208,7 +2483,8 @@
    "word": "インバウンド",
    "yomi": "インバウンド",
    "meaning": "訪日外国人の旅行や、その需要。",
-   "example": "インバウンド需要が回復しています。"
+   "example": "インバウンド需要が回復しています。",
+   "exampleEn": "Demand from overseas visitors is recovering."
   },
   {
    "n": 277,
@@ -2216,7 +2492,8 @@
    "word": "是正",
    "yomi": "ぜせい",
    "meaning": "悪いところを、正しく直すこと。",
-   "example": "指摘された点は、速やかに是正します。"
+   "example": "指摘された点は、速やかに是正します。",
+   "exampleEn": "We'll promptly correct the issues that were pointed out."
   },
   {
    "n": 278,
@@ -2224,7 +2501,8 @@
    "word": "一を聞いて十を知る",
    "yomi": "いちをきいてじゅうをしる",
    "meaning": "少し聞いただけで、全体を理解するほど賢いこと。",
-   "example": "彼は、一を聞いて十を知る人です。"
+   "example": "彼は、一を聞いて十を知る人です。",
+   "exampleEn": "He picks things up incredibly fast."
   },
   {
    "n": 279,
@@ -2232,7 +2510,8 @@
    "word": "オーバーツーリズム",
    "yomi": "オーバーツーリズム",
    "meaning": "観光客が増えすぎて、地域の生活に悪い影響が出ること。",
-   "example": "オーバーツーリズム対策が求められています。"
+   "example": "オーバーツーリズム対策が求められています。",
+   "exampleEn": "Measures against overtourism are needed."
   },
   {
    "n": 280,
@@ -2240,7 +2519,8 @@
    "word": "言質を取る",
    "yomi": "げんちをとる",
    "meaning": "あとで証拠になる、約束の言葉を得ること。",
-   "example": "値引きについて、先方の言質を取りました。"
+   "example": "値引きについて、先方の言質を取りました。",
+   "exampleEn": "We got their word on the discount."
   },
   {
    "n": 281,
@@ -2248,7 +2528,8 @@
    "word": "忖度",
    "yomi": "そんたく",
    "meaning": "相手の気持ちを、推し量ること。",
-   "example": "忖度せず、率直に意見を言ってください。"
+   "example": "忖度せず、率直に意見を言ってください。",
+   "exampleEn": "Please speak your mind without trying to second-guess anyone."
   },
   {
    "n": 282,
@@ -2256,7 +2537,8 @@
    "word": "Z世代",
    "yomi": "ゼットせだい",
    "meaning": "1990年代後半から2010年ごろに生まれた世代。",
-   "example": "Z世代の価値観を理解しましょう。"
+   "example": "Z世代の価値観を理解しましょう。",
+   "exampleEn": "Let's try to understand Gen Z values."
   },
   {
    "n": 283,
@@ -2264,7 +2546,8 @@
    "word": "お墨付き",
    "yomi": "おすみつき",
    "meaning": "権威のある人からの、保証や許可。",
-   "example": "社長のお墨付きをもらいました。"
+   "example": "社長のお墨付きをもらいました。",
+   "exampleEn": "We got the president's seal of approval."
   },
   {
    "n": 284,
@@ -2272,7 +2555,8 @@
    "word": "言うは易く行うは難し",
    "yomi": "いうはやすくおこなうはかたし",
    "meaning": "口で言うのは簡単だが、実行するのは難しいこと。",
-   "example": "言うは易く行うは難し、ですが、やってみます。"
+   "example": "言うは易く行うは難し、ですが、やってみます。",
+   "exampleEn": "Easier said than done, but I'll give it a try."
   },
   {
    "n": 285,
@@ -2280,7 +2564,8 @@
    "word": "推し活",
    "yomi": "おしかつ",
    "meaning": "応援している人や物を、熱心に応援する活動。",
-   "example": "推し活の市場は、大きく伸びています。"
+   "example": "推し活の市場は、大きく伸びています。",
+   "exampleEn": "The market for fan activities is growing fast."
   },
   {
    "n": 286,
@@ -2288,7 +2573,8 @@
    "word": "看板倒れ",
    "yomi": "かんばんだおれ",
    "meaning": "見かけは立派でも、中身が伴わないこと。",
-   "example": "看板倒れにならないよう、中身を磨きます。"
+   "example": "看板倒れにならないよう、中身を磨きます。",
+   "exampleEn": "We'll keep improving the substance so we live up to our name."
   },
   {
    "n": 287,
@@ -2296,7 +2582,8 @@
    "word": "鶴の一声",
    "yomi": "つるのひとこえ",
    "meaning": "有力者の一言で、物事が決まること。",
-   "example": "最後は、社長の鶴の一声で決まりました。"
+   "example": "最後は、社長の鶴の一声で決まりました。",
+   "exampleEn": "In the end, the president's word settled it."
   },
   {
    "n": 288,
@@ -2304,7 +2591,8 @@
    "word": "サブスク",
    "yomi": "サブスク",
    "meaning": "定額で、一定期間使い放題になる仕組み。",
-   "example": "サブスクで、安定した収益を作ります。"
+   "example": "サブスクで、安定した収益を作ります。",
+   "exampleEn": "We'll build stable revenue with subscriptions."
   },
   {
    "n": 289,
@@ -2312,7 +2600,8 @@
    "word": "僥倖",
    "yomi": "ぎょうこう",
    "meaning": "思いがけない幸運。",
-   "example": "この時期に受注できたのは、僥倖でした。"
+   "example": "この時期に受注できたのは、僥倖でした。",
+   "exampleEn": "Winning an order at this time was a stroke of luck."
   },
   {
    "n": 290,
@@ -2320,7 +2609,8 @@
    "word": "太鼓判を押す",
    "yomi": "たいこばんをおす",
    "meaning": "確かだと保証すること。",
-   "example": "この品質なら、私が太鼓判を押します。"
+   "example": "この品質なら、私が太鼓判を押します。",
+   "exampleEn": "With this quality, I can give it my full guarantee."
   },
   {
    "n": 291,
@@ -2328,7 +2618,8 @@
    "word": "エシカル消費",
    "yomi": "エシカルしょうひ",
    "meaning": "環境や人に配慮した商品を、選んで買うこと。",
-   "example": "エシカル消費を意識する人が増えています。"
+   "example": "エシカル消費を意識する人が増えています。",
+   "exampleEn": "More people are thinking about ethical consumption."
   },
   {
    "n": 292,
@@ -2336,7 +2627,8 @@
    "word": "三人寄れば文殊の知恵",
    "yomi": "さんにんよればもんじゅのちえ",
    "meaning": "何人か集まって考えれば、良い知恵が出ること。",
-   "example": "三人寄れば文殊の知恵、皆で考えましょう。"
+   "example": "三人寄れば文殊の知恵、皆で考えましょう。",
+   "exampleEn": "Two heads are better than one, so let's think about it together."
   },
   {
    "n": 293,
@@ -2344,7 +2636,8 @@
    "word": "一家言",
    "yomi": "いっかげん",
    "meaning": "その人独自の、しっかりした意見。",
-   "example": "彼は、物流については一家言を持っています。"
+   "example": "彼は、物流については一家言を持っています。",
+   "exampleEn": "He has strong views of his own on logistics."
   },
   {
    "n": 294,
@@ -2352,7 +2645,8 @@
    "word": "失われた30年",
    "yomi": "うしなわれたさんじゅうねん",
    "meaning": "日本経済が、長く停滞した期間。",
-   "example": "失われた30年からの脱却が課題です。"
+   "example": "失われた30年からの脱却が課題です。",
+   "exampleEn": "Breaking free from the lost 30 years is our challenge."
   },
   {
    "n": 295,
@@ -2360,7 +2654,8 @@
    "word": "二人三脚",
    "yomi": "ににんさんきゃく",
    "meaning": "二人で協力して、物事を進めること。",
-   "example": "お客様と、二人三脚で進めてきました。"
+   "example": "お客様と、二人三脚で進めてきました。",
+   "exampleEn": "We've worked hand in hand with our client to get here."
   },
   {
    "n": 296,
@@ -2368,7 +2663,8 @@
    "word": "果報は寝て待て",
    "yomi": "かほうはねてまて",
    "meaning": "やるべきことをしたら、焦らず結果を待つこと。",
-   "example": "提案は出しました。果報は寝て待て、です。"
+   "example": "提案は出しました。果報は寝て待て、です。",
+   "exampleEn": "We've submitted the proposal. Now all we can do is wait."
   },
   {
    "n": 297,
@@ -2376,7 +2672,8 @@
    "word": "賃上げ",
    "yomi": "ちんあげ",
    "meaning": "給料を引き上げること。",
-   "example": "物価高に負けない賃上げが求められています。"
+   "example": "物価高に負けない賃上げが求められています。",
+   "exampleEn": "Wage increases that keep up with inflation are needed."
   },
   {
    "n": 298,
@@ -2384,7 +2681,8 @@
    "word": "慧眼",
    "yomi": "けいがん",
    "meaning": "物事の本質を見抜く、鋭い眼力。",
-   "example": "早くからこの市場に目をつけたのは、慧眼でした。"
+   "example": "早くからこの市場に目をつけたのは、慧眼でした。",
+   "exampleEn": "Spotting this market early was very insightful."
   },
   {
    "n": 299,
@@ -2392,7 +2690,8 @@
    "word": "陣頭指揮",
    "yomi": "じんとうしき",
    "meaning": "先頭に立って、自ら指図すること。",
-   "example": "今回は、部長が陣頭指揮をとります。"
+   "example": "今回は、部長が陣頭指揮をとります。",
+   "exampleEn": "This time, the department head will lead from the front."
   },
   {
    "n": 300,
@@ -2400,7 +2699,8 @@
    "word": "アンコンシャスバイアス",
    "yomi": "アンコンシャスバイアス",
    "meaning": "無意識の思い込みや偏見。",
-   "example": "アンコンシャスバイアスに気づく研修を行います。"
+   "example": "アンコンシャスバイアスに気づく研修を行います。",
+   "exampleEn": "We'll hold training to help people notice unconscious bias."
   }
  ]
 }
