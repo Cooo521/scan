@@ -44,7 +44,13 @@ const FarmView = (() => {
   /* ---------- ぼくじょう ---------- */
   const WEEDS = [[36, 142], [54, 154], [62, 132], [38, 160], [20, 118], [66, 160]];
   const YARD = {x0:104, x1:132, y0:54, y1:67};
-  const plotXY = i => { const c = i < 9 ? i % 3 : 3, r = i < 9 ? Math.floor(i / 3) : i - 9; return {x:4 + c * 16, y:70 + r * 16}; };
+  /* はたけの場所。0〜11＝いえの前（ぼくじょう）、12〜35＝ひろい はたけ（1れつ6マス×4れつ、まん中は道） */
+  const FB = FarmLogic.FIELD_BASE, FROW = FarmLogic.FIELD_ROW;
+  const plotXY = i => {
+    if (i >= FB) { const j = i - FB, c = j % FROW, r = Math.floor(j / FROW); return {x:(c < 3 ? 6 + c * 16 : 90 + (c - 3) * 16), y:38 + r * 31}; }
+    const c = i < 9 ? i % 3 : 3, r = i < 9 ? Math.floor(i / 3) : i - 9; return {x:4 + c * 16, y:70 + r * 16};
+  };
+  const rowSignXY = r => ({x:66, y:40 + r * 31});
   function cropSprite(pl){
     const s = FarmLogic.stageOf(pl);
     return s === 'seed' ? 'crop_seed' : s === 'sprout' ? 'crop_sprout' : pl.c + (s === 'ripe' ? '_ripe' : '_mid');
@@ -71,9 +77,10 @@ const FarmView = (() => {
         {to:'village', rect:[46, 22, 64, 44], at:{x:72, y:3}, spawn:{x:72, y:168, dir:'b'}},
         {to:'hill', rect:[128, 90, 144, 124], at:{x:142, y:108}, spawn:{x:8, y:106, dir:'s', flip:false}, arrow:['e', 133, 100]},
         {to:'pasture', rect:[0, 48, 13, 68], at:{x:2, y:59}, spawn:{x:136, y:59, dir:'s', flip:true}, arrow:['w', 1, 52]},
-        {to:'home', rect:[0, 0, 46, 50], at:{x:24, y:55, face:'b'}, spawn:{x:72, y:158, dir:'b'}}
+        {to:'home', rect:[0, 0, 46, 50], at:{x:24, y:55, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
+        {to:'field', rect:[56, 164, 92, 176], at:{x:72, y:175}, spawn:{x:72, y:20, dir:'f'}, arrow:['s', 67, 165]}
       ],
-      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 29, 4.6, '#7a4826'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11']],
+      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 29, 4.6, '#7a4826'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826']],
       under(c, F, t){
         const wet = F.grown === M.today(), stepN = FarmLogic.nextPlotStep(F);
         for (let i = 0; i < FarmLogic.MAX_PLOTS; i++) {
@@ -189,11 +196,12 @@ const FarmView = (() => {
     pasture: {
       title:'まきば', walk:{x0:6, x1:138, y0:50, y1:174},
       map:['.........', '.........', '.........', '.....pppp', '.........', '.........', '.wwwww...', '.wwwww...', '.wwwww...', '..www....', '.........'],
-      exits:[{to:'farm', rect:[131, 48, 144, 68], at:{x:142, y:59}, spawn:{x:8, y:59, dir:'s', flip:false}, arrow:['e', 133, 52]}],
-      labels:[['なや', 26, 60, 4.6, '#791f1f'], ['ぼくじょう', 124, 72, 4.2, '#7a4826']],
+      exits:[{to:'farm', rect:[131, 48, 144, 68], at:{x:142, y:59}, spawn:{x:8, y:59, dir:'s', flip:false}, arrow:['e', 133, 52]},
+        {to:'mountain', rect:[0, 62, 13, 92], at:{x:2, y:80}, spawn:{x:136, y:160, dir:'s', flip:true}, arrow:['w', 1, 72]}],
+      labels:[['なや', 26, 60, 4.6, '#791f1f'], ['ぼくじょう', 124, 72, 4.2, '#7a4826'], ['やま', 20, 80, 4.6, '#3c3489']],
       under(c){ d(c, 'lily', 34, 118); d(c, 'lily', 70, 140); },
       objects(put, F, t){
-        put('barn', 2, 0); put('tree', 62, 2); put('tree', 108, 90); put('bush', 100, 30); put('rock', 100, 150); put('rock', 8, 100); put('bush', 120, 152);
+        put('barn', 2, 0); put('tree', 62, 2); put('tree', 108, 90); put('bush', 100, 30); put('rock', 100, 150); put('rock', 40, 166); put('bush', 120, 152);
         put('reed', 14, 92, 106); put('reed', 92, 104, 118); put('reed', 28, 152, 166);
         for (let x = 96; x < 144; x += 16) put('fence_h', x, 36);
         V.ducks.forEach((u, i) => put('duck' + (Math.floor(t / .5 + i) % 2), u.x - 8, u.y - 8, u.y, u.flip));
@@ -204,6 +212,79 @@ const FarmView = (() => {
         const pet = petHit(x, y, F); if (pet) return pet;
         if (inR(x, y, 2, 0, 50, 50)) return {type:'thing', id:'barn', to:{x:26, y:54, face:'b'}};
         if (inR(x, y, 18, 98, 94, 158)) return {type:'thing', id:'lake', to:{x:Math.max(20, Math.min(92, x)), y:94, face:'f'}};
+        return null;
+      }
+    },
+
+    field: {
+      title:'ひろい はたけ', walk:{x0:6, x1:138, y0:18, y1:172},
+      map:['....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....'],
+      exits:[{to:'farm', rect:[56, 0, 92, 14], at:{x:72, y:3}, spawn:{x:72, y:160, dir:'b'}, arrow:['n', 67, 1]}],
+      labels:[['ぼくじょう', 100, 9, 4.2, '#7a4826']],
+      under(c, F, t){
+        const wet = F.grown === M.today(), stepN = FarmLogic.nextFieldStep(F);
+        for (let j = 0; j < FarmLogic.FIELD_PLOTS; j++) {
+          const p = plotXY(FB + j);
+          if (j < F.fieldN) d(c, wet ? 'soil_wet' : 'soil', p.x, p.y);
+          else if (stepN && j < stepN.n) d(c, 'plot_locked', p.x, p.y);
+        }
+      },
+      objects(put, F, t){
+        put('tree', -6, -12); put('well', 118, 6); put('bush', 4, 160); put('bush', 124, 162); put('bucket', 106, 20);
+        for (let x = 0; x < 48; x += 16) put('fence_h', x + 16, 18, 30);
+        for (let r = 0; r < 4; r++) { const sg = rowSignXY(r); if (FarmLogic.rowOpen(F, r)) put('sign_row', sg.x, sg.y); }
+        for (let j = 0; j < F.fieldN; j++) {
+          const pl = F.field[j]; if (!pl) continue;
+          const p = plotXY(FB + j), ripe = FarmLogic.stageOf(pl) === 'ripe';
+          put(cropSprite(pl), p.x, p.y - (ripe && Math.sin(t * 5 + j) > .6 ? 1 : 0), p.y + 13);
+        }
+      },
+      over(){},
+      hit(x, y, F){
+        const stepN = FarmLogic.nextFieldStep(F);
+        for (let j = 0; j < FarmLogic.FIELD_PLOTS; j++) {
+          const p = plotXY(FB + j);
+          if (inR(x, y, p.x, p.y, p.x + 16, p.y + 16)) {
+            const h = {i:FB + j, to:{x:p.x + 8, y:p.y + 15}, fx:{x:p.x + 8, y:p.y + 6}};
+            if (j < F.fieldN) return Object.assign(h, {type:'plot'});
+            if (stepN && j < stepN.n) return Object.assign(h, {type:'locked'});
+          }
+        }
+        for (let r = 0; r < 4; r++) { const sg = rowSignXY(r); if (FarmLogic.rowOpen(F, r) && inR(x, y, sg.x - 4, sg.y - 4, sg.x + 16, sg.y + 16)) return {type:'row', r, to:{x:72, y:sg.y + 20, face:'b'}}; }
+        const pet = petHit(x, y, F); if (pet) return pet;
+        if (inR(x, y, 116, 4, 138, 32)) return {type:'thing', id:'well', to:{x:126, y:36, face:'b'}, fx:{x:126, y:18}};
+        return null;
+      }
+    },
+
+    mountain: {
+      title:'やま', walk:{x0:6, x1:138, y0:66, y1:172},
+      map:['.........', '.........', '.........', '......w..', '......w..', '.wwwwwww.', '.wwwwwww.', '.wwwwwww.', '..wwwww..', '....ppppp', '.........'],
+      exits:[{to:'pasture', rect:[131, 146, 144, 174], at:{x:142, y:160}, spawn:{x:8, y:80, dir:'s', flip:false}, arrow:['e', 133, 154]}],
+      labels:[['つりば', 50, 147, 4.6, '#0c447c'], ['まきば', 124, 172, 4.2, '#7a4826']],
+      under(c, F, t){
+        d(c, 'mountains', 0, 0); d(c, 'pier', 64, 112);
+        d(c, 'lily', 30, 96); d(c, 'lily', 104, 120);
+      },
+      objects(put, F, t){
+        put('waterfall' + (Math.floor(t / .25) % 2), 91, 8);
+        put('pine', 2, 38); put('pine', 24, 30); put('pine', 46, 40); put('pine', 66, 28); put('pine', 120, 34); put('pine', 0, 136);
+        put('rock', 14, 150); put('rock', 118, 110, 122); put('reed', 10, 120, 134); put('reed', 126, 96, 110); put('bush', 104, 162);
+        put('sign_shop', 42, 150); put('bucket', 84, 150);
+      },
+      over(c, F, t, bob){
+        const f = V.fishing; if (!f) return;
+        const r = V.rio, bx2 = 72, by = 96 + (f.state === 'bite' ? (Math.floor(t / .12) % 2) * 2 : (Math.sin(t * 3) > 0 ? 1 : 0));
+        c.strokeStyle = '#ffffff'; c.lineWidth = 1; c.beginPath(); c.moveTo(r.x + 5.5, r.y - 14.5); c.lineTo(bx2 + .5, by + 1.5); c.stroke();
+        c.strokeStyle = '#7a4826'; c.beginPath(); c.moveTo(r.x + 3.5, r.y - 8.5); c.lineTo(r.x + 5.5, r.y - 15.5); c.stroke();
+        d(c, 'bobber', bx2 - 4, by - 2);
+        if (f.state === 'bite') { d(c, 'bubble_ex', bx2 - 5, by - 16 + bob); d(c, 'spark' + (Math.floor(t / .12) % 2), bx2 - 12, by - 2); d(c, 'spark' + (Math.floor(t / .12 + 1) % 2), bx2 + 5, by - 1); }
+      },
+      hit(x, y, F){
+        const pet = petHit(x, y, F); if (pet) return pet;
+        if (inR(x, y, 40, 146, 60, 168)) return {type:'thing', id:'fishsign', to:{x:52, y:172, face:'b'}};
+        if (inR(x, y, 88, 6, 120, 54)) return {type:'thing', id:'waterfall', to:{x:120, y:70, face:'b'}, fx:{x:104, y:46}};
+        if (inR(x, y, 16, 80, 128, 150)) return {type:'fish', to:{x:72, y:122, face:'b'}, fx:{x:72, y:92}};
         return null;
       }
     },
@@ -284,7 +365,7 @@ const FarmView = (() => {
     V.npcs = V.area === 'village' ? Object.keys(NPC_HOME).map((id, i) => ({id, x:NPC_HOME[id].x, y:NPC_HOME[id].y, tx:0, ty:0, mv:false, wait:1 + i, flip:false})) : [];
     V.ducks = V.area === 'pasture' ? [{x:40, y:124, tx:0, ty:0, mv:false, wait:1, flip:false}, {x:70, y:136, tx:0, ty:0, mv:false, wait:2.4, flip:true}] : [];
     V.bf = V.area === 'hill' ? [{a:0, r:26, cx:70, cy:92, sp:.8}, {a:2, r:18, cx:98, cy:128, sp:-1.1}, {a:4, r:14, cx:44, cy:140, sp:1.3}] : [];
-    V.fx = []; V.texts = []; V.title = {text:AREAS[V.area].title, age:0};
+    V.fx = []; V.texts = []; V.fishing = null; V.title = {text:AREAS[V.area].title, age:0};
     refresh();
   }
 
@@ -295,7 +376,7 @@ const FarmView = (() => {
     buf = document.createElement('canvas'); buf.width = W; buf.height = H; bx = buf.getContext('2d');
     V = {t:0, area:'farm', rio:{x:76, y:132, dir:'f', flip:false, mv:false, tx:0, ty:0, cb:null, face:'f'},
       pet:{x:58, y:150, mv:false, tx:0, ty:0, idle:0, flip:false, next:2},
-      hens:[], npcs:[], ducks:[], fx:[], texts:[], fl:[], bf:[], weeds:0, q:[], fade:null, title:null};
+      hens:[], npcs:[], ducks:[], fx:[], texts:[], fl:[], bf:[], weeds:0, q:[], fade:null, title:null, fishing:null};
     enter(from ? from.area : 'farm', from ? {x:from.x, y:from.y, dir:'f'} : {x:76, y:132, dir:'f'});
     if (from) V.title = null;
     size();
@@ -455,6 +536,8 @@ const FarmView = (() => {
   function sparkle(x, y, n){ for (let i = 0; i < (n || 3); i++) fx({anim:['spark0', 'spark1'], x:x + (Math.random() * 14 - 7), y:y + (Math.random() * 10 - 5), vy:-6, dur:.5 + Math.random() * .4, age:-i * .08}); }
   return {mount, stop, refresh, go, at, fx, text, sparkle, plotXY, travel,
     area:() => V ? V.area : (keep ? keep.area : 'farm'), forget(){ keep = null; }, active:() => !!V,
+    /* つりの ようす（'wait' まっている／'bite' かかった／null なし） */
+    fishing(state){ if (V) V.fishing = state ? {state} : null; },
     /* テスト用：今の中身をのぞく */
     peek:() => V,
     /* 家の中やお店の画面から、牧場の決まった場所へもどす */

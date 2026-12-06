@@ -166,6 +166,22 @@ const FarmTalk = (() => {
     for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
     return {ja:a.main, answer:a.en, options:opts.map(o => o.en)};
   }
-  return {PEOPLE, TALK, dayNum, pick, html, quiz};
+  /* つりのクイズ：n かいめの なげこみ。にがてな単語（やり直し中・保留）を3回に2回 出す。words＝[{en, main, st}] */
+  function fishQuiz(words, ymd, n){
+    const pool = (words || []).filter(w => w && w.en && w.main);
+    if (pool.length < 3) return null;
+    let s = ((dayNum(ymd) * 2654435761) ^ ((n + 1) * 40503)) >>> 0;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const weak = pool.filter(w => w.st === 'redo' || w.st === 'hold');
+    const from = (n % 3 !== 2 && weak.length) ? weak : pool;
+    const a = from[Math.floor(rnd() * from.length)];
+    const others = pool.filter(w => w.en !== a.en && w.main !== a.main);
+    if (others.length < 2) return null;
+    const pickOne = arr => arr.splice(Math.floor(rnd() * arr.length), 1)[0];
+    const opts = [a, pickOne(others), pickOne(others)];
+    for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+    return {ja:a.main, answer:a.en, options:opts.map(o => o.en), weak:from === weak};
+  }
+  return {PEOPLE, TALK, dayNum, pick, html, quiz, fishQuiz};
 })();
 if (typeof module !== 'undefined') module.exports = FarmTalk;
