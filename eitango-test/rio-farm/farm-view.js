@@ -104,7 +104,7 @@ const FarmView = (() => {
         {to:'shed', rect:[78, 16, 100, 56], at:{x:89, y:50, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
         {to:'coop', rect:[100, 0, 144, 44], at:{x:120, y:47, face:'b'}, spawn:{x:72, y:158, dir:'b'}}
       ],
-      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 17, 4.4, '#b0406a'], ['とりごや', 122, 50, 4.2, '#0c447c'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826']],
+      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 17, 4.4, '#b0406a'], ['とりごや', 122, 50, 4.2, '#0c447c'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826'], ['まとめて', 77, 98, 3.8, '#27500a']],
       under(c, F, t){
         const wet = F.grown === M.today(), stepN = FarmLogic.nextPlotStep(F);
         for (let i = 0; i < FarmLogic.MAX_PLOTS; i++) {
@@ -117,7 +117,7 @@ const FarmView = (() => {
       objects(put, F, t, walk){
         put('house', 0, 0); put('coop', 96, 4); put('sign_shop', 48, 26); put('shed', 80, 19);
         for (let x = 96; x < 144; x += 16) put('fence_h', x, 69);
-        put('bush', 124, 134); put('bush', 100, 128); put('bush', 84, 96); put('rock', 112, 112);
+        put('bush', 124, 134); put('bush', 100, 128); put('bush', 92, 92); put('rock', 112, 112); put('sign_row', 71, 100);
         if (F.decor.windmill) put('windmill' + (Math.floor(t / .35) % 2), 0, 124); else put('tree', 0, 132);
         if (F.decor.scarecrow) put('scarecrow', 70, 62);
         if (F.decor.bench) put('bench', 74, 146);
@@ -143,6 +143,7 @@ const FarmView = (() => {
         for (let i = 0; i < V.hens.length; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
         const pet = petHit(x, y, F); if (pet) return pet;
         for (let i = 0; i < V.weeds; i++) { const w = WEEDS[i]; if (inR(x, y, w[0], w[1] + 2, w[0] + 16, w[1] + 16)) return {type:'weed', i, to:{x:w[0] + 8, y:w[1] + 20, face:'b'}}; }
+        if (inR(x, y, 68, 96, 86, 116)) return {type:'row', r:'home', to:{x:77, y:122, face:'b'}};   /* まとめての かんばん */
         const stepN = FarmLogic.nextPlotStep(F);
         for (let i = 0; i < FarmLogic.MAX_PLOTS; i++) {
           const p = plotXY(i);
@@ -175,7 +176,7 @@ const FarmView = (() => {
       },
       over(c, F, t, bob){
         const today = M.today();
-        V.npcs.forEach(n => { if (!FarmLogic.talkedToday(F, n.id, today)) d(c, 'bubble_ex', n.x - 5, n.y - 32 + bob); });
+        V.npcs.forEach(n => { if (M.npcNew ? M.npcNew(n.id) : !FarmLogic.talkedToday(F, n.id, today)) d(c, 'bubble_ex', n.x - 5, n.y - 32 + bob); });
       },
       hit(x, y, F){
         for (const n of V.npcs) if (Math.abs(x - n.x) < 10 && y > n.y - 22 && y < n.y + 4) return beside({type:'npc', id:n.id}, n, 20);

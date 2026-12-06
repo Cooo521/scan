@@ -53,7 +53,7 @@ const FarmLogic = (() => {
   };
   const FISH_IDS = Object.keys(FISH);
   const FISH_ORDER = ['goldfish', 'shrimp', 'carp', 'goldfish', 'trout', 'shrimp', 'crab', 'carp', 'trout', 'catfish', 'salmon', 'eel'];
-  const BAIT_PER_DAY = 5, BAIT_MAX = 10;
+  const BAIT_PER_DAY = 3, BAIT_MAX = 6;   /* 1日3回（牧場の時間を5分くらいに収めるため、5回から減らした） */
   /* ひろい はたけ（牧場の下の場所）。番号は 12〜35。1れつ6マス×4れつ */
   const FIELD_PLOTS = 24, FIELD_ROW = 6, FIELD_BASE = 12;
   const FIELD_STEPS = [{n:6, cost:500}, {n:12, cost:900}, {n:18, cost:1400}, {n:24, cost:2000}];
@@ -212,20 +212,25 @@ const FarmLogic = (() => {
   const rowPlots = r => { const a = []; for (let c = 0; c < FIELD_ROW; c++) a.push(FIELD_BASE + r * FIELD_ROW + c); return a; };
   const rowOpen = (f, r) => r >= 0 && (r + 1) * FIELD_ROW <= f.fieldN;
   /* 1れつ まとめて しゅうかく／まく（作業が長くならないように） */
-  function harvestRow(f, r){
+  /* まとめて しゅうかく／まく（番号のリストで。ひろい はたけの1れつ、いえの前の はたけ ぜんぶ） */
+  function harvestList(f, list){
     const got = [], news = [];
-    if (rowOpen(f, r)) rowPlots(r).forEach(i => { const h = harvest(f, i); if (h.ok) { got.push({i, crop:h.crop}); h.newCrops.forEach(c => news.push(c)); } });
+    list.forEach(i => { const h = harvest(f, i); if (h.ok) { got.push({i, crop:h.crop}); h.newCrops.forEach(c => news.push(c)); } });
     return {got, newCrops:news};
   }
-  function plantRow(f, r, crop){
+  function plantList(f, list, crop){
     const done = [];
-    if (rowOpen(f, r)) rowPlots(r).forEach(i => { if (plant(f, i, crop).ok) done.push(i); });
+    list.forEach(i => { if (plant(f, i, crop).ok) done.push(i); });
     return {done};
   }
-  function rowInfo(f, r){
-    const ps = rowOpen(f, r) ? rowPlots(r).map(i => plotAt(f, i)) : [];
-    return {open:rowOpen(f, r), ripe:ps.filter(p => stageOf(p) === 'ripe').length, empty:ps.filter(p => !p).length};
+  function listInfo(f, list){
+    const ps = list.filter(i => isOpen(f, i)).map(i => plotAt(f, i));
+    return {ripe:ps.filter(p => stageOf(p) === 'ripe').length, empty:ps.filter(p => !p).length};
   }
+  const homePlots = f => { const a = []; for (let i = 0; i < f.plotN; i++) a.push(i); return a; };
+  const harvestRow = (f, r) => harvestList(f, rowOpen(f, r) ? rowPlots(r) : []);
+  const plantRow = (f, r, crop) => plantList(f, rowOpen(f, r) ? rowPlots(r) : [], crop);
+  function rowInfo(f, r){ return Object.assign({open:rowOpen(f, r)}, listInfo(f, rowOpen(f, r) ? rowPlots(r) : [])); }
   /* つり：エサを1こ つかう → クイズに せいかいすると つれる。出る さかなは つった数で きまる */
   function useBait(f){ if (f.bait < 1) return false; f.bait--; return true; }
   function catchFish(f){
@@ -381,7 +386,7 @@ const FarmLogic = (() => {
 
   return {ANIMALS, MAX_BARN, BREAD_COST, ORDERS, BOOK_COST, buyAnimal, petBarn, stallCount, collectStall, canMake, orderFor, orderReward, deliver, buyBread, treat, buyBook, markHeard,
     CROPS, CROP_IDS, GOODS, FISH, FISH_IDS, FISH_ORDER, BAIT_PER_DAY, BAIT_MAX, FIELD_PLOTS, FIELD_ROW, FIELD_BASE, FIELD_STEPS, defOf,
-    isOpen, plotAt, openPlots, nextFieldStep, buyField, rowPlots, rowOpen, harvestRow, plantRow, rowInfo, useBait, catchFish,
+    isOpen, plotAt, openPlots, nextFieldStep, buyField, rowPlots, rowOpen, harvestRow, plantRow, rowInfo, harvestList, plantList, listInfo, homePlots, useBait, catchFish,
     DECOR, PLOT_STEPS, MAX_PLOTS, MAX_HENS, CHICK_COST, CHICK_DAYS, HEART_MAX, BIG_EGG_HEART, COIN,
     newFarm, fix, count, coinFor, earn, isUnlocked, stageOf, daysLeft, plant, harvest, useFert, sellValue, shipAll, buySeed,
     nextPlotStep, buyPlots, buyChick, buyDecor, talkTo, talkedToday, isAdult, petHen, petPet, nestCount, collectEggs, dayEnd, reviewBonus, weedCount, meadowFlowers, seasonLabel};

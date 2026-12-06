@@ -391,7 +391,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f4';
+const FARM_VER = 'f5';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;

@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ===================== ここから牧場（上は app.css v12 の写し） ===================== */
 #app{max-width:480px}
-.spr{display:inline-block;background-image:url(img/atlas.png?v=4);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
+.spr{display:inline-block;background-image:url(img/atlas.png?v=5);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
 .spr.dim{filter:grayscale(1) brightness(1.15);opacity:.5}
 .en{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700;color:#0C447C}
 .coinp{background:#FFF1B8;color:#7A4E00;display:inline-flex;align-items:center;gap:4px}
@@ -133,7 +133,8 @@ button{font-family:inherit;cursor:pointer}
 .chip.sel{border-color:#D4537E;background:#FBEAF0}
 .chip.stat{background:#F1EFE8}
 .chipnote{font-size:13px;color:#5F5E5A}
-.fnav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.fnav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.fnav .navb{font-size:12px}
 .navb{border:0;background:#FFFFFF;border-radius:16px;padding:8px 2px 6px;font-size:13px;font-weight:700;color:#4B1528;border-bottom:4px solid #A9D48A;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;justify-content:center}
 .shophead{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
 .lbl2{font-size:13px;font-weight:700;margin:14px 4px 6px;color:#72243E}
@@ -194,3 +195,10 @@ button{font-family:inherit;cursor:pointer}
 .row2 .sbtn[disabled]{opacity:.35}
 .ntext{font-size:13.5px;line-height:1.5}
 #fact .actb{margin:4px 3px}
+.donep.night{background:#EEEDFE;color:#3C3489;font-size:14px;padding:10px 8px}
+.mapg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.mapg.b{grid-template-columns:repeat(3,1fr)}
+.mapb{position:relative;border:2px solid transparent;background:#FFFFFF;border-radius:16px;padding:10px 2px 7px;font-size:12px;font-weight:700;color:#4B1528;border-bottom:4px solid #A9D48A;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:74px;justify-content:center}
+.mapb.here{border-color:#D4537E;background:#FBEAF0}
+.mapb:active{transform:translateY(2px)}
+.mapx{position:absolute;top:-6px;right:-4px;width:22px;height:22px;border-radius:50%;background:#E24B4A;color:#FFFFFF;font-style:normal;font-size:14px;line-height:22px;text-align:center;box-shadow:0 0 0 2px #FFFFFF}

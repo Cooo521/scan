@@ -988,6 +988,12 @@ def shed():
     return outline(im)
 SPR['shed'] = shed()
 
+
+SPR['i_map'] = grid([
+    "................", "................", "..kkkk....kkkk..", ".kffffkkkkffffk.", ".kfggfffffffzfk.", ".kfggffrrfffzfk.",
+    ".kffffrrrrffzfk.", ".kfdffrwwrfzzfk.", ".kfdfffrrffzffk.", ".kfddfffrfzzffk.", ".kffddffffzfffk.", ".kfffdddffzfffk.",
+    ".kffffkkkkffffk.", "..kkkk....kkkk..", "................", "................"])
+
 # ------------------------------------------------------------ タネやさん（32×32 の かお）
 SPR['shop_lady'] = grid([
     "................................", "..........kkkkkkkkkkkk..........", "........kkggggggggggggkk........", ".......kgggigggggggigggGk.......",

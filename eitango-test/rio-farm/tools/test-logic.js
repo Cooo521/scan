@@ -161,17 +161,22 @@ t('町の人：なかよしは1日1つ。コインは増えない', () => {
   const g = L.fix({friends:{book:{heart:99, last:5}, x:null}});
   assert.strictEqual(g.friends.book.heart, 10); assert.strictEqual(g.friends.x.heart, 0);
 });
-t('豆知識：3人×40こ。日がかわると話がかわり、40日で一回り', () => {
+t('豆知識：3人×40こ。新しい話は1日2人（1日おきに交代）で、80日で一回り', () => {
+  const days = []; for (let d = 1; d <= 28; d++) days.push('2027-02-' + String(d).padStart(2, '0'));
+  days.forEach(ymd => {
+    const on = ['book', 'bake', 'trav', 'kid'].filter(id => T.isTurn(id, ymd));
+    assert.strictEqual(on.length, 2); assert.ok(on.join() === 'book,kid' || on.join() === 'bake,trav');
+  });
+  assert.notStrictEqual(T.isTurn('book', days[0]), T.isTurn('book', days[1]));
   ['book', 'bake', 'trav'].forEach(id => {
     assert.strictEqual(T.TALK[id].length, 40);
-    const seen = new Set();
-    for (let d = 1; d <= 40; d++) seen.add(T.pick(id, '2027-01-' + String(d).padStart(2, '0').replace(/^(3[2-9]|40)$/, '31')).index);
-    assert.notStrictEqual(T.pick(id, '2026-12-05').index, T.pick(id, '2026-12-06').index);
-    assert.strictEqual(T.pick(id, '2026-12-05').index, T.pick(id, '2027-01-14').index);
+    const on = days.filter(ymd => T.isTurn(id, ymd)), seen = new Set(on.map(ymd => T.pick(id, ymd).index));
+    assert.strictEqual(seen.size, on.length, '自分の番の日は毎回ちがう話');
+    days.forEach((ymd, k) => { if (k > 0 && !T.isTurn(id, ymd)) assert.strictEqual(T.pick(id, ymd).index, T.pick(id, days[k - 1]).index, '番でない日は前の日と同じ話'); });
+    assert.strictEqual(T.pick(id, '2026-12-05').index, T.pick(id, '2027-02-23').index, '80日で一回り');
     T.TALK[id].forEach(x => { assert.ok(x[0] && x[1]); assert.strictEqual((x[0].match(/\{/g) || []).length, (x[0].match(/\}/g) || []).length); });
   });
-  assert.notStrictEqual(T.pick('book', '2026-12-05').index, T.pick('bake', '2026-12-05').index);
-  assert.strictEqual(T.pick('nobody', '2026-12-05'), null);
+  assert.strictEqual(T.pick('nobody', '2026-12-05'), null); assert.ok(!T.isTurn('nobody', '2026-12-05'));
 });
 t('豆知識の表示：{…} が英語の見た目になり、記号はそのまま文字として出る', () => {
   assert.strictEqual(T.html('{I\'m full.} <b>&'), '<span class="en">I\'m full.</span> &lt;b&gt;&amp;');
@@ -181,8 +186,10 @@ t('クイズ：答えが選択肢に1つだけ入る。日がわり。単語が�
   const q = T.quiz(ws, '2026-12-05');
   assert.strictEqual(q.options.length, 3); assert.strictEqual(q.options.filter(o => o === q.answer).length, 1); assert.strictEqual(new Set(q.options).size, 3);
   assert.deepStrictEqual(T.quiz(ws, '2026-12-05'), q);
-  const days = new Set(); for (let d = 1; d <= 20; d++) days.add(T.quiz(ws, '2026-12-' + String(d).padStart(2, '0')).answer);
-  assert.ok(days.size >= 10);
+  const days = new Set(); for (let d = 1; d <= 28; d++) days.add(T.quiz(ws, '2027-02-' + String(d).padStart(2, '0')).answer);
+  assert.ok(days.size >= 8, '2日ごとに問題がかわる');
+  const kd = ['2027-02-01', '2027-02-02', '2027-02-03'].map(y => [T.isTurn('kid', y), T.quiz(ws, y).answer]);
+  kd.forEach((x, k) => { if (k > 0 && !x[0]) assert.strictEqual(x[1], kd[k - 1][1], 'ルカの番でない日は前の日と同じ問題'); });
   assert.strictEqual(T.quiz(ws.slice(0, 2), '2026-12-05'), null); assert.strictEqual(T.quiz(null, '2026-12-05'), null);
   assert.strictEqual(T.quiz([{en:'a', main:'x'}, {en:'b', main:'x'}, {en:'c', main:'x'}], '2026-12-05'), null);
 });
@@ -218,13 +225,14 @@ t('新しい作物：こむぎは10こ、にんじんは25こ 収穫で登場', 
   f.harvested = 10; assert.ok(L.isUnlocked(f, 'wheat')); assert.ok(!L.isUnlocked(f, 'carrot'));
   f.harvested = 25; assert.ok(L.isUnlocked(f, 'carrot'));
 });
-t('エサ：はじめに5こ。きょうの分がおわると＋5（10こまで）。1日1回だけ', () => {
-  const f = L.newFarm(0); assert.strictEqual(f.bait, 5);
-  for (let i = 0; i < 5; i++) assert.ok(L.useBait(f));
+t('エサ：はじめに3こ。きょうの分がおわると＋3（6こまで）。1日1回だけ', () => {
+  const f = L.newFarm(0); assert.strictEqual(f.bait, 3);
+  for (let i = 0; i < 3; i++) assert.ok(L.useBait(f));
   assert.ok(!L.useBait(f));
-  assert.strictEqual(L.dayEnd(f, 'a').bait, 5); assert.strictEqual(f.bait, 5);
-  assert.strictEqual(L.dayEnd(f, 'a'), null); assert.strictEqual(f.bait, 5);
-  L.dayEnd(f, 'b'); L.dayEnd(f, 'c'); assert.strictEqual(f.bait, 10);
+  assert.strictEqual(L.dayEnd(f, 'a').bait, 3); assert.strictEqual(f.bait, 3);
+  assert.strictEqual(L.dayEnd(f, 'a'), null); assert.strictEqual(f.bait, 3);
+  L.dayEnd(f, 'b'); L.dayEnd(f, 'c'); assert.strictEqual(f.bait, 6);
+  assert.strictEqual(L.fix({bait:10}).bait, 6, '前の版で7こ以上持っていたら6こに');
 });
 t('さかな：つった数で出る順番が決まる（運ではない）。12ひきめが うなぎ', () => {
   const f = L.newFarm(0), g = L.newFarm(0), seq = [];
@@ -238,9 +246,9 @@ t('さかな：つった数で出る順番が決まる（運ではない）。12
 t('第1.5弾までのデータを受け取っても、はたけ・エサが足されて動く', () => {
   const old = {v:1, intro:true, coins:512, day:6, plotN:9, plots:[{c:'turnip', g:2}], seeds:{turnip:3}, bag:{egg:1}, hens:[{name:'コッコ', heart:3, age:9}], pet:{kind:'cat', name:'モカ'}, friends:{book:{heart:2, last:'x'}}};
   const f = L.fix(JSON.parse(JSON.stringify(old)));
-  assert.strictEqual(f.coins, 512); assert.strictEqual(f.field.length, 24); assert.strictEqual(f.fieldN, 0); assert.strictEqual(f.bait, 5); assert.strictEqual(f.fishN, 0);
+  assert.strictEqual(f.coins, 512); assert.strictEqual(f.field.length, 24); assert.strictEqual(f.fieldN, 0); assert.strictEqual(f.bait, 3); assert.strictEqual(f.fishN, 0);
   assert.strictEqual(L.fix({fieldN:7, field:[{c:'zzz'}, {c:'wheat', g:1}], bait:99}).fieldN, 6);
-  assert.strictEqual(L.fix({bait:99}).bait, 10); assert.strictEqual(L.fix({field:[{c:'zzz'}, {c:'wheat', g:1}]}).field[1].c, 'wheat');
+  assert.strictEqual(L.fix({bait:99}).bait, 6); assert.strictEqual(L.fix({field:[{c:'zzz'}, {c:'wheat', g:1}]}).field[1].c, 'wheat');
 });
 t('つりクイズ：答えは選択肢に1つ。にがてな単語を3回に2回。回ごとに問題がかわる', () => {
   const ws = []; for (let i = 0; i < 40; i++) ws.push({en:'w' + i, main:'い' + i, st:i < 6 ? 'redo' : i < 10 ? 'hold' : 'grad'});
@@ -311,5 +319,15 @@ t('第2弾の1回目までのデータを受け取っても、なや・パン・
   const f = L.fix({coins:100, fieldN:6, bait:3, barn:[{kind:'cow'}, {kind:'zzz'}, null], order:{id:'zzz'}, books:'x'});
   assert.strictEqual(f.barn.length, 1); assert.strictEqual(f.barn[0].name, 'うし'); assert.strictEqual(f.order, null); assert.strictEqual(f.books, 0); assert.strictEqual(f.bread, 0);
   assert.ok(L.dayEnd(f, 'z').milk === 1);
+});
+t('いえの前の はたけも まとめて しゅうかく・まく', () => {
+  const f = L.newFarm(0); f.seeds = {turnip:4};
+  assert.deepStrictEqual(L.homePlots(f), [0, 1, 2, 3, 4, 5]);
+  assert.deepStrictEqual(L.plantList(f, L.homePlots(f), 'turnip').done, [0, 1, 2, 3]);
+  assert.deepStrictEqual(L.listInfo(f, L.homePlots(f)), {ripe:0, empty:2});
+  L.dayEnd(f, 'a'); L.dayEnd(f, 'b');
+  assert.strictEqual(L.listInfo(f, L.homePlots(f)).ripe, 4);
+  assert.strictEqual(L.harvestList(f, L.homePlots(f)).got.length, 4); assert.strictEqual(f.bag.turnip, 4);
+  f.plotN = 9; assert.strictEqual(L.homePlots(f).length, 9);
 });
 console.log(n + ' tests passed');

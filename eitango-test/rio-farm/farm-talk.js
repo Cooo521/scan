@@ -216,9 +216,14 @@ const FarmTalk = (() => {
   /* 日付（YYYY-MM-DD）→ 通し番号。日によって話が変わる */
   function dayNum(ymd){ const p = String(ymd).split('-').map(Number); return Math.floor(Date.UTC(p[0] || 2026, (p[1] || 1) - 1, p[2] || 1) / 86400000); }
   const OFFSET = {book:0, bake:13, trav:27};
+  /* 新しい話は1日2人だけ（牧場の時間を5分くらいに収めるため）。モリじいさんとルカ／ミミさんとソラさん が1日おきに交代。
+     自分の番でない日は、前の日と同じ話をする */
+  const TURN = {book:0, kid:0, bake:1, trav:1};
+  const isTurn = (id, ymd) => TURN[id] !== undefined && ((dayNum(ymd) % 2) + 2) % 2 === TURN[id];
+  const talkNum = (id, ymd) => Math.floor((dayNum(ymd) - (TURN[id] || 0)) / 2);
   function pick(id, ymd){
     const list = TALK[id]; if (!list) return null;
-    const i = ((dayNum(ymd) + (OFFSET[id] || 0)) % list.length + list.length) % list.length;
+    const i = ((talkNum(id, ymd) + (OFFSET[id] || 0)) % list.length + list.length) % list.length;
     return {text:list[i][0], say:list[i][1], index:i, total:list.length};
   }
   /* {…} を英語の見た目にする（HTMLとして出す前に & < > を直す） */
@@ -230,7 +235,7 @@ const FarmTalk = (() => {
   function quiz(words, ymd){
     const pool = (words || []).filter(w => w && w.en && w.main);
     if (pool.length < 3) return null;
-    let s = (dayNum(ymd) * 2654435761) >>> 0;
+    let s = (talkNum('kid', ymd) * 2654435761) >>> 0;
     const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
     const a = pool[Math.floor(rnd() * pool.length)];
     const others = pool.filter(w => w.en !== a.en && w.main !== a.main);
@@ -256,6 +261,6 @@ const FarmTalk = (() => {
     for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
     return {ja:a.main, answer:a.en, options:opts.map(o => o.en), weak:from === weak};
   }
-  return {PEOPLE, TALK, BOOKS, dayNum, pick, html, quiz, fishQuiz};
+  return {PEOPLE, TALK, BOOKS, TURN, isTurn, talkNum, dayNum, pick, html, quiz, fishQuiz};
 })();
 if (typeof module !== 'undefined') module.exports = FarmTalk;
