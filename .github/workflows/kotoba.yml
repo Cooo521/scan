@@ -1,0 +1,83 @@
+# ことばラジオ（Androidアプリ）を GitHub のコンピューターで組み立てて、ダウンロードページに置く
+# 復習Scan（android.yml）とは別のアプリ。kotoba-android の中が変わったときだけ動く
+name: Kotoba Radio APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['kotoba-android/**', '.github/workflows/kotoba.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kotoba-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      # 毎回同じ署名でアプリを作る（入れ直さずに上書きできるように）。最初の1回だけ新しく作る
+      - name: Keep the same signing key
+        id: key
+        uses: actions/cache@v4
+        with:
+          path: ~/kotoba-debug.keystore
+          key: kotoba-radio-keystore-v1
+
+      - name: Make the signing key (first time only)
+        if: steps.key.outputs.cache-hit != 'true'
+        run: |
+          keytool -genkeypair -v -keystore ~/kotoba-debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build APK
+        working-directory: kotoba-android
+        run: |
+          export KOTOBA_KEYSTORE="$HOME/kotoba-debug.keystore"
+          test -f "$KOTOBA_KEYSTORE"
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../kotoba-build.log
+
+      - name: Rename
+        run: cp kotoba-android/app/build/outputs/apk/debug/app-debug.apk kotoba-radio.apk
+
+      - name: Put it on the download page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kotoba-latest
+          name: ことばラジオ（Androidアプリ）
+          body: |
+            Pixelでこのページを開いて、下の kotoba-radio.apk を押すとダウンロードできます。
+            ダウンロードしたら、通知かファイルアプリから開いてインストールしてください。
+          files: kotoba-radio.apk
+          make_latest: false
+          overwrite_files: true
+
+      # 結果（成功・失敗と組み立ての記録）を kotoba-build-status という場所に置く（ログインしなくても読めるように）
+      - name: Record the result
+        if: always()
+        run: |
+          cp kotoba-build.log /tmp/kotoba-build.log 2>/dev/null || echo "no log" > /tmp/kotoba-build.log
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git checkout --orphan kotoba-build-status
+          git rm -rf --quiet . || true
+          echo "${{ job.status }} ${GITHUB_SHA}" > status.txt
+          cp /tmp/kotoba-build.log build.log
+          git add status.txt build.log
+          git commit -m "kotoba build ${{ job.status }} ${GITHUB_SHA}"
+          git push -f origin kotoba-build-status
