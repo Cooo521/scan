@@ -213,6 +213,37 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 .irow{display:flex;align-items:center;gap:10px;font-size:15px;padding:8px 2px;border-bottom:1.5px dashed #cbbd98}.irow:last-of-type{border-bottom:0}
 .irow input{width:22px;height:22px;flex:none}.irow small{display:block;color:#7a6a58;font-size:12.5px}
 .crow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.crow2 .ctile{width:auto}
+
+/* ジムマップ */
+#s-map{background:#1c2238;position:relative}
+.jmap{position:relative;width:min(100%,56vh);aspect-ratio:3/4;margin:0 auto;overflow:hidden;background:#6fc3ee;border:3px solid #33231a;border-radius:10px;box-sizing:border-box}
+#s-map .jmap{border-width:0 0 4px;border-radius:0}
+.jmap>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jmap .gy.lock{filter:grayscale(.9) brightness(.92)}
+.mw{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-84%);z-index:3;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.mw svg{width:100%;height:100%;display:block}
+.mw .tr{position:absolute;inset:0}
+.mw .pt{position:absolute;left:-46%;bottom:-2%;width:66%;height:66%}
+.mw.walk .tr{animation:hop .3s infinite}
+.mw.walk .pt{animation:hop .3s .15s infinite}
+.mpulse{animation:mpulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mpulse{50%{transform:scale(1.3);opacity:.35}}
+.mbang{animation:hop .6s infinite}
+#mapMsg{font-size:19px;line-height:1.6;white-space:pre-wrap}
+#mapBang{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-size:84px;color:#e8452c;-webkit-text-stroke:3px #fff;text-shadow:0 4px 0 #33231a;z-index:6;display:none}
+#mapBang.on{display:block;animation:pop .5s}
+.gcard{display:flex;gap:10px;align-items:center;background:#fffdf4;border:3px solid #33231a;border-radius:13px;padding:8px 10px;margin:8px 0;box-shadow:0 3px 0 rgba(51,35,26,.25)}
+.gcard .gl{flex:none;width:86px;height:86px}
+.gcard .gl svg{width:100%;height:100%}
+.gcard .gl.un svg{filter:brightness(0);opacity:.55}
+.gcard .gt{flex:1;font-size:13px;line-height:1.65}
+.gcard .gt b{font-size:17px}
+.gcard .gc{display:inline-block;color:#fff;font-size:11px;border-radius:8px;padding:0 7px;margin-left:6px;vertical-align:2px}
+.sprite.enemy.gold .in{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.12)}
+.endc{position:relative;height:150px;background:linear-gradient(#ffe9a0,#ffd24a);border:3px solid #33231a;border-radius:13px;overflow:hidden}
+.endc .e1{position:absolute;left:18%;bottom:4px;width:130px;height:130px}
+.endc .e2{position:absolute;right:16%;bottom:4px;width:110px;height:110px}
+.endc svg{width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -257,6 +288,11 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
     <div class="box" id="mbox"><div id="msg"></div></div>
     <div id="btns"></div>
   </div>
+</div>
+
+<div class="screen" id="s-map">
+  <div id="mapIn"></div><div id="mapBang">！</div>
+  <div class="panel"><div class="box" style="min-height:76px"><div id="mapMsg"></div></div><div id="mapBtns"></div></div>
 </div>
 
 <div class="screen" id="s-result"><h1 id="rTitle"></h1><div class="pad">
@@ -2146,6 +2182,142 @@ gijidon:()=>rg('b','#e6dcc6','#8c806a',50,10)+shadow
  +`<g class="bl" style="transform-origin:60px 58px"><path d="M44 52 L57 56 L55 64 L44 62Z" fill="#ffe46a" stroke="${OL}" stroke-width="2"/><path d="M76 52 L63 56 L65 64 L76 62Z" fill="#ffe46a" stroke="${OL}" stroke-width="2"/><circle cx="51" cy="58.5" r="2.4" fill="#111"/><circle cx="69" cy="58.5" r="2.4" fill="#111"/></g>`
  +`<path d="M50 100 V82 Q60 72 70 82 V100Z" fill="#2a160a" ${SK}/><path d="M60 78 V100" stroke="#6a604e" stroke-width="2"/>`,
 });
+// ================= ジムリーダー・チャンピオン・主人公（ぜんぶ オリジナル） =================
+const person=o=>{const sk=o.skin||'#ffd9b0',h=o.hair||'#3a2a1c',lg=o.leg||'#3a3a4a';
+ return shadow+(o.back||'')
+ +`<rect x="45" y="93" width="12" height="17" rx="4" fill="${lg}" ${SK}/><rect x="63" y="93" width="12" height="17" rx="4" fill="${lg}" ${SK}/>`
+ +`<path d="M40 66 Q60 58 80 66 L86 98 H34Z" fill="${o.top}" ${SK}/>`+(o.body||'')
+ +limb('M42 70 Q30 78 32 90',o.sleeve||o.top,7)+limb('M78 70 Q90 78 88 90',o.sleeve||o.top,7)
+ +`<circle cx="32" cy="91" r="5" fill="${sk}" ${SK}/><circle cx="88" cy="91" r="5" fill="${sk}" ${SK}/>`
+ +(o.hairBack||'')+`<circle cx="60" cy="42" r="24" fill="${sk}" ${SK}/>`
+ +(o.hairFront===undefined?`<path d="M36 43 Q32 16 60 16 Q88 16 84 43 Q79 29 60 28 Q41 29 36 43Z" fill="${h}" ${SK}/>`:o.hairFront)
+ +eye(51,46,5.2,o.eye||'#4a2e14')+eye(69,46,5.2,o.eye||'#4a2e14')+cheek(43,54,4)+cheek(77,54,4)+(o.mouth||smile(60,56,5,3.5))
+ +(o.hat||'')+(o.prop||'');};
+Object.assign(ART,{
+// 主人公
+trainer:()=>person({top:'#f08a2a',sleeve:'#fffdf4',leg:'#2f6a5a',hair:'#5a3a22',
+ hairBack:`<path d="M36 36 Q16 40 20 62 Q28 56 40 52Z M84 36 Q104 40 100 62 Q92 56 80 52Z" fill="#5a3a22" ${SK}/>`,
+ body:`<path d="M52 62 L60 74 L68 62" fill="#fffdf4" stroke="${OL}" stroke-width="2"/><path d="M36 70 L54 96" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/><rect x="62" y="80" width="12" height="10" rx="2" fill="#ffd95a" ${SK}/>`,
+ hat:`<path d="M36 30 Q60 20 84 30 L84 36 Q60 26 36 36Z" fill="#ffd95a" ${SK}/>`+star(60,24,5)}),
+// 1 北の大地ジム
+ld_yukino:()=>person({top:'#7ec8f0',sleeve:'#7ec8f0',leg:'#5a6a8a',hair:'#6a4a3a',
+ hairBack:`<path d="M37 44 Q28 70 40 76 L46 52Z M83 44 Q92 70 80 76 L74 52Z" fill="#6a4a3a" ${SK}/>`,
+ body:`<path d="M38 64 Q60 76 82 64 L82 72 Q60 84 38 72Z" fill="#fff" ${SK}/><path d="M72 72 L76 96" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M72 72 L76 96" stroke="#e8452c" stroke-width="2" stroke-dasharray="3 4"/>`,
+ hat:`<path d="M34 36 Q34 10 60 10 Q86 10 86 36Z" fill="#fff" ${SK}/><path d="M32 30 H88 V40 H32Z" fill="#e8f4ff" ${SK}/><circle cx="60" cy="8" r="6" fill="#fff" ${SK}/><circle cx="32" cy="46" r="8" fill="#fff" ${SK}/><circle cx="88" cy="46" r="8" fill="#fff" ${SK}/>`,
+ prop:star(100,22,6)+star(18,30,4)}),
+// 2 西の海道ジム
+ld_nagisa:()=>person({skin:'#e8b078',top:'#ffd95a',sleeve:'#e8b078',leg:'#2f8fe0',hair:'#2a1c14',
+ body:`<path d="M46 76 q6 -6 12 0 t12 0" fill="none" stroke="#e8452c" stroke-width="3"/><path d="M48 88 q5 -5 10 0 t10 0" fill="none" stroke="#2f8fe0" stroke-width="3"/>`,
+ hat:`<ellipse cx="60" cy="26" rx="38" ry="9" fill="#f0d890" ${SK}/><path d="M40 26 Q42 6 60 6 Q78 6 80 26Z" fill="#f6e2a0" ${SK}/><path d="M40 23 Q60 29 80 23" fill="none" stroke="#e8452c" stroke-width="4"/>`,
+ prop:`<path d="M98 60 V104" stroke="#8a5a2a" stroke-width="4" stroke-linecap="round"/><path d="M98 60 q10 4 4 14" fill="none" stroke="${OL}" stroke-width="1.6"/>`,mouth:`<path d="M53 54 q7 8 14 0Z" fill="#fff" ${SK}/>`}),
+// 3 飛鳥ジム
+ld_asuka:()=>person({top:'#a05ac0',sleeve:'#c890e0',leg:'#e8452c',hair:'#1c1420',
+ hairBack:`<path d="M38 40 Q30 76 44 84 L48 50Z M82 40 Q90 76 76 84 L72 50Z" fill="#1c1420" ${SK}/>`,
+ body:`<path d="M50 62 L60 76 L70 62" fill="#fff" stroke="${OL}" stroke-width="2"/><path d="M36 84 H84" stroke="#f6c945" stroke-width="5"/>`,
+ hat:`<path d="M44 20 Q44 2 60 2 Q76 2 76 20Z" fill="#5a2a8a" ${SK}/><path d="M40 18 H80 V26 H40Z" fill="#f6c945" ${SK}/><circle cx="60" cy="12" r="4" fill="#f6c945" ${SK}/>`,
+ prop:`<path d="M88 92 L92 60 Q96 56 100 60 L96 92Z" fill="#f3e2b0" ${SK}/>`}),
+// 4 鎌倉ジム
+ld_goro:()=>person({top:'#8a1c1c',sleeve:'#3a3a4a',leg:'#3a3a4a',hair:'#1c1410',
+ body:`<path d="M40 70 H80M38 80 H82M36 90 H84" stroke="#f6c945" stroke-width="3"/><path d="M60 62 V98" stroke="#14141e" stroke-width="2"/>`,
+ hat:`<path d="M32 36 Q32 10 60 10 Q88 10 88 36Z" fill="#2a2a34" ${SK}/><path d="M28 34 H92 L98 44 H22Z" fill="#8a1c1c" ${SK}/><path d="M60 14 L46 -2 Q54 8 56 16Z M60 14 L74 -2 Q66 8 64 16Z" fill="#f6c945" ${SK}/><circle cx="60" cy="18" r="5" fill="#f6c945" ${SK}/>`,
+ prop:`<path d="M100 104 Q88 70 100 34" fill="none" stroke="#6b4426" stroke-width="4" stroke-linecap="round"/><path d="M100 104 L100 34" stroke="#ddd" stroke-width="1.2"/>`,mouth:`<path d="M54 57 h12" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/>`+brow(44,36,56,40)+brow(76,36,64,40)}),
+// 5 戦国ジム
+ld_nobu:()=>person({top:'#14141e',sleeve:'#e8452c',leg:'#5a4a3a',hair:'#1c1410',
+ back:`<path d="M28 60 Q60 50 92 60 L98 104 H22Z" fill="#e8452c" ${SK}/>`,
+ body:`<path d="M48 62 L60 80 L72 62" fill="#f6c945" stroke="${OL}" stroke-width="2"/><circle cx="60" cy="88" r="5" fill="#f6c945" ${SK}/>`,
+ hairFront:`<path d="M36 43 Q32 16 60 16 Q88 16 84 43 Q79 30 60 34 Q41 30 36 43Z" fill="#1c1410" ${SK}/><path d="M56 16 Q60 0 66 6 Q62 10 64 16Z" fill="#1c1410" ${SK}/>`,
+ prop:`<path d="M96 100 L100 40" stroke="#6b4426" stroke-width="4" stroke-linecap="round"/><path d="M88 22 Q100 10 112 22 Q112 40 100 42 Q88 40 88 22Z" fill="#f6c945" ${SK}/><path d="M100 18 V38M92 28 H108" stroke="#e8452c" stroke-width="2.4"/>`,mouth:smile(60,56,6,4)+brow(44,37,56,40)+brow(76,37,64,40)}),
+// 6 江戸ジム
+ld_hachi:()=>person({top:'#2f6fd8',sleeve:'#2f6fd8',leg:'#e8dcc0',hair:'#1c1410',
+ body:`<path d="M48 62 L60 78 L72 62" fill="#fff" stroke="${OL}" stroke-width="2"/><circle cx="48" cy="86" r="6" fill="#fff" ${SK}/><path d="M45 86 h6M48 83 v6" stroke="#e8452c" stroke-width="1.6"/><path d="M36 92 H84" stroke="#14141e" stroke-width="4"/>`,
+ hairFront:`<path d="M37 40 Q36 22 46 20 L44 32Z M83 40 Q84 22 74 20 L76 32Z" fill="#1c1410" ${SK}/><path d="M54 18 Q60 2 66 18 L64 24 H56Z" fill="#1c1410" ${SK}/>`,
+ hat:`<path d="M36 34 Q60 24 84 34 Q60 30 36 34Z" fill="#fff" stroke="${OL}" stroke-width="2"/><path d="M38 32 Q60 24 82 32" fill="none" stroke="#e8452c" stroke-width="4"/>`,
+ prop:`<path d="M90 60 Q110 54 108 76 Q100 70 90 78Z" fill="#fff" ${SK}/><path d="M94 64 q6 0 10 6" fill="none" stroke="#e8452c" stroke-width="2"/>`,mouth:`<path d="M53 54 q7 8 14 0Z" fill="#fff" ${SK}/>`}),
+// 7 文明開化ジム
+ld_kiteki:()=>person({top:'#2a3a5a',sleeve:'#2a3a5a',leg:'#2a3a5a',hair:'#4a3020',
+ body:`<circle cx="60" cy="72" r="2.6" fill="#f6c945"/><circle cx="60" cy="82" r="2.6" fill="#f6c945"/><circle cx="60" cy="92" r="2.6" fill="#f6c945"/><path d="M42 66 L56 70M78 66 L64 70" stroke="#f6c945" stroke-width="2.4"/>`,
+ hat:`<path d="M36 30 Q38 10 60 10 Q82 10 84 30Z" fill="#2a3a5a" ${SK}/><path d="M34 28 H86 V36 H34Z" fill="#14141e" ${SK}/><path d="M36 36 Q60 44 84 36 L80 40 Q60 48 40 40Z" fill="#14141e" ${SK}/><circle cx="60" cy="21" r="5" fill="#f6c945" ${SK}/>`,
+ prop:`<path d="M92 86 L104 70" stroke="#8a8a94" stroke-width="5" stroke-linecap="round"/><ellipse cx="14" cy="24" rx="9" ry="6" fill="#fff" opacity=".9"/><ellipse cx="24" cy="14" rx="7" ry="5" fill="#fff" opacity=".8"/>`,mouth:smile(60,56,5,3)+`<path d="M52 59 Q60 63 68 59" fill="none" stroke="#4a3020" stroke-width="3" stroke-linecap="round"/>`}),
+// 8 現代ジム
+ld_mirai:()=>person({top:'#3fd0c0',sleeve:'#3fd0c0',leg:'#3a3a4a',hair:'#e88ab0',
+ hairBack:`<path d="M80 30 Q104 36 98 64 Q92 50 82 48Z" fill="#e88ab0" ${SK}/>`,
+ body:`<path d="M48 62 Q60 74 72 62" fill="none" stroke="#fff" stroke-width="4"/><rect x="50" y="78" width="20" height="14" rx="3" fill="#fff" ${SK}/><path d="M54 85 h12" stroke="#3fd0c0" stroke-width="2.4"/>`,
+ hat:`<path d="M34 42 Q32 10 60 10 Q88 10 86 42" fill="none" stroke="#3a3a4a" stroke-width="5" stroke-linecap="round"/><rect x="27" y="36" width="12" height="18" rx="5" fill="#ffd95a" ${SK}/><rect x="81" y="36" width="12" height="18" rx="5" fill="#ffd95a" ${SK}/>`,
+ prop:`<rect x="92" y="72" width="14" height="22" rx="3" fill="#2a2a34" ${SK}/><rect x="94.5" y="75" width="9" height="14" fill="#9ae6ff"/>`,eye:'#2f8fe0'}),
+// 9 国会ジム
+ld_gicho:()=>person({top:'#3a3a4a',sleeve:'#3a3a4a',leg:'#3a3a4a',hair:'#b8b8c0',
+ body:`<path d="M48 62 L60 78 L72 62" fill="#fff" stroke="${OL}" stroke-width="2"/><path d="M57 70 h6 l2 20 l-5 6 l-5 -6Z" fill="#2f6fd8" ${SK}/><circle cx="74" cy="76" r="4" fill="#f6c945" ${SK}/>`,
+ hairFront:`<path d="M36 43 Q32 16 60 16 Q88 16 84 43 Q82 30 70 26 Q50 24 40 30 Q37 36 36 43Z" fill="#b8b8c0" ${SK}/>`,
+ hat:`<circle cx="51" cy="46" r="8" fill="none" stroke="${OL}" stroke-width="2"/><circle cx="69" cy="46" r="8" fill="none" stroke="${OL}" stroke-width="2"/><path d="M59 46 h2" stroke="${OL}" stroke-width="2"/>`,
+ prop:`<path d="M94 86 L102 62" stroke="#8a5a2a" stroke-width="4" stroke-linecap="round"/><rect x="94" y="50" width="18" height="12" rx="3" fill="#8a5a2a" ${SK} transform="rotate(18 103 56)"/>`,mouth:`<path d="M50 57 Q60 52 70 57" fill="#b8b8c0" stroke="${OL}" stroke-width="2"/>`}),
+// 10 世界ジム
+ld_peace:()=>person({skin:'#c88a5a',top:'#f4f4f4',sleeve:'#f4f4f4',leg:'#2f6fd8',hair:'#1c1410',
+ hairBack:`<path d="M36 40 Q24 58 36 72 Q30 86 42 90 L48 52Z M84 40 Q96 58 84 72 Q90 86 78 90 L72 52Z" fill="#1c1410" ${SK}/>`,
+ body:`<circle cx="60" cy="80" r="11" fill="#5ab0f0" ${SK}/><path d="M53 76 q4 -4 7 0 q3 4 7 -1M54 85 q6 3 12 -1" fill="none" stroke="#3fae5a" stroke-width="3" stroke-linecap="round"/>`,
+ hat:`<path d="M32 30 Q40 8 66 10 Q92 14 86 32 Q60 22 32 30Z" fill="#5ab0f0" ${SK}/><circle cx="62" cy="9" r="3.5" fill="#5ab0f0" ${SK}/>`,
+ prop:`<path d="M96 60 q-10 -6 -4 -14 q6 -4 8 4 q8 -6 12 2 q2 8 -10 10Z" fill="#fff" ${SK}/><circle cx="94" cy="50" r="1.4" fill="#111"/><path d="M90 53 l-5 1" stroke="#f0a020" stroke-width="2.4" stroke-linecap="round"/>`}),
+// チャンピオン
+ld_champ:()=>person({top:'#f4f4f4',sleeve:'#f4f4f4',leg:'#14141e',hair:'#f6c945',
+ back:`<path d="M26 62 Q60 50 94 62 L104 108 Q60 96 16 108Z" fill="#b01c2a" ${SK}/><path d="M26 62 Q60 50 94 62 L96 70 Q60 58 24 70Z" fill="#f6c945" ${SK}/>`,
+ hairBack:`<path d="M36 40 Q28 64 38 76 L46 52Z M84 40 Q92 64 82 76 L74 52Z" fill="#f6c945" ${SK}/>`,
+ body:`<path d="M48 62 L60 76 L72 62" fill="#f6c945" stroke="${OL}" stroke-width="2"/><path d="M36 86 H84" stroke="#f6c945" stroke-width="5"/>`+star(60,86,6),
+ hat:crownS(60,20,40),prop:star(102,30,7)+star(16,26,5)+star(100,96,4),eye:'#b01c2a',mouth:smile(60,56,6,4)+brow(44,37,56,39)+brow(76,37,64,39)}),
+});
+
+// ================= ジムの地図（日本列島を もとにした え） =================
+const MAPN={hok:[236,52],hako:[214,88],aomori:[232,110],tohoku:[238,140],fuku:[240,172],kanto:[232,202],edo:[254,208],kokkai:[212,194],kama:[232,236],fuji:[196,222],league:[196,246],aichi:[150,230],kinki:[122,252],asuka:[124,278],hiro:[66,264],shimo:[44,282],kita9:[42,302],kago:[44,356]};
+const MAPE=[['hok','hako'],['hako','aomori'],['aomori','tohoku'],['tohoku','fuku'],['fuku','kanto'],['kanto','edo'],['kanto','kokkai'],['kanto','kama'],['kanto','fuji'],['fuji','league'],['fuji','aichi'],['aichi','kinki'],['kinki','asuka'],['kinki','hiro'],['hiro','shimo'],['shimo','kita9'],['kita9','kago']];
+function mapRoute(a,b){const prev={[a]:null},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const [x,y] of MAPE){const m=x===n?y:y===n?x:null;if(m&&!(m in prev)){prev[m]=n;q.push(m);}}}
+  const out=[];for(let n=b;n;n=prev[n])out.unshift(n);return out[0]===a?out:[b];}
+const blobPath=pts=>{const n=pts.length,P=i=>pts[(i+n)%n];let d=`M${P(0)[0]} ${P(0)[1]}`;
+  for(let i=0;i<n;i++){const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`;}return d+'Z';};
+const MAPLAND=[
+ [[196,42],[208,22],[232,24],[250,12],[268,28],[288,36],[280,54],[266,62],[260,82],[242,90],[228,78],[216,86],[206,98],[194,92],[198,74],[190,58]],
+ [[224,102],[248,106],[258,140],[256,170],[272,196],[266,224],[246,234],[232,248],[214,238],[198,254],[176,248],[160,246],[150,238],[142,264],[130,294],[112,288],[104,264],[86,270],[64,278],[46,288],[36,280],[44,266],[70,251],[98,246],[120,234],[138,216],[146,196],[154,212],[170,206],[192,190],[206,160],[214,130],[216,108]],
+ [[90,296],[110,289],[130,299],[122,315],[102,311],[90,316]],
+ [[28,292],[46,287],[62,300],[58,324],[62,350],[50,374],[32,368],[26,342],[17,318],[20,300]],
+ [[172,172],[180,168],[183,176],[176,181]],[[108,278],[114,276],[114,284]],[[14,388],[22,384],[26,392],[18,396]]];
+const MAPMT=[[254,42,9],[218,46,8],[222,124,8],[226,160,8],[174,204,9],[162,212,8],[186,200,8],[148,208,6],[92,256,7],[78,262,6],[108,252,6],[38,326,8],[50,338,6],[106,302,6],[132,272,6]];
+const MAPTR=[[268,40],[210,60],[244,96],[246,124],[220,144],[246,186],[262,214],[222,222],[204,208],[172,232],[140,236],[134,250],[110,262],[118,292],[56,270],[50,310],[34,350],[52,360],[100,298],[214,34],[274,50]];
+const GYMLBL={hok:[0,16,'middle'],kago:[14,3,'start'],asuka:[14,3,'start'],kama:[0,16,'middle'],aichi:[0,16,'middle'],edo:[2,16,'middle'],kita9:[14,3,'start'],tohoku:[0,16,'middle'],kokkai:[0,-17,'middle'],hiro:[0,-17,'middle'],league:[0,17,'middle']};
+const mapTxt=(x,y,t,an='middle',sz=8.5,col='#33231a')=>`<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" text-anchor="${an}" fill="${col}" stroke="#fffdf4" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+function gymIcon(x,y,col,state){const O=`stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"`;
+  return `<g transform="translate(${x} ${y})" class="gy ${state}"><ellipse cy="7" rx="12" ry="3" fill="#000" opacity=".22"/>`
+   +(state==='done'?`<path d="M9 -8 V-24" stroke="${OL}" stroke-width="1.6"/><path d="M9 -24 L20 -20 L9 -16Z" fill="${col}" ${O}/>`:'')
+   +`<rect x="-9" y="-6" width="18" height="13" rx="2" fill="#fffdf4" ${O}/><path d="M-12 -5 Q0 -22 12 -5Z" fill="${col}" ${O}/><path d="M-3 7 V0 Q0 -3 3 0 V7Z" fill="#7a4a22" ${O}/>`
+   +`<circle cy="-11" r="3.4" fill="#ffd95a" ${O}/>`+(state==='lock'?`<rect x="-5" y="-4" width="10" height="8" rx="1.5" fill="#8a8478" ${O}/><path d="M-3 -4 V-7 Q0 -11 3 -7 V-4" fill="none" stroke="${OL}" stroke-width="1.6"/>`:'')+`</g>`;}
+// o={gyms:[{at,col,state,label,dots,wait,click}],league:{open,won},dest}
+function mapSvg(o){const K=`stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"`,N=MAPN;
+  let s=`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="msea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd4f6"/><stop offset="1" stop-color="#4fa6e0"/></linearGradient><linearGradient id="mland" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6e08a"/><stop offset="1" stop-color="#7cc46a"/></linearGradient></defs><rect width="300" height="400" fill="url(#msea)"/>`;
+  for(let i=0;i<26;i++){const x=(i*73)%290+4,y=(i*127)%392+4;s+=`<path d="M${x} ${y} q4 -3 8 0 t8 0" fill="none" stroke="#fff" stroke-width="1.3" opacity=".5" stroke-linecap="round"/>`;}
+  MAPLAND.forEach(l=>{const d=blobPath(l);s+=`<path d="${d}" fill="none" stroke="#f6e7b0" stroke-width="9" stroke-linejoin="round" opacity=".9"/>`;});
+  MAPLAND.forEach(l=>{s+=`<path d="${blobPath(l)}" fill="url(#mland)" ${K}/>`;});
+  MAPTR.forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="4.2" fill="#3f9450" stroke="${OL}" stroke-width="1.1"/><circle cx="${x+5}" cy="${y+2}" r="3.4" fill="#4fae5e" stroke="${OL}" stroke-width="1.1"/>`;});
+  MAPMT.forEach(([x,y,h])=>{s+=`<path d="M${x-h} ${y+h*.7} L${x} ${y-h} L${x+h} ${y+h*.7}Z" fill="#9a8a6a" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x-h*.38} ${y-h*.36} L${x} ${y-h} L${x+h*.38} ${y-h*.36} L${x+h*.12} ${y-h*.18} L${x-h*.1} ${y-h*.3}Z" fill="#fff"/>`;});
+  // 街道
+  const rd=MAPE.map(([a,b])=>`M${N[a][0]} ${N[a][1]}L${N[b][0]} ${N[b][1]}`).join('');
+  s+=`<path d="${rd}" fill="none" stroke="${OL}" stroke-width="6.4" stroke-linecap="round"/><path d="${rd}" fill="none" stroke="#f3dca0" stroke-width="4" stroke-linecap="round"/><path d="${rd}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 4" opacity=".9"/>`;
+  ['hako','aomori','fuku','kanto','fuji','kinki','shimo'].forEach(n=>{s+=`<circle cx="${N[n][0]}" cy="${N[n][1]}" r="3" fill="#fffdf4" stroke="${OL}" stroke-width="1.4"/>`;});
+  // 富士山と チャンピオンリーグ
+  const [fx,fy]=N.league,L=o.league||{};
+  s+=`<path d="M${fx-22} ${fy+6} Q${fx-8} ${fy-8} ${fx-5} ${fy-30} H${fx+5} Q${fx+8} ${fy-8} ${fx+22} ${fy+6}Z" fill="#5a7ad0" ${K}/><path d="M${fx-8.5} ${fy-15} Q${fx-6} ${fy-24} ${fx-5} ${fy-30} H${fx+5} Q${fx+6} ${fy-24} ${fx+8.5} ${fy-15} L${fx+4} ${fy-19} L${fx} ${fy-14} L${fx-4} ${fy-19}Z" fill="#fff" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  s+=`<g ${L.open?`onclick="${L.click||''}"`:''} class="gy ${L.open?'':'lock'}" transform="translate(${fx} ${fy})"><rect x="-11" y="-5" width="22" height="11" rx="2" fill="#fffdf4" stroke="${OL}" stroke-width="1.6"/><path d="M-13 -5 H13 L9 -11 H-9Z" fill="#f6c945" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-3 6 V0 Q0 -3 3 0 V6Z" fill="#b01c2a" stroke="${OL}" stroke-width="1.4"/>`
+   +(L.open?`<path d="M-7 -11 L-6 -18 L-3 -14 L0 -20 L3 -14 L6 -18 L7 -11Z" fill="#f6c945" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>`:`<rect x="-5" y="-4" width="10" height="8" rx="1.5" fill="#8a8478" stroke="${OL}" stroke-width="1.6"/><path d="M-3 -4 V-7 Q0 -11 3 -7 V-4" fill="none" stroke="${OL}" stroke-width="1.6"/>`)+`</g>`
+   +mapTxt(fx,fy+GYMLBL.league[1],L.won?'👑 でんどう入り':'リーグ','middle',8,'#b01c2a');
+  if(L.open&&!L.won)s+=`<circle cx="${fx}" cy="${fy-2}" r="15" fill="none" stroke="#f6c945" stroke-width="2.2" class="mpulse"/>`;
+  // ジム
+  (o.gyms||[]).forEach(g=>{const [x,y]=N[g.at],lb=GYMLBL[g.at];
+    if(o.dest===g.at)s+=`<circle cx="${x}" cy="${y-2}" r="15" fill="none" stroke="#e8452c" stroke-width="2.4" class="mpulse"/>`;
+    s+=`<g ${g.click?`onclick="${g.click}"`:''} style="cursor:pointer"><circle cx="${x}" cy="${y-3}" r="16" fill="transparent"/>${gymIcon(x,y,g.col,g.state)}`+mapTxt(x+lb[0],y+lb[1],g.label,lb[2],8.5,g.state==='lock'?'#7a6a58':'#33231a')
+     +(g.dots?mapTxt(x+lb[0],y+lb[1]+(lb[1]<0?-9:8.5),g.dots,lb[2],6,'#b01c2a'):'')+`</g>`
+     +(g.wait?`<g class="mbang"><circle cx="${x+12}" cy="${y-20}" r="7" fill="#e8452c" stroke="#fff" stroke-width="1.6"/><text x="${x+12}" y="${y-16.6}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">！</text></g>`:'');});
+  if(o.dest==='league')s+=`<circle cx="${fx}" cy="${fy-2}" r="17" fill="none" stroke="#e8452c" stroke-width="2.4" class="mpulse"/>`;
+  // 方位と タイトル
+  s+=`<g transform="translate(34 40)"><circle r="15" fill="#fffdf4" opacity=".85" stroke="${OL}" stroke-width="1.6"/><path d="M0 -12 L4 0 L0 12 L-4 0Z" fill="#e8452c" stroke="${OL}" stroke-width="1.2"/><path d="M0 0 L4 0 L0 12 L-4 0Z" fill="#fffdf4" stroke="${OL}" stroke-width="1.2"/><text y="-17" font-size="8" font-weight="700" text-anchor="middle" fill="${OL}">北</text></g>`
+   +mapTxt(96,24,'日本列島 ジムマップ','middle',11,'#7a2d12');
+  if(o.legend)s+=`<g transform="translate(212 300)"><rect x="-6" y="-12" width="90" height="70" rx="6" fill="#fffdf4" opacity=".9" stroke="${OL}" stroke-width="1.4"/>`+o.legend.map((l,i)=>`<circle cx="2" cy="${i*12-3}" r="4" fill="${l[1]}" stroke="${OL}" stroke-width="1.2"/><text x="10" y="${i*12}" font-size="7.5" font-weight="700" fill="${OL}">${l[0]}</text>`).join('')+`</g>`;
+  return s+`</svg>`;}
+const GCOL={g:'#2f9a72',h1:'#8a5ac0',h2:'#e0a52a',h3:'#d8402c',p:'#2f6fd8'};
 // ---------- 時代とモンスター ----------
 const ERAS=[
  {id:'jomon',name:'縄文',place:'縄文の森',ks:['k01','k02','k03'],mons:['kaizukai','yajirisu','kurinoo'],col:'#3f9450'},
@@ -2164,68 +2336,68 @@ const MON={
  kaenou:['カエンオウ','火焔型土器の王。縄文時代の中ごろの土器がモデル。'],
  kaizukai:['カイヅカイ','貝塚にすむ貝。縄文の人が食べた貝がらの山が貝塚だ。'],
  yajirisu:['ヤジリス','しっぽの先が黒曜石の矢じり。縄文の人は弓矢で狩りをした。'],
- kurinoo:['クリノオウ','三内丸山遺跡（青森県）ではクリを育てていた。縄文の森のぬし。'],
+ kurinoo:['クリノオウ','三内丸山遺跡（青森県）ではクリを育てていた。'],
  inahon:['イナホン','稲の精。稲作は縄文の終わりごろ、九州北部に伝わった。'],
  magarin:['マガリン','ひすいのまが玉。弥生〜古墳時代の、かざりや宝物。'],
- yamatainu:['ヤマタイヌ','邪馬台国の女王・卑弥呼がモデル。魏から銅鏡100枚をもらった。弥生のぬし。'],
+ yamatainu:['ヤマタイヌ','邪馬台国の女王・卑弥呼がモデル。魏から銅鏡100枚をもらった。'],
  haniwan:['ハニワン','おどるはにわ。はにわは古墳のまわりに並べられた。'],
  kagamiru:['カガミル','銅鏡のモンスター。古墳には鏡や剣がおさめられた。'],
- kofungame:['コフンガメ','こうらが前方後円墳。日本最大は大阪府の大仙古墳。古墳のぬし。'],
+ kofungame:['コフンガメ','こうらが前方後円墳。日本最大は大阪府の大仙古墳。'],
  imokobato:['イモコバト','手紙をはこぶ使い。607年、小野妹子は遣隋使として隋へわたった。'],
  gojuto:['ゴジュート','法隆寺の五重塔がモデル。現存する世界最古の木造建築。'],
- toyomimizuku:['トヨミミズク','一度に10人の話を聞いたという聖徳太子がモデル。飛鳥のぬし。'],
+ toyomimizuku:['トヨミミズク','一度に10人の話を聞いたという聖徳太子がモデル。'],
  narajika:['ナラジカ','奈良のシカ。710年、都は平城京にうつされた。'],
  kaichin:['カイチン','和同開珎。708年につくられたお金。'],
- azekura:['アゼクラー','東大寺の正倉院がモデル。校倉造で、聖武天皇の宝物をおさめた。奈良のぬし。'],
+ azekura:['アゼクラー','東大寺の正倉院がモデル。校倉造で、聖武天皇の宝物をおさめた。'],
  miyabineko:['ミヤビネコ','平安貴族のネコ。かな文字や源氏物語など、国風文化がさかえた。'],
  genjibotaru:['ゲンジボタル','源氏の名をもつホタル。源氏と平氏は平安時代の終わりに争った。'],
- heikegani:['ヘイケガニ','1185年、壇ノ浦の戦いでほろんだ平氏のたましい。平安のぬし。'],
+ heikegani:['ヘイケガニ','1185年、壇ノ浦の戦いでほろんだ平氏のたましい。'],
  mikanbo:['ミカンボウ','みかんのモンスター。みかんは和歌山県・愛媛県・静岡県で多くとれる。'],
  byunsen:['ビュンセン','新幹線のモンスター。東海道新幹線は1964年に開業した。'],
  fujiyaman:['フジヤマン','富士山のモンスター。高さ3776mで日本一。静岡県と山梨県にまたがる。'],
- karuderagon:['カルデラゴン','火山のくぼ地「カルデラ」の竜。阿蘇山のカルデラは世界最大級。地理のぬし。'],
+ karuderagon:['カルデラゴン','火山のくぼ地「カルデラ」の竜。阿蘇山のカルデラは世界最大級。'],
  chagamaru:['チャガマル','茶がまのモンスター。千利休は安土桃山時代に、わび茶を大成した。'],
  kobanko:['コバンコ','小判のモンスター。江戸時代は金貨・銀貨・銭貨が使われた。'],
  kabukitsune:['カブキツネ','かぶきのくま取りをしたキツネ。かぶき踊りは出雲の阿国が始めた。'],
- tenshukaku:['テンシュカク','城の天守のモンスター。姫路城は世界文化遺産。室町〜江戸のぬし。'],
+ tenshukaku:['テンシュカク','城の天守のモンスター。姫路城は世界文化遺産。'],
  akarito:['アカリトウ','ガス灯のモンスター。文明開化のころ、銀座にガス灯がともった。'],
  posuton:['ポストン','赤い丸ポスト。郵便制度は1871年に前島密がつくった。'],
  rajion:['ラジオン','ラジオのモンスター。ラジオ放送は1925年に始まった。'],
- kuroganego:['クロガネゴウ','蒸気機関車のモンスター。日本初の鉄道は1872年、新橋・横浜間。近代・現代のぬし。'],
+ kuroganego:['クロガネゴウ','蒸気機関車のモンスター。日本初の鉄道は1872年、新橋・横浜間。'],
  hyobako:['ヒョウバコ','投票箱のモンスター。選挙権は18歳以上の国民にある。'],
  kenpon:['ケンポン','日本国憲法の本。1946年11月3日に公布、1947年5月3日に施行。'],
  tenbinba:['テンビンバ','てんびんのモンスター。裁判所は司法権を担当する。'],
- gijidon:['ギジドン','国会議事堂のモンスター。国会は国権の最高機関で、唯一の立法機関。公民のぬし。'],
+ gijidon:['ギジドン','国会議事堂のモンスター。国会は国権の最高機関で、唯一の立法機関。'],
  jagapote:['ジャガポテ','じゃがいものモンスター。じゃがいもの生産量は北海道が日本一。'],
  ringoro:['リンゴロウ','りんごのモンスター。りんごの生産量は青森県が日本一、2位は長野県。'],
- namahagen:['ナマハゲン','秋田県・男鹿半島の行事「なまはげ」がモデル。北の大地のぬし。'],
+ namahagen:['ナマハゲン','秋田県・男鹿半島の行事「なまはげ」がモデル。'],
  chabashira:['チャバシラ','茶のモンスター。茶の生産は静岡県と鹿児島県がさかん。静岡県の牧ノ原が有名。'],
  kurumakku:['クルマック','自動車のモンスター。愛知県豊田市を中心とする中京工業地帯は、工業生産額が日本一。'],
- raichoo:['ライチョウオー','高い山にすむライチョウがモデル。飛驒・木曽・赤石山脈をまとめて日本アルプスという。日本アルプスのぬし。'],
+ raichoo:['ライチョウオー','高い山にすむライチョウがモデル。飛驒・木曽・赤石山脈をまとめて日本アルプスという。'],
  biwakoi:['ビワコイ','琵琶湖のコイ。琵琶湖は滋賀県にある、日本一大きい湖。'],
  toriinu:['トリイヌ','厳島神社の鳥居がモデル。広島県にあり、世界文化遺産。'],
- sakurajiman:['サクラジマン','鹿児島県の桜島がモデル。九州南部には火山灰が積もったシラス台地が広がる。西の海道のぬし。'],
+ sakurajiman:['サクラジマン','鹿児島県の桜島がモデル。九州南部には火山灰が積もったシラス台地が広がる。'],
  bushineko:['ブシネコ','鎌倉武士のネコ。将軍と御家人は「御恩と奉公」の関係で結ばれた。'],
  genkurage:['ゲンコウクラゲ','元寇のモンスター。1274年（文永の役）と1281年（弘安の役）に元軍がせめてきた。'],
- daibutsun:['ダイブツン','鎌倉の大仏がモデル。1192年、源頼朝が征夷大将軍になった。鎌倉のぬし。'],
+ daibutsun:['ダイブツン','鎌倉の大仏がモデル。1192年、源頼朝が征夷大将軍になった。'],
  kinkakujaku:['キンカクジャク','金閣のクジャク。金閣は足利義満が京都の北山に建てた。'],
  sumipanda:['スミパンダ','水墨画のパンダ。雪舟は室町時代に、日本の水墨画を大成した。'],
- oninoni:['オウニンオニ','1467年に始まった応仁の乱のオニ。乱のあと、戦国時代になった。室町のぬし。'],
+ oninoni:['オウニンオニ','1467年に始まった応仁の乱のオニ。乱のあと、戦国時代になった。'],
  teppouo:['テッポウオ','鉄砲のウオ。1543年、種子島に鉄砲が伝わった。'],
  kasutera:['カステラン','南蛮菓子カステラのモンスター。ポルトガルやスペインとの貿易を南蛮貿易という。'],
- tenkabuto:['テンカブト','天下統一のかぶと。豊臣秀吉は1590年に全国を統一した。戦国のぬし。'],
+ tenkabuto:['テンカブト','天下統一のかぶと。豊臣秀吉は1590年に全国を統一した。'],
  kurodenwa:['クロデンワ','ダイヤル式の黒電話。1925年には普通選挙法ができ、25歳以上の男子が選挙権をもった。'],
  terebin:['テレビン','白黒テレビのモンスター。テレビ放送は1953年に始まった。白黒テレビ・洗濯機・冷蔵庫は「三種の神器」。'],
- tawan:['タワーン','東京タワーがモデル。1958年に完成した、高度経済成長のころのシンボル。昭和のぬし。'],
+ tawan:['タワーン','東京タワーがモデル。1958年に完成した、高度経済成長のころのシンボル。'],
  sumahon:['スマホン','スマートフォンのモンスター。インターネットで、世界中の情報がすぐ手に入る情報社会。'],
  hayabusa:['ハヤブサット','小惑星探査機「はやぶさ」がモデル。2010年、小惑星イトカワのかけらを持ち帰った。'],
- sukaitsurin:['スカイツリン','東京スカイツリーがモデル。2012年に開業、高さ634m。現代のぬし。'],
+ sukaitsurin:['スカイツリン','東京スカイツリーがモデル。2012年に開業、高さ634m。'],
  naikakujira:['ナイカクジラ','内閣のクジラ。内閣は行政権を担当し、内閣総理大臣は国会が指名する。'],
  zeikin:['ゼイキン','税金の金魚。消費税は、税を負担する人と納める人がちがう間接税。'],
- saikousai:['サイコウサイ','最高裁判所のサイ。法律が憲法に合っているかを最終的に判断する「憲法の番人」。三権の広場のぬし。'],
+ saikousai:['サイコウサイ','最高裁判所のサイ。法律が憲法に合っているかを最終的に判断する「憲法の番人」。'],
  chikyun:['チキュウン','地球のモンスター。国際連合は1945年に発足した。本部はニューヨーク。'],
  esudin:['エスディーン','SDGs（持続可能な開発目標）のモンスター。2030年までの達成をめざす17の目標。'],
- hatopisu:['ハトピース','平和のハト。日本国憲法第9条は、戦争の放棄を定めている。世界の広場のぬし。'],
+ hatopisu:['ハトピース','平和のハト。日本国憲法第9条は、戦争の放棄を定めている。'],
 };
 const monName=id=>MON[id][0];
 // コース：その日のセットと同じ5つ。古代〜鎌倉の道は、縄文→…→平安の6つのステージを順に進む
@@ -2251,17 +2423,35 @@ const COURSES={
 const CKEY=['g','h1','h2','h3','p'],NEED=5;
 const STG=k=>k==='h1'?ERAS:COURSES[k].stages;
 const courseMons=k=>STG(k).flatMap(e=>e.mons);
-const bossCount=k=>STG(k).length;
-const stgNow=k=>STG(k)[Math.min(S.course[k].nushi,STG(k).length-1)];
-// いまのステージ：出てくるモンスター・背景・場所の名前。ぬしを たおすと つぎのステージへ
-function stage(k){const L=STG(k),st=S.course[k],done=st.nushi>=L.length,i=done?Math.floor(Math.random()*L.length):st.nushi,e=L[i],n=e.mons.length;
-  return{i,bg:e.bg||e.id,place:e.place,type:e.name,commons:e.mons.slice(0,n-2),rare:e.mons[n-2],boss:done?L[Math.floor(Math.random()*L.length)].mons.slice(-1)[0]:e.mons[n-1],
-    pref:e.ks?(q=>e.ks.includes(q.k)||(k==='h1'&&q.k.startsWith('a'+e.id[0]))):null};}
+// ---------- 10のジムと チャンピオン ----------
+// 5つの道に 2つずつ。st＝そのジムの区間に入る ステージの番号。区間のさいごの ステージの ぬしが、リーダーの きりふだ
+const GYMS={
+ g:[{name:'北の大地ジム',short:'北の大地',ld:'ld_yukino',ldn:'ユキノ',at:'hok',st:[0,1],hi:'北の大地へ ようこそ！\n地理の力、見せてね！',win:'すごい…！\n雪も とけそうな あつさ！\nバッジを あげるね',lose:'まだ 寒さに なれてないね。\nまた おいで！'},
+    {name:'西の海道ジム',short:'西の海道',ld:'ld_nagisa',ldn:'ナギサ',at:'kago',st:[2,3],hi:'西の海は ひろいぞ〜！\nきみの 知識、とどくかな？',win:'まいった！ 黒潮みたいな\nいきおいだ！',lose:'しおの ながれを 読むんだ。\nまた こいよ！'}],
+ h1:[{name:'飛鳥ジム',short:'飛鳥',ld:'ld_asuka',ldn:'アスカ',at:'asuka',st:[0,1,2,3],hi:'飛鳥の里へ ようこそ。\n古代の 知恵を ためします',win:'みごとです。古代の ことは\nもう あなたの ものですね',lose:'まだ 学ぶことが あります。\nまた いらっしゃい'},
+    {name:'鎌倉ジム',short:'鎌倉',ld:'ld_goro',ldn:'ゴロウ',at:'kama',st:[4,5,6],hi:'いざ 鎌倉！\n武士の世、おぼえて きたか！',win:'あっぱれ！ ご恩と 奉公、\nバッジで むくいよう！',lose:'しゅぎょうが たりぬ！\n出なおして まいれ！'}],
+ h2:[{name:'戦国ジム',short:'戦国',ld:'ld_nobu',ldn:'ノブ',at:'aichi',st:[0,1],hi:'天下を とるのは おれだ！\n戦国の 問題で しょうぶ！',win:'くっ…！\n天下は きみの ものだ！',lose:'それでは 天下は とれぬ！\nまた かかってこい！'},
+    {name:'江戸ジム',short:'江戸',ld:'ld_hachi',ldn:'ハチベエ',at:'edo',st:[2],hi:'てやんでい！ 江戸は 260年\nつづいた 太平の世よ！',win:'こいつぁ おどろいた！\n江戸いちばんの ものしりだ！',lose:'まだまだ だねぇ。\nまた あした おいで！'}],
+ h3:[{name:'文明開化ジム',short:'文明開化',ld:'ld_kiteki',ldn:'キテキ',at:'kita9',st:[0],hi:'出発 進行！\n明治の 問題、いくぞ！',win:'おみごと！ 時代は きみと\nいっしょに 進んでいる！',lose:'のりおくれたね。\nつぎの 列車で おいで！'},
+    {name:'現代ジム',short:'現代',ld:'ld_mirai',ldn:'ミライ',at:'tohoku',st:[1,2],hi:'やっほー！ 大正から 今まで\n100年ぶん いっきに いくよ！',win:'すごっ！ きみなら 未来も\nまかせられるね！',lose:'おしい〜！ アップデートして\nまた きてね！'}],
+ p:[{name:'国会ジム',short:'国会',ld:'ld_gicho',ldn:'ギチョウ',at:'kokkai',st:[0],hi:'せいしゅくに。これより\nしょうぶを はじめます',win:'さんせい 多数！ よって\nバッジを さずけます',lose:'ひけつ されました。\nまた 出なおして ください'},
+    {name:'世界ジム',short:'世界',ld:'ld_peace',ldn:'ピース',at:'hiro',st:[1,2],hi:'ようこそ！ 世界は ひとつ。\n平和への 知識、見せてね！',win:'すてき！ きみの 知識は\n世界を 明るく するわ！',lose:'だいじょうぶ。\nまた ちょうせん してね！'}]};
+const CHAMP={name:'チャンピオンリーグ',short:'リーグ',ld:'ld_champ',ldn:'レキ',at:'league',ace:'fujiyaman',mon:'キンフジヤマン',hi:'よく ここまで 来たね。\n地理・歴史・公民、\nぜんぶで しょうぶだ！',win:'みごとだ…！ きみこそ\nあたらしい チャンピオンだ！',lose:'あと 少しだ。\nまた いどんで おいで！'};
+const GYMN=2,gymN=k=>Math.min(S.course[k].gym||0,GYMN);
+const aceOf=(k,i)=>{const e=STG(k)[GYMS[k][i].st.slice(-1)[0]];return e.mons[e.mons.length-1];};
+const ACES=new Set(CKEY.flatMap(k=>GYMS[k].map((g,i)=>aceOf(k,i))));
+const bossCount=k=>GYMN;
+// いま 歩いている ステージ：ジムの区間の中を、たたかうたびに じゅんばんに まわる
+const stgNow=k=>{const st=S.course[k],g=GYMS[k][Math.min(st.gym||0,GYMN-1)];return STG(k)[g.st[(st.rot||0)%g.st.length]];};
+function stage(k){const L=STG(k),st=S.course[k],done=(st.gym||0)>=GYMN,z=done?Math.floor(Math.random()*GYMN):st.gym||0,gy=GYMS[k][z],
+    i=gy.st[done?Math.floor(Math.random()*gy.st.length):(st.rot||0)%gy.st.length],e=L[i],n=e.mons.length,ge=L[gy.st[gy.st.length-1]],zs=gy.st.map(j=>L[j]);
+  return{i,z,gy,bg:e.bg||e.id,gbg:ge.bg||ge.id,place:e.place,type:e.name,commons:e.mons.slice(0,n-2),rares:e.mons.slice(n-2).filter(m=>!ACES.has(m)),boss:aceOf(k,z),
+    pref:zs[0].ks?(q=>zs.some(x=>x.ks.includes(q.k)||(k==='h1'&&q.k.startsWith('a'+x.id[0])))):null};}
 const monStage=id=>{for(const k of CKEY)for(const e of STG(k))if(e.mons.includes(id))return e;return null;};
 const MOVES={dokidon:['どきどきタックル','つちけむりダッシュ','ひばなアタック'],homuradoki:['もんようスピン','ほむらタックル','しゃくねつスピン'],kaenou:['かえんの まい','おうじゃの いちげき','かえんどきバースト']};
 const moveOf=(id,t)=>{const m=MOVES[id]||['たいあたり',monName(id)+'アタック',monName(id)+'スペシャル'];return m[t<=2?2:t<=3.5?1:0];};
 const monCourse=id=>CKEY.find(k=>courseMons(k).includes(id));
-const kindOf=id=>{const e=monStage(id);if(!e)return 's';const i=e.mons.indexOf(id),n=e.mons.length;return i===n-1?'b':i===n-2?'r':'c';};
+const kindOf=id=>{const e=monStage(id);if(!e)return 's';if(ACES.has(id))return 'b';const i=e.mons.indexOf(id),n=e.mons.length;return i>=n-2?'r':'c';};
 const typeOf=id=>{const e=monStage(id);return e?e.name:'';};
 const ALLMON=[...STARTERS,...CKEY.flatMap(courseMons)];
 
@@ -2313,7 +2503,9 @@ function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,
   if(!S.mig2){S.mig2=1;if(S.course&&S.course.h2&&S.course.h2.nushi>=1){S.course.h2.nushi=0;S.course.h2.since=0;}}
   if(!S.course){S.course={};let n=0;while(n<ERAS.length&&S.era[ERAS[n].id].badge)n++;
     S.course.h1={wins:ERAS.reduce((a,e)=>a+S.era[e.id].wins,0),since:n<ERAS.length?Math.min(NEED,S.era[ERAS[n].id].wins):0,nushi:n};}
-  CKEY.forEach(k=>{S.course[k]=S.course[k]||{wins:0,since:0,nushi:0};});
+  CKEY.forEach(k=>{const c=S.course[k]=S.course[k]||{wins:0,since:0,nushi:0};
+    if(c.gym==null){c.gym=GYMS[k].filter(g=>(c.nushi||0)>g.st[g.st.length-1]).length;c.rot=0;if(c.gym>=GYMN)c.since=0;}});
+  if(!MAPN[S.pos])S.pos='fuji';
   if(!ALLMON.includes(S.partner)||!S.caught[S.partner])S.partner='dokidon';
   if(!S.mix||S.mix[0]+S.mix[1]+S.mix[2]!==10)S.mix=[5,3,2];
   if(!S.ratio||!(S.ratio.g>=0&&S.ratio.g<=3&&S.ratio.p>=0&&S.ratio.p<=3))S.ratio={g:1,p:1};}
@@ -2338,7 +2530,7 @@ function tableRows(){return QS.filter(q=>S.rec[q.id]).map(q=>{const r=S.rec[q.id
     return[SETS[q.set].name,q.lv,(q.fig?'【'+q.fig.t+':'+q.fig.v+'】':'')+q.q,q.a,bad?'×（リベンジ待ち）':'○',bad&&r.due?dayStr(r.due):'',r.ok||0,(r.n||0)-(r.ok||0),r.last?dayStr(Math.floor((r.last-new Date().getTimezoneOffset()*6e4)/864e5)):'',r.t==null?'':r.t];})
   .sort((a,b)=>(a[4]==='○')-(b[4]==='○')||String(a[0]).localeCompare(String(b[0])));}
 function summary(){const L=lvInfo(S.exp),o=S.log.filter(x=>x.ok).length;
-  return{exp:S.exp,lv:L.l,caught:ALLMON.filter(m=>S.caught[m]).length+'/'+ALLMON.length,badges:CKEY.reduce((a,k)=>a+S.course[k].nushi,0),due:QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).length,
+  return{exp:S.exp,lv:L.l,caught:ALLMON.filter(m=>S.caught[m]).length+'/'+ALLMON.length,badges:badgeGot()+(S.champ?'＋👑':''),due:QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).length,
     right:o+'/'+S.log.length,streak:S.streak.n||0};}
 function pushSave(){if(!G.url)return Promise.resolve(false);lsSet(PEND,'1');const log=pendingLog();
   return gasPost({a:'save',c:USER.id,name:USER.name,data:Object.assign({},S,{summary:summary()}),log,table:tableRows()})
@@ -2461,7 +2653,8 @@ const shortSet=k=>SETS[k].sub==='歴史'?SETS[k].name.replace('歴史：','').re
 function homeLines(h){const L=[],hr=new Date().getHours(),hi=hr<10?'おはよう！':hr<18?'やあ！':'こんばんは！';
   if(h.allDone)L.push(LAPS+'しゅう クリア！\nゆっくり 休もう','また あした、\nいっしょに がんばろう！');
   else{L.push(h.nAll===0?hi+'\n'+shortSet(h.sq[0])+'から いこう！':h.n===0?(h.lap+1)+'しゅう目も いく？\nとびらを おしてね':'つぎは '+h.sg.place+'！\nあと '+(h.NQ-h.n)+'セットだよ');
-    if(h.st.since>=NEED&&h.st.nushi<bossCount(h.si))L.push('👑 '+h.sg.place+'の\nぬしが 出そうだ…！');
+    if(h.st.since>=NEED&&(h.st.gym||0)<GYMN)L.push('🏟 '+GYMS[h.si][h.st.gym||0].name+'で\nリーダーが まっている！');
+    if(badgeGot()>=badgeAll()&&!S.champ)L.push('👑 バッジが そろった！\nまどの 地図から リーグへ！');
     if(h.dn.length)L.push('まえの ×が '+h.dn.length+'問 あるよ。\nリベンジしよう！');
     if(tLeft())L.push('じゅくリベンジが\nあと '+tLeft()+'問。さきに 出るよ！');
     if(kLeft())L.push('じゅくテキストが\nあと '+kLeft()+'問。さきに 出るよ！');
@@ -2482,7 +2675,7 @@ function goHome(){mic.close();ensureDay();const L=lvInfo(S.exp),h=homeState();
   $('rProg').innerHTML=`<b>${h.allDone?LAPS+'しゅう クリア！':'きょう '+(h.lap+1)+'しゅう目'}</b>`+h.sq.map((k,i)=>`<i class="${i<h.n?'dn':i===h.n&&!h.allDone?'nw':''}">${i<h.n?'✔':''}${shortSet(k)}</i>`).join('');
   const hs=(cls,x,y,w,hh,fn,label)=>`<button class="hs ${cls}" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%" onclick="${fn}"><span class="hl">${label}</span></button>`;
   $('rHot').innerHTML=hs('',5,16.9,25,14,"show('mis')",`ミッション<small>${S.day.done.length}/3</small>`)
-   +hs('',34,15,32,20.3,'openCourses()','まどの そと<small>コース</small>')
+   +hs('',34,15,32,20.3,'openMap()','まどの そと<small>ジムマップ</small>')
    +hs('',70,16.9,25,14,'openBadges()',`バッジ<small>${got}/${all}</small>`)
    +hs('',3.5,38.4,24,25.3,"show('zukan')",`ずかん<small>${zk}/${ALLMON.length}</small>`)
    +hs(h.allDone?'off':'go',72,36.9,26.5,26.9,'go()',h.allDone?'また あした':`${h.n?'つづき':'ぼうけんへ'} ▶<small>${shortSet(h.si)}</small>`)
@@ -2491,51 +2684,76 @@ function goHome(){mic.close();ensureDay();const L=lvInfo(S.exp),h=homeState();
   const vis=ALLMON.filter(m=>S.caught[m]&&m!==S.partner&&!STARTERS.includes(m)).sort(()=>Math.random()-.5).slice(0,2);
   $('rVis').innerHTML=vis.map((m,i)=>`<button class="rvis" style="left:${i?61:23}%" onclick="hop(this)"><span>${monName(m)}</span><div class="in">${artSvg(m)}</div></button>`).join('');
   talkL=homeLines(h);talkI=0;$('rBub').textContent=talkL[0];
-  show('home');music.play('map');}
+  show('home');music.play('map');if(!S.gymIntro)setTimeout(()=>{if($('s-home').classList.contains('on')&&!$('sheet').classList.contains('on'))openIntro();},400);}
 function openItems(){const row=(k,d)=>`<label class="irow"><input type="checkbox" ${useSel[k]?'checked':''} ${S.items[k]?'':'disabled'} onchange="useSel.${k}=this.checked"><span>${ITEM[k]} × ${S.items[k]}<small>${d}</small></span></label>`;
   $('shIn').innerHTML=`<h1 style="padding-top:2px">たからばこ</h1><div class="note" style="text-align:center">チェックを入れると、つぎの ぼうけんの さいしょのセットで つかう</div>
-   <div class="card">${row('power','こうげきが 1.2ばいに なる')}${row('flute','レアモンスターが かならず 出る（ぬしの ときは 出ない）')}</div>
+   <div class="card">${row('power','こうげきが 1.2ばいに なる')}${row('flute','レアモンスターが かならず 出る（ジムリーダーの ときは 出ない）')}</div>
    <div class="note">どうぐは ミッションを クリアすると もらえる。</div><button class="btn small" onclick="$('sheet').classList.remove('on');goHome()">とじる</button>`;
   $('sheet').classList.add('on');}
-function openCourses(){const h=homeState();
-  $('shIn').innerHTML=`<h1 style="padding-top:2px">コース</h1><div class="note" style="text-align:center">おすと、出てくる モンスターが 見られる</div><div class="crow2">`
-   +CKEY.map(k=>{const c=COURSES[k],st=S.course[k],bc=bossCount(k),all=st.nushi>=bc,e=stgNow(k),ms=e.mons,top=ms.filter(m=>S.caught[m]).pop()||ms[0];
-    return `<div class="ctile ${!h.allDone&&k===h.si?'nx':''}" onclick="openCourse('${k}')"><div class="ebg">${bgSvg(e.bg||e.id)}</div><div class="ct">${e.place}</div><div class="cm">${slot(top)}</div>
-      ${st.nushi?`<div class="cbd">🏅${st.nushi}/${bc}</div>`:''}<div class="cb">${all?'ぬし ぜんぶ たおした':st.since>=NEED?'👑 ぬしが 出る！':'ぬしまで '+'●'.repeat(st.since)+'○'.repeat(NEED-st.since)}</div></div>`;}).join('')
-   +`</div><button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
-  $('sheet').classList.add('on');}
-const badgeAll=()=>CKEY.reduce((a,k)=>a+STG(k).length,0),badgeGot=()=>CKEY.reduce((a,k)=>a+Math.min(S.course[k].nushi,STG(k).length),0);
+// ---------- ジムマップ ----------
+const curPos=()=>MAPN[S.pos]?S.pos:'fuji';
+const mapData=(dest,click)=>({dest,legend:CKEY.map(k=>[SETS[k].name.replace('歴史：',''),GCOL[k]]),
+  gyms:CKEY.flatMap(k=>GYMS[k].map((g,i)=>{const st=S.course[k],n=st.gym||0,state=n>i?'done':n===i?'open':'lock';
+    return{at:g.at,col:GCOL[k],label:g.short,state,dots:state==='open'?'●'.repeat(st.since)+'○'.repeat(NEED-st.since):'',wait:state==='open'&&st.since>=NEED,click:click?`gymInfo('${k}',${i})`:''};})),
+  league:{open:badgeGot()>=badgeAll(),won:!!S.champ,click:click?'leagueInfo()':''}});
+const walker=()=>`<div class="tr">${artSvg('trainer')}</div><div class="pt">${artSvg(S.partner)}</div>`;
+const mapHtml=(dest,from,click)=>{const [x,y]=MAPN[from];return `<div class="jmap">${mapSvg(mapData(dest,click))}<div class="mw" id="mw" style="left:${x/3}%;top:${y/4}%">${walker()}</div></div>`;};
+function openMap(){const got=badgeGot(),all=badgeAll();
+  $('shIn').innerHTML=`<h1 style="padding-top:2px">ジムマップ</h1><div class="note" style="text-align:center">ジムを おすと、リーダーが 見られる（バッジ ${got} / ${all}）</div>${mapHtml(null,curPos(),true)}<div id="gInfo"></div>`
+   +(got>=all?`<button class="btn gold" onclick="champRun()">👑 チャンピオンリーグに いどむ</button>`:'')+`<button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
+  $('sheet').classList.add('on');const h=homeState();if(got>=all&&!S.champ)leagueInfo();else if(!h.allDone)gymInfo(h.si,Math.min(S.course[h.si].gym||0,GYMN-1));}
+const openCourses=openMap;
+function gymInfo(k,i){const g=GYMS[k][i],st=S.course[k],n=st.gym||0,ace=aceOf(k,i),know=n>i||(n===i&&S.seen[ace]);
+  $('gInfo').innerHTML=`<div class="gcard"><div class="gl ${n>=i?'':'un'}">${artSvg(g.ld)}</div><div class="gt"><b>${g.name}</b><span class="gc" style="background:${GCOL[k]}">${SETS[k].name.replace('歴史：','')}</span><br>リーダー：${n>=i?g.ldn:'？？？'}　きりふだ：${know?monName(ace):'？？？'}<br>
+    ${n>i?'🏅 バッジを もらった':n<i?'🔒 さきに '+GYMS[k][0].name+'を クリアしよう':st.since>=NEED?'🏟 つぎの「'+SETS[k].name+'」で リーダーと しょうぶ！':'あと '+(NEED-st.since)+'回 かつと いどめる　'+'●'.repeat(st.since)+'○'.repeat(NEED-st.since)}
+    <br><button class="btn small" style="width:auto;padding:5px 12px;margin-top:5px" onclick="openCourse('${k}')">出てくる モンスターを 見る</button></div></div>`;}
+function leagueInfo(){const ok=badgeGot()>=badgeAll();
+  $('gInfo').innerHTML=`<div class="gcard"><div class="gl ${ok?'':'un'}">${artSvg(CHAMP.ld)}</div><div class="gt"><b>チャンピオンリーグ</b><span class="gc" style="background:#b01c2a">ぜんぶ</span><br>チャンピオン：${ok?CHAMP.ldn:'？？？'}<br>
+    ${S.champ?'👑 でんどう入り！ なんどでも いどめる':ok?'地理・歴史・公民から 2問ずつ、10問で しょうぶ！':'🔒 バッジを 10こ あつめると いどめる（いま '+badgeGot()+'こ）'}</div></div>`;}
+const badgeAll=()=>CKEY.length*GYMN,badgeGot=()=>CKEY.reduce((a,k)=>a+gymN(k),0);
 function openBadges(){const all=badgeAll(),got=badgeGot();
-  $('shIn').innerHTML=`<h1 style="padding-top:2px">バッジケース</h1><div class="note" style="text-align:center">ぬしを たおすと バッジが もらえる（${got} / ${all}）</div>`
-   +(got>=all?'<div class="card" style="text-align:center;background:#fff1b8;font-size:17px">👑 でんどう入り！ ぜんぶの ぬしを たおした！</div>':'')
-   +CKEY.map(k=>`<div class="zh">${COURSES[k].name}</div><div class="bcase">${STG(k).map((e,i)=>{const ok=S.course[k].nushi>i;return `<div class="${ok?'':'off'}">${badgeSvg({col:e.col||COURSES[k].col,name:e.place},e.place[0])}<span>${ok?e.place:'？？？'}</span></div>`;}).join('')}</div>`).join('')
-   +`<button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
+  $('shIn').innerHTML=`<h1 style="padding-top:2px">バッジケース</h1><div class="note" style="text-align:center">ジムリーダーに かつと バッジが もらえる（${got} / ${all}）</div>`
+   +(S.champ?'<div class="card" style="text-align:center;background:#fff1b8;font-size:17px">👑 でんどう入り！ チャンピオンに かった！</div>':got>=all?'<div class="card" style="text-align:center;background:#fff1b8;font-size:15px">バッジが そろった！ まどの 地図から チャンピオンリーグへ</div>':'')
+   +`<div class="bcase" style="grid-template-columns:repeat(5,1fr)">`+[0,1].map(i=>CKEY.map(k=>{const g=GYMS[k][i],ok=gymN(k)>i;return `<div class="${ok?'':'off'}">${badgeSvg({col:GCOL[k],name:g.short},g.short[0])}<span>${ok?g.short:'？？？'}</span></div>`;}).join('')).join('')+`</div>`
+   +`<button class="btn small" onclick="openMap()">ジムマップを 見る</button><button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
   $('sheet').classList.add('on');}
-function openCourse(k){const c=COURSES[k],st=S.course[k],lab={c:'ふつう',r:'★レア',b:'ぬし'};
-  const grp=STG(k).map(e=>[e.place,e.mons]);
+function openCourse(k){const c=COURSES[k],st=S.course[k],n=st.gym||0,lab={c:'ふつう',r:'★レア',b:'きりふだ'};
   $('shIn').innerHTML=`<h1 style="padding-top:2px">${c.name}</h1><div class="note" style="text-align:center">${SETS[k].name}の セットで ここを進むよ</div>`
-   +grp.map(g=>`${grp.length>1?`<div class="zh">${g[0]}</div>`:''}<div class="slots" style="flex-wrap:wrap">${g[1].map(m=>`<div style="width:${g[1].length>3?'23%':'31%'}">${slot(m)}${S.caught[m]?monName(m):S.seen[m]?'？？？':'？'}<div class="note">${lab[kindOf(m)]}</div></div>`).join('')}</div>`).join('')
-   +`<div class="card" style="font-size:14px">${st.nushi>=bossCount(k)?'🏅 ぬしを ぜんぶ たおした！':st.since>=NEED?'つぎに このコースを通ると、ぬしが あらわれる！':'このコースで あと '+(NEED-st.since)+'回 かつと、ぬしが あらわれる'}<br>これまでの かち：${st.wins}回${st.nushi?'／バッジ '+st.nushi+'こ':''}</div>
-   <button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
+   +GYMS[k].map((g,i)=>`<div class="zh">${g.name}の まわり${n>i?'　🏅':''}</div>`+g.st.map(j=>{const e=STG(k)[j],ms=e.mons;return `${g.st.length>1?`<div class="note">${e.place}</div>`:''}<div class="slots" style="flex-wrap:wrap">${ms.map(m=>`<div style="width:${ms.length>3?'23%':'31%'}">${slot(m)}${S.caught[m]?monName(m):S.seen[m]?'？？？':'？'}<div class="note">${lab[kindOf(m)]}</div></div>`).join('')}</div>`;}).join('')).join('')
+   +`<div class="card" style="font-size:14px">${n>=GYMN?'🏅 この道の ジムを 2つとも クリア！':st.since>=NEED?'つぎに この道を通ると、'+GYMS[k][n].name+'の リーダーと しょうぶ！':'この道で あと '+(NEED-st.since)+'回 かつと、'+GYMS[k][n].name+'に いどめる'}<br>これまでの かち：${st.wins}回${n?'／バッジ '+n+'こ':''}</div>
+   <button class="btn small" onclick="openMap()">ジムマップに もどる</button><button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
   $('sheet').classList.add('on');}
+// はじめに 1回だけ：ものがたりの せつめい
+function openIntro(){$('shIn').innerHTML=`<h1 style="padding-top:2px">10のジムと チャンピオン</h1><div class="gcard"><div class="gl">${artSvg('trainer')}</div><div class="gt" style="font-size:14px;line-height:1.75">日本じゅうに、<b>10の ジム</b>が ある。<br>ジムの まわりで <b>5回 かつ</b>と、<br><b>ジムリーダー</b>に いどめるぞ。</div></div>
+   <div class="gcard"><div class="gl">${artSvg(CHAMP.ld)}</div><div class="gt" style="font-size:14px;line-height:1.75"><b>バッジを 10こ</b> あつめたら、<br>富士山の <b>チャンピオンリーグ</b>へ！<br>あいぼうと チャンピオンを めざそう。</div></div>
+   <button class="btn gold" onclick="S.gymIntro=1;save();openMap()">ジムマップを 見る</button>`;$('sheet').classList.add('on');}
+function openEnding(){$('shIn').innerHTML=`<h1 style="padding-top:2px">👑 でんどう入り 👑</h1><div class="endc"><div class="e1">${artSvg('trainer')}</div><div class="e2">${artSvg(S.partner)}</div></div>
+   <div class="card" style="font-size:16px;line-height:1.8;text-align:center;background:#fff1b8">10の ジムを めぐり、チャンピオンに かった！<br><b>${monName(S.partner)}</b>と いっしょに 学んだ ことは、<br>ぜんぶ きみの 力に なっている。<br>じしんを もって、本番へ！<div class="note">${S.champD||today()}　でんどう入り</div></div>
+   <button class="btn gold" onclick="$('sheet').classList.remove('on')">とじる</button>`;$('sheet').classList.add('on');sfx.lvup();}
 function go(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}const n=S.days[today()]||0;
   if(n>=LAPS*seq().length){alert('きょうの '+LAPS+'しゅうは おわりました。おつかれさま！ また あした。');return;}
   const use={power:useSel.power&&S.items.power>0,flute:useSel.flute&&S.items.flute>0};useSel={power:false,flute:false};
   run(use);}
-// 3セットを続けて進める。セットの前に「歩いていたら出会った」場面をはさむ
+// セットを続けて進める。セットの前に、地図の上を つぎの場所まで 歩く
 async function run(use){const res=[];
-  for(;;){const first=!res.length,k=setNow(),sg=stage(k);
-    if(!await walk(sg,first?'てくてく…\n'+sg.place+'を あるいている':'てくてく…\nつぎは '+sg.place+'へ',!first))break;
+  for(;;){const first=!res.length,k=setNow(),sg=stage(k),st=S.course[k],bossNext=st.since>=NEED&&(st.gym||0)<GYMN;
+    if(!await travel(sg.gy.at,bossNext?sg.gy.name+'へ！\nリーダーの '+sg.gy.ldn+'が まっている':sg.gy.name+'を めざして\n'+sg.place+'を すすむ',!first))break;
     res.push(await battle(k,sg,first?use:{power:false,flute:false}));
     if(dayN()%seq().length===0)break;}
   showResult(res);}
-async function walk(sg,msg,canQuit){music.init();const f=$('field'),pSp=$('pSp'),eSp=$('eSp');let quit=false;
-  show('battle');music.play('walk');$('bg').innerHTML=bgSvg(sg.bg);pSp.querySelector('.in').innerHTML=artSvg(S.partner);
-  eSp.className='sprite enemy off';pSp.className='sprite player';$('combo').className='';$('scroll').className='';$('bang').className='';f.classList.add('walking');
-  const b=$('btns');b.innerHTML='';if(canQuit){const x=document.createElement('button');x.className='btn small ng';x.textContent='きょうは ここまで';x.onclick=()=>{quit=true;};b.appendChild(x);}
-  say(msg,0);for(let i=0;i<26&&!quit;i++)await sleep(100);
-  b.innerHTML='';if(quit){f.classList.remove('walking');return false;}
-  $('bang').className='on';sfx.appear();await sleep(900);$('bang').className='';f.classList.remove('walking');return true;}
+async function champRun(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}if(badgeGot()<badgeAll())return;$('sheet').classList.remove('on');
+  const sg={i:0,z:0,gy:CHAMP,bg:'chiri',gbg:'chiri',place:CHAMP.name,type:'ぜんぶ',commons:[],rares:[],boss:CHAMP.ace,pref:null};
+  if(!await travel('league','チャンピオンリーグへ！\nチャンピオンの '+CHAMP.ldn+'が まっている',true,'やめて もどる'))return goHome();
+  const first=!S.champ,r=await battle('L',sg,{power:false,flute:false});showResult([r]);if(r.win&&first)openEnding();}
+async function travel(dest,msg,canQuit,quitLabel){music.init();const from=curPos(),rt=mapRoute(from,dest),pts=rt.map(n=>MAPN[n]);let quit=false;
+  show('map');music.play('walk');$('mapIn').innerHTML=mapHtml(dest,from,false);$('mapMsg').textContent=msg;
+  const b=$('mapBtns');b.innerHTML='';if(canQuit){const x=document.createElement('button');x.className='btn small ng';x.textContent=quitLabel||'きょうは ここまで';x.onclick=()=>{quit=true;};b.appendChild(x);}
+  const mw=$('mw');let len=0;const cum=[0];for(let i=1;i<pts.length;i++){len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(len);}
+  const dur=len?Math.min(2600,1100+len*9):900;await sleep(350);mw.classList.add('walk');
+  if(len&&mw.animate)mw.animate(pts.map((p,i)=>({left:p[0]/3+'%',top:p[1]/4+'%',offset:cum[i]/len})),{duration:dur*(window.__fast||1),easing:'linear',fill:'forwards'});
+  for(let t=0;t<dur&&!quit;t+=100){await sleep(100);if(t%300===0)tone(190+(t/300%2)*45,.04,'triangle',0,.05);}
+  b.innerHTML='';if(quit)return false;
+  mw.classList.remove('walk');S.pos=dest;save();$('mapBang').className='on';sfx.appear();await sleep(700);$('mapBang').className='';return true;}
 
 async function say(t,wait=600){$('qbox').style.display='none';$('mbox').style.display='flex';const m=$('msg');m.textContent='';
   for(const c of t){m.textContent+=c;await sleep(20);}await sleep(wait);}
@@ -2608,26 +2826,34 @@ async function battle(ck,sg,use){
   if(S.streak.d!==today()){S.streak.n=S.streak.d===yesterday()?S.streak.n+1:1;S.streak.d=today();
     if(S.streak.n%7===0){S.items.flute+=2;streakMsg=`🔥 ${S.streak.n}日れんぞく！ ${ITEM.flute}を 2こ もらった`;}
     else if(S.streak.n%3===0){S.items.flute+=1;streakMsg=`🔥 ${S.streak.n}日れんぞく！ ${ITEM.flute}を もらった`;}}
-  const st=S.course[ck],bc=bossCount(ck),ei=sg.i,boss=(st.since>=NEED&&st.nushi<bc)||(st.nushi>=bc&&Math.random()<.08);if(boss)use.flute=false;
-  const eid=boss?sg.boss:(use.flute||Math.random()<.15)?sg.rare:sg.commons[Math.floor(Math.random()*sg.commons.length)],kind=kindOf(eid);
+  const champ=ck==='L',st=champ?{wins:0,since:0,gym:0}:S.course[ck],gn=st.gym||0,gy=sg.gy,boss=champ||(st.since>=NEED&&gn<GYMN)||(gn>=GYMN&&Math.random()<.08);if(boss)use.flute=false;
+  const eid=boss?sg.boss:(use.flute||Math.random()<.15)?sg.rares[Math.floor(Math.random()*sg.rares.length)]:sg.commons[Math.floor(Math.random()*sg.commons.length)],kind=boss?'b':kindOf(eid);
   if(use.power)S.items.power--;if(use.flute)S.items.flute--;
-  const maxHp=kind==='b'?600+20*ei:kind==='r'?575+25*ei:450+25*ei;
-  const pid=S.partner,si=ck,no=dayN()%seq().length+1,pk=pick2(S.mix,S.rec,boss?sg.pref:null,si),qs=pk.qs;
-  const revSet=pk.due;
+  const lvl=Math.min(gn,GYMN),maxHp=champ?640:kind==='b'?600+20*sg.z:kind==='r'?560+20*lvl:450+25*lvl;
+  const pid=S.partner,si=ck,no=champ?0:dayN()%seq().length+1;let qs,revSet;
+  if(champ){qs=[];revSet=new Set();for(const k of CKEY){const pk=pick2(S.mix,S.rec,null,k);pk.qs.slice(0,2).forEach(q=>{qs.push(q);if(pk.due.has(q.id))revSet.add(q.id);});}}
+  else{const pk=pick2(S.mix,S.rec,boss?sg.pref:null,si);qs=pk.qs;revSet=pk.due;}
+  const enm=champ?CHAMP.mon:MON[eid][0],setNm=champ?CHAMP.name:SETS[si].name;
   let eHp=maxHp,pHp=10,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
-  S.seen[eid]=1;save();
+  if(!champ)S.seen[eid]=1;save();
   // 画面の準備
   show('battle');const app=$('app'),iv=document.createElement('div');iv.className='intro';app.appendChild(iv);setTimeout(()=>iv.remove(),950);sfx.appear();
   SONGS.battle.tr={g:0,h1:-2,h2:2,h3:-4,p:3}[ck]||0;music.play(boss?'boss':'battle');
   const eSp=$('eSp'),pSp=$('pSp');
-  $('bg').innerHTML=bgSvg(sg.bg);$('btns').innerHTML='';$('msg').textContent='';$('qbox').style.display='none';$('mbox').style.display='flex';
+  $('bg').innerHTML=bgSvg(boss?sg.gbg:sg.bg);$('btns').innerHTML='';$('msg').textContent='';$('qbox').style.display='none';$('mbox').style.display='flex';
   eSp.querySelector('.in').innerHTML=artSvg(eid);pSp.querySelector('.in').innerHTML=artSvg(pid);
-  eSp.className='sprite enemy off'+(boss?' boss':'');pSp.className='sprite player off';eSp.style.opacity=1;eSp.style.transform='';$('scroll').className='';$('combo').className='';
-  $('eName').textContent=monName(eid);$('eType').textContent=sg.type+'タイプ';$('eTag').textContent=kind==='b'?'ぬし':kind==='r'?'★レア':'';$('eTag').style.display=kind==='c'?'none':'';
+  eSp.className='sprite enemy off'+(boss?' boss':'')+(champ?' gold':'');pSp.className='sprite player off';eSp.style.opacity=1;eSp.style.transform='';$('scroll').className='';$('combo').className='';
+  $('eName').textContent=boss?gy.ldn:enm;$('eType').textContent=boss?'':sg.type+'タイプ';$('eTag').textContent=champ?'チャンピオン':kind==='b'?'ジムリーダー':kind==='r'?'★レア':'';$('eTag').style.display=kind==='c'?'none':'';
   $('pName').textContent=monName(pid);$('pLv').textContent=L0.l;setHp($('eHp'),1);setHp($('pHp'),1);
-  await say(no+'セット目\n'+SETS[si].name+'の 問題だ！',500);eSp.classList.remove('off');await sleep(450);
-  if(kind==='r')sparks(72,26,18);
-  await say(kind==='b'?sg.place+'の ぬし\n'+monName(eid)+'が たちはだかる！':kind==='r'?'めずらしい '+monName(eid)+'が\nとびだしてきた！':'やせいの '+monName(eid)+'が\nとびだしてきた！');
+  const eIn=eSp.querySelector('.in'),ldShow=()=>{$('eName').textContent=gy.ldn;eIn.innerHTML=artSvg(gy.ld);eSp.classList.remove('dizzy','gold');eSp.style.transform='';eSp.style.opacity=1;};
+  await say(champ?CHAMP.name+'\n地理・歴史・公民\nぜんぶの 問題だ！':no+'セット目\n'+SETS[si].name+'の 問題だ！',500);
+  if(boss){eIn.innerHTML=artSvg(gy.ld);eSp.classList.remove('gold','off');await sleep(450);
+    await say(champ?'チャンピオンの '+gy.ldn+'が\nしょうぶを しかけてきた！':gn>=GYMN?gy.name+'の '+gy.ldn+'が\nもういちど しょうぶだ！':gy.name+'の リーダー\n'+gy.ldn+'が\nしょうぶを しかけてきた！');
+    await say(gy.ldn+'\n「'+gy.hi+'」',1100);
+    eSp.classList.add('off');await sleep(380);eIn.innerHTML=artSvg(eid);$('eName').textContent=enm;if(champ)eSp.classList.add('gold');eSp.classList.remove('off');await sleep(450);
+    await say(gy.ldn+'は '+enm+'を\nくりだした！');}
+  else{eSp.classList.remove('off');await sleep(450);if(kind==='r')sparks(72,26,18);
+    await say(kind==='r'?'めずらしい '+enm+'が\nとびだしてきた！':'やせいの '+enm+'が\nとびだしてきた！');}
   pSp.classList.remove('off');await say('たのむぞ！ '+monName(pid)+'！'+(use.power?'\n'+ITEM.power+'が ひかった！':''),350);
   for(let i=0;i<qs.length;i++){
     const q=qs[i],isRev=revSet.has(q.id);const r=await ask(q,i+1,isRev);let ok=r.ok,t=r.t;
@@ -2645,10 +2871,10 @@ async function battle(ck,sg,use){
       const cb=$('combo');if(combo>=2){cb.textContent=combo+'コンボ！'+(combo>=5?' ×1.5':combo>=3?' ×1.2':'');cb.className='on';anim(cb,'pop',400);}else cb.className='';
       setHp($('eHp'),eHp/maxHp);await anim(eSp,crit?'flashS':'shake',400);
       await say(q.a+'\n\n'+monName(pid)+'の '+moveOf(pid,t)+'！\n'+t.toFixed(1)+'秒！ '+d+'ダメージ！'+(crit?' きゅうしょに あたった！':'')+(isRev?'\nリベンジ せいこう！':''),crit||isRev?900:700);
-      if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！\nのこりも きめろ！',250);}}
+      if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(enm+'は ふらふらだ！\nのこりも きめろ！',250);}}
     else{combo=0;$('combo').className='';}
     rows.push({q,ok,t});
-    queueLog({t:Date.now(),set:SETS[si].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:ok?+t.toFixed(1):'',kind:isRev?'リベンジ':tWait(q)?'じゅくリベンジ':kWait(q)?'じゅくテキスト':'ふつう',heard:r.heard||''});
+    queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:ok?+t.toFixed(1):'',kind:isRev?'リベンジ':tWait(q)?'じゅくリベンジ':kWait(q)?'じゅくテキスト':'ふつう',heard:r.heard||''});
     const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;if(!ok)rc.due=dayNum()+1;
     if(ok&&isP(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}
     S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();
@@ -2662,27 +2888,35 @@ async function battle(ck,sg,use){
         $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'')+'\nあとで もういちど 出るよ';
         const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);
         ok=await choose(opts);}
-      queueLog({t:Date.now(),set:SETS[si].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':'×',sec:r.ok?+r.t.toFixed(1):'',kind:'やりなおし',heard:r.heard||''});
+      queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':'×',sec:r.ok?+r.t.toFixed(1):'',kind:'やりなおし',heard:r.heard||''});
       if(ok){const was=eHp;total+=50;eHp=Math.max(0,eHp-50);await anim(pSp,'lunge-p',300);sfx.hit();anim($('burst'),'go',450);
         const dm=$('dmg');dm.textContent=50;anim(dm,'go',1000);setHp($('eHp'),eHp/maxHp);await anim(eSp,'shake',400);
         await say(q.a+'\n\nとどめ！ 50ダメージ！',700);
-        if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(monName(eid)+'は ふらふらだ！',250);}}
+        if(was>0&&eHp===0){eSp.classList.add('dizzy');await say(enm+'は ふらふらだ！',250);}}
       else retry.push(q);}
     await say('ぜんぶ ○に なった！',400);}
-  S.days[today()]=(S.days[today()]||0)+1;
+  if(!champ)S.days[today()]=(S.days[today()]||0)+1;
   const win=eHp===0,okN=rows.filter(r=>r.ok).length,rw=[];
   S.day.battles++;S.day.ok+=okN;S.day.best=Math.max(S.day.best,okN);S.day.combo=Math.max(S.day.combo,maxCombo);
-  if(win){S.day.wins++;await say('いまだ！ まきものを なげた！',150);$('scroll').className='fly';await sleep(700);
+  if(win&&boss){S.day.wins++;eSp.style.transform='scale(0)';eSp.style.opacity=0;sfx.win();await say(enm+'は たおれた！\n'+gy.ldn+'に かった！',500);
+    ldShow();sparks(72,30,20);await sleep(350);await say(gy.ldn+'\n「'+gy.win+'」',1100);
+    if(champ){S.champ=(S.champ||0)+1;S.champD=S.champD||today();rw.push('👑 でんどう入り！ チャンピオンの '+gy.ldn+'に かった！');await say('でんどう入り！\nあたらしい チャンピオンの\nたんじょうだ！',1000);}
+    else{st.wins++;const first=!S.caught[eid];S.caught[eid]=(S.caught[eid]||0)+1;
+      if(gn<GYMN){st.gym=gn+1;st.since=0;st.rot=0;rw.push('🏅 '+gy.name+'の バッジを 手に入れた！');
+        await say(gy.name+'の バッジを\n手に入れた！'+(first?'\n'+enm+'が ずかんに\nとうろくされた！':''),900);
+        if(badgeGot()>=badgeAll()){rw.push('👑 バッジが 10こ そろった！ へやの まどの 地図から、チャンピオンリーグに いどめる');await say('バッジが 10こ そろった！\nチャンピオンリーグへの\n道が ひらいた！',900);}
+        else await say(st.gym<GYMN?'つぎは\n'+GYMS[ck][st.gym].name+'を めざそう！':COURSES[ck].name+'の\nジムを せいは した！',700);}
+      else await say(gy.ldn+'に また かった！',600);}}
+  else if(win){S.day.wins++;await say('いまだ！ まきものを なげた！',150);$('scroll').className='fly';await sleep(700);
     eSp.style.transform='scale(0)';eSp.style.opacity=0;$('scroll').className='wob';await sleep(1900);sparks(72,30,20);sfx.win();
     const first=!S.caught[eid];S.caught[eid]=(S.caught[eid]||0)+1;
-    await say('やった！ '+monName(eid)+'を\nまきものに ふうじこめた！'+(first?'\nずかんに とうろくされた！':''),800);
-    st.wins++;
-    if(boss){if(st.nushi<bc){st.nushi++;st.since=0;rw.push('🏅 '+sg.place+'の バッジを 手に入れた！');if(badgeGot()>=badgeAll())rw.push('👑 でんどう入り！ ぜんぶの ぬしを たおした！');
-        await say(sg.place+'の バッジを 手に入れた！'+(st.nushi<bc?'\nつぎは '+STG(ck)[st.nushi].place+'へ！':st.nushi>=bc?'\n'+COURSES[ck].name+'を せいは した！':''),900);}}
-    else if(st.nushi<bc){st.since=Math.min(NEED,st.since+1);if(st.since===NEED)rw.push('👑 '+sg.place+'の ぬしが つぎに あらわれる！');}}
-  else{sfx.lose();await say(monName(eid)+'は '+(boss?'まだ たおせない…':'にげてしまった…')+'\n（のこりHP '+eHp+'）もっと速く！',800);}
+    await say('やった！ '+enm+'を\nまきものに ふうじこめた！'+(first?'\nずかんに とうろくされた！':''),800);
+    st.wins++;if(gn<GYMN){st.since=Math.min(NEED,st.since+1);if(st.since===NEED)rw.push('🏟 '+GYMS[ck][gn].name+'に いどめる！ つぎは リーダーの '+GYMS[ck][gn].ldn+'と しょうぶ');}}
+  else if(boss){sfx.lose();await say(enm+'は まだ たおせない…\n（のこりHP '+eHp+'）もっと速く！',700);eSp.classList.add('off');await sleep(380);ldShow();eSp.classList.remove('off');await sleep(400);await say(gy.ldn+'\n「'+gy.lose+'」',1000);}
+  else{sfx.lose();await say(enm+'は にげてしまった…\n（のこりHP '+eHp+'）もっと速く！',800);}
+  if(!boss)st.rot=(st.rot||0)+1;
   // けいけんち
-  let gain=Math.round(total/10)+revOk*20+(win?30:0)+(boss&&win?100:0);
+  let gain=Math.round(total/10)+revOk*20+(win?30:0)+(boss&&win?100:0)+(champ&&win?200:0);
   for(const m of todayMiss())if(!S.day.done.includes(m.id)&&S.day[m.id]>=m.n){S.day.done.push(m.id);const it=Math.random()<.5?'power':'flute';S.items[it]++;gain+=40;
     rw.push('📜 ミッションたっせい「'+m.t+'」 '+ITEM[it]+'を もらった');}
   if(streakMsg)rw.push(streakMsg);
@@ -2692,16 +2926,17 @@ async function battle(ck,sg,use){
   if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
   pushSave();
   const ts=rows.filter(r=>r.ok).map(r=>r.t),avg=ts.length?(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1):'-';
-  return {si,no,eid,boss,win,okN,avg,maxCombo,total,maxHp,gain,retryN,rw,rows};
+  return {si,no,eid,enm,boss,champ,ldn:boss?gy.ldn:'',setNm,win,okN,avg,maxCombo,total,maxHp,gain,retryN,rw,rows};
 }
 function showResult(res){mic.close();if(!res.length){goHome();return;}
-  const one=res.length===1,wins=res.filter(r=>r.win).length;
-  const dn=dayN(),NQ=seq().length,lapMsg=dn&&dn%NQ===0?(dn/NQ)+'しゅう目 クリア！'+(dn>=LAPS*NQ?' きょうは ここまで':'')+'　':'';
-  $('rTitle').textContent=lapMsg+(one?(res[0].win?monName(res[0].eid)+' ゲット！':res[0].boss?'ぬしに まけた…':'にげられた…'):res.length+'セット おつかれさま！ '+wins+'ひき ゲット');
-  $('rSum').innerHTML=res.map(r=>`<div style="margin:4px 0"><b>${r.no}セット目（${SETS[r.si].name}）</b>：${r.win?monName(r.eid)+' ゲット！':r.boss?'ぬしに まけた…':'にげられた…'}<br>
+  const one=res.length===1,wins=res.filter(r=>r.win).length,ch=res[0].champ;
+  const out=r=>r.boss?r.ldn+'に '+(r.win?'かった！':'まけた…'):r.win?r.enm+' ゲット！':'にげられた…',hd=r=>r.champ?r.setNm:r.no+'セット目（'+r.setNm+'）';
+  const dn=dayN(),NQ=seq().length,lapMsg=!ch&&dn&&dn%NQ===0?(dn/NQ)+'しゅう目 クリア！'+(dn>=LAPS*NQ?' きょうは ここまで':'')+'　':'';
+  $('rTitle').textContent=lapMsg+(one?(res[0].champ?'チャンピオンの ':res[0].boss?'ジムリーダーの ':'')+out(res[0]):res.length+'セット おつかれさま！ '+wins+'しょう');
+  $('rSum').innerHTML=res.map(r=>`<div style="margin:4px 0"><b>${hd(r)}</b>：${out(r)}<br>
     <span class="note">正解 ${r.okN}/10　平均 ${r.avg}秒　さいだい ${r.maxCombo}コンボ　ダメージ ${r.total}（相手のHP ${r.maxHp}）　けいけんち +${r.gain}${r.retryN?'　やりなおし '+r.retryN+'問→ぜんぶ○':''}</span></div>`).join('');
   $('rRw').innerHTML=res.flatMap(r=>r.rw).map(x=>`<div class="rw">${x}</div>`).join('');
-  $('rTable').innerHTML=res.map(r=>`<tr><th colspan="4">${r.no}セット目（${SETS[r.si].name}）</th></tr>`+r.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b></td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('')).join('');
+  $('rTable').innerHTML=res.map(r=>`<tr><th colspan="4">${hd(r)}</th></tr>`+r.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b></td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('')).join('');
   show('result');music.play('map');}
 
 // ---------- ずかん・ミッション・きろく・せってい ----------
@@ -2710,7 +2945,7 @@ function drawZukan(){const cell=id=>{const c=S.caught[id],s=S.seen[id];
   $('zkN').textContent='（'+ALLMON.filter(m=>S.caught[m]).length+' / '+ALLMON.length+'）';
   $('zk').innerHTML=`<div class="zh">あいぼう</div><div class="zk">${STARTERS.map(cell).join('')}</div>`
     +CKEY.map(k=>`<div class="zh">${COURSES[k].name}</div>`+STG(k).map(e=>`<div class="note" style="margin:4px 2px 0">${e.place}</div><div class="zk">${e.mons.map(cell).join('')}</div>`).join('')).join('');}
-function zDetail(id){const e=monCourse(id),kd={c:'ふつう',r:'★レア',b:'ぬし'}[kindOf(id)];$('zdIn').innerHTML=`<div class="in" style="width:190px;height:190px;margin:0 auto">${artSvg(id)}</div>
+function zDetail(id){const e=monCourse(id),kd={c:'ふつう',r:'★レア',b:'ジムの きりふだ'}[kindOf(id)];$('zdIn').innerHTML=`<div class="in" style="width:190px;height:190px;margin:0 auto">${artSvg(id)}</div>
   <h1 style="padding:4px">${monName(id)}</h1><div class="note" style="text-align:center">${e?typeOf(id)+'タイプ ／ '+kd:'あいぼう'}${S.caught[id]>1?' ／ '+S.caught[id]+'回ゲット':''}</div>
   <div class="card" style="font-size:15px;line-height:1.7">${MON[id][1]}</div>
   ${S.partner===id?'<div class="note" style="text-align:center">いまの あいぼう</div>':`<button class="btn main" onclick="S.partner='${id}';save();$('zd').classList.remove('on');drawZukan()">あいぼうにする</button>`}
