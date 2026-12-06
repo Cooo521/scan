@@ -30,7 +30,7 @@ import java.util.Locale
  * 読み上げを担当する。音楽アプリと同じ「再生中」の形（フォアグラウンドサービス）で動くので、
  * 画面を消しても止まらない。ロック画面・通知・イヤホンのボタンからも操作できる。
  *
- * 1語の流れ: 読み → 読み（2回目）→ 意味 → 例文 → 10秒 → 例文の英語（英語の声）→ 3秒あけて次の言葉
+ * 1語の流れ: 読み → 読み（2回目）→ 意味 → 例文 → 6秒 → 例文の英語（英語の声・0.8倍）→ 1秒 → もう一度英語 → 3秒あけて次の言葉
  * 英語の声が使えないときは、例文のあと2秒あけて次の言葉へ進む
  */
 class RadioService : Service(), TextToSpeech.OnInitListener {
@@ -43,6 +43,8 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         const val ACTION_SPEED = "io.github.cooo521.kotobaradio.SPEED"
         private const val CHANNEL_ID = "radio"
         private const val NOTIF_ID = 1
+        // 英語を読む速さ（アプリの「速さ」ボタンに関係なく、いつもこの速さ）
+        private const val ENGLISH_RATE = 0.8f
 
         /** 画面（MainActivity）が表示に使う */
         @Volatile
@@ -317,8 +319,8 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         e.playSilentUtterance(600, TextToSpeech.QUEUE_ADD, p + "f")
         e.speak("例文。" + exampleForSpeech(w), TextToSpeech.QUEUE_ADD, null, p + "g")
         if (withEnglish) {
-            // 10秒、英語を考える時間。終わったら英語の声で英文を読む（speakEnglish）
-            e.playSilentUtterance(10000, TextToSpeech.QUEUE_ADD, p + "ja")
+            // 6秒、英語を考える時間。終わったら英語の声で英文を読む（speakEnglish）
+            e.playSilentUtterance(6000, TextToSpeech.QUEUE_ADD, p + "ja")
         } else {
             e.playSilentUtterance(2000, TextToSpeech.QUEUE_ADD, p + "end")
         }
@@ -327,7 +329,7 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
         publish()
     }
 
-    /** 例文の英語を英語の声で読み、3秒あけて次の言葉へ */
+    /** 例文の英語を英語の声で2回読み（いつも0.8倍）、3秒あけて次の言葉へ */
     private fun speakEnglish(t: Int) {
         val w = WordRepo.todayWords().getOrNull(WordRepo.pos)
         val en = ttsEn
@@ -336,8 +338,10 @@ class RadioService : Service(), TextToSpeech.OnInitListener {
             return
         }
         val p = "$t:${WordRepo.pos}:"
-        en.setSpeechRate(WordRepo.rate)
+        en.setSpeechRate(ENGLISH_RATE)
         en.speak(w.exampleEn, TextToSpeech.QUEUE_FLUSH, null, p + "h")
+        en.playSilentUtterance(1000, TextToSpeech.QUEUE_ADD, p + "i")
+        en.speak(w.exampleEn, TextToSpeech.QUEUE_ADD, null, p + "j")
         en.playSilentUtterance(3000, TextToSpeech.QUEUE_ADD, p + "end")
     }
 
