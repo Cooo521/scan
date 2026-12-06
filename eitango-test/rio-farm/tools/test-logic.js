@@ -256,4 +256,60 @@ t('つりクイズ：答えは選択肢に1つ。にがてな単語を3回に2�
   assert.strictEqual(T.fishQuiz(ws.slice(0, 2), '2026-12-06', 0), null);
   assert.ok(T.fishQuiz(ws.filter(w => w.st === 'grad'), '2026-12-06', 0));
 });
+t('なや：うし1200・ひつじ900、4とうまで。うしは毎日ミルク、ひつじは3日ごと（なかよしだと2日ごと）に け', () => {
+  const f = L.newFarm(0); f.coins = 6000;
+  assert.strictEqual(L.buyAnimal(f, 'cow').name, 'モーモ'); assert.ok(L.buyAnimal(f, 'sheep').ok); assert.strictEqual(f.coins, 3900);
+  assert.strictEqual(L.buyAnimal(f, 'dragon').why, 'none');
+  let r = L.dayEnd(f, 'd1'); assert.strictEqual(r.milk, 1); assert.strictEqual(r.wool, 0);
+  L.dayEnd(f, 'd2'); r = L.dayEnd(f, 'd3'); assert.strictEqual(r.wool, 1);
+  assert.strictEqual(L.stallCount(f), 4);
+  assert.deepStrictEqual(L.collectStall(f), {milk:3, wool:1}); assert.strictEqual(f.bag.milk, 3); assert.strictEqual(L.stallCount(f), 0);
+  assert.ok(L.petBarn(f, 0, 'd3').up); assert.ok(!L.petBarn(f, 0, 'd3').up);
+  f.barn[1].heart = 5; L.dayEnd(f, 'd4'); assert.strictEqual(f.stall.wool, 1);
+  L.buyAnimal(f, 'cow'); assert.strictEqual(f.barn[2].name, 'ミルク'); L.buyAnimal(f, 'sheep'); assert.strictEqual(L.buyAnimal(f, 'cow').why, 'max');
+  const g = L.newFarm(0); assert.strictEqual(L.buyAnimal(g, 'cow').why, 'coins');
+  assert.strictEqual(L.sellValue({bag:{milk:1, wool:1}}), 165);
+});
+t('パンやの おねがい：1日1つ。作れる物からだけ出る。とどけると 1.5ばいのコインと パン1こ', () => {
+  const f = L.newFarm(0), c = f.coins;
+  for (let d = 0; d < 30; d++) { const o = L.orderFor(L.newFarm(0), 'day' + d, d); assert.ok(['turnip', 'egg', 'potato'].includes(o.id), 'はじめは かぶ・たまご・じゃがいも だけ'); }
+  const o = L.orderFor(f, 'd1', 0); assert.strictEqual(o.id, 'turnip'); assert.strictEqual(L.orderFor(f, 'd1', 5), o);
+  assert.strictEqual(L.deliver(f, 'd1').why, 'short');
+  f.bag.turnip = 4; const r = L.deliver(f, 'd1');
+  assert.deepStrictEqual(r, {ok:true, coins:113, bread:1}); assert.strictEqual(f.coins, c + 113); assert.strictEqual(f.bag.turnip, 1); assert.strictEqual(f.bread, 1);
+  assert.strictEqual(L.deliver(f, 'd1').why, 'done'); assert.strictEqual(L.deliver(f, 'd2').why, 'none');
+  assert.notStrictEqual(L.orderFor(f, 'd2', 1).date, 'd1'); assert.ok(!f.order.done);
+  const g = L.newFarm(0); g.harvested = 30; g.barn = [{kind:'cow', name:'x', heart:0, days:0, pet:''}];
+  const ids = new Set(); for (let d = 0; d < 10; d++) ids.add(L.orderFor(g, 'x' + d, d).id);
+  assert.ok(ids.has('milk')); assert.ok(ids.has('wheat')); assert.ok(ids.has('carrot'));
+  const h = L.newFarm(0); h.hens = []; h.harvested = 0; assert.ok(L.orderFor(h, 'd', 1));
+});
+t('パン：60コイン。あげると ハートが1つ ふえる（10まで）', () => {
+  const f = L.newFarm(0); f.pet = {kind:'dog', name:'ポチ', heart:9, pet:''}; f.coins = 200;
+  assert.strictEqual(L.treat(f, {type:'pet'}).why, 'bread');
+  assert.ok(L.buyBread(f).ok); assert.ok(L.buyBread(f).ok); assert.ok(L.buyBread(f).ok); assert.strictEqual(L.buyBread(f).why, 'coins'); assert.strictEqual(f.coins, 20);
+  assert.strictEqual(L.treat(f, {type:'pet'}).heart, 10); assert.strictEqual(L.treat(f, {type:'pet'}).why, 'full'); assert.strictEqual(f.bread, 2);
+  assert.strictEqual(L.treat(f, {type:'hen', i:0}).heart, 1); assert.strictEqual(L.treat(f, {type:'barn', i:0}).why, 'none');
+});
+t('えほん：150コインで じゅんばんに 1さつずつ', () => {
+  const f = L.newFarm(0); f.coins = 320;
+  assert.strictEqual(L.buyBook(f, 12).index, 0); assert.strictEqual(L.buyBook(f, 12).index, 1); assert.strictEqual(L.buyBook(f, 12).why, 'coins');
+  f.coins = 9999; f.books = 12; assert.strictEqual(L.buyBook(f, 12).why, 'max');
+  assert.strictEqual(T.BOOKS.length, 12);
+  T.BOOKS.forEach(b => { assert.ok(b.title && b.ja); assert.ok(b.lines.length >= 4 && b.lines.length <= 6); b.lines.forEach(l => { assert.ok(l[0] && l[1]); assert.ok(l[0].split(' ').length <= 14, 'みじかい文: ' + l[0]); }); });
+});
+t('まめちしきノート：きいた話を 1回ずつ 記録する', () => {
+  const f = L.newFarm(0);
+  assert.ok(L.markHeard(f, 'book', 3)); assert.ok(!L.markHeard(f, 'book', 3)); assert.ok(L.markHeard(f, 'bake', 3));
+  assert.deepStrictEqual(f.heard, {book:[3], bake:[3]});
+});
+t('しゅっかの きろく：出荷した数が たまる', () => {
+  const f = L.newFarm(0); f.bag = {turnip:2, egg:1}; L.shipAll(f); f.bag = {turnip:1}; L.shipAll(f);
+  assert.deepStrictEqual(f.shipped, {turnip:3, egg:1});
+});
+t('第2弾の1回目までのデータを受け取っても、なや・パン・本が足されて動く', () => {
+  const f = L.fix({coins:100, fieldN:6, bait:3, barn:[{kind:'cow'}, {kind:'zzz'}, null], order:{id:'zzz'}, books:'x'});
+  assert.strictEqual(f.barn.length, 1); assert.strictEqual(f.barn[0].name, 'うし'); assert.strictEqual(f.order, null); assert.strictEqual(f.books, 0); assert.strictEqual(f.bread, 0);
+  assert.ok(L.dayEnd(f, 'z').milk === 1);
+});
 console.log(n + ' tests passed');

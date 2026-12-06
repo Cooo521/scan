@@ -21,7 +21,7 @@ const FarmView = (() => {
     else c.drawImage(img, a[0], a[1], a[2], a[3], x, y, a[2], a[3]);
   }
 
-  /* ---------- 地面（文字の地図から作る） . 草  p 道  s 石だたみ  w 水  f ゆか  W かべ  B かべ（下） ---------- */
+  /* ---------- 地面（文字の地図から作る） . 草  p 道  s 石だたみ  w 水  f ゆか  W かべ  B かべ（下）  y わら  t タイル  V 木のかべ  U 木のかべ（下） ---------- */
   function buildGround(map){
     return [0, 1].map(ph => {
       const g = document.createElement('canvas'); g.width = W; g.height = H; const c = g.getContext('2d');
@@ -35,6 +35,10 @@ const FarmView = (() => {
         else if (t === 'f') d(c, 'floor' + ((tx + ty) % 2), x, y);
         else if (t === 'W') d(c, 'wall0', x, y);
         else if (t === 'B') d(c, 'wall1', x, y);
+        else if (t === 'y') d(c, 'straw' + ((tx + ty) % 2), x, y);
+        else if (t === 't') d(c, 'tile' + ((tx + ty) % 2), x, y);
+        else if (t === 'V') d(c, 'wood0', x, y);
+        else if (t === 'U') d(c, 'wood1', x, y);
         else d(c, 'grass' + (h < 5 ? 0 : h < 8 ? 1 : h < 10 ? 3 : 2), x, y);
       }
       return g;
@@ -68,6 +72,24 @@ const FarmView = (() => {
     return pts;
   })();
 
+  /* 建物の中：かべ2だん＋ゆか。出口は下のまん中 */
+  const ROOM = (wall, base, floor) => [wall.repeat(9), base.repeat(9)].concat(new Array(9).fill(floor.repeat(9)));
+  const DOOR = (to, spawn) => ({to, rect:[54, 160, 90, 176], at:{x:72, y:175}, spawn, arrow:['s', 67, 164]});
+  const OUT_LABEL = ['そとへ', 72, 162, 4.2, '#7a4826'];
+  const YARD_IN = {x0:20, x1:124, y0:82, y1:150}, BARN_BOX = {x0:22, x1:122, y0:84, y1:150};
+  function drawHens(put, F, t, walk){
+    V.hens.forEach((h, i) => {
+      const adult = F.hens[i] && FarmLogic.isAdult(F.hens[i]);
+      d(bx, 'shadow8', h.x - 4, h.y - 3);
+      if (adult) put(h.mv ? 'hen' + walk : h.peck > 0 && Math.floor(t / .3) % 2 ? 'hen2' : 'hen0', h.x - 8, h.y - 16, h.y, h.flip);
+      else put('chick' + (h.mv ? walk : 0), h.x - 4, h.y - 8, h.y, h.flip);
+    });
+  }
+  function henHearts(c, F, t, bob){
+    const today = M.today();
+    V.hens.forEach((h, i) => { const fh = F.hens[i]; if (fh && FarmLogic.isAdult(fh) && fh.pet !== today && Math.floor(t / 1.1 + i) % 3 === 0) d(c, 'heart_s', h.x - 4, h.y - 25 + bob); });
+  }
+
   const AREAS = {
     farm: {
       title:'ぼくじょう', walk:{x0:6, x1:138, y0:50, y1:174},
@@ -78,9 +100,11 @@ const FarmView = (() => {
         {to:'hill', rect:[128, 90, 144, 124], at:{x:142, y:108}, spawn:{x:8, y:106, dir:'s', flip:false}, arrow:['e', 133, 100]},
         {to:'pasture', rect:[0, 48, 13, 68], at:{x:2, y:59}, spawn:{x:136, y:59, dir:'s', flip:true}, arrow:['w', 1, 52]},
         {to:'home', rect:[0, 0, 46, 50], at:{x:24, y:55, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
-        {to:'field', rect:[56, 164, 92, 176], at:{x:72, y:175}, spawn:{x:72, y:20, dir:'f'}, arrow:['s', 67, 165]}
+        {to:'field', rect:[56, 164, 92, 176], at:{x:72, y:175}, spawn:{x:72, y:20, dir:'f'}, arrow:['s', 67, 165]},
+        {to:'shed', rect:[78, 16, 100, 56], at:{x:89, y:50, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
+        {to:'coop', rect:[100, 0, 144, 44], at:{x:120, y:47, face:'b'}, spawn:{x:72, y:158, dir:'b'}}
       ],
-      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 29, 4.6, '#7a4826'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826']],
+      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 17, 4.4, '#b0406a'], ['とりごや', 122, 50, 4.2, '#0c447c'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826']],
       under(c, F, t){
         const wet = F.grown === M.today(), stepN = FarmLogic.nextPlotStep(F);
         for (let i = 0; i < FarmLogic.MAX_PLOTS; i++) {
@@ -91,7 +115,7 @@ const FarmView = (() => {
         d(c, 'lily', 108, 156); d(c, 'lily', 128, 166);
       },
       objects(put, F, t, walk){
-        put('house', 0, 0); put('coop', 96, 4); put('sign_shop', 48, 26); put('box', 82, 30);
+        put('house', 0, 0); put('coop', 96, 4); put('sign_shop', 48, 26); put('shed', 80, 19);
         for (let x = 96; x < 144; x += 16) put('fence_h', x, 69);
         put('bush', 124, 134); put('bush', 100, 128); put('bush', 84, 96); put('rock', 112, 112);
         if (F.decor.windmill) put('windmill' + (Math.floor(t / .35) % 2), 0, 124); else put('tree', 0, 132);
@@ -104,18 +128,12 @@ const FarmView = (() => {
           const p = plotXY(i), ripe = FarmLogic.stageOf(pl) === 'ripe';
           put(cropSprite(pl), p.x, p.y - (ripe && Math.sin(t * 5 + i) > .6 ? 1 : 0), p.y + 13);
         }
-        V.hens.forEach((h, i) => {
-          const adult = F.hens[i] && FarmLogic.isAdult(F.hens[i]);
-          d(bx, 'shadow8', h.x - 4, h.y - 3);
-          if (adult) put(h.mv ? 'hen' + walk : h.peck > 0 && Math.floor(t / .3) % 2 ? 'hen2' : 'hen0', h.x - 8, h.y - 16, h.y, h.flip);
-          else put('chick' + (h.mv ? walk : 0), h.x - 4, h.y - 8, h.y, h.flip);
-        });
+        drawHens(put, F, t, walk);
       },
       over(c, F, t, bob){
         if (FarmLogic.nestCount(F) > 0) d(c, 'bubble_egg', 131, 1 - bob);
         if (FarmLogic.sellValue(F) > 0) d(c, 'bubble_ex', 71, 30 + bob);
-        const today = M.today();
-        V.hens.forEach((h, i) => { const fh = F.hens[i]; if (fh && FarmLogic.isAdult(fh) && fh.pet !== today && Math.floor(t / 1.1 + i) % 3 === 0) d(c, 'heart_s', h.x - 4, h.y - 25 + bob); });
+        henHearts(c, F, t, bob);
       },
       hit(x, y, F){
         for (let i = 0; i < F.plotN; i++) {   /* まける・収穫できる はたけは、上に動物がいても はたけを先に */
@@ -134,8 +152,6 @@ const FarmView = (() => {
             if (stepN && i < stepN.n) return Object.assign(h, {type:'locked'});
           }
         }
-        if (inR(x, y, 80, 22, 100, 56)) return {type:'box', to:{x:90, y:52, face:'b'}, fx:{x:90, y:34}};
-        if (inR(x, y, 98, 0, 144, 44)) return {type:'coop', to:{x:120, y:47, face:'b'}, fx:{x:120, y:26}};
         return null;
       }
     },
@@ -143,7 +159,9 @@ const FarmView = (() => {
     village: {
       title:'むら', walk:{x0:6, x1:138, y0:52, y1:174},
       map:['.........', '.........', '.........', 'ppppppppp', '.sssssss.', '.sssssss.', '.sssssss.', '....p....', '....p....', '....p....', '....p....'],
-      exits:[{to:'farm', rect:[58, 162, 86, 176], at:{x:72, y:175}, spawn:{x:72, y:14, dir:'f'}, arrow:['s', 67, 165]}],
+      exits:[{to:'farm', rect:[58, 162, 86, 176], at:{x:72, y:175}, spawn:{x:72, y:14, dir:'f'}, arrow:['s', 67, 165]},
+        {to:'bakery', rect:[94, 0, 142, 50], at:{x:105, y:53, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
+        {to:'bookshop', rect:[0, 126, 48, 176], at:{x:50, y:173, face:'s', ff:true}, spawn:{x:72, y:158, dir:'b'}}],
       labels:[['タネやさん', 26, 60, 4.6, '#27500a'], ['パンや', 132, 60, 4.6, '#993c1d'], ['ほんや', 24, 126, 4.6, '#3c3489'], ['ぼくじょう', 72, 163, 4.2, '#7a4826']],
       under(){},
       objects(put, F, t, walk){
@@ -163,8 +181,6 @@ const FarmView = (() => {
         for (const n of V.npcs) if (Math.abs(x - n.x) < 10 && y > n.y - 22 && y < n.y + 4) return beside({type:'npc', id:n.id}, n, 20);
         const pet = petHit(x, y, F); if (pet) return pet;
         if (inR(x, y, 2, 0, 50, 50)) return {type:'shop', to:{x:13, y:53, face:'b'}};
-        if (inR(x, y, 94, 0, 142, 50)) return {type:'thing', id:'bakery', to:{x:105, y:53, face:'b'}};
-        if (inR(x, y, 0, 126, 48, 176)) return {type:'thing', id:'bookshop', to:{x:56, y:172, face:'s', ff:true}};
         if (inR(x, y, 56, 74, 88, 102)) return {type:'thing', id:'fountain', to:{x:72, y:108, face:'b'}, fx:{x:72, y:84}};
         return null;
       }
@@ -197,7 +213,8 @@ const FarmView = (() => {
       title:'まきば', walk:{x0:6, x1:138, y0:50, y1:174},
       map:['.........', '.........', '.........', '.....pppp', '.........', '.........', '.wwwww...', '.wwwww...', '.wwwww...', '..www....', '.........'],
       exits:[{to:'farm', rect:[131, 48, 144, 68], at:{x:142, y:59}, spawn:{x:8, y:59, dir:'s', flip:false}, arrow:['e', 133, 52]},
-        {to:'mountain', rect:[0, 62, 13, 92], at:{x:2, y:80}, spawn:{x:136, y:160, dir:'s', flip:true}, arrow:['w', 1, 72]}],
+        {to:'mountain', rect:[0, 62, 13, 92], at:{x:2, y:80}, spawn:{x:136, y:160, dir:'s', flip:true}, arrow:['w', 1, 72]},
+        {to:'barn', rect:[2, 0, 50, 50], at:{x:26, y:54, face:'b'}, spawn:{x:72, y:158, dir:'b'}}],
       labels:[['なや', 26, 60, 4.6, '#791f1f'], ['ぼくじょう', 124, 72, 4.2, '#7a4826'], ['やま', 20, 80, 4.6, '#3c3489']],
       under(c){ d(c, 'lily', 34, 118); d(c, 'lily', 70, 140); },
       objects(put, F, t){
@@ -210,7 +227,6 @@ const FarmView = (() => {
       hit(x, y, F){
         for (let i = 0; i < V.ducks.length; i++) { const u = V.ducks[i]; if (Math.abs(x - u.x) < 10 && Math.abs(y - u.y + 3) < 9) return {type:'duck', i, ent:u, to:{x:Math.min(104, u.x + 20), y:Math.min(170, Math.max(94, u.y + 24)), face:'b'}, fx:{x:u.x, y:u.y - 12}}; }
         const pet = petHit(x, y, F); if (pet) return pet;
-        if (inR(x, y, 2, 0, 50, 50)) return {type:'thing', id:'barn', to:{x:26, y:54, face:'b'}};
         if (inR(x, y, 18, 98, 94, 158)) return {type:'thing', id:'lake', to:{x:Math.max(20, Math.min(92, x)), y:94, face:'f'}};
         return null;
       }
@@ -289,11 +305,109 @@ const FarmView = (() => {
       }
     },
 
+    coop: {
+      title:'とりごや', walk:{x0:8, x1:136, y0:50, y1:172}, indoor:true, map:ROOM('V', 'U', 'y'),
+      exits:[DOOR('farm', {x:120, y:50, dir:'f'})], labels:[OUT_LABEL, ['ひよこを むかえる', 72, 24, 3.8, '#27500a']],
+      under(c){ d(c, 'mat', 64, 170); },
+      objects(put, F, t, walk){
+        const n = FarmLogic.nestCount(F);
+        [10, 59, 108].forEach((x, k) => put('nest' + Math.min(3, Math.floor(n / 3) + (k < n % 3 ? 1 : 0)), x, 26));
+        put('board', 59, 3, 22); put('hay', 6, 140); put('sack', 120, 142); put('sack', 108, 148);
+        drawHens(put, F, t, walk);
+      },
+      over(c, F, t, bob){ if (FarmLogic.nestCount(F) > 0) d(c, 'bubble_ex', 67, 14 + bob + 26); henHearts(c, F, t, bob); },
+      hit(x, y, F){
+        for (let i = 0; i < V.hens.length; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
+        const pet = petHit(x, y, F); if (pet) return pet;
+        if (inR(x, y, 8, 24, 136, 48)) return {type:'thing', id:'nest', to:{x:Math.max(20, Math.min(124, x)), y:54, face:'b'}, fx:{x:72, y:30}};
+        if (inR(x, y, 56, 0, 88, 24)) return {type:'thing', id:'chickboard', to:{x:72, y:54, face:'b'}};
+        return null;
+      }
+    },
+
+    shed: {
+      title:'しゅっかごや', walk:{x0:8, x1:136, y0:50, y1:172}, indoor:true, map:ROOM('W', 'B', 'f'),
+      exits:[DOOR('farm', {x:89, y:54, dir:'f'})], labels:[OUT_LABEL, ['ねだん', 23, 30, 4.2, '#27500a'], ['きろく', 117, 60, 4.2, '#7a4826'], ['しゅっかばこ', 72, 68, 4.4, '#b0406a']],
+      under(c){ d(c, 'mat', 64, 170); },
+      objects(put){ put('board', 10, 3, 22); put('shipbox', 55, 32); put('desk', 104, 30); put('sack', 8, 136); put('sack', 22, 142); put('hay', 116, 138); },
+      over(c, F, t, bob){ if (FarmLogic.sellValue(F) > 0) d(c, 'bubble_ex', 67, 18 + bob); },
+      hit(x, y, F){
+        const pet = petHit(x, y, F); if (pet) return pet;
+        if (inR(x, y, 52, 28, 92, 62)) return {type:'box', to:{x:72, y:72, face:'b'}, fx:{x:72, y:40}};
+        if (inR(x, y, 6, 0, 40, 28)) return {type:'thing', id:'prices', to:{x:23, y:54, face:'b'}};
+        if (inR(x, y, 100, 26, 134, 56)) return {type:'thing', id:'ledger', to:{x:117, y:62, face:'b'}};
+        return null;
+      }
+    },
+
+    barn: {
+      title:'なや', walk:{x0:8, x1:136, y0:56, y1:172}, indoor:true, map:ROOM('V', 'U', 'y'),
+      exits:[DOOR('pasture', {x:26, y:56, dir:'f'})], labels:[OUT_LABEL, ['どうぶつを むかえる', 72, 30, 4, '#27500a']],
+      under(c){ d(c, 'mat', 64, 170); },
+      objects(put, F, t, walk){
+        put('board', 59, 3, 22); put('hay', 4, 30); put('hay', 120, 32); put('milkcan', 30, 32);
+        put(FarmLogic.count(F.stall, 'wool') > 0 ? 'basket' : 'basket_e', 96, 38);
+        V.barnA.forEach((a, i) => {
+          const fa = F.barn[i]; if (!fa) return;
+          d(bx, 'shadow12', a.x - 6, a.y - 3);
+          if (fa.kind === 'cow') put('cow' + (a.mv ? walk : 0), a.x - 12, a.y - 16, a.y, a.flip);
+          else put('sheep' + (a.mv ? walk : 0), a.x - 10, a.y - 13, a.y, a.flip);
+        });
+      },
+      over(c, F, t, bob){
+        if (FarmLogic.count(F.stall, 'milk') > 0) d(c, 'bubble_ex', 31, 20 + bob);
+        if (FarmLogic.count(F.stall, 'wool') > 0) d(c, 'bubble_ex', 99, 26 + bob);
+        const today = M.today();
+        V.barnA.forEach((a, i) => { const fa = F.barn[i]; if (fa && fa.pet !== today && Math.floor(t / 1.1 + i) % 3 === 0) d(c, 'heart_s', a.x - 4, a.y - 26 + bob); });
+      },
+      hit(x, y, F){
+        for (let i = 0; i < V.barnA.length; i++) { const a = V.barnA[i]; if (Math.abs(x - a.x) < 13 && y > a.y - 18 && y < a.y + 4) { const h = beside({type:'barn', i}, a, 18); h.to.x = a.x + (V.rio.x < a.x ? -17 : 17); return h; } }
+        const pet = petHit(x, y, F); if (pet) return pet;
+        if (inR(x, y, 24, 28, 48, 52) || inR(x, y, 92, 32, 116, 54)) return {type:'thing', id:'stall', to:{x:72, y:60, face:'b'}, fx:{x:x < 72 ? 36 : 104, y:34}};
+        if (inR(x, y, 52, 0, 92, 32)) return {type:'thing', id:'barnboard', to:{x:72, y:58, face:'b'}};
+        return null;
+      }
+    },
+
+    bakery: {
+      title:'パンや', walk:{x0:8, x1:136, y0:76, y1:172}, indoor:true, map:ROOM('W', 'B', 't'),
+      exits:[DOOR('village', {x:105, y:56, dir:'f'})], labels:[OUT_LABEL, ['ミミさん', 72, 80, 4, '#4b1528'], ['パン', 20, 54, 4.4, '#993c1d'], ['パン', 124, 54, 4.4, '#993c1d']],
+      under(c){ d(c, 'mat', 64, 170); },
+      objects(put){
+        put('oven', 57, 0, 30); put('breadshelf', 4, 10); put('breadshelf', 108, 10);
+        put('npc_bake0', 64, 30, 51); put('counter', 40, 50); put('table', 14, 116); put('table', 110, 116);
+      },
+      over(c, F, t, bob){ const o = F.order; if (!(o && o.date === M.today() && o.done)) d(c, 'bubble_ex', 67, 18 + bob); },
+      hit(x, y, F){
+        const pet = petHit(x, y, F); if (pet) return pet;
+        if (inR(x, y, 38, 26, 106, 74)) return {type:'thing', id:'baker', to:{x:72, y:80, face:'b'}, fx:{x:72, y:28}};
+        if (inR(x, y, 2, 8, 38, 50) || inR(x, y, 106, 8, 142, 50)) return {type:'thing', id:'breadshelf', to:{x:x < 72 ? 22 : 122, y:78, face:'b'}};
+        return null;
+      }
+    },
+
+    bookshop: {
+      title:'ほんや', walk:{x0:8, x1:136, y0:52, y1:172}, indoor:true, map:ROOM('W', 'B', 'f'),
+      exits:[DOOR('village', {x:54, y:172, dir:'f'})], labels:[OUT_LABEL, ['モリじいさん', 72, 92, 4, '#4b1528'], ['えほん', 30, 50, 4.4, '#3c3489'], ['まめちしき ノート', 26, 142, 4, '#7a4826']],
+      under(c){ d(c, 'rug', 82, 112); d(c, 'mat', 64, 170); },
+      objects(put){
+        [4, 30, 90, 116].forEach(x => put('bookshelf', x, 10));
+        put('npc_book0', 64, 42, 63); put('counter', 40, 62); put('desk', 12, 112); put('lamp', 126, 104);
+      },
+      over(){},
+      hit(x, y, F){
+        const pet = petHit(x, y, F); if (pet) return pet;
+        if (inR(x, y, 38, 38, 106, 86)) return {type:'thing', id:'bookman', to:{x:72, y:92, face:'b'}, fx:{x:72, y:40}};
+        if (inR(x, y, 2, 8, 56, 48) || inR(x, y, 88, 8, 142, 48)) return {type:'thing', id:'books', to:{x:x < 72 ? 30 : 114, y:54, face:'b'}};
+        if (inR(x, y, 8, 108, 42, 136)) return {type:'thing', id:'notebook', to:{x:26, y:142, face:'b'}};
+        return null;
+      }
+    },
+
     home: {
       title:'リオの へや', walk:{x0:8, x1:136, y0:46, y1:172}, indoor:true,
       map:['WWWWWWWWW', 'BBBBBBBBB', 'fffffffff', 'fffffffff', 'fffffffff', 'fffffffff', 'fffffffff', 'fffffffff', 'fffffffff', 'fffffffff', 'fffffffff'],
-      exits:[{to:'farm', rect:[54, 160, 90, 176], at:{x:72, y:175}, spawn:{x:24, y:57, dir:'f'}, arrow:['s', 67, 164]}],
-      labels:[['そとへ', 72, 162, 4.2, '#7a4826']],
+      exits:[DOOR('farm', {x:24, y:57, dir:'f'})], labels:[OUT_LABEL],
       under(c){ d(c, 'rug', 49, 86); d(c, 'mat', 64, 170); },
       objects(put){
         put('window', 62, 5, 20); put('calendar', 98, 8, 20);
@@ -356,6 +470,7 @@ const FarmView = (() => {
     V.weeds = M.weeds();
     while (V.hens.length < F.hens.length) V.hens.push(newHen(V.hens.length));
     V.hens.length = F.hens.length;
+    if (V.area === 'barn') { while (V.barnA.length < F.barn.length) { const i = V.barnA.length; V.barnA.push({x:36 + i * 26, y:100 + (i % 2) * 28, tx:0, ty:0, mv:false, wait:1 + i * .8, flip:i % 2 === 1}); } V.barnA.length = F.barn.length; }
   }
   function enter(area, sp){
     V.area = AREAS[area] ? area : 'farm';
@@ -366,6 +481,8 @@ const FarmView = (() => {
     V.ducks = V.area === 'pasture' ? [{x:40, y:124, tx:0, ty:0, mv:false, wait:1, flip:false}, {x:70, y:136, tx:0, ty:0, mv:false, wait:2.4, flip:true}] : [];
     V.bf = V.area === 'hill' ? [{a:0, r:26, cx:70, cy:92, sp:.8}, {a:2, r:18, cx:98, cy:128, sp:-1.1}, {a:4, r:14, cx:44, cy:140, sp:1.3}] : [];
     V.fx = []; V.texts = []; V.fishing = null; V.title = {text:AREAS[V.area].title, age:0};
+    V.barnA = []; V.hens = [];
+    if (V.area === 'coop') { const F = M.farm(); F.hens.forEach((h, i) => V.hens.push({x:34 + i * 36, y:100 + (i % 2) * 24, tx:0, ty:0, mv:false, wait:1 + i * .7, flip:false, peck:0})); }
     refresh();
   }
 
@@ -376,7 +493,7 @@ const FarmView = (() => {
     buf = document.createElement('canvas'); buf.width = W; buf.height = H; bx = buf.getContext('2d');
     V = {t:0, area:'farm', rio:{x:76, y:132, dir:'f', flip:false, mv:false, tx:0, ty:0, cb:null, face:'f'},
       pet:{x:58, y:150, mv:false, tx:0, ty:0, idle:0, flip:false, next:2},
-      hens:[], npcs:[], ducks:[], fx:[], texts:[], fl:[], bf:[], weeds:0, q:[], fade:null, title:null, fishing:null};
+      hens:[], npcs:[], ducks:[], barnA:[], fx:[], texts:[], fl:[], bf:[], weeds:0, q:[], fade:null, title:null, fishing:null};
     enter(from ? from.area : 'farm', from ? {x:from.x, y:from.y, dir:'f'} : {x:76, y:132, dir:'f'});
     if (from) V.title = null;
     size();
@@ -445,10 +562,11 @@ const FarmView = (() => {
     V.hens.forEach((h, i) => {
       const adult = F.hens[i] && FarmLogic.isAdult(F.hens[i]);
       if (h.peck > 0 && !h.mv) h.peck -= dt;
-      if (wander(h, YARD, adult ? 13 : 22, dt, [.8, 3])) h.peck = adult && Math.random() < .6 ? 1 + Math.random() : 0;
+      if (wander(h, V.area === 'coop' ? YARD_IN : YARD, adult ? 13 : 22, dt, [.8, 3])) h.peck = adult && Math.random() < .6 ? 1 + Math.random() : 0;
     });
     V.npcs.forEach(n => { const hm = NPC_HOME[n.id]; wander(n, hm, hm.sp, dt, n.id === 'kid' ? [.4, 1.2] : [2.5, 4]); });
     V.ducks.forEach(u => wander(u, {x0:28, x1:86, y0:112, y1:146}, 9, dt, [1, 3]));
+    V.barnA.forEach((a, i) => wander(a, BARN_BOX, F.barn[i] && F.barn[i].kind === 'cow' ? 9 : 12, dt, [2, 4]));
     V.bf.forEach(b => { b.a += dt * b.sp; });
     V.fx = V.fx.filter(f => (f.age += dt) < f.dur);
     V.texts = V.texts.filter(f => (f.age += dt) < f.dur);
@@ -494,6 +612,8 @@ const FarmView = (() => {
     A.labels.forEach(l => label(l[0], l[1], l[2], l[3], l[4]));
     if (V.area === 'hill') { const fl = M.flowers(); label(`さいた花 ${fl.grad}`, 55, 76, 4.4, '#b0406a'); }
     if (V.area === 'village') V.npcs.forEach(n => label(FarmTalk.PEOPLE[n.id].name, n.x, Math.min(173, n.y + 7), 3.8, '#4b1528'));
+    if (V.area === 'barn') V.barnA.forEach((a, i) => { const fa = F.barn[i]; if (fa) label(`${fa.name} ♥${fa.heart}`, a.x, Math.min(173, a.y + 7), 3.8, '#4b1528'); });
+    if (V.area === 'coop') V.hens.forEach((h, i) => { const fh = F.hens[i]; if (fh) label(`${fh.name} ♥${fh.heart}`, h.x, Math.min(173, h.y + 7), 3.8, '#4b1528'); });
     V.texts.forEach(f => { ctx.globalAlpha = f.age > f.dur - .3 ? Math.max(0, (f.dur - f.age) / .3) : 1; label(f.text, f.x, f.y - f.age * 12, f.px || 7, f.col || '#b7791f'); ctx.globalAlpha = 1; });
     if (V.title) { ctx.globalAlpha = V.title.age > 1.5 ? Math.max(0, (2 - V.title.age) / .5) : Math.min(1, V.title.age / .2); label(V.title.text, 72, 20, 9, '#4b1528'); ctx.globalAlpha = 1; }
     if (V.fade) { const f = V.fade, q = f.age / f.dur; ctx.fillStyle = `rgba(255,253,246,${Math.max(0, 1 - Math.abs(q - .5) * 2)})`; ctx.fillRect(0, 0, W * k, H * k); }

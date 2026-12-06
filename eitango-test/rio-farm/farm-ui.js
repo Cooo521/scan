@@ -46,8 +46,9 @@ const FarmUI = (() => {
         : `${NAME}、もう1回タイムの つづきだよ！`;
     }
     if (ripe) return 'さくもつが みのったよ！<br>タップして しゅうかく しよう';
-    if (L.nestCount(F)) return 'とりごやに たまごが あるよ。<br>タップして ひろおう';
-    if (L.sellValue(F)) return 'しゅっかばこを タップすると、<br>コインに なるよ';
+    if (L.nestCount(F)) return 'とりごやに たまごが あるよ。<br>中に はいって ひろおう';
+    if (L.stallCount(F)) return 'なやに ミルクや けが あるよ。<br>まきばの なやへ いって みよう';
+    if (L.sellValue(F)) return 'しゅっかごやの はこに いれると、<br>コインに なるよ';
     if (free && seedTotal()) return 'あいている はたけを タップして、<br>タネを まこう';
     if (free) return 'おみせで タネを かって、<br>はたけに まこう';
     if (empty && !p.finished) return G.status === 'wait' ? 'たんごを よみこみ中… ちょっと まってね' : `${NAME}、この レベルの たんごは ぜんぶ おぼえたよ！`;
@@ -107,6 +108,7 @@ ${revBtn}
     if (nw.grew.length) bits.push(nw.ripe.length ? `さくもつが そだって、<b>${nw.ripe.length}こ</b> みのったよ` : 'さくもつが そだったよ');
     if (nw.eggs) bits.push('たまごも うまれたよ');
     if (nw.grownUp.length) bits.push('ひよこが おとなに なったよ');
+    if (nw.milk || nw.wool) bits.push(`なやで ${nw.milk ? 'ミルク' : ''}${nw.milk && nw.wool ? 'と ' : ''}${nw.wool ? 'ひつじの け' : ''}が とれたよ`);
     if (nw.bait) bits.push(`つりの エサを <b>${nw.bait}こ</b> もらったよ`);
     setMsg(bits.join('<br>'));
   }
@@ -166,28 +168,26 @@ ${revBtn}
         FarmView.text('+' + r.coins, p.x, p.y - 4, '#b7791f', 9); Farm.touch(); coins();
         setMsg(`しゅっか したよ！ ${r.items.map(it => `${itemDef(it.id).ja}×${it.n}`).join('、')}<br><b>+${r.coins} コイン</b>`);
       });
-    } else if (h.type === 'coop') {
-      FarmView.go(h, () => {
-        const n = L.nestCount(F);
-        if (!n) { setMsg(F.grown === t ? 'きょうの たまごは もう ひろったよ。<br>また あした！' : 'ここは とりごや。<br>たまごは きょうの えいたんごが おわると うまれるよ'); return; }
-        const got = L.collectEggs(F); sfx.pick(); const p = FarmView.at(h);
-        for (let i = 0; i < n; i++) FarmView.fx({name:i < got.bigegg ? 'i_bigegg' : 'i_egg', x:p.x + i * 8 - 8, y:p.y + 8, vy:-18, dur:.9, age:-i * .1});
-        Farm.touch();
-        setMsg(`たまごを <b>${n}こ</b> ひろったよ！${got.bigegg ? '<br>なかよしだから おおきい たまごだよ' : ''}<br><small>しゅっかばこに いれると コインに なるよ</small>`);
-      });
     } else if (h.type === 'hen') {
       FarmView.go(h, () => {
         const fh = F.hens[h.i]; if (!fh) return;
         if (!L.isAdult(fh)) { sfx.cluck(); setMsg(`${esc(fh.name)}は まだ ひよこ（<span class="en">chick</span>）。<br>あと <b>${L.CHICK_DAYS - fh.age}日</b>で おとなに なるよ`); return; }
         const r = L.petHen(F, h.i, t), p = FarmView.at(h);
         if (r.up) { sfx.heart(); FarmView.fx({name:'heart_s', x:p.x, y:p.y, vy:-14, dur:1}); Farm.touch(); } else sfx.cluck();
-        talk(`${fh.name} ♥${fh.heart}`);
+        talk(`${fh.name} ♥${fh.heart}`); treatBtn('hen', h.i, fh);
       });
     } else if (h.type === 'pet') {
       FarmView.go(h, () => {
         const r = L.petPet(F, t), p = FarmView.at(h);
         if (r.up) { sfx.heart(); FarmView.fx({name:'heart_s', x:p.x, y:p.y, vy:-14, dur:1}); Farm.touch(); } else sfx.good();
-        talk(`${F.pet.name} ♥${F.pet.heart}`);
+        talk(`${F.pet.name} ♥${F.pet.heart}`); treatBtn('pet', 0, F.pet);
+      });
+    } else if (h.type === 'barn') {
+      FarmView.go(h, () => {
+        const fa = F.barn[h.i]; if (!fa) return;
+        const r = L.petBarn(F, h.i, t), p = FarmView.at(h);
+        if (r.up) { sfx.heart(); FarmView.fx({name:'heart_s', x:p.x, y:p.y, vy:-14, dur:1}); Farm.touch(); } else sfx.good();
+        talk(`${fa.name} ♥${fa.heart}`); treatBtn('barn', h.i, fa);
       });
     } else if (h.type === 'shop') FarmView.go(h, () => shop());
     else if (h.type === 'flowers') FarmView.go(h, () => flowers());
@@ -204,6 +204,10 @@ ${revBtn}
     else FarmView.go(h);
   }
 
+  /* パンを あげる ボタン（パンを もっていて、ハートが まだ ふえるとき） */
+  function treatBtn(type, i, who){
+    if (F.bread > 0 && who.heart < L.HEART_MAX) setAct(`<button class="actb" data-a="treat" data-t="${type}" data-i="${i}">${spr('i_bread', 2)} パンを あげる（のこり ${F.bread}）</button>`);
+  }
   /* ---------- 場所の切りかえ ---------- */
   const AREA_MSG = {
     farm: () => defaultMsg(),
@@ -213,6 +217,11 @@ ${revBtn}
     home: () => `${NAME}の へや（<span class="en">room</span>）だよ。<br><small>ベッド・ほんだな・カレンダー・リュックを タップしてね</small>`,
     field: () => F.fieldN ? `ひろい はたけ（<span class="en">field</span>）だよ。<br><small>まん中の かんばんを タップすると、1れつ まとめて できるよ</small>`
       : `ひろい はたけ（<span class="en">field</span>）だよ。<br>？の ところを タップすると、はたけを ひろげられるよ`,
+    coop: () => L.nestCount(F) ? `とりごや（<span class="en">chicken house</span>）だよ。<br>すを タップして、たまごを ひろおう` : `とりごや（<span class="en">chicken house</span>）だよ。<br><small>たまごは、きょうの えいたんごが おわると うまれるよ</small>`,
+    shed: () => `しゅっかごや だよ。<br>はこを タップすると、しゅうかく した ものが コインに なるよ`,
+    barn: () => F.barn.length ? `なや（<span class="en">barn</span>）だよ。<br><small>うしは まいにち ミルク、ひつじは 3日ごとに けを くれるよ</small>` : `なや（<span class="en">barn</span>）だよ。<br>うえの かんばんを タップすると、うしや ひつじを むかえられるよ`,
+    bakery: () => `パンや（<span class="en">bakery</span>）だよ。<br>ミミさんの「おねがい」を きいて みよう`,
+    bookshop: () => `ほんや（<span class="en">bookstore</span>）だよ。<br>モリじいさんから えいごの えほんが かえるよ`,
     mountain: () => `やま（<span class="en">mountain</span>）の つりばだよ。<br>みずうみを タップすると つりが できるよ。<small>エサ のこり ${F.bait}こ</small>`
   };
   function onArea(area){ S.fishing = null; setAct(''); setMsg((AREA_MSG[area] || AREA_MSG.farm)()); }
@@ -310,6 +319,7 @@ ${rows}
     }
     const tk = FarmTalk.pick(id, t);
     setMsg(head + FarmTalk.html(tk.text), who);
+    if (L.markHeard(F, id, tk.index)) Farm.touch(true);
     setAct(`<button class="actb" data-a="sayen" data-t="${esc(tk.say)}">🔊 もういちど きく</button>`);
     speakEn(tk.say);
   }
@@ -325,10 +335,7 @@ ${rows}
     const en = (w, ja) => `<span class="en">${w}</span>（${ja}）`;
     const say = (html, word) => { setMsg(html); if (word) speakEn(word); };
     const id = h.id;
-    if (id === 'bakery') say(`${en('bakery', 'パンや')}は じゅんびちゅう。<br>ミミさんに はなしかけて みよう`, 'bakery');
-    else if (id === 'bookshop') say(`${en('bookstore', 'ほんや')}は じゅんびちゅう。<br>モリじいさんに はなしかけて みよう`, 'bookstore');
-    else if (id === 'fountain') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); sfx.good(); say(`${en('fountain', 'ふんすい')}だよ。<br>みずが きらきら！`, 'fountain'); }
-    else if (id === 'barn') say(`${en('barn', 'なや')}だよ。<br>うしや ひつじは、こんど やってくるよ`, 'barn');
+    if (id === 'fountain') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); sfx.good(); say(`${en('fountain', 'ふんすい')}だよ。<br>みずが きらきら！`, 'fountain'); }
     else if (id === 'lake') say(`${en('lake', 'みずうみ')}だよ。<br>あひるを タップして みよう`, 'lake');
     else if (id === 'window') say(`${en('window', 'まど')}の そとは、いい てんき！`, 'window');
     else if (id === 'table') say(`${en('table', 'テーブル')}に ${en('flower', '花')}を かざったよ`, 'table');
@@ -337,7 +344,42 @@ ${rows}
     else if (id === 'fishsign') fishdex();
     else if (id === 'well') { const p = FarmView.at(h); FarmView.fx({name:'drop', x:p.x, y:p.y, vy:-10, dur:.7}); sfx.good(); say(`${en('well', 'いど')}だよ。<br>つめたい みずが でるよ`, 'well'); }
     else if (id === 'waterfall') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); say(`${en('waterfall', 'たき')}だよ。<br>ザーッと ながれているね`, 'waterfall'); }
-    else if (id === 'bookshelf') flowers();
+    else if (id === 'bookshelf') { setMsg(`${en('bookshelf', 'ほんだな')}だよ。<br>どれを みる？`); setAct(`<button class="actb" data-a="flowers">たんご ずかん</button><button class="actb" data-a="books">えほん（${F.books}さつ）</button><button class="actb" data-a="notebook">まめちしき ノート</button>`); }
+    else if (id === 'nest') {
+      const n = L.nestCount(F);
+      if (!n) { setMsg(F.grown === today() ? 'きょうの たまごは もう ひろったよ。<br>また あした！' : 'たまごは、きょうの えいたんごが おわると うまれるよ'); return; }
+      const got = L.collectEggs(F), p = FarmView.at(h); sfx.pick(); Farm.touch();
+      for (let i = 0; i < n; i++) FarmView.fx({name:i < got.bigegg ? 'i_bigegg' : 'i_egg', x:p.x + i * 10 - 10, y:p.y + 8, vy:-18, dur:.9, age:-i * .1});
+      setMsg(`たまごを <b>${n}こ</b> ひろったよ！${got.bigegg ? '<br>なかよしだから おおきい たまごだよ' : ''}<br><small>しゅっかごやの はこに いれると コインに なるよ</small>`);
+    }
+    else if (id === 'chickboard') {
+      if (F.hens.length >= L.MAX_HENS) { setMsg(`とりごやは いっぱいだよ（${L.MAX_HENS}わ）`); return; }
+      setMsg(`ひよこ（<span class="en">chick</span>）を むかえる？<br><small>${L.CHICK_DAYS}日で おとなに なって、たまごを うむよ</small>`);
+      setAct(`<button class="actb" data-a="buychick">${spr('coin_s', 2)} ${L.CHICK_COST} で むかえる</button>`);
+    }
+    else if (id === 'stall') {
+      const n = L.stallCount(F);
+      if (!n) { setMsg(F.barn.length ? 'いまは からっぽ。<br>きょうの えいたんごが おわると、ミルクが でるよ' : 'ミルクの かんと けの かごだよ。<br>どうぶつを むかえると つかえるよ'); return; }
+      const got = L.collectStall(F), p = FarmView.at(h); sfx.pick(); Farm.touch();
+      for (let i = 0; i < Math.min(6, n); i++) FarmView.fx({name:i < got.milk ? 'i_milk' : 'i_wool', x:40 + i * 14, y:p.y + 6, vy:-18, dur:.9, age:-i * .1});
+      setMsg(`${got.milk ? `ミルク（<span class="en">milk</span>）<b>${got.milk}こ</b> ` : ''}${got.wool ? `ひつじの け（<span class="en">wool</span>）<b>${got.wool}こ</b> ` : ''}を もらったよ！<br><small>しゅっかごやの はこに いれると コインに なるよ</small>`);
+    }
+    else if (id === 'barnboard') {
+      if (F.barn.length >= L.MAX_BARN) { setMsg(`なやは いっぱいだよ（${L.MAX_BARN}とう）`); return; }
+      const c = L.ANIMALS.cow, sh = L.ANIMALS.sheep;
+      setMsg(`どの どうぶつを むかえる？<br><small>うし（<span class="en">cow</span>）は まいにち ミルク。ひつじ（<span class="en">sheep</span>）は 3日ごとに け</small>`);
+      setAct(`<button class="actb" data-a="buyanimal" data-k="cow">${spr('cow0', 1)} うし ${spr('coin_s', 2)} ${c.cost}</button><button class="actb" data-a="buyanimal" data-k="sheep">${spr('sheep0', 1)} ひつじ ${spr('coin_s', 2)} ${sh.cost}</button>`);
+    }
+    else if (id === 'prices') prices();
+    else if (id === 'ledger') ledger();
+    else if (id === 'baker') bakerTalk(h);
+    else if (id === 'breadshelf') {
+      say(`${en('bread', 'パン')}だよ。どうぶつに あげると、ハートが 1つ ふえるよ。<br><small>いま もっている パン：${F.bread}こ</small>`, 'bread');
+      setAct(`<button class="actb" data-a="buybread">${spr('i_bread', 2)} パンを かう ${spr('coin_s', 2)} ${L.BREAD_COST}</button>`);
+    }
+    else if (id === 'bookman') bookTalk();
+    else if (id === 'books') books();
+    else if (id === 'notebook') notebook();
     else if (id === 'calendar') {
       say(`${en('calendar', 'カレンダー')}だよ。<br>ぼくじょうは <b>${F.day}日</b> つづいているよ。スタンプは <b>${S.stamps}こ</b>`, 'calendar');
       setAct(stampCard(S.stamps, false));
@@ -346,6 +388,88 @@ ${rows}
       say(res.length ? `${en('bed', 'ベッド')}で ひとやすみ。<br>きょうは <b>${res.length}まい</b> やって、○が <b>${o}こ</b>。<br>おぼえた たんごは ぜんぶで <b>${c.grad}こ</b>だよ`
         : `${en('bed', 'ベッド')}だよ。<br>きょうの えいたんごが おわったら、また きてね`, 'bed');
     }
+  }
+
+  /* ---------- パンや：きょうの おねがい ---------- */
+  function bakerTalk(){
+    const t = today(), who = spr('npc_bake0', 3), o = L.orderFor(F, t, FarmTalk.dayNum(t));
+    Farm.touch(true);
+    if (!o) { setMsg('<b>ミミさん</b><br>いまは おねがいは ないの。また きてね', who); return; }
+    const od = L.ORDERS[o.k], def = L.defOf(o.id), have = L.count(F.bag, o.id);
+    if (o.done) { setMsg(`<b>ミミさん</b><br><span class="en">Thank you!</span> きょうの おねがいは もう とどけて もらったわ。<br><small>また あした きてね</small>`, who); speakEn('Thank you!'); return; }
+    setMsg(`<b>ミミさん</b> <small>きょうの おねがい</small><br><span class="en">${od.en}</span><br>${od.ja}<br><small>おれい：コイン ${L.orderReward(o)} と パン 1こ ／ もっている ${def.ja}：${have}こ</small>`, who);
+    setAct(have >= o.n ? `<button class="actb" data-a="deliver">${spr(itemIcon(o.id), 2)} とどける</button>` : `<button class="actb" data-a="sayen" data-t="${esc(od.en)}">🔊 もういちど きく</button>`);
+    speakEn(od.en);
+  }
+  /* ---------- ほんや：えほん ---------- */
+  function bookTalk(){
+    const who = spr('npc_book0', 3), next = FarmTalk.BOOKS[F.books];
+    if (!next) { setMsg(`<b>モリじいさん</b><br>えほんは ぜんぶ かって くれたんじゃな。ありがとう。<br><small>ほんだなで なんどでも よめるよ</small>`, who); setAct('<button class="actb" data-a="books">えほんを よむ</button>'); return; }
+    setMsg(`<b>モリじいさん</b><br>つぎの えほんは <span class="en">${esc(next.title)}</span>（${esc(next.ja)}）じゃ。<br><small>${F.books + 1}さつめ ／ ぜんぶで ${FarmTalk.BOOKS.length}さつ</small>`, who);
+    setAct(`<button class="actb" data-a="buybook">${spr('i_book', 2)} かう ${spr('coin_s', 2)} ${L.BOOK_COST}</button>${F.books ? '<button class="actb" data-a="books">もっている えほんを よむ</button>' : ''}`);
+  }
+  function books(){
+    S.nextScreen = 'books';
+    const list = FarmTalk.BOOKS.map((b, i) => i < F.books
+      ? `<div class="srow">${spr('i_book', 3)}<div class="sinfo"><b class="en">${esc(b.title)}</b><small>${esc(b.ja)}</small></div><div class="sbuy"><button class="buyb" data-a="readbook" data-i="${i}">よむ</button></div></div>`
+      : `<div class="srow lock">${spr('i_book', 3, 'dim')}<div class="sinfo"><b>？？？</b><small>${i === F.books ? 'ほんやで かえるよ' : 'まだ かえないよ'}</small></div></div>`).join('');
+    render(`
+<div class="fbar"><button class="sbtn" data-a="home">← もどる</button><span class="fgap"></span><span class="pill fday">${F.books} / ${FarmTalk.BOOKS.length} さつ</span></div>
+<p class="big-t" style="margin:10px 0 4px;">${NAME}の えほん</p>
+${list}
+<p class="note">えほんは むらの ほんやで 1さつずつ かえるよ。よみあげを きいて、まねして よんで みよう。</p>
+<button class="btn mintb" data-a="home">もどる</button>`, '#EEEDFE', {bgm:true});
+  }
+  function readBook(i){
+    const b = FarmTalk.BOOKS[i]; if (!b || i >= F.books) return;
+    S.nextScreen = 'book'; S.bookI = i;
+    const lines = b.lines.map((l, n) => `<div class="bline"><button class="bsay" data-a="sayen" data-t="${esc(l[0])}">🔊</button><div><p class="ben">${esc(l[0])}</p>${S.bookJa ? `<p class="bja">${esc(l[1])}</p>` : ''}</div></div>`).join('');
+    render(`
+<div class="fbar"><button class="sbtn" data-a="books">← えほんの たな</button></div>
+<div class="panel bookp"><p class="btitle en">${esc(b.title)}</p><p class="small">${esc(b.ja)}</p>${lines}</div>
+<button class="btn pink" data-a="readall">🔊 ぜんぶ よんで もらう</button>
+<button class="btn mintb" data-a="bookja">${S.bookJa ? 'にほんごを かくす' : 'にほんごを みる'}</button>
+<div class="row2"><button class="sbtn" data-a="readbook" data-i="${Math.max(0, i - 1)}" ${i === 0 ? 'disabled' : ''}>← まえの えほん</button><button class="sbtn" data-a="readbook" data-i="${i + 1}" ${i + 1 >= F.books ? 'disabled' : ''}>つぎの えほん →</button></div>`, '#EEEDFE');
+  }
+  function notebook(){
+    S.nextScreen = 'notebook';
+    let n = 0;
+    const secs = ['book', 'bake', 'trav'].map(id => {
+      const heard = (Array.isArray(F.heard[id]) ? F.heard[id] : []).filter(k => FarmTalk.TALK[id][k]); n += heard.length;
+      const P = FarmTalk.PEOPLE[id];
+      return `<p class="lbl2">${P.name}（${P.job}）から きいた はなし ${heard.length} / ${FarmTalk.TALK[id].length}</p>` + (heard.length
+        ? heard.map(k => { const x = FarmTalk.TALK[id][k]; return `<div class="srow"><div class="sinfo"><span class="ntext">${FarmTalk.html(x[0])}</span></div><div class="sbuy"><button class="bsay" data-a="sayen" data-t="${esc(x[1])}">🔊</button></div></div>`; }).join('')
+        : '<p class="small">まだ ないよ。むらで はなしかけて みよう</p>');
+    }).join('');
+    render(`
+<div class="fbar"><button class="sbtn" data-a="home">← もどる</button><span class="fgap"></span><span class="pill fday">${n} / 120</span></div>
+<p class="big-t" style="margin:10px 0 4px;">まめちしき ノート</p>
+${secs}
+<button class="btn mintb" data-a="home">もどる</button>`, '#FFF1CF', {bgm:true});
+  }
+  /* ---------- しゅっかごや：ねだん・きろく ---------- */
+  function knownItems(){
+    return L.CROP_IDS.filter(id => L.isUnlocked(F, id)).concat(['egg', 'bigegg'], F.barn.length ? ['milk', 'wool'] : [], L.FISH_IDS.filter(id => L.count(F.fishDex, id)));
+  }
+  function prices(){
+    S.nextScreen = 'prices';
+    const rows = knownItems().map(id => { const d = itemDef(id); return `<div class="srow">${spr(itemIcon(id), 3)}<div class="sinfo"><b>${d.ja}</b><button class="enb" data-a="sayen" data-t="${d.en}">🔊 ${d.en}</button></div><div class="sbuy"><b class="cnt">${spr('coin_s', 2)} ${d.sell}</b></div></div>`; }).join('');
+    render(`
+<div class="fbar"><button class="sbtn" data-a="home">← もどる</button><span class="fgap"></span><span class="pill coinp">${spr('coin_s', 2)} <b>${F.coins}</b></span></div>
+<p class="big-t" style="margin:10px 0 4px;">ねだんの ひょう</p>
+<p class="small">1こ しゅっか すると もらえる コイン</p>${rows}
+<button class="btn mintb" data-a="home">もどる</button>`, '#FFF1CF', {bgm:true});
+  }
+  function ledger(){
+    S.nextScreen = 'ledger';
+    const ids = Object.keys(F.shipped).filter(id => itemDef(id) && L.count(F.shipped, id) > 0), total = ids.reduce((a, id) => a + L.count(F.shipped, id), 0);
+    const rows = ids.map(id => { const d = itemDef(id); return `<div class="srow">${spr(itemIcon(id), 3)}<div class="sinfo"><b>${d.ja}</b><small>${d.en}</small></div><div class="sbuy"><b class="cnt">${L.count(F.shipped, id)}こ</b></div></div>`; }).join('') || '<p class="small">まだ きろくが ないよ。はこに いれて しゅっか して みよう</p>';
+    render(`
+<div class="fbar"><button class="sbtn" data-a="home">← もどる</button><span class="fgap"></span><span class="pill fday">ぼくじょう ${F.day}日め</span></div>
+<p class="big-t" style="margin:10px 0 4px;">しゅっかの きろく</p>
+<p class="small">これまでに しゅっか した かず：ぜんぶで <b>${total}こ</b></p>${rows}
+<p class="note">きろくは、この版（f4）から つけはじめたよ。</p>
+<button class="btn mintb" data-a="home">もどる</button>`, '#FFF1CF', {bgm:true});
   }
 
   /* ---------- お店 ---------- */
@@ -431,6 +555,7 @@ ${rows}
     const seeds = L.CROP_IDS.filter(c => L.count(F.seeds, c) > 0).map(c => line('seed_' + c, `${L.CROPS[c].ja}の タネ`, L.CROPS[c].en, '×' + L.count(F.seeds, c))).join('') || '<p class="small">タネは ないよ</p>';
     const goods = Object.keys(F.bag).filter(k => itemDef(k) && L.count(F.bag, k) > 0).map(k => line(itemIcon(k), itemDef(k).ja, itemDef(k).en, '×' + L.count(F.bag, k), `1こ ${itemDef(k).sell}コイン`)).join('') || '<p class="small">しゅうかく した ものは ないよ</p>';
     const hearts = n => '♥'.repeat(n) + '<span class="h0">' + '♡'.repeat(L.HEART_MAX - n) + '</span>';
+    const barnAnimals = F.barn.map(a => line(a.kind + '0', esc(a.name), L.ANIMALS[a.kind].en, '', `<span class="hearts">${hearts(a.heart)}</span>`).replace('class="spr "', 'class="spr sm"')).join('');
     const animals = (F.pet ? line(F.pet.kind + '2', esc(F.pet.name), F.pet.kind === 'cat' ? 'cat' : 'dog', '', `<span class="hearts">${hearts(F.pet.heart)}</span>`) : '')
       + F.hens.map(h => line(L.isAdult(h) ? 'hen0' : 'i_chick', esc(h.name), L.isAdult(h) ? 'hen' : 'chick', '', L.isAdult(h) ? `<span class="hearts">${hearts(h.heart)}</span>${h.heart >= L.BIG_EGG_HEART ? ' おおきい たまごを うむよ' : ''}` : `あと ${L.CHICK_DAYS - h.age}日で おとな`)).join('');
     render(`
@@ -438,7 +563,8 @@ ${rows}
 <p class="big-t" style="margin:10px 0 4px;">${NAME}の もちもの</p>
 <p class="lbl2">しゅうかく した もの${L.sellValue(F) ? `（ぜんぶで ${L.sellValue(F)}コイン）` : ''}</p>${goods}
 <p class="lbl2">タネ・ひりょう</p>${seeds}${F.fert > 0 ? line('i_fert', 'ひりょう', 'fertilizer', '×' + F.fert, 'さくもつが 1日ぶん はやく そだつ') : ''}
-<p class="lbl2">どうぶつ</p>${animals}
+${F.bread > 0 ? line('i_bread', 'パン', 'bread', '×' + F.bread, 'どうぶつに あげると ハートが 1つ ふえる') : ''}
+<p class="lbl2">どうぶつ</p>${animals}${barnAnimals}
 <p class="note">なでると ハートが ふえるよ（1日1回）。にわとりは ハートが ${L.BIG_EGG_HEART}こに なると、おおきい たまごを うむよ。</p>
 <button class="btn mintb" data-a="home">ぼくじょうへ もどる</button>`, '#E6F1FB', {bgm:true});
   }
@@ -491,6 +617,32 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     rowharvest(d){ rowHarvest(+d.r); }, rowplant(d){ rowPlant(+d.r); },
     buyfield(){ const r = L.buyField(F); if (!r.ok) { sfx.no(); return; } sfx.lvup(); Farm.touch(); coins(); setAct(''); setMsg(`はたけが <b>${r.n}マス</b>に ひろがったよ！<br><small>まん中の かんばんで、1れつ まとめて できるよ</small>`); },
     cast(){ cast(); }, fishans(d){ fishAnswer(d); }, fishdex(){ fishdex(); },
+    treat(d){
+      const who = d.t === 'pet' ? {type:'pet'} : {type:d.t, i:+d.i}, r = L.treat(F, who); if (!r.ok) { sfx.no(); return; }
+      sfx.heart(); Farm.touch(); setAct('');
+      setMsg(`パン（<span class="en">bread</span>）を あげたよ。うれしそう！<br>ハートが <b>${r.heart}</b>に なったよ`);
+    },
+    buychick(){ const r = L.buyChick(F); if (!r.ok) { sfx.no(); setMsg(r.why === 'coins' ? `コインが あと <b>${L.CHICK_COST - F.coins}</b> たりないよ` : 'とりごやは いっぱいだよ'); return; } sfx.lvup(); Farm.touch(); coins(); FarmView.refresh(); setAct(''); setMsg('ひよこが やってきたよ！ なかよく してね'); },
+    buyanimal(d){
+      const a = L.ANIMALS[d.k], r = L.buyAnimal(F, d.k);
+      if (!r.ok) { sfx.no(); setMsg(r.why === 'coins' ? `コインが あと <b>${a.cost - F.coins}</b> たりないよ。<br><small>えいたんごを がんばると ふえるよ</small>` : 'なやは いっぱいだよ'); return; }
+      sfx.lvup(); Farm.touch(); coins(); FarmView.refresh(); setAct('');
+      setMsg(`${a.ja}（<span class="en">${a.en}</span>）の <b>${esc(r.name)}</b>が やってきたよ！<br><small>なでると ハートが ふえるよ</small>`); speakEn(a.en);
+    },
+    deliver(){
+      const r = L.deliver(F, today()); if (!r.ok) { sfx.no(); return; }
+      sfx.coin(); Farm.touch(); coins(); setAct('');
+      setMsg(`<b>ミミさん</b><br><span class="en">Thank you so much!</span><br>おれいに コイン <b>+${r.coins}</b> と パンを 1こ どうぞ`, spr('npc_bake0', 3)); speakEn('Thank you so much!');
+      FarmView.text('+' + r.coins, 72, 40, '#b7791f', 9); FarmView.fx({name:'i_bread', x:72, y:44, vy:-14, dur:1});
+    },
+    buybread(){ const r = L.buyBread(F); if (!r.ok) { sfx.no(); setMsg(`コインが あと <b>${L.BREAD_COST - F.coins}</b> たりないよ`); return; } sfx.coin(); Farm.touch(); coins(); setMsg(`パンを かったよ。いま <b>${F.bread}こ</b><br><small>どうぶつを タップして あげてね</small>`); },
+    buybook(){
+      const r = L.buyBook(F, FarmTalk.BOOKS.length); if (!r.ok) { sfx.no(); setMsg(`<b>モリじいさん</b><br>コインが あと <b>${L.BOOK_COST - F.coins}</b> たりないようじゃ`, spr('npc_book0', 3)); return; }
+      sfx.lvup(); Farm.touch(); readBook(r.index);
+    },
+    books(){ books(); }, readbook(d){ readBook(+d.i); }, notebook(){ notebook(); },
+    bookja(){ S.bookJa = !S.bookJa; readBook(S.bookI || 0); },
+    readall(){ const b = FarmTalk.BOOKS[S.bookI || 0]; if (b) speakEn(b.lines.map(l => l[0]).join(' ')); },
     intro2(){ intro(2); },
     petpick(d){ const i = $('#petname'); S.introName = i ? i.value : ''; S.introPet = d.k === 'cat' ? 'cat' : 'dog'; intro(2); },
     introdone(){
@@ -504,5 +656,5 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     home();
     pr.then(() => { if (S.screen === 'select') select(); else if (S.screen === 'home') home(); });
   }
-  return {boot, home, shop, flowers, bag, fishdex};
+  return {boot, home, shop, flowers, bag, fishdex, books, notebook};
 })();

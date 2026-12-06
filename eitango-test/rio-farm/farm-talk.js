@@ -75,9 +75,9 @@ const FarmTalk = (() => {
       ['やすく なっている ものは {on sale}。{It\'s on sale.}（セールちゅうです）よ。', 'It\'s on sale.'],
       ['おきゃくさんを みおくる ときは {Have a nice day!}（よい 1日を！）って いうの。', 'Have a nice day!'],
       ['あした また あう 人には {See you tomorrow!} よ。', 'See you tomorrow!'],
-      ['あさは {Good morning.}、ひるは {Good afternoon.}、よるは {Good evening.}。ねる まえは {Good night.} よ。', 'Good morning. Good afternoon. Good evening. Good night.'],
+      ['あさは {Good morning.}、ひるは {Good afternoon.}、よるは {Good evening.} ねる まえは {Good night.} よ。', 'Good morning. Good afternoon. Good evening. Good night.'],
       ['{How are you?}（げんき？）と きかれたら {I\'m good, thank you.} って こたえてね。', 'How are you? I\'m good, thank you.'],
-      ['はじめて あう 人には {Nice to meet you.}。また あえた 人には {Nice to see you.} よ。', 'Nice to meet you. Nice to see you.'],
+      ['はじめて あう 人には {Nice to meet you.} また あえた 人には {Nice to see you.} よ。', 'Nice to meet you. Nice to see you.'],
       ['{bread}（パン）は 1こ 2こと かぞえないの。1まいは {a slice of bread} って いうのよ。', 'a slice of bread'],
       ['のみものは {a cup of tea}（こうちゃ 1ぱい）、{a glass of milk}（ぎゅうにゅう 1ぱい）って いうの。', 'a cup of tea. a glass of milk.'],
       ['フライドポテトは、アメリカでは {French fries} って いうのよ。', 'French fries'],
@@ -89,7 +89,7 @@ const FarmTalk = (() => {
       ['ごはんは あさが {breakfast}、ひるが {lunch}、よるが {dinner} よ。', 'breakfast. lunch. dinner.'],
       ['のどが かわいたら {I\'m thirsty.} よ。', 'I\'m thirsty.'],
       ['「いただきます」に ぴったりの えいごは ないの。みんなで {Let\'s eat!} って いうわ。', 'Let\'s eat!'],
-      ['{What\'s this?}（これは なに？）{It\'s a croissant.}。クロワッサンは フランスから きた ことばよ。', 'What\'s this? It\'s a croissant.'],
+      ['{What\'s this?}（これは なに？）{It\'s a croissant.} クロワッサンは フランスから きた ことばよ。', 'What\'s this? It\'s a croissant.'],
       ['すきな ものは {I like it.}、だいすきなら {I love it!} よ。', 'I like it. I love it!'],
       ['「わたしも！」は {Me, too.} よ。', 'Me, too.'],
       ['おみせが あいている ときは {We\'re open.}、しまっている ときは {We\'re closed.} よ。', 'We\'re open. We\'re closed.'],
@@ -117,14 +117,14 @@ const FarmTalk = (() => {
       ['えいごを つかう 人は、せかいに 15おく人 くらい いると いわれているよ。', 'English'],
       ['アメリカの がっこうは、8月か 9月に あたらしい がくねんが はじまるんだ。', 'September'],
       ['くしゃみを した 人には {Bless you!} って いうんだ。いわれたら {Thank you.} だよ。', 'Bless you!'],
-      ['人の まえを とおる ときは {Excuse me.}。ぶつかったら {I\'m sorry.} だよ。', 'Excuse me. I\'m sorry.'],
+      ['人の まえを とおる ときは {Excuse me.} ぶつかったら {I\'m sorry.} だよ。', 'Excuse me. I\'m sorry.'],
       ['アメリカの おかねは {dollar}（ドル）と {cent}（セント）。100セントで 1ドルだよ。', 'dollar. cent.'],
       ['イギリスの おかねは {pound}（ポンド）って いうんだ。', 'pound'],
       ['12月5日は、アメリカでは {December 5}、イギリスでは {5 December} の じゅんで かくよ。', 'December fifth'],
       ['アメリカでは ながさを {mile}（マイル）や {inch}（インチ）で はかるんだ。', 'mile. inch.'],
       ['ハロウィンの 日、子どもたちは {Trick or treat!}（おかしを くれないと いたずらするぞ）って いうんだ。', 'Trick or treat!'],
       ['ふゆの あいさつは {Merry Christmas!} と {Happy New Year!} だよ。', 'Merry Christmas! Happy New Year!'],
-      ['しゃしんを とる ときは {Say cheese!}。{cheese} と いうと、えがおの 口に なるんだ。', 'Say cheese!'],
+      ['しゃしんを とる ときは {Say cheese!} {cheese} と いうと、えがおの 口に なるんだ。', 'Say cheese!'],
       ['でんわでは {This is Rio.}（リオです）って いうよ。{I am Rio.} とは いわないんだ。', 'Hello? This is Rio.'],
       ['えいごでは、なまえを さきに、みょうじを あとに いうことが おおいよ。', 'first name. last name.'],
       ['えいごの いぬは {woof}、ねこは {meow}、にわとりは {cock-a-doodle-doo} って なくんだ。', 'woof. meow. cock-a-doodle-doo.'],
@@ -139,6 +139,80 @@ const FarmTalk = (() => {
       ['{Thank you.} は 1日に なんども つかう ことば。おみせでも バスでも、みんな よく いうよ。', 'Thank you.']
     ]
   };
+  /* ほんやの えほん（3級レベルの みじかい おはなし。すべて このアプリ用の オリジナル）。[えいご, にほんご] */
+  const BOOKS = [
+    {title:'My Farm', ja:'わたしの ぼくじょう', lines:[
+      ['I have a small farm.', 'わたしは 小さな ぼくじょうを もっています。'],
+      ['I get up early every morning.', 'まいあさ はやく おきます。'],
+      ['I water the vegetables.', 'やさいに 水を やります。'],
+      ['My dog helps me.', 'いぬが てつだって くれます。'],
+      ['I love my farm.', 'わたしは じぶんの ぼくじょうが 大すきです。']]},
+    {title:'The Little Chick', ja:'ちいさな ひよこ', lines:[
+      ['A little chick was born today.', 'きょう、小さな ひよこが うまれました。'],
+      ['It is yellow and very small.', 'きいろくて、とても 小さいです。'],
+      ['It follows its mother everywhere.', 'どこへでも おかあさんの あとを ついていきます。'],
+      ['I want to be its friend.', 'わたしは その子の ともだちに なりたいです。']]},
+    {title:'A Rainy Day', ja:'あめの 日', lines:[
+      ['It is raining today.', 'きょうは あめが ふっています。'],
+      ['I cannot work in the field.', 'はたけで はたらくことが できません。'],
+      ['I read a book by the window.', 'まどの そばで 本を よみます。'],
+      ['My cat is sleeping on my bed.', 'ねこは わたしの ベッドで ねています。'],
+      ['Rainy days are quiet and nice.', 'あめの 日は しずかで いいものです。']]},
+    {title:'At the Bakery', ja:'パンやさんで', lines:[
+      ['I went to the bakery this morning.', 'けさ、パンやさんに いきました。'],
+      ['The bread smelled very good.', 'パンは とても いい においが しました。'],
+      ['I bought two donuts and a sandwich.', 'ドーナツを 2つと サンドイッチを 1つ かいました。'],
+      ['The baker gave me a cookie.', 'パンやさんが クッキーを 1まい くれました。'],
+      ['I said, "Thank you very much!"', 'わたしは「どうも ありがとう！」と いいました。']]},
+    {title:'Fishing in the Mountains', ja:'やまで つり', lines:[
+      ['Yesterday I went fishing in the mountains.', 'きのう、やまへ つりに いきました。'],
+      ['The water was cold and clear.', '水は つめたくて すんでいました。'],
+      ['I waited for a long time.', 'ながい あいだ まちました。'],
+      ['Finally, I caught a big fish.', 'ついに、大きな さかなを つりました。'],
+      ['It was the best day of the summer.', 'その なつで いちばんの 日でした。']]},
+    {title:'The Lost Sheep', ja:'まいごの ひつじ', lines:[
+      ['One evening, a sheep was not in the barn.', 'ある ゆうがた、ひつじが 1ぴき なやに いませんでした。'],
+      ['I looked for it everywhere.', 'わたしは あちこち さがしました。'],
+      ['Then I heard a small voice by the lake.', 'すると、みずうみの そばで 小さな こえが きこえました。'],
+      ['The sheep was drinking water there.', 'ひつじは そこで 水を のんでいました。'],
+      ['We walked home together.', 'わたしたちは いっしょに あるいて かえりました。']]},
+    {title:'My Grandfather\'s Bookstore', ja:'おじいさんの ほんや', lines:[
+      ['My grandfather has a small bookstore.', 'おじいさんは 小さな ほんやを もっています。'],
+      ['He knows a lot about words.', 'おじいさんは ことばの ことを たくさん しっています。'],
+      ['Children come to listen to his stories.', '子どもたちが おはなしを ききに きます。'],
+      ['He always says, "Books are good friends."', 'おじいさんは いつも「本は いい ともだちだ」と いいます。'],
+      ['I think so, too.', 'わたしも そう おもいます。']]},
+    {title:'The Flower Hill', ja:'はなの おか', lines:[
+      ['There is a hill near my house.', 'いえの ちかくに おかが あります。'],
+      ['In spring, many flowers open there.', 'はるには、そこで たくさんの 花が さきます。'],
+      ['Butterflies fly from flower to flower.', 'ちょうちょが 花から 花へ とびます。'],
+      ['I sometimes eat lunch under the big tree.', 'わたしは ときどき 大きな 木の 下で ひるごはんを たべます。'],
+      ['It is my favorite place.', 'そこは わたしの おきにいりの ばしょです。']]},
+    {title:'A Letter from a Friend', ja:'ともだちからの てがみ', lines:[
+      ['I got a letter from my friend in Canada.', 'カナダの ともだちから てがみが とどきました。'],
+      ['She wrote about her school and her family.', 'かのじょは がっこうと かぞくの ことを かいていました。'],
+      ['It is snowing a lot there now.', 'むこうでは いま、ゆきが たくさん ふっています。'],
+      ['She wants to visit Japan someday.', 'かのじょは いつか 日本に きたいと おもっています。'],
+      ['I will write back tonight.', 'こんや、へんじを かきます。']]},
+    {title:'The Hungry Rabbit', ja:'おなかを すかせた うさぎ', lines:[
+      ['A rabbit came to my field last night.', 'きのうの よる、うさぎが はたけに きました。'],
+      ['It ate three carrots.', 'うさぎは にんじんを 3本 たべました。'],
+      ['I was a little angry at first.', 'さいしょは すこし おこりました。'],
+      ['But the rabbit looked very hungry.', 'でも、うさぎは とても おなかが すいているようでした。'],
+      ['Now I leave one carrot for it every day.', 'いまは まいにち、うさぎの ために にんじんを 1本 おいておきます。']]},
+    {title:'Market Day', ja:'いちばの 日', lines:[
+      ['Saturday is market day in the village.', 'どようびは、むらの いちばの 日です。'],
+      ['I carry eggs, milk, and vegetables there.', 'わたしは たまごと ミルクと やさいを はこびます。'],
+      ['Many people come to buy fresh food.', 'たくさんの 人が しんせんな たべものを かいに きます。'],
+      ['I talk with my neighbors and laugh a lot.', 'きんじょの 人と はなして、たくさん わらいます。'],
+      ['I am tired but happy in the evening.', 'ゆうがたには つかれていますが、しあわせです。']]},
+    {title:'Stars over the Farm', ja:'ぼくじょうの ほしぞら', lines:[
+      ['After dinner, I went outside with my dog.', 'ゆうごはんの あと、いぬと そとに でました。'],
+      ['The sky was full of stars.', 'そらは ほしで いっぱいでした。'],
+      ['I could see the moon over the mountains.', 'やまの うえに 月が みえました。'],
+      ['I made a wish for tomorrow.', 'あしたの ために ねがいごとを しました。'],
+      ['Then I said good night to the animals.', 'それから、どうぶつたちに おやすみを いいました。']]}
+  ];
   /* 日付（YYYY-MM-DD）→ 通し番号。日によって話が変わる */
   function dayNum(ymd){ const p = String(ymd).split('-').map(Number); return Math.floor(Date.UTC(p[0] || 2026, (p[1] || 1) - 1, p[2] || 1) / 86400000); }
   const OFFSET = {book:0, bake:13, trav:27};
@@ -182,6 +256,6 @@ const FarmTalk = (() => {
     for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
     return {ja:a.main, answer:a.en, options:opts.map(o => o.en), weak:from === weak};
   }
-  return {PEOPLE, TALK, dayNum, pick, html, quiz, fishQuiz};
+  return {PEOPLE, TALK, BOOKS, dayNum, pick, html, quiz, fishQuiz};
 })();
 if (typeof module !== 'undefined') module.exports = FarmTalk;

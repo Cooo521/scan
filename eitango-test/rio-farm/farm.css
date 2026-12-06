@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ===================== ここから牧場（上は app.css v12 の写し） ===================== */
 #app{max-width:480px}
-.spr{display:inline-block;background-image:url(img/atlas.png?v=3);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
+.spr{display:inline-block;background-image:url(img/atlas.png?v=4);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
 .spr.dim{filter:grayscale(1) brightness(1.15);opacity:.5}
 .en{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700;color:#0C447C}
 .coinp{background:#FFF1B8;color:#7A4E00;display:inline-flex;align-items:center;gap:4px}
@@ -182,3 +182,15 @@ button{font-family:inherit;cursor:pointer}
 #fwho .pico{margin:0}
 .actb.qz{margin:4px 3px;font-size:18px;background:#E6F1FB;color:#0C447C;border-bottom-color:#85B7EB;font-weight:700}
 #fact .stamps{margin:6px auto}
+.spr.sm{transform:scale(.85)}
+.bookp{padding:14px 12px}
+.btitle{font-size:22px;text-align:center;margin:0}
+.bline{display:flex;gap:8px;align-items:flex-start;margin:12px 0}
+.bline .ben{font-size:19px;font-weight:700;color:#0C447C;line-height:1.45;margin:0;font-family:'M PLUS Rounded 1c',system-ui,sans-serif}
+.bline .bja{font-size:13px;color:#5F5E5A;margin:2px 0 0}
+.bsay{border:0;background:#E6F1FB;border-radius:50%;width:38px;height:38px;font-size:17px;flex-shrink:0;border-bottom:3px solid #85B7EB}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.row2 .sbtn{width:100%}
+.row2 .sbtn[disabled]{opacity:.35}
+.ntext{font-size:13.5px;line-height:1.5}
+#fact .actb{margin:4px 3px}
