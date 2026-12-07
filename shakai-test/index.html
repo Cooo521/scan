@@ -2465,10 +2465,11 @@ const dayNum=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezon
 const isDue=r=>!!r&&r.lastOk===false&&(r.due||0)<=dayNum();
 const dueList=rec=>QS.filter(q=>isDue(rec[q.id])).sort((a,b)=>rec[a.id].last-rec[b.id].last);
 // じゅくリベンジ：塾のプリント・テストで まちがえて、復習台帳から うつしてきた問題（ID が T- で始まる）。
-// 各セットで いちばん先に出す。別の日に 3回 正解したら、ふつうの問題に まざる。×なら 今までどおり 翌日リベンジ
+// 各セットで いちばん先に出す。別の日に 2回 正解したら、ふつうの問題に まざる。×なら 今までどおり 翌日リベンジ
 // じゅくテキスト：塾のプリント（テキスト）から作った問題（ID が K- で始まる）。復習台帳には入れない。
-// 各セットの先頭の わくを、じゅくリベンジと 半分ずつ（10問なら 5問ずつ）使う。足りない分は もう一方で うめる。3回○・×のあつかいは じゅくリベンジと同じ
-const T_NEED=3,isT=q=>/^T-/.test(q.id),isK=q=>/^K-/.test(q.id),isP=q=>isT(q)||isK(q),tOpen=r=>!r||(r.td||0)<T_NEED,tWait=q=>isT(q)&&tOpen(S.rec[q.id]),kWait=q=>isK(q)&&tOpen(S.rec[q.id]);
+// じゅくリベンジと 半分ずつ わくを使う。足りない分は もう一方で うめる。2回○・×のあつかいは じゅくリベンジと同じ
+// 10問の うちわけ：×のリベンジは ぜんぶ先に（翌日かならず出す）。リベンジ＋じゅくは 合わせて P_MAX問まで。のこりは ふつうの問題（まだ出ていない問題が先）
+const T_NEED=2,P_MAX=6,isT=q=>/^T-/.test(q.id),isK=q=>/^K-/.test(q.id),isP=q=>isT(q)||isK(q),tOpen=r=>!r||(r.td||0)<T_NEED,tWait=q=>isT(q)&&tOpen(S.rec[q.id]),kWait=q=>isK(q)&&tOpen(S.rec[q.id]);
 const tReady=(q,rec)=>{const r=rec[q.id];return isP(q)&&tOpen(r)&&!(r&&(r.tl===dayNum()||(r.lastOk===false&&(r.due||0)>dayNum())));};
 const tOrder=rec=>(a,b)=>{const x=rec[a.id],y=rec[b.id];return ((x?1+(x.td||0):0)-(y?1+(y.td||0):0))||((x?x.last:0)-(y?y.last:0));};
 const tLeft=()=>QS.filter(tWait).length,kLeft=()=>QS.filter(kWait).length;
@@ -2479,16 +2480,17 @@ function pick2(mixArr,rec,pref,si,rnd=Math.random){
   for(const q of due)if(out.length<quota&&!used.has(q.k)){used.add(q.k);ids.add(q.id);out.push(q);}
   for(const q of due)if(out.length<quota&&!ids.has(q.id)){ids.add(q.id);out.push(q);}
   const dueIds=new Set(ids);
-  const pr=pool.filter(q=>!ids.has(q.id)&&tReady(q,rec)).sort(tOrder(rec)),room=10-out.length;
-  const takeP=(f,n)=>{let c=0;for(const q of pr){if(c>=n||out.length>=10)break;if(!f(q)||ids.has(q.id)||used.has(q.k))continue;used.add(q.k);ids.add(q.id);out.push(q);c++;}};
+  const pr=pool.filter(q=>!ids.has(q.id)&&tReady(q,rec)).sort(tOrder(rec)),room=Math.max(0,P_MAX-out.length);let left=room;
+  const takeP=(f,n)=>{let c=0;for(const q of pr){if(c>=n||left<=0||out.length>=10)break;if(!f(q)||ids.has(q.id)||used.has(q.k))continue;used.add(q.k);ids.add(q.id);out.push(q);c++;left--;}};
   takeP(isT,Math.ceil(room/2));takeP(isK,Math.floor(room/2));takeP(isT,10);takeP(isK,10);
+  const norm=pool.filter(q=>!(isP(q)&&tOpen(rec[q.id])));   // ふつうの問題（卒業した じゅく問題も ここに入る）
   const m=10-out.length;
   const want=[0,1,2].map(l=>Math.max(0,mixArr[l]-out.filter(q=>q.lv===l+1).length));
   while(want[0]+want[1]+want[2]>m)want[want.indexOf(Math.max(...want))]--;
   const pri=q=>{const r=rec[q.id];const tier=!r?1:r.lastOk===false?3:2;return ((pref&&!pref(q)?10:0)+tier)*1e15+(r?r.last:0)+rnd();};
   const take=(src,n,anyK)=>{src.filter(q=>!ids.has(q.id)).sort((a,b)=>pri(a)-pri(b)).forEach(q=>{if(n>0&&(anyK||!used.has(q.k))){used.add(q.k);ids.add(q.id);out.push(q);n--;}});return n;};
-  let lack=m-want[0]-want[1]-want[2];for(let l=0;l<3;l++)lack+=take(pool.filter(q=>q.lv===l+1),want[l]);
-  if(lack)lack=take(pool,lack);if(lack)take(pool,lack,true);
+  let lack=m-want[0]-want[1]-want[2];for(let l=0;l<3;l++)lack+=take(norm.filter(q=>q.lv===l+1),want[l]);
+  if(lack)lack=take(norm,lack);if(lack){left=lack;takeP(isP,lack);lack=10-out.length;}if(lack)lack=take(pool,lack);if(lack)take(pool,lack,true);
   for(let i=out.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
   return {qs:out,due:dueIds};}
 
