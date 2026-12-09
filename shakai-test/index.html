@@ -2528,9 +2528,15 @@ function gasPost(body){return fetch(G.url,{method:'POST',body:JSON.stringify(bod
 const pendingLog=()=>{try{return JSON.parse(lsGet(LOGQ)||'[]');}catch(e){return [];}};
 function queueLog(it){if(!G.url)return;const a=pendingLog();a.push(it);lsSet(LOGQ,JSON.stringify(a.slice(-2000)));}
 const dayStr=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate();};
-function tableRows(){return QS.filter(q=>S.rec[q.id]).map(q=>{const r=S.rec[q.id],bad=r.lastOk===false;
-    return[SETS[q.set].name,q.lv,(q.fig?'【'+q.fig.t+':'+q.fig.v+'】':'')+q.q,q.a,bad?'×（リベンジ待ち）':'○',bad&&r.due?dayStr(r.due):'',r.ok||0,(r.n||0)-(r.ok||0),r.last?dayStr(Math.floor((r.last-new Date().getTimezoneOffset()*6e4)/864e5)):'',r.t==null?'':r.t];})
-  .sort((a,b)=>(a[4]==='○')-(b[4]==='○')||String(a[0]).localeCompare(String(b[0])));}
+// 「◯◯の問題」シート：出たことのある問題を 1問1行で（保存のたびに まるごと書きかえ）。列の数は 10こ のまま
+// セット｜しゅるい｜レベル｜問題｜答え｜いまの状態｜出た回数｜○｜×｜出た日と○×（本番）
+function tableRows(){const H={};for(const l of S.log){const dd=String(l.d).split('-'),k=dd[1]+'/'+dd[2],h=H[l.q]||(H[l.q]=[]),e=h[h.length-1];if(e&&e[0]===k)e[1]+=l.ok?'○':'×';else h.push([k,l.ok?'○':'×']);}
+  const ord=Object.keys(SETS);
+  return QS.filter(q=>S.rec[q.id]).map(q=>{const r=S.rec[q.id],bad=r.lastOk===false,n=r.n||0,ok=r.ok||0,td=r.td||0;
+    return[SETS[q.set].name,isT(q)?'じゅくリベンジ':isK(q)?'じゅくテキスト':'ふつう',q.lv,(q.fig?'【'+q.fig.t+':'+q.fig.v+'】':'')+q.q,q.a,
+      isP(q)?(td>=T_NEED?'卒業（ふつうの問題に まざる）':(bad?'×：つぎの日に リベンジ／':'')+'あと '+(T_NEED-td)+'日 ○で 卒業'):bad?'×：つぎの日に リベンジ':'○',
+      n,ok,n-ok,(H[q.id]||[]).map(e=>e[0]+e[1]).join('　'),ord.indexOf(q.set)];})
+   .sort((a,b)=>a[10]-b[10]||b[6]-a[6]||b[8]-a[8]).map(r=>r.slice(0,10));}
 function summary(){const L=lvInfo(S.exp),o=S.log.filter(x=>x.ok).length;
   return{exp:S.exp,lv:L.l,caught:ALLMON.filter(m=>S.caught[m]).length+'/'+ALLMON.length,badges:badgeGot()+(S.champ?'＋👑':''),due:QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).length,
     right:o+'/'+S.log.length,streak:S.streak.n||0};}
