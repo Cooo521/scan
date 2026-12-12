@@ -142,6 +142,8 @@ t('28日ぶんのお金の流れ：2週間は買うものが残っている', ()
     else { const want = Object.keys(L.DECOR).find(k => !f.decor[k]); if (want && f.coins >= L.DECOR[want].cost + 100) L.buyDecor(f, want); }
     for (let i = 0; i < f.plotN; i++) {
       if (f.plots[i]) continue;
+      while (f.junk[i]) L.hitJunk(f, i);
+      L.till(f, i);
       const pick = ['berry', 'cabbage', 'potato', 'turnip'].find(c => L.isUnlocked(f, c) && (f.seeds[c] > 0 || L.buySeed(f, c).ok));
       if (pick) L.plant(f, i, pick);
     }
@@ -208,12 +210,12 @@ t('ひろい はたけ：まいて育てて収穫できる。いえの前の は
   const a = L.dayEnd(f, 'a'); assert.deepStrictEqual(a.grew, [12]);
   assert.deepStrictEqual(L.dayEnd(f, 'b').ripe, [12]);
   assert.ok(L.harvest(f, 12).ok); assert.strictEqual(f.field[0], null); assert.strictEqual(f.bag.turnip, 1);
-  f.fert = 1; L.plant(f, 13, 'turnip'); assert.ok(L.useFert(f, 13).ok); assert.strictEqual(f.field[1].g, 1);
+  f.fert = 1; f.junk = {}; f.hard = {}; L.plant(f, 13, 'turnip'); assert.ok(L.useFert(f, 13).ok); assert.strictEqual(f.field[1].g, 1);
 });
 t('1れつ まとめて：しゅうかくと タネまき（タネの数だけ）', () => {
   const f = L.newFarm(0); f.fieldN = 12; f.seeds = {turnip:4};
   assert.deepStrictEqual(L.plantRow(f, 0, 'turnip').done, [12, 13, 14, 15]);
-  assert.deepStrictEqual(L.rowInfo(f, 0), {open:true, ripe:0, empty:2});
+  assert.deepStrictEqual(L.rowInfo(f, 0), {open:true, ripe:0, empty:2, hard:0, junk:0});
   L.dayEnd(f, 'a'); L.dayEnd(f, 'b');
   assert.strictEqual(L.rowInfo(f, 0).ripe, 4);
   assert.strictEqual(L.harvestRow(f, 0).got.length, 4); assert.strictEqual(f.bag.turnip, 4);
@@ -324,10 +326,75 @@ t('いえの前の はたけも まとめて しゅうかく・まく', () => {
   const f = L.newFarm(0); f.seeds = {turnip:4};
   assert.deepStrictEqual(L.homePlots(f), [0, 1, 2, 3, 4, 5]);
   assert.deepStrictEqual(L.plantList(f, L.homePlots(f), 'turnip').done, [0, 1, 2, 3]);
-  assert.deepStrictEqual(L.listInfo(f, L.homePlots(f)), {ripe:0, empty:2});
+  assert.deepStrictEqual(L.listInfo(f, L.homePlots(f)), {ripe:0, empty:2, hard:0, junk:0});
   L.dayEnd(f, 'a'); L.dayEnd(f, 'b');
   assert.strictEqual(L.listInfo(f, L.homePlots(f)).ripe, 4);
   assert.strictEqual(L.harvestList(f, L.homePlots(f)).got.length, 4); assert.strictEqual(f.bag.turnip, 4);
   f.plotN = 9; assert.strictEqual(L.homePlots(f).length, 9);
+});
+t('土：収穫すると かたくなる。たがやすと タネを まける（いちごは 株が残るので そのまま）', () => {
+  const f = L.newFarm(0); f.seeds = {turnip:3, berry:1};
+  assert.strictEqual(L.soilOf(f, 0), 'ready'); assert.strictEqual(L.soilOf(f, 6), 'locked');
+  L.plant(f, 0, 'turnip'); assert.strictEqual(L.soilOf(f, 0), 'crop');
+  L.dayEnd(f, 'a'); L.dayEnd(f, 'b'); f.junk = {}; L.harvest(f, 0);
+  assert.strictEqual(L.soilOf(f, 0), 'hard'); assert.strictEqual(L.plant(f, 0, 'turnip').why, 'hard');
+  assert.ok(L.till(f, 0).ok); assert.ok(!L.till(f, 0).ok); assert.strictEqual(L.soilOf(f, 0), 'ready'); assert.ok(L.plant(f, 0, 'turnip').ok);
+  f.plots[1] = {c:'berry', g:4}; L.harvest(f, 1); assert.strictEqual(L.soilOf(f, 1), 'crop');
+});
+t('じゃまもの：1日2こまで、あいている はたけに出る。ぜんぶ 植えてあれば 出ない。同じ日なら 同じ場所', () => {
+  const f = L.newFarm(0), g = L.newFarm(0);
+  const a = L.dayEnd(f, 'a').junk, b = L.dayEnd(g, 'a').junk;
+  assert.strictEqual(a.length, 2); assert.deepStrictEqual(a, b);
+  a.forEach(i => { assert.ok(L.JUNK[f.junk[i].k]); assert.strictEqual(L.soilOf(f, i), 'junk'); assert.strictEqual(L.plant(f, i, 'turnip').why, 'junk'); });
+  const h = L.newFarm(0); h.seeds = {turnip:6}; for (let i = 0; i < 6; i++) L.plant(h, i, 'turnip');
+  assert.deepStrictEqual(L.dayEnd(h, 'a').junk, []);
+  const m = L.newFarm(0); for (let d = 0; d < 10; d++) L.dayEnd(m, 'd' + d);
+  assert.strictEqual(Object.keys(m.junk).length, 6, 'あいているマスより多くは出ない');
+});
+t('道具：石はハンマー、草はかま、えだはおの。大きな石は3回。取ると いし・きが もらえて、土は かたい', () => {
+  const f = L.newFarm(0);
+  f.junk = {0:{k:'rock', hp:1}, 1:{k:'weed', hp:1}, 2:{k:'branch', hp:1}, 3:{k:'bigrock', hp:3}};
+  let r = L.hitJunk(f, 0); assert.deepStrictEqual([r.done, r.tool, r.got], [true, 'hammer', {id:'stone', n:1}]);
+  r = L.hitJunk(f, 1); assert.deepStrictEqual([r.done, r.tool, r.got], [true, 'sickle', null]);
+  r = L.hitJunk(f, 2); assert.deepStrictEqual([r.done, r.tool, r.got], [true, 'axe', {id:'wood', n:1}]);
+  r = L.hitJunk(f, 3); assert.deepStrictEqual([r.done, r.left], [false, 2]); L.hitJunk(f, 3); r = L.hitJunk(f, 3);
+  assert.deepStrictEqual([r.done, r.got], [true, {id:'stone', n:3}]);
+  assert.deepStrictEqual(f.bag, {stone:4, wood:1}); assert.deepStrictEqual(f.junk, {});
+  [0, 1, 2, 3].forEach(i => assert.strictEqual(L.soilOf(f, i), 'hard'));
+  assert.ok(!L.hitJunk(f, 0).ok); assert.ok(!L.hitJunk(f, 30).ok);
+  assert.strictEqual(L.sellValue(f), 30);
+});
+t('広げた はたけは あれた土地（かたい土＋じゃまもの）から はじまる', () => {
+  const f = L.newFarm(0); f.coins = 9999;
+  L.buyPlots(f); [6, 7, 8].forEach(i => assert.ok(['hard', 'junk'].includes(L.soilOf(f, i))));
+  L.buyField(f); const st = [12, 13, 14, 15, 16, 17].map(i => L.soilOf(f, i));
+  assert.ok(st.every(x => x === 'hard' || x === 'junk')); assert.ok(st.includes('junk'));
+  assert.strictEqual(L.soilOf(f, 0), 'ready', '前からある はたけは そのまま');
+});
+t('まとめて：たがやす。まくのは たがやしてある所だけ', () => {
+  const f = L.newFarm(0); f.seeds = {turnip:9}; f.hard = {0:1, 1:1}; f.junk = {2:{k:'rock', hp:1}};
+  assert.deepStrictEqual(L.listInfo(f, L.homePlots(f)), {ripe:0, empty:3, hard:2, junk:1});
+  assert.deepStrictEqual(L.plantList(f, L.homePlots(f), 'turnip').done, [3, 4, 5]);
+  assert.deepStrictEqual(L.tillList(f, L.homePlots(f)).done, [0, 1]);
+  assert.deepStrictEqual(L.listInfo(f, L.homePlots(f)), {ripe:0, empty:2, hard:0, junk:1});
+});
+t('けしきの石：ハンマー3回で こわれて いし2こ。こわしたら もう出ない', () => {
+  const f = L.newFarm(0);
+  assert.deepStrictEqual(L.hitSceneRock(f, 'farm1'), {ok:true, done:false, left:2}); L.hitSceneRock(f, 'farm1');
+  assert.deepStrictEqual(L.hitSceneRock(f, 'farm1'), {ok:true, done:true, got:{id:'stone', n:2}});
+  assert.ok(!L.hitSceneRock(f, 'farm1').ok); assert.strictEqual(f.bag.stone, 2); assert.strictEqual(f.broken.farm1, 1);
+});
+t('ふくしゅうの雑草：かまで かれる。つぎの日は また生える', () => {
+  const f = L.newFarm(0);
+  assert.strictEqual(L.weedsLeft(f, 3, 'd1'), 3);
+  assert.strictEqual(L.cutWeed(f, 3, 'd1').left, 2); L.cutWeed(f, 3, 'd1'); L.cutWeed(f, 3, 'd1');
+  assert.ok(!L.cutWeed(f, 3, 'd1').ok); assert.strictEqual(L.weedsLeft(f, 3, 'd1'), 0);
+  assert.strictEqual(L.weedsLeft(f, 3, 'd2'), 3); assert.strictEqual(L.weedsLeft(f, 0, 'd2'), 0);
+});
+t('f5までのデータ：今の はたけは たがやしてある状態で引き継ぐ。こわれた値も直す', () => {
+  const f = L.fix({plotN:9, plots:[{c:'turnip', g:1}, null, null], fieldN:6, coins:10});
+  assert.strictEqual(L.soilOf(f, 0), 'crop'); assert.strictEqual(L.soilOf(f, 1), 'ready'); assert.strictEqual(L.soilOf(f, 12), 'ready');
+  const g = L.fix({junk:{0:{k:'zzz'}, 1:{k:'bigrock', hp:99}, 99:{k:'rock'}, x:null}, hard:'no', weedCut:5});
+  assert.deepStrictEqual(g.junk, {1:{k:'bigrock', hp:3}}); assert.deepStrictEqual(g.hard, {}); assert.strictEqual(g.weedCut.n, 0);
 });
 console.log(n + ' tests passed');

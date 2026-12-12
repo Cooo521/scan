@@ -77,6 +77,24 @@ const FarmView = (() => {
   const DOOR = (to, spawn) => ({to, rect:[54, 160, 90, 176], at:{x:72, y:175}, spawn, arrow:['s', 67, 164]});
   const OUT_LABEL = ['そとへ', 72, 162, 4.2, '#7a4826'];
   const YARD_IN = {x0:20, x1:124, y0:82, y1:150}, BARN_BOX = {x0:22, x1:122, y0:84, y1:150};
+  /* 土：じゃまものが あれば かたい土＋じゃまもの、かたい土、たがやした土（練習のあとは ぬれた色） */
+  function drawSoil(c, F, i, p, wet){
+    const j = F.junk[i], pl = FarmLogic.plotAt(F, i);
+    if (!pl && (j || F.hard[i])) {
+      d(c, 'soil_hard', p.x, p.y);
+      if (j) d(c, j.k === 'weed' ? 'weed' + (i % 2) : j.k === 'bigrock' ? 'junk_bigrock' + (j.hp < FarmLogic.JUNK.bigrock.hp ? 1 : 0) : 'junk_' + j.k, p.x, p.y - (j.k === 'weed' ? 2 : 0));
+    } else d(c, wet ? 'soil_wet' : 'soil', p.x, p.y);
+  }
+  /* けしきの石（ハンマーで こわせる。こわしたものは 出さない） */
+  const ROCKS = {
+    farm:[{id:'farm1', x:112, y:112}], hill:[{id:'hill1', x:62, y:28}],
+    pasture:[{id:'pasture1', x:100, y:150}, {id:'pasture2', x:40, y:166}], mountain:[{id:'mountain1', x:14, y:150}, {id:'mountain2', x:118, y:112}]
+  };
+  function sceneRocks(put, F, area){ (ROCKS[area] || []).forEach(r => { if (!F.broken[r.id]) put('rock', r.x, r.y); }); }
+  function rockHit(x, y, F){
+    for (const r of (ROCKS[V.area] || [])) if (!F.broken[r.id] && inR(x, y, r.x - 3, r.y - 4, r.x + 15, r.y + 11)) return {type:'rock', id:r.id, to:{x:r.x + 6, y:r.y + 16, face:'b'}, fx:{x:r.x + 6, y:r.y + 3}};
+    return null;
+  }
   function drawHens(put, F, t, walk){
     V.hens.forEach((h, i) => {
       const adult = F.hens[i] && FarmLogic.isAdult(F.hens[i]);
@@ -104,12 +122,12 @@ const FarmView = (() => {
         {to:'shed', rect:[78, 16, 100, 56], at:{x:89, y:50, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
         {to:'coop', rect:[100, 0, 144, 44], at:{x:120, y:47, face:'b'}, spawn:{x:72, y:158, dir:'b'}}
       ],
-      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 17, 4.4, '#b0406a'], ['とりごや', 122, 50, 4.2, '#0c447c'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826'], ['まとめて', 77, 98, 3.8, '#27500a']],
+      labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 17, 4.4, '#b0406a'], ['とりごや', 122, 50, 4.2, '#0c447c'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826'], ['まとめて', 77, 98, 3.8, '#27500a'], ['しゅっか', 94, 110, 3.8, '#b0406a']],
       under(c, F, t){
         const wet = F.grown === M.today(), stepN = FarmLogic.nextPlotStep(F);
         for (let i = 0; i < FarmLogic.MAX_PLOTS; i++) {
           const p = plotXY(i);
-          if (i < F.plotN) d(c, wet ? 'soil_wet' : 'soil', p.x, p.y);
+          if (i < F.plotN) drawSoil(c, F, i, p, wet);
           else if (stepN && i < stepN.n) d(c, 'plot_locked', p.x, p.y);
         }
         d(c, 'lily', 108, 156); d(c, 'lily', 128, 166);
@@ -117,7 +135,7 @@ const FarmView = (() => {
       objects(put, F, t, walk){
         put('house', 0, 0); put('coop', 96, 4); put('sign_shop', 48, 26); put('shed', 80, 19);
         for (let x = 96; x < 144; x += 16) put('fence_h', x, 69);
-        put('bush', 124, 134); put('bush', 100, 128); put('bush', 92, 92); put('rock', 112, 112); put('sign_row', 71, 100);
+        put('bush', 124, 134); put('bush', 100, 128); put('bush', 92, 92); put('sign_row', 71, 100); put('bin', 86, 112); sceneRocks(put, F, 'farm');
         if (F.decor.windmill) put('windmill' + (Math.floor(t / .35) % 2), 0, 124); else put('tree', 0, 132);
         if (F.decor.scarecrow) put('scarecrow', 70, 62);
         if (F.decor.bench) put('bench', 74, 146);
@@ -138,12 +156,14 @@ const FarmView = (() => {
       hit(x, y, F){
         for (let i = 0; i < F.plotN; i++) {   /* まける・収穫できる はたけは、上に動物がいても はたけを先に */
           const p = plotXY(i), st = FarmLogic.stageOf(F.plots[i]);
-          if ((st === 'empty' || st === 'ripe') && inR(x, y, p.x, p.y, p.x + 16, p.y + 16)) return {type:'plot', i, to:{x:p.x + 8, y:p.y + 15}, fx:{x:p.x + 8, y:p.y + 6}};
+          if ((st === 'empty' || st === 'ripe') && inR(x, y, p.x, p.y, p.x + 16, p.y + 16)) return {type:'plot', i, to:{x:p.x + 8, y:p.y + 15}, fx:{x:p.x + 8, y:p.y + 6}};   /* empty には かたい土・じゃまものも ふくむ */
         }
         for (let i = 0; i < V.hens.length; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
         const pet = petHit(x, y, F); if (pet) return pet;
+        { const rk = rockHit(x, y, F); if (rk) return rk; }
         for (let i = 0; i < V.weeds; i++) { const w = WEEDS[i]; if (inR(x, y, w[0], w[1] + 2, w[0] + 16, w[1] + 16)) return {type:'weed', i, to:{x:w[0] + 8, y:w[1] + 20, face:'b'}}; }
         if (inR(x, y, 68, 96, 86, 116)) return {type:'row', r:'home', to:{x:77, y:122, face:'b'}};   /* まとめての かんばん */
+        if (inR(x, y, 84, 108, 104, 128)) return {type:'box', to:{x:94, y:132, face:'b'}, fx:{x:94, y:116}};   /* そとの しゅっか箱 */
         const stepN = FarmLogic.nextPlotStep(F);
         for (let i = 0; i < FarmLogic.MAX_PLOTS; i++) {
           const p = plotXY(i);
@@ -196,7 +216,7 @@ const FarmView = (() => {
         V.fl.forEach(f => d(c, f.kind, f.x - 4, f.y - 4 + (Math.sin(t * 1.6 + f.n) > .92 ? -1 : 0)));
       },
       objects(put){
-        put('tree', 104, 2); put('tree', 2, 0); put('bush', 40, 22); put('bush', 78, 18); put('rock', 62, 28); put('sign_flower', 46, 78); put('bench', 120, 46);
+        put('tree', 104, 2); put('tree', 2, 0); put('bush', 40, 22); put('bush', 78, 18); sceneRocks(put, F, 'hill'); put('sign_flower', 46, 78); put('bench', 120, 46);
         for (let x = 0; x < 144; x += 16) put('fence_h', x, -4);
       },
       over(c, F, t){
@@ -204,6 +224,7 @@ const FarmView = (() => {
       },
       hit(x, y, F){
         const pet = petHit(x, y, F); if (pet) return pet;
+        { const rk = rockHit(x, y, F); if (rk) return rk; }
         if (inR(x, y, 44, 76, 64, 96)) return {type:'flowers', to:{x:54, y:104, face:'b'}};
         for (const f of V.fl) if (Math.abs(x - f.x) < 5 && Math.abs(y - f.y) < 5) return {type:'flowers', to:{x:Math.max(8, f.x - 10), y:f.y + 4, face:'s', ff:false}};
         return null;
@@ -219,7 +240,7 @@ const FarmView = (() => {
       labels:[['なや', 26, 60, 4.6, '#791f1f'], ['ぼくじょう', 124, 72, 4.2, '#7a4826'], ['やま', 20, 80, 4.6, '#3c3489']],
       under(c){ d(c, 'lily', 34, 118); d(c, 'lily', 70, 140); },
       objects(put, F, t){
-        put('barn', 2, 0); put('tree', 62, 2); put('tree', 108, 90); put('bush', 100, 30); put('rock', 100, 150); put('rock', 40, 166); put('bush', 120, 152);
+        put('barn', 2, 0); put('tree', 62, 2); put('tree', 108, 90); put('bush', 100, 30); sceneRocks(put, F, 'pasture'); put('bush', 120, 152);
         put('reed', 14, 92, 106); put('reed', 92, 104, 118); put('reed', 28, 152, 166);
         for (let x = 96; x < 144; x += 16) put('fence_h', x, 36);
         V.ducks.forEach((u, i) => put('duck' + (Math.floor(t / .5 + i) % 2), u.x - 8, u.y - 8, u.y, u.flip));
@@ -228,6 +249,7 @@ const FarmView = (() => {
       hit(x, y, F){
         for (let i = 0; i < V.ducks.length; i++) { const u = V.ducks[i]; if (Math.abs(x - u.x) < 10 && Math.abs(y - u.y + 3) < 9) return {type:'duck', i, ent:u, to:{x:Math.min(104, u.x + 20), y:Math.min(170, Math.max(94, u.y + 24)), face:'b'}, fx:{x:u.x, y:u.y - 12}}; }
         const pet = petHit(x, y, F); if (pet) return pet;
+        { const rk = rockHit(x, y, F); if (rk) return rk; }
         if (inR(x, y, 18, 98, 94, 158)) return {type:'thing', id:'lake', to:{x:Math.max(20, Math.min(92, x)), y:94, face:'f'}};
         return null;
       }
@@ -237,18 +259,18 @@ const FarmView = (() => {
       title:'ひろい はたけ', walk:{x0:6, x1:138, y0:18, y1:172},
       map:['....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....', '....p....'],
       exits:[{to:'farm', rect:[56, 0, 92, 14], at:{x:72, y:3}, spawn:{x:72, y:160, dir:'b'}, arrow:['n', 67, 1]}],
-      labels:[['ぼくじょう', 100, 9, 4.2, '#7a4826']],
+      labels:[['ぼくじょう', 100, 9, 4.2, '#7a4826'], ['しゅっか', 54, 14, 4, '#b0406a']],
       under(c, F, t){
         const wet = F.grown === M.today(), stepN = FarmLogic.nextFieldStep(F);
         for (let j = 0; j < FarmLogic.FIELD_PLOTS; j++) {
           const p = plotXY(FB + j);
-          if (j < F.fieldN) d(c, wet ? 'soil_wet' : 'soil', p.x, p.y);
+          if (j < F.fieldN) drawSoil(c, F, FB + j, p, wet);
           else if (stepN && j < stepN.n) d(c, 'plot_locked', p.x, p.y);
         }
       },
       objects(put, F, t){
         put('tree', -6, -12); put('well', 118, 6); put('bush', 4, 160); put('bush', 124, 162); put('bucket', 106, 20);
-        for (let x = 0; x < 48; x += 16) put('fence_h', x + 16, 18, 30);
+        put('fence_h', 16, 18, 30); put('fence_h', 32, 18, 30); put('bin', 46, 16, 30);
         for (let r = 0; r < 4; r++) { const sg = rowSignXY(r); if (FarmLogic.rowOpen(F, r)) put('sign_row', sg.x, sg.y); }
         for (let j = 0; j < F.fieldN; j++) {
           const pl = F.field[j]; if (!pl) continue;
@@ -268,6 +290,7 @@ const FarmView = (() => {
           }
         }
         for (let r = 0; r < 4; r++) { const sg = rowSignXY(r); if (FarmLogic.rowOpen(F, r) && inR(x, y, sg.x - 4, sg.y - 4, sg.x + 16, sg.y + 16)) return {type:'row', r, to:{x:72, y:sg.y + 20, face:'b'}}; }
+        if (inR(x, y, 44, 12, 64, 32)) return {type:'box', to:{x:54, y:34, face:'b'}, fx:{x:54, y:22}};   /* そとの しゅっか箱 */
         const pet = petHit(x, y, F); if (pet) return pet;
         if (inR(x, y, 116, 4, 138, 32)) return {type:'thing', id:'well', to:{x:126, y:36, face:'b'}, fx:{x:126, y:18}};
         return null;
@@ -286,7 +309,7 @@ const FarmView = (() => {
       objects(put, F, t){
         put('waterfall' + (Math.floor(t / .25) % 2), 91, 8);
         put('pine', 2, 38); put('pine', 24, 30); put('pine', 46, 40); put('pine', 66, 28); put('pine', 120, 34); put('pine', 0, 136);
-        put('rock', 14, 150); put('rock', 118, 110, 122); put('reed', 10, 120, 134); put('reed', 126, 96, 110); put('bush', 104, 162);
+        sceneRocks(put, F, 'mountain'); put('reed', 10, 120, 134); put('reed', 126, 96, 110); put('bush', 104, 162);
         put('sign_shop', 42, 150); put('bucket', 84, 150);
       },
       over(c, F, t, bob){
@@ -299,6 +322,7 @@ const FarmView = (() => {
       },
       hit(x, y, F){
         const pet = petHit(x, y, F); if (pet) return pet;
+        { const rk = rockHit(x, y, F); if (rk) return rk; }
         if (inR(x, y, 40, 146, 60, 168)) return {type:'thing', id:'fishsign', to:{x:52, y:172, face:'b'}};
         if (inR(x, y, 88, 6, 120, 54)) return {type:'thing', id:'waterfall', to:{x:120, y:70, face:'b'}, fx:{x:104, y:46}};
         if (inR(x, y, 16, 80, 128, 150)) return {type:'fish', to:{x:72, y:122, face:'b'}, fx:{x:72, y:92}};
@@ -494,7 +518,7 @@ const FarmView = (() => {
     buf = document.createElement('canvas'); buf.width = W; buf.height = H; bx = buf.getContext('2d');
     V = {t:0, area:'farm', rio:{x:76, y:132, dir:'f', flip:false, mv:false, tx:0, ty:0, cb:null, face:'f'},
       pet:{x:58, y:150, mv:false, tx:0, ty:0, idle:0, flip:false, next:2},
-      hens:[], npcs:[], ducks:[], barnA:[], fx:[], texts:[], fl:[], bf:[], weeds:0, q:[], fade:null, title:null, fishing:null};
+      hens:[], npcs:[], ducks:[], barnA:[], fx:[], texts:[], fl:[], bf:[], weeds:0, q:[], fade:null, title:null, fishing:null, tool:null};
     enter(from ? from.area : 'farm', from ? {x:from.x, y:from.y, dir:'f'} : {x:76, y:132, dir:'f'});
     if (from) V.title = null;
     size();
@@ -569,6 +593,7 @@ const FarmView = (() => {
     V.ducks.forEach(u => wander(u, {x0:28, x1:86, y0:112, y1:146}, 9, dt, [1, 3]));
     V.barnA.forEach((a, i) => wander(a, BARN_BOX, F.barn[i] && F.barn[i].kind === 'cow' ? 9 : 12, dt, [2, 4]));
     V.bf.forEach(b => { b.a += dt * b.sp; });
+    if (V.tool && (V.tool.age += dt) >= V.tool.dur) V.tool = null;
     V.fx = V.fx.filter(f => (f.age += dt) < f.dur);
     V.texts = V.texts.filter(f => (f.age += dt) < f.dur);
   }
@@ -590,6 +615,7 @@ const FarmView = (() => {
     const r = V.rio;
     d(c, 'shadow12', r.x - 6, r.y - 3);
     put(r.dir === 's' ? 'rio_s' + (r.mv ? walk : 1) : r.dir === 'b' ? 'rio_b' + (r.mv ? walk : 0) : 'rio_f' + (r.mv ? 1 + walk : 0), r.x - 8, r.y - 20, r.y, r.dir === 's' && r.flip);
+    if (V.tool) { const tl = V.tool, down = tl.age > tl.dur * .45; put('t_' + tl.name + (down ? 1 : 0), r.x + (down ? 3 : 1), r.y - (down ? 17 : 30), r.y + 1); }
     ob.sort((a, b) => a.base - b.base);
     ob.forEach(o => d(c, o.name, o.x, o.y, o.flip));
     const bob = Math.sin(t * 4) > 0 ? -1 : 0;
@@ -657,6 +683,8 @@ const FarmView = (() => {
   function sparkle(x, y, n){ for (let i = 0; i < (n || 3); i++) fx({anim:['spark0', 'spark1'], x:x + (Math.random() * 14 - 7), y:y + (Math.random() * 10 - 5), vy:-6, dur:.5 + Math.random() * .4, age:-i * .08}); }
   return {mount, stop, refresh, go, at, fx, text, sparkle, plotXY, travel,
     area:() => V ? V.area : (keep ? keep.area : 'farm'), forget(){ keep = null; }, active:() => !!V,
+    /* 道具を1回 ふる（'hoe' くわ／'hammer' ハンマー／'sickle' かま／'axe' おの） */
+    swing(name){ if (V) V.tool = {name, age:0, dur:.34}; },
     /* つりの ようす（'wait' まっている／'bite' かかった／null なし） */
     fishing(state){ if (V) V.fishing = state ? {state} : null; },
     /* テスト用：今の中身をのぞく */

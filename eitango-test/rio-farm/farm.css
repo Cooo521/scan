@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ===================== ここから牧場（上は app.css v12 の写し） ===================== */
 #app{max-width:480px}
-.spr{display:inline-block;background-image:url(img/atlas.png?v=5);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
+.spr{display:inline-block;background-image:url(img/atlas.png?v=6);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
 .spr.dim{filter:grayscale(1) brightness(1.15);opacity:.5}
 .en{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700;color:#0C447C}
 .coinp{background:#FFF1B8;color:#7A4E00;display:inline-flex;align-items:center;gap:4px}

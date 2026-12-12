@@ -994,6 +994,56 @@ SPR['i_map'] = grid([
     ".kffffrrrrffzfk.", ".kfdffrwwrfzzfk.", ".kfdfffrrffzffk.", ".kfddfffrfzzffk.", ".kffddffffzfffk.", ".kfffdddffzfffk.",
     ".kffffkkkkffffk.", "..kkkk....kkkk..", "................", "................"])
 
+
+# ============================================================ f6：じゃまもの・道具・かたい土
+def soil_hard():
+    im = canvas(T, T); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, 15, 15), 3, fill=hx('#a8935f'))
+    d.rounded_rectangle((1, 1, 14, 14), 2, fill=hx('#d9c898'))
+    speckle(im, ['#cbb882', '#e6d8ac', '#c2ad76'], 26, 9, box=(2, 2, 14, 14))
+    px = im.load()
+    for (x, y) in ((3, 4), (10, 3), (6, 10), (12, 11)):
+        px[x, y] = hx('#7fbf5a'); px[x + 1, y - 1] = hx('#7fbf5a'); px[x, y - 1] = hx('#93da6c')
+    for (x, y) in ((7, 6), (4, 12), (11, 7)): px[x, y] = hx('#a8935f'); px[x + 1, y] = hx('#a8935f')
+    return im
+SPR['soil_hard'] = soil_hard()
+SPR['junk_rock'] = grid([
+    "................", "................", "................", "................", "....kkkkk.......", "...kaaaaakk.....", "..kaVaaaaaAk....", ".kaVaaaaaaAAk...",
+    ".kaaaaaaaAAAk...", ".kaaaaaAAAAAk...", "..kAAAAAAAAk....", "...kkkkkkkk.....", "................", "................", "................", "................"])
+SPR['junk_bigrock0'] = grid([
+    "................", "....kkkkkkk.....", "...kaaaaaaakk...", "..kaVVaaaaaaak..", ".kaVVaaaaaaaaAk.", ".kaVaaaaaaaaAAk.", "kaaaaaaaaaaaAAAk", "kaaaaaaaaaaAAAAk",
+    "kaaaaaaaaaAAAAAk", "kaaaaaaaAAAAAAAk", ".kaaaaAAAAAAAAk.", ".kAAAAAAAAAAAAk.", "..kkAAAAAAAAkk..", "....kkkkkkkk....", "................", "................"])
+SPR['junk_bigrock1'] = grid([
+    "................", "....kkkkkkk.....", "...kaaaakaakk...", "..kaVVaakaaaak..", ".kaVVaaakaaaaAk.", ".kaVaaakkaaaAAk.", "kaaaaaakaaaaAAAk", "kaaakkkkaaaAAAAk",
+    "kaaakaaaakAAAAAk", "kaaaaaaaAkkAAAAk", ".kaaaaAAAAkAAAk.", ".kAAAAAAAAkAAAk.", "..kkAAAAAAAAkk..", "....kkkkkkkk....", "................", "................"])
+SPR['junk_branch'] = grid([
+    "................", "................", "................", "..........kk....", ".........kMMk...", "..kk....kMNk....", ".kMMkk.kMNk.kk..", "..kNMMkMMkkkMMk.",
+    "...kkNMMMMMMNk..", ".....kkNMMNkk...", ".......kNMk.....", "........kNk.....", ".........kk.....", "................", "................", "................"])
+SPR['i_stone'] = grid([
+    "................", "................", "................", "......kkkkk.....", "....kkaaaaakk...", "...kaVVaaaaaAk..", "..kaVaaaaaaaAAk.", "..kaaaaaaaaAAAk.",
+    "..kaaaaaaaAAAAk.", "..kaaaaaAAAAAAk.", "...kAAAAAAAAAk..", "....kkkkkkkkk...", "................", "................", "................", "................"])
+SPR['i_wood'] = grid([
+    "................", "................", "................", "....kkkkkkkkkk..", "...kQQQQQQQQQMk.", "..kQdQQQQQQQMNMk", "..kQddQQQQQQMNMk", "..kQQQQQQQQQMMMk",
+    "...kMMMMMMMMMMk.", "....kkkkkkkkkk..", "................", "................", "................", "................", "................", "................"])
+# 道具（ふりあげた形。ふりおろした形は90度まわして作る）
+TOOLS = {
+    'hoe': ["..........kkkk", ".........kaaak", "........kaaAk.", ".......kMkkk..", "......kMk.....", ".....kMk......", "....kMk.......", "...kMk........",
+            "..kMk.........", ".kMk..........", "kMk...........", "kk............", "..............", ".............."],
+    'hammer': ["........kkkk..", ".......kaaaak.", "......kaaaaAAk", ".....kkaaAAAk.", "....kMkkAAAk..", "...kMk.kkkk...", "..kMk.........", ".kMk..........",
+               "kMk...........", "kk............", "..............", "..............", "..............", ".............."],
+    'sickle': [".....kkkkk....", "...kkaaaaak...", "..kaaakkkaak..", ".kaakk...kak..", ".kak......kk..", ".kak..........", "..kak.........", "..kMk.........",
+               ".kMk..........", "kMk...........", "kk............", "..............", "..............", ".............."],
+    'axe': ["......kkk.....", ".....kaaak....", "....kaaaaak...", "...kkMkaaak...", "..kMk.kaak....", ".kMk...kk.....", "kMk...........", "kk............",
+            "..............", "..............", "..............", "..............", "..............", ".............."],
+}
+for name, rows in TOOLS.items():
+    im = grid(rows)
+    SPR['t_' + name + '0'] = im
+    SPR['t_' + name + '1'] = im.transpose(Image.ROTATE_270)
+SPR['bin'] = grid([
+    ".kkkkkkkkkkkkkk.", "kQQQQQQQQQQQQQQk", "kQkkkkkkkkkkkkQk", "kQk1111111111kQk", "kkkkkkkkkkkkkkkk", "kQQQMQQQQQQMQQQk", "kQQQMQQ11QQMQQQk", "kQQQMQ1ww1QMQQQk",
+    "kQQQMQ1ww1QMQQQk", "kQQQMQQ11QQMQQQk", "kMMMMMMMMMMMMMMk", ".kkkkkkkkkkkkkk."])
+
 # ------------------------------------------------------------ タネやさん（32×32 の かお）
 SPR['shop_lady'] = grid([
     "................................", "..........kkkkkkkkkkkk..........", "........kkggggggggggggkk........", ".......kgggigggggggigggGk.......",

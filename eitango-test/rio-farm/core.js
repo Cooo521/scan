@@ -275,7 +275,9 @@ const sfx = {
   pick(){ tone(659, 0, .07, 'triangle', .16); tone(880, .06, .1, 'triangle', .16); tone(1175, .12, .16, 'triangle', .14); },
   heart(){ tone(784, 0, .1, 'sine', .14); tone(988, .09, .1, 'sine', .14); tone(1319, .18, .22, 'sine', .12); },
   cluck(){ tone(520, 0, .05, 'square', .04); tone(700, .06, .05, 'square', .04); tone(520, .13, .07, 'square', .04); },
-  no(){ tone(220, 0, .12, 'sine', .12); }
+  no(){ tone(220, 0, .12, 'sine', .12); },
+  hit(){ tone(180, 0, .06, 'square', .09); tone(120, .05, .09, 'triangle', .16); },
+  till(){ tone(240, 0, .05, 'triangle', .14); tone(180, .05, .08, 'triangle', .12); }
 };
 
 /* ---------- speech out ---------- */
@@ -391,7 +393,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f5';
+const FARM_VER = 'f6';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;

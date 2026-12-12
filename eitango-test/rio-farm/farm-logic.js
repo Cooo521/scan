@@ -16,8 +16,20 @@ const FarmLogic = (() => {
     egg:    {ja:'たまご',           en:'egg',     sell:20},
     bigegg: {ja:'おおきい たまご', en:'big egg', sell:40},
     milk:   {ja:'ミルク',           en:'milk',    sell:45},
-    wool:   {ja:'ひつじの け',     en:'wool',    sell:120}
+    wool:   {ja:'ひつじの け',     en:'wool',    sell:120},
+    stone:  {ja:'いし',             en:'stone',   sell:6},
+    wood:   {ja:'き',               en:'wood',    sell:6}
   };
+  /* じゃまもの（はたけに出る。道具で取る）。hp＝たたく回数、tool＝つかう道具、gives＝もらえる物 */
+  const JUNK = {
+    weed:    {ja:'くさ',       en:'weed',   hp:1, tool:'sickle', gives:null},
+    rock:    {ja:'いし',       en:'stone',  hp:1, tool:'hammer', gives:['stone', 1]},
+    branch:  {ja:'えだ',       en:'branch', hp:1, tool:'axe',    gives:['wood', 1]},
+    bigrock: {ja:'おおきな いし', en:'rock', hp:3, tool:'hammer', gives:['stone', 3]}
+  };
+  const JUNK_PER_DAY = 2, SCENE_ROCK_HP = 3, SCENE_ROCK_STONE = 2;
+  const hash2 = (a, b) => { let h = (Math.imul(a + 11, 73856093) ^ Math.imul(b + 7, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+  const junkKind = h => { const r = h % 10; return r < 4 ? 'weed' : r < 7 ? 'rock' : r < 9 ? 'branch' : 'bigrock'; };
   /* なやの どうぶつ。うしは毎日ミルク、ひつじは3日ごと（なかよしだと2日ごと）に け */
   const ANIMALS = {
     cow:   {ja:'うし',   en:'cow',   cost:1200, gives:'milk', names:['モーモ', 'ミルク', 'ハナ', 'ベル']},
@@ -75,7 +87,7 @@ const FarmLogic = (() => {
       plotN:6, plots:new Array(MAX_PLOTS).fill(null), seeds:{turnip:6}, bag:{}, nest:{},
       hens:[{name:HEN_NAMES[0], heart:0, age:CHICK_DAYS, pet:''}],
       pet:null, decor:{}, friends:{}, field:new Array(FIELD_PLOTS).fill(null), fieldN:0, bait:BAIT_PER_DAY, fishN:0, fishDex:{},
-      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip'};
+      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip'};
   }
   /* こわれた・古い保存を受け取っても動くように形をととのえる */
   function fix(f){
@@ -92,13 +104,15 @@ const FarmLogic = (() => {
     if (!Array.isArray(f.plots)) f.plots = [];
     f.plots = f.plots.slice(0, MAX_PLOTS).map(p => p && CROPS[p.c] ? {c:p.c, g:Math.max(0, Math.floor(+p.g || 0))} : null);
     while (f.plots.length < MAX_PLOTS) f.plots.push(null);
-    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
+    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
     if (!Array.isArray(f.hens)) f.hens = d.hens;
     f.hens = f.hens.slice(0, MAX_HENS).map((h, i) => ({name:String((h && h.name) || HEN_NAMES[i] || 'コッコ').slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+(h && h.heart) || 0))), age:Math.max(0, Math.floor(+(h && h.age) || 0)), pet:String((h && h.pet) || '')}));
     if (f.pet && typeof f.pet === 'object') f.pet = {kind:f.pet.kind === 'cat' ? 'cat' : 'dog', name:String(f.pet.name || '').slice(0, 8) || 'ポチ',
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+f.pet.heart || 0))), pet:String(f.pet.pet || '')};
     else f.pet = null;
+    Object.keys(f.junk).forEach(k => { const j = f.junk[k], i = +k; if (!j || !JUNK[j.k] || !(i >= 0 && i < FIELD_BASE + FIELD_PLOTS)) delete f.junk[k]; else f.junk[k] = {k:j.k, hp:Math.min(JUNK[j.k].hp, Math.max(1, Math.floor(+j.hp || 1)))}; });
+    f.weedCut = {date:String(f.weedCut.date || ''), n:Math.max(0, Math.floor(+f.weedCut.n || 0))};
     if (!Array.isArray(f.barn)) f.barn = [];
     f.barn = f.barn.filter(a => a && ANIMALS[a.kind]).slice(0, MAX_BARN).map(a => ({kind:a.kind, name:String(a.name || ANIMALS[a.kind].ja).slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+a.heart || 0))), days:Math.max(0, Math.floor(+a.days || 0)), pet:String(a.pet || '')}));
@@ -128,6 +142,55 @@ const FarmLogic = (() => {
     return 'mid';
   }
   function daysLeft(p){ return p ? Math.max(0, CROPS[p.c].days - p.g) : 0; }
+  /* ---------- 土の ようす・じゃまもの・道具 ----------
+     土：'junk' じゃまものが ある → 道具で取る ／ 'hard' かたい → くわで たがやす ／ 'ready' タネを まける ／ 'crop' さくもつ */
+  function soilOf(f, i){
+    if (!isOpen(f, i)) return 'locked';
+    if (plotAt(f, i)) return 'crop';
+    if (f.junk[i]) return 'junk';
+    return f.hard[i] ? 'hard' : 'ready';
+  }
+  function till(f, i){
+    if (soilOf(f, i) !== 'hard') return {ok:false};
+    delete f.hard[i];
+    return {ok:true};
+  }
+  /* じゃまものを1回 たたく・かる。hp が0になったら なくなって、いし・きが もらえる */
+  function hitJunk(f, i){
+    const j = f.junk[i]; if (!j || !isOpen(f, i)) return {ok:false};
+    const d = JUNK[j.k]; j.hp--;
+    if (j.hp > 0) return {ok:true, done:false, kind:j.k, tool:d.tool, left:j.hp};
+    delete f.junk[i]; f.hard[i] = 1;
+    if (d.gives) add(f.bag, d.gives[0], d.gives[1]);
+    return {ok:true, done:true, kind:j.k, tool:d.tool, got:d.gives ? {id:d.gives[0], n:d.gives[1]} : null};
+  }
+  /* あれた土地：広げたばかりの はたけ。かたい土で、5マスに3マスくらい じゃまものが ある */
+  function rough(f, i){
+    if (plotAt(f, i)) return;
+    f.hard[i] = 1;
+    const h = hash2(i, 977);
+    if (h % 5 < 3) { const k = junkKind(h >>> 4); f.junk[i] = {k, hp:JUNK[k].hp}; }
+  }
+  /* 1日に2こまで、あいている はたけに じゃまものが 出る（ぜんぶ 植えてあれば 出ない）。どこに何が出るかは 日と場所で きまる */
+  function spawnJunk(f){
+    const free = openPlots(f).filter(i => !plotAt(f, i) && !f.junk[i]).sort((a, b) => hash2(a, f.day) - hash2(b, f.day));
+    return free.slice(0, JUNK_PER_DAY).map(i => { const k = junkKind(hash2(i, f.day * 31 + 5)); f.junk[i] = {k, hp:JUNK[k].hp}; f.hard[i] = 1; return i; });
+  }
+  /* けしきの石（牧場・まきば・やま・はなのおか）：ハンマーで3回 → いし2こ。こわしたら もう出ない */
+  function hitSceneRock(f, id){
+    if (f.broken[id]) return {ok:false};
+    const hp = (f.rockHp[id] === undefined ? SCENE_ROCK_HP : Math.max(1, Math.floor(+f.rockHp[id] || 1))) - 1;
+    if (hp > 0) { f.rockHp[id] = hp; return {ok:true, done:false, left:hp}; }
+    delete f.rockHp[id]; f.broken[id] = 1; add(f.bag, 'stone', SCENE_ROCK_STONE);
+    return {ok:true, done:true, got:{id:'stone', n:SCENE_ROCK_STONE}};
+  }
+  /* ふくしゅうが たまると生える雑草：かまで かれる。たまっている間は、つぎの日に また生える */
+  const weedsLeft = (f, total, today) => Math.max(0, total - (f.weedCut.date === today ? f.weedCut.n : 0));
+  function cutWeed(f, total, today){
+    if (weedsLeft(f, total, today) < 1) return {ok:false};
+    f.weedCut = {date:today, n:(f.weedCut.date === today ? f.weedCut.n : 0) + 1};
+    return {ok:true, left:weedsLeft(f, total, today)};
+  }
   /* はたけの番号：0〜11＝いえの前、12〜35＝ひろい はたけ */
   const isOpen = (f, i) => i >= 0 && (i < FIELD_BASE ? i < f.plotN : i - FIELD_BASE < f.fieldN);
   const plotAt = (f, i) => i < FIELD_BASE ? f.plots[i] : f.field[i - FIELD_BASE];
@@ -137,6 +200,8 @@ const FarmLogic = (() => {
   function plant(f, i, crop){
     if (!isOpen(f, i)) return {ok:false, why:'locked'};
     if (plotAt(f, i)) return {ok:false, why:'used'};
+    if (f.junk[i]) return {ok:false, why:'junk'};
+    if (f.hard[i]) return {ok:false, why:'hard'};
     if (!CROPS[crop] || count(f.seeds, crop) < 1) return {ok:false, why:'noseed'};
     add(f.seeds, crop, -1); setPlot(f, i, {c:crop, g:0}); f.lastSeed = crop;
     return {ok:true};
@@ -149,6 +214,7 @@ const FarmLogic = (() => {
     const before = CROP_IDS.filter(id => f.harvested - 1 >= CROPS[id].unlock);
     const after = CROP_IDS.filter(id => f.harvested >= CROPS[id].unlock);
     setPlot(f, i, c.regrow ? {c:p.c, g:c.days - c.regrow} : null);
+    if (!c.regrow) f.hard[i] = 1;   /* 収穫したあとの土は かたくなる（もういちど たがやす） */
     return {ok:true, crop:p.c, newCrops:after.filter(id => !before.includes(id))};
   }
   function useFert(f, i){
@@ -182,7 +248,8 @@ const FarmLogic = (() => {
     const s = nextPlotStep(f);
     if (!s) return {ok:false, why:'max'};
     if (f.coins < s.cost) return {ok:false, why:'coins'};
-    f.coins -= s.cost; f.plotN = s.n;
+    const from = f.plotN; f.coins -= s.cost; f.plotN = s.n;
+    for (let i = from; i < s.n; i++) rough(f, i);
     return {ok:true, n:s.n};
   }
   function buyChick(f){
@@ -206,7 +273,8 @@ const FarmLogic = (() => {
     const s = nextFieldStep(f);
     if (!s) return {ok:false, why:'max'};
     if (f.coins < s.cost) return {ok:false, why:'coins'};
-    f.coins -= s.cost; f.fieldN = s.n;
+    const from = f.fieldN; f.coins -= s.cost; f.fieldN = s.n;
+    for (let j = from; j < s.n; j++) rough(f, FIELD_BASE + j);
     return {ok:true, n:s.n};
   }
   const rowPlots = r => { const a = []; for (let c = 0; c < FIELD_ROW; c++) a.push(FIELD_BASE + r * FIELD_ROW + c); return a; };
@@ -224,9 +292,11 @@ const FarmLogic = (() => {
     return {done};
   }
   function listInfo(f, list){
-    const ps = list.filter(i => isOpen(f, i)).map(i => plotAt(f, i));
-    return {ripe:ps.filter(p => stageOf(p) === 'ripe').length, empty:ps.filter(p => !p).length};
+    const open = list.filter(i => isOpen(f, i));
+    return {ripe:open.filter(i => stageOf(plotAt(f, i)) === 'ripe').length, empty:open.filter(i => soilOf(f, i) === 'ready').length,
+      hard:open.filter(i => soilOf(f, i) === 'hard').length, junk:open.filter(i => soilOf(f, i) === 'junk').length};
   }
+  function tillList(f, list){ const done = []; list.forEach(i => { if (till(f, i).ok) done.push(i); }); return {done}; }
   const homePlots = f => { const a = []; for (let i = 0; i < f.plotN; i++) a.push(i); return a; };
   const harvestRow = (f, r) => harvestList(f, rowOpen(f, r) ? rowPlots(r) : []);
   const plantRow = (f, r, crop) => plantList(f, rowOpen(f, r) ? rowPlots(r) : [], crop);
@@ -349,6 +419,7 @@ const FarmLogic = (() => {
       const p = plotAt(f, i); if (!p) return;
       if (stageOf(p) !== 'ripe') { p.g++; grew.push(i); if (stageOf(p) === 'ripe') ripe.push(i); }
     });
+    const junk = spawnJunk(f);
     const baitBefore = f.bait; f.bait = Math.min(BAIT_MAX, f.bait + BAIT_PER_DAY);
     let eggs = 0; const grownUp = [];
     f.hens.forEach((h, i) => {
@@ -364,7 +435,7 @@ const FarmLogic = (() => {
       else if (a.days % (a.heart >= BIG_EGG_HEART ? WOOL_DAYS_FRIEND : WOOL_DAYS) === 0) { add(f.stall, 'wool', 1); wool++; }
     });
     earn(f, COIN.daily);
-    return {grew, ripe, eggs, grownUp, bonus:COIN.daily, bait:f.bait - baitBefore, milk, wool};
+    return {grew, ripe, eggs, grownUp, bonus:COIN.daily, bait:f.bait - baitBefore, milk, wool, junk};
   }
   /* 「ふくしゅうだけ」をやったごほうび：ひりょう1こ（1日1回） */
   function reviewBonus(f, today){
@@ -386,6 +457,7 @@ const FarmLogic = (() => {
 
   return {ANIMALS, MAX_BARN, BREAD_COST, ORDERS, BOOK_COST, buyAnimal, petBarn, stallCount, collectStall, canMake, orderFor, orderReward, deliver, buyBread, treat, buyBook, markHeard,
     CROPS, CROP_IDS, GOODS, FISH, FISH_IDS, FISH_ORDER, BAIT_PER_DAY, BAIT_MAX, FIELD_PLOTS, FIELD_ROW, FIELD_BASE, FIELD_STEPS, defOf,
+    JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
     isOpen, plotAt, openPlots, nextFieldStep, buyField, rowPlots, rowOpen, harvestRow, plantRow, rowInfo, harvestList, plantList, listInfo, homePlots, useBait, catchFish,
     DECOR, PLOT_STEPS, MAX_PLOTS, MAX_HENS, CHICK_COST, CHICK_DAYS, HEART_MAX, BIG_EGG_HEART, COIN,
     newFarm, fix, count, coinFor, earn, isUnlocked, stageOf, daysLeft, plant, harvest, useFert, sellValue, shipAll, buySeed,
