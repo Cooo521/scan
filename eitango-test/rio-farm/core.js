@@ -162,6 +162,7 @@ const Farm = {
   touch(quiet){
     if (!F) return;
     F.savedAt = Date.now(); lsSet(FARM_KEY, JSON.stringify(F)); save();
+    if (typeof FarmUI !== 'undefined' && FarmUI.changed) FarmUI.changed();   /* 「きょうの やること」を すぐ直す */
     if (quiet) return;
     clearTimeout(Farm.pushTimer); Farm.pushTimer = setTimeout(() => pushSave(), 6000);
   }
@@ -393,7 +394,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f6';
+const FARM_VER = 'f7';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;

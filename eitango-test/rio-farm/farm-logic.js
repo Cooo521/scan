@@ -87,7 +87,7 @@ const FarmLogic = (() => {
       plotN:6, plots:new Array(MAX_PLOTS).fill(null), seeds:{turnip:6}, bag:{}, nest:{},
       hens:[{name:HEN_NAMES[0], heart:0, age:CHICK_DAYS, pet:''}],
       pet:null, decor:{}, friends:{}, field:new Array(FIELD_PLOTS).fill(null), fieldN:0, bait:BAIT_PER_DAY, fishN:0, fishDex:{},
-      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip'};
+      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0};
   }
   /* こわれた・古い保存を受け取っても動くように形をととのえる */
   function fix(f){
@@ -443,6 +443,31 @@ const FarmLogic = (() => {
     f.fertDate = today; f.fert++;
     return true;
   }
+  /* きょうの やること（上から順に やると むだが ない：まいてから えいたんご＝水やり）。
+     c＝{studyDone きょうの練習が おわった, studyNone 出す単語が ない, npcNew きょう新しい話が ある人の数, canFish つりの問題が 作れる}
+     もどり値：[{id, text, todo いま やることが ある, wait えいたんごの あとで出る, plot/area/bin/shop/study どこで やるか}] */
+  function todoList(f, c){
+    const open = openPlots(f), find = fn => open.find(fn);
+    const ripeI = find(i => stageOf(plotAt(f, i)) === 'ripe'), junkI = find(i => soilOf(f, i) === 'junk');
+    const hardI = find(i => soilOf(f, i) === 'hard'), readyI = find(i => soilOf(f, i) === 'ready');
+    const seeds = CROP_IDS.some(id => count(f.seeds, id) > 0), cheapest = Math.min.apply(null, CROP_IDS.filter(id => isUnlocked(f, id)).map(id => CROPS[id].seed));
+    const after = !c.studyDone && !c.studyNone, list = [];
+    const put = (id, text, todo, o) => list.push(Object.assign({id, text, todo:!!todo, wait:false}, o || {}));
+    put('harvest', 'みのった さくもつを しゅうかく', ripeI !== undefined, {plot:ripeI, wait:after && ripeI === undefined && open.some(i => plotAt(f, i))});
+    if (junkI !== undefined) put('junk', 'いし・くさを どうぐで とる', true, {plot:junkI});
+    if (hardI !== undefined) put('sow', 'かたい 土を たがやす', true, {plot:hardI});
+    else if (readyI !== undefined && seeds) put('sow', 'タネを まく', true, {plot:readyI});
+    else if (readyI !== undefined) put('sow', 'おみせで タネを かう', f.coins >= cheapest, {shop:true});
+    else put('sow', 'タネを まく', false);
+    put('study', 'えいたんごを する', after, {study:true});
+    if (f.hens.some(isAdult)) put('eggs', 'たまごを ひろう', nestCount(f) > 0, {area:'coop', wait:after && !nestCount(f)});
+    if (f.barn.length) put('barn', 'ミルク・けを もらう', stallCount(f) > 0, {area:'barn', wait:after && !stallCount(f)});
+    put('ship', 'しゅっか する', sellValue(f) > 0, {bin:true});
+    put('talk', '「！」の 人と はなす', c.npcNew > 0, {area:'village'});
+    put('fish', 'つりを する', f.bait > 0 && !!c.canFish, {area:'mountain', wait:after && f.bait < 1});
+    return list;
+  }
+  const todoDone = list => list.every(t => !t.todo && !t.wait);
   /* 復習まちの数 → 雑草の数（15こまでは生えない） */
   function weedCount(due, perDay){
     perDay = perDay || 15;
@@ -457,7 +482,7 @@ const FarmLogic = (() => {
 
   return {ANIMALS, MAX_BARN, BREAD_COST, ORDERS, BOOK_COST, buyAnimal, petBarn, stallCount, collectStall, canMake, orderFor, orderReward, deliver, buyBread, treat, buyBook, markHeard,
     CROPS, CROP_IDS, GOODS, FISH, FISH_IDS, FISH_ORDER, BAIT_PER_DAY, BAIT_MAX, FIELD_PLOTS, FIELD_ROW, FIELD_BASE, FIELD_STEPS, defOf,
-    JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
+    todoList, todoDone, JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
     isOpen, plotAt, openPlots, nextFieldStep, buyField, rowPlots, rowOpen, harvestRow, plantRow, rowInfo, harvestList, plantList, listInfo, homePlots, useBait, catchFish,
     DECOR, PLOT_STEPS, MAX_PLOTS, MAX_HENS, CHICK_COST, CHICK_DAYS, HEART_MAX, BIG_EGG_HEART, COIN,
     newFarm, fix, count, coinFor, earn, isUnlocked, stageOf, daysLeft, plant, harvest, useFert, sellValue, shipAll, buySeed,

@@ -397,4 +397,33 @@ t('f5までのデータ：今の はたけは たがやしてある状態で引�
   const g = L.fix({junk:{0:{k:'zzz'}, 1:{k:'bigrock', hp:99}, 99:{k:'rock'}, x:null}, hard:'no', weedCut:5});
   assert.deepStrictEqual(g.junk, {1:{k:'bigrock', hp:3}}); assert.deepStrictEqual(g.hard, {}); assert.strictEqual(g.weedCut.n, 0);
 });
+t('きょうの やること：まく → えいたんご → たまご → しゅっか の順。やることが ある所だけ「いま」', () => {
+  const f = L.newFarm(0), c = {studyDone:false, studyNone:false, npcNew:2, canFish:true};
+  let list = L.todoList(f, c), ids = list.map(t => t.id);
+  assert.deepStrictEqual(ids, ['harvest', 'sow', 'study', 'eggs', 'ship', 'talk', 'fish']);
+  assert.strictEqual(list.find(t => t.todo).id, 'sow', 'はじめは タネまき');
+  assert.strictEqual(list.find(t => t.id === 'sow').text, 'タネを まく'); assert.strictEqual(list.find(t => t.id === 'sow').plot, 0);
+  assert.ok(list.find(t => t.id === 'eggs').wait, 'たまごは えいたんごの あとで');
+  for (let i = 0; i < 6; i++) L.plant(f, i, 'turnip');
+  list = L.todoList(f, c); assert.strictEqual(list.find(t => t.todo).id, 'study'); assert.ok(list.find(t => t.id === 'harvest').wait);
+  L.dayEnd(f, 'd1'); c.studyDone = true;
+  list = L.todoList(f, c); assert.strictEqual(list.find(t => t.todo).id, 'eggs'); assert.strictEqual(list.find(t => t.id === 'eggs').area, 'coop');
+  L.collectEggs(f); assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'ship');
+  L.shipAll(f); assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'talk');
+  c.npcNew = 0; assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'fish');
+  f.bait = 0; assert.ok(L.todoDone(L.todoList(f, c)), 'ぜんぶ おわり');
+});
+t('きょうの やること：じゃまもの・かたい土・タネなし・なやの どうぶつ', () => {
+  const f = L.newFarm(0), c = {studyDone:true, studyNone:false, npcNew:0, canFish:false};
+  f.junk = {2:{k:'rock', hp:1}}; f.hard = {2:1, 3:1}; f.bait = 0; f.nest = {};
+  let list = L.todoList(f, c); assert.deepStrictEqual(list.filter(t => t.todo).map(t => [t.id, t.plot, t.text]), [['junk', 2, 'いし・くさを どうぐで とる'], ['sow', 3, 'かたい 土を たがやす']]);
+  f.junk = {}; f.hard = {}; f.seeds = {}; f.coins = 50;
+  list = L.todoList(f, c); assert.deepStrictEqual([list.find(t => t.id === 'sow').text, list.find(t => t.id === 'sow').shop, list.find(t => t.id === 'sow').todo], ['おみせで タネを かう', true, true]);
+  f.coins = 3; assert.ok(!L.todoList(f, c).find(t => t.id === 'sow').todo, 'コインが足りないときは やることに しない');
+  assert.ok(!L.todoList(f, c).some(t => t.id === 'barn')); f.barn = [{kind:'cow', name:'x', heart:0, days:0, pet:''}]; f.stall = {milk:1};
+  assert.strictEqual(L.todoList(f, c).find(t => t.id === 'barn').todo, true);
+  f.hens = []; assert.ok(!L.todoList(f, c).some(t => t.id === 'eggs'));
+  const g = L.newFarm(0); g.seeds = {}; for (let i = 0; i < 6; i++) g.plots[i] = {c:'turnip', g:2};
+  assert.strictEqual(L.todoList(g, {studyDone:false, studyNone:false, npcNew:0, canFish:true}).find(t => t.todo).id, 'harvest', '前の日に みのった分は 先に しゅうかく');
+});
 console.log(n + ' tests passed');

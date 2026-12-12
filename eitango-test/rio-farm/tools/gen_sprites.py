@@ -636,6 +636,17 @@ def arrow(dirn):
     im = grid(rows)
     return {'n': im, 's': im.transpose(Image.FLIP_TOP_BOTTOM), 'e': im.transpose(Image.ROTATE_270), 'w': im.transpose(Image.ROTATE_90)}[dirn]
 for d_ in 'nsew': SPR['arrow_' + d_] = arrow(d_)
+# ---- ガイド（f7）：「つぎは これ！」の きいろい矢印と、えいたんごの カード
+def guide(dirn):
+    rows = ["...kkkkkkk...", "...k2222uk...", "...k2222uk...", "...k2222uk...", "kkkk2222ukkkk", "k2222222222uk", ".k22222222uk.", "..k222222uk..",
+            "...k2222uk...", "....k22uk....", ".....kuk.....", "......k......"]
+    im = grid(rows)
+    return {'s': im, 'n': im.transpose(Image.FLIP_TOP_BOTTOM), 'e': im.transpose(Image.ROTATE_90), 'w': im.transpose(Image.ROTATE_270)}[dirn]
+for d_ in 'nsew': SPR['guide_' + d_] = guide(d_)
+SPR['i_card'] = grid([
+    "................", "................", "..kkkkkkkkkkkk..", "..kwwwwwwwwwwk..", "..kwwwwqqwwwwk..", "..kwwwqwwqwwwk..",
+    "..kwwwqwwqwwwk..", "..kwwwqqqqwwwk..", "..kwwwqwwqwwwk..", "..kwwwqwwqwwwk..", "..kwwwwwwwwwwk..", "..kWWWWWWWWWWk..",
+    "..kkkkkkkkkkkk..", "................", "................", "................"])
 
 # ---- 町の人（リオと同じ体つき。色だけ変える）
 def recolor(rows, m): return [''.join(m.get(ch, ch) for ch in r) for r in rows]

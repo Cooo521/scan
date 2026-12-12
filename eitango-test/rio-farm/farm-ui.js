@@ -38,25 +38,124 @@ const FarmUI = (() => {
     const left = p.rev.concat(p.nw).filter(en => !(en in p.first) && byEn.has(en)).length;
     return {p, left, started:Object.keys(p.first).length > 0, empty:p.rev.length + p.nw.length === 0};
   }
-  function defaultMsg(){
-    const {p, left, empty} = planInfo();
-    const open = L.openPlots(F), ripe = open.filter(i => L.stageOf(L.plotAt(F, i)) === 'ripe').length;
-    const free = open.filter(i => L.soilOf(F, i) === 'ready').length, junk = open.filter(i => L.soilOf(F, i) === 'junk').length, hard = open.filter(i => L.soilOf(F, i) === 'hard').length;
-    if (!p.finished && !empty) {
-      const n = left || '';
-      return left ? `${NAME}、きょうの えいたんごは <b>${n}まい</b>！<br><small>おわると さくもつが そだつよ${ripe ? '。みのった さくもつも あるよ' : ''}</small>`
-        : `${NAME}、もう1回タイムの つづきだよ！`;
+  /* ---------- ガイド（f7）：つぎに やることを、いつも1つ はっきり見せる ----------
+     ①きいろい矢印「つぎは これ！」（FarmView が かく） ②ピコの ふきだし ③「きょうの やること」の ならび（✓つき） */
+  const TODO_ICON = {harvest:'i_turnip', junk:'t_hammer0', sow:'seed_turnip', study:'i_card', eggs:'i_egg', barn:'i_milk', ship:'bin', talk:'bubble_ex', fish:'i_trout'};
+  let todoCache = null, todoAt = 0;
+  function todos(){
+    const now = Date.now();
+    if (!todoCache || now - todoAt > 250) {
+      const {p, empty} = planInfo();
+      todoCache = L.todoList(F, {studyDone:!!p.finished, studyNone:empty && !p.finished, npcNew:Object.keys(FarmTalk.TURN).filter(npcNew).length, canFish:fishWords().length >= 3});
+      todoAt = now;
     }
-    if (ripe) return 'さくもつが みのったよ！<br>タップして しゅうかく しよう';
-    if (L.nestCount(F)) return 'とりごやに たまごが あるよ。<br>中に はいって ひろおう';
-    if (L.stallCount(F)) return 'なやに ミルクや けが あるよ。<br>まきばの なやへ いって みよう';
-    if (L.sellValue(F)) return 'しゅっかの はこに いれると、<br>コインに なるよ';
-    if (junk) return 'はたけに いしや くさが あるよ。<br>タップすると、どうぐで とれるよ';
-    if (hard && seedTotal()) return 'かたい 土を タップして、<br>くわで たがやそう';
-    if (free && seedTotal()) return 'あいている はたけを タップして、<br>タネを まこう';
-    if (free) return 'おみせで タネを かって、<br>はたけに まこう';
-    if (empty && !p.finished) return G.status === 'wait' ? 'たんごを よみこみ中… ちょっと まってね' : `${NAME}、この レベルの たんごは ぜんぶ おぼえたよ！`;
-    return `${NAME}、きょうも おつかれさま！<br>また あしたね♪`;
+    return todoCache;
+  }
+  /* 5分の おしらせの あとは、えいたんご（まだなら）だけを すすめる。牧場の ことは「つづきは あした」 */
+  const nextTodo = () => todos().find(t => t.todo && (t.study || !timeUp())) || null;
+  /* どこで やるか：{area, x, y}（矢印の先。dy＝そこから目あての中までの きょり）／{area, npc}（「！」の人）／{dom}（下のボタン）。
+     矢印の絵（13×12、先の上）が ほかの タップできる物に かぶらない場所にする */
+  function target(t){
+    if (!t) return null;
+    if (t.plot !== undefined) { const p = FarmView.plotXY(t.plot); return {area:t.plot < L.FIELD_BASE ? 'farm' : 'field', x:p.x + 8, y:p.y + 6}; }
+    if (t.shop) return {dom:'shop'};
+    if (t.study) return {dom:'start'};
+    if (t.bin) { const a = FarmView.area(); return a === 'field' ? {area:'field', x:54, y:13} : a === 'shed' ? {area:'shed', x:72, y:30} : {area:'farm', x:94, y:103}; }
+    if (t.id === 'eggs') return {area:'coop', x:18, y:30};
+    if (t.id === 'barn') return L.count(F.stall, 'milk') || !L.count(F.stall, 'wool') ? {area:'barn', x:38, y:19, dy:16} : {area:'barn', x:104, y:25, dy:14};
+    if (t.id === 'talk') return {area:'village', npc:true};
+    if (t.id === 'fish') return {area:'mountain', x:72, y:96};
+    return null;
+  }
+  const guideMark = () => { if (S.fishing) return null; const g = target(nextTodo()); return g && g.area ? g : null; };
+  function guideText(t){
+    const {left} = planInfo();
+    const m = {
+      harvest:'みのった さくもつを タップして、しゅうかく しよう',
+      junk:'はたけの いしや くさを タップして、どうぐで とろう',
+      sow:t.shop ? '下の「おみせ」で、タネを かおう' : t.text.includes('たがやす') ? 'かたい 土を タップして、くわで たがやそう' : 'あいている はたけを タップして、タネを まこう',
+      study:left ? 'えいたんごを しよう！<br><small>おわると 水やりに なって、さくもつが そだつよ</small>' : 'もう1回タイムの つづきを しよう！',
+      eggs:'とりごやで、すを タップして たまごを ひろおう',
+      barn:'なやで、ミルクや けを もらおう',
+      ship:'しゅっかばこを タップして、コインに かえよう',
+      talk:'むらの「！」の 人と はなして みよう',
+      fish:`やまの みずうみで つりを しよう <small>（エサ ${F.bait}こ）</small>`
+    };
+    return `<b class="nx">つぎは これ！</b> ${m[t.id] || t.text}`;
+  }
+  function defaultMsg(){
+    const {p, empty} = planInfo();
+    if (empty && !p.finished && G.status === 'wait') return 'たんごを よみこみ中… ちょっと まってね';
+    const t = nextTodo();
+    if (t) return guideText(t);
+    if (timeUp() && !L.todoDone(todos())) return `${NAME}、きょうの ぼくじょうは ここまでに しよう。<br>つづきは あした！ おつかれさま♪`;
+    return `<b class="nx">きょうは ぜんぶ おわり！</b><br>${NAME}、おつかれさま。また あしたね♪`;
+  }
+  /* つぎの場所が ここでは ないとき：「○○へ いく」ボタン */
+  function nextBtn(){
+    const t = nextTodo(), g = target(t);
+    if (!g || !g.area || g.area === FarmView.area() || !PLACES[g.area]) return '';
+    return `<button class="actb nxb" data-a="todogo" data-id="${t.id}">▶ ${PLACES[g.area].ja}へ いく</button>`;
+  }
+  /* 「きょうの やること」の ならび（✓＝おわり、ピンク＝つぎ、うすい＝えいたんごの あとで）と、下のボタンの「つぎ」じるし */
+  let stripHtml = '';
+  function strip(){
+    const el = $('#todo'); if (!el || !F) return;
+    const list = todos(), nx = nextTodo();
+    const h = list.map(t => `<i class="td ${t === nx ? 'now' : t.todo ? 'yet' : t.wait ? 'wait' : 'done'}">${spr(TODO_ICON[t.id], 2)}</i>`).join('') + '<i class="tdgo">›</i>';
+    if (h !== stripHtml || !el.firstChild) { stripHtml = h; el.innerHTML = h; }
+    const g = target(nx), sb = $('.btn.start'), ob = $('.navb[data-a="shop"]');
+    if (sb) sb.classList.toggle('next', !!g && g.dom === 'start');
+    if (ob) ob.classList.toggle('next', !!g && g.dom === 'shop');
+  }
+  function changed(){ todoCache = null; strip(); }
+  function todoScreen(){
+    S.nextScreen = 'todo'; todoCache = null;
+    const list = todos(), nx = nextTodo();
+    const row = (t, n) => {
+      const st = t === nx ? 'now' : t.todo ? 'yet' : t.wait ? 'wait' : 'done';
+      return `<button class="tdrow ${st}" data-a="todogo" data-id="${t.id}" ${t.todo ? '' : 'disabled'}><i class="tdn">${st === 'done' ? '✓' : n + 1}</i>${spr(TODO_ICON[t.id], 2)}<span>${t.text}${st === 'now' ? '<small>つぎは これ！</small>' : st === 'wait' ? '<small>えいたんごの あとで</small>' : ''}</span>${t.todo ? '<b>いく ›</b>' : ''}</button>`;
+    };
+    render(`
+<div class="fbar"><button class="sbtn" data-a="home">← もどる</button><span class="fgap"></span><span class="pill coinp">${spr('coin_s', 2)} <b>${F.coins}</b></span></div>
+<p class="big-t" style="margin:10px 0 4px;">きょうの やること</p>
+<p class="small">${nx ? '上から じゅんばんに やると、むだが ないよ。タップすると そこへ いけるよ' : 'きょうは ぜんぶ おわり！ おつかれさま♪'}</p>
+<div class="tdlist">${list.map(row).join('')}</div>
+<button class="btn mintb" data-a="home">もどる</button>`, '#CFEFB4', {bgm:true});
+  }
+  function todoGo(id){
+    todoCache = null;
+    const t = todos().find(x => x.id === id), g = target(t);
+    if (!t || !g) return home();
+    if (g.dom === 'shop') return shop();
+    if (g.dom === 'start' || !PLACES[g.area]) return home();
+    go(g.area);
+  }
+
+  /* ---------- あそびかた（えほん）：はじめて開いたときに1回。右上の「？」で いつでも ---------- */
+  const flow = (...names) => names.map(n => n === '>' ? '<b class="hwa">→</b>' : spr(n, 3)).join('');
+  const HOWTO = [
+    {t:'まいにち やることは 3つ！', pic:() => flow('seed_turnip', '>', 'i_card', '>', 'turnip_ripe', '>', 'i_coin'),
+      lines:['<b>①</b> はたけに タネを まく', '<b>②</b> えいたんごを する（＝水やり）', '<b>③</b> みのったら しゅうかくして、しゅっか'], foot:'これを くりかえすと、ぼくじょうが どんどん 大きく なるよ'},
+    {t:'① はたけの じゅんび', pic:() => flow('soil_hard', '>', 't_hoe0', '>', 'soil', '>', 'seed_turnip'),
+      lines:['かたい 土を タップ → くわで <b>たがやす</b>', 'もう1回 タップ → <b>タネを まく</b>', 'いしや くさは、タップすると どうぐで とれる'], foot:'タネが なくなったら、下の「おみせ」で かえるよ'},
+    {t:'② えいたんごで 水やり', pic:() => flow('i_card', '>', 'drop', '>', 'crop_sprout', '>', 'turnip_ripe'),
+      lines:['「えいたんごを はじめる」を おす', 'おわると 水が かかって、さくもつが <b>そだつ</b>', '○が おおいほど、コインも たくさん もらえる'], foot:'えいたんごは 1日 1回。やった日だけ、ぼくじょうの 1日が すすむよ'},
+    {t:'③ しゅうかくして しゅっか', pic:() => flow('turnip_ripe', '>', 'i_turnip', '>', 'bin', '>', 'i_coin'),
+      lines:['みのった さくもつを タップ → <b>しゅうかく</b>', 'しゅっかばこを タップ → <b>コイン</b>に なる', 'たまごや ミルクも しゅっか できる'], foot:'コインで、タネや どうぶつ、かざりが かえるよ'},
+    {t:'まよったら…', pic:() => `${spr('guide_s', 3)}<span class="hwtag">つぎは これ！</span>`,
+      lines:['<b>きいろい やじるし</b>の ところを タップ', '「きょうの やること」に <b>✓</b>が ぜんぶ ついたら おわり', '右上の「？」で、いつでも これを 見られる'], foot:'むらの 人との おはなしや つりは、おまけの おたのしみ♪'}
+  ];
+  function howto(i){
+    S.nextScreen = 'howto';
+    i = Math.max(0, Math.min(HOWTO.length - 1, Math.floor(+i || 0)));
+    const pg = HOWTO[i], last = i === HOWTO.length - 1;
+    render(`
+<div class="fbar"><span class="pill fday">あそびかた ${i + 1}／${HOWTO.length}</span><span class="fgap"></span>${F && F.howto ? '<button class="sbtn" data-a="home">とじる ✕</button>' : ''}</div>
+<div class="howp"><p class="howt">${pg.t}</p><div class="howpic">${pg.pic()}</div>
+${pg.lines.map(l => `<p class="howl">${l}</p>`).join('')}</div>
+<div class="fmsg">${pico(last ? 'h' : 'n', 54)}<div class="fbub">${pg.foot}</div></div>
+<div class="hownav">${i ? `<button class="btn mintb" data-a="howto" data-i="${i - 1}">← まえへ</button>` : ''}<button class="btn pink" data-a="${last ? 'howtodone' : 'howto'}" data-i="${i + 1}">${last ? (F && F.howto ? 'とじる' : 'はじめる！') : 'つぎへ →'}</button></div>`, '#CFEFB4', {bgm:true});
   }
   function chips(){
     const el = $('#chips'); if (!el) return;
@@ -74,29 +173,31 @@ const FarmUI = (() => {
       if (G.status === 'wait' && !S.bootWaited) return loading();
       return intro(1);
     }
+    if (!F.howto) return howto(0);   /* あそびかたを まだ見ていない */
     const t = today(), {p, left, started, empty} = planInfo();
     /* 今の版（rio/）で きょうの分をおわらせていたときも、ここで牧場の1日を進める */
     if (p.finished && F.grown !== t) { const nw = L.dayEnd(F, t); if (nw) { S.farmNews = nw; Farm.touch(); } }
     const Lv = lvInfo(S.lvExp[S.level] || 0), sl = L.seasonLabel(F), extra = backlog(S.level).length;
     const startBtn = p.finished || empty
-      ? (p.finished ? '<div class="donep">✅ きょうの えいたんごは おわり！</div>' : '')
-      : `<button class="btn pink start" data-a="start">▶ ${started ? 'つづきから' : 'えいたんごを はじめる'}${left ? `<small>きょうは あと ${left}まい</small>` : ''}</button>`;
+      ? (p.finished ? '<div class="donep fin">✅ きょうの えいたんごは おわり！</div>' : '')
+      : `<button class="btn pink start" data-a="start">▶ ${started ? 'つづきから' : 'えいたんごを はじめる'}${left ? `<small>あと ${left}まい</small>` : ''}</button>`;
     const revBtn = extra > 0 ? `<button class="btn rev" data-a="review">🔁 ふくしゅうだけ やる（${Math.min(REV_PER_DAY, extra)}こ）${F.fertDate !== t ? '<small>ひりょうが 1こ もらえるよ</small>' : ''}</button>` : '';
     render(`
-<div class="fbar"><span class="pill fday">🌸 ${sl.season} ${sl.day}日め</span><span class="pill lvp">Lv ${Lv.l}</span><span class="pill coinp" id="fcoin">${spr('coin_s', 2)} <b>${F.coins}</b></span><span class="fgap"></span><button class="fic" data-a="bgm" id="bgmb" aria-label="おんがく">${BGM.isOn() ? '♪' : '<s>♪</s>'}</button><button class="fic" data-a="select" aria-label="せってい">⚙</button></div>
+<div class="fbar"><span class="pill fday">🌸 ${sl.season} ${sl.day}日め</span><span class="pill lvp">Lv ${Lv.l}</span><span class="pill coinp" id="fcoin">${spr('coin_s', 2)} <b>${F.coins}</b></span><span class="fgap"></span><button class="fic" data-a="howto" data-i="0" aria-label="あそびかた">？</button><button class="fic" data-a="bgm" id="bgmb" aria-label="おんがく">${BGM.isOn() ? '♪' : '<s>♪</s>'}</button><button class="fic" data-a="select" aria-label="せってい">⚙</button></div>
 <div class="fwrap"><canvas id="farm"></canvas></div>
+<button class="todo" id="todo" data-a="todo" aria-label="きょうの やること"></button>
 <div class="fmsg"><div id="fwho">${pico(p.finished ? 'h' : 'n', 54)}</div><div class="fbub" id="fbub">${defaultMsg()}</div></div>
-<div id="fact"></div>
+<div id="fact">${nextBtn()}</div>
 ${startBtn}
 ${timeUp() ? '<div class="donep night">🌙 きょうの ぼくじょうは ここまで。つづきは あした！</div>' : ''}
 <div class="fnav"><button class="navb" data-a="map">${spr('i_map', 2)}<span>ちず</span></button><button class="navb" data-a="shop">${spr('seed_turnip', 2)}<span>おみせ</span></button><button class="navb" data-a="flowers">${spr('fl_0', 3)}<span>はなばたけ</span></button><button class="navb" data-a="bag">${spr('i_turnip', 2)}<span>もちもの</span></button></div>
 <div class="chips" id="chips"></div>
 ${revBtn}
 <p class="note" style="font-size:11px;color:#5d7a45;">テスト版 ${FARM_VER} ／ ${gasLine()}</p>`, '#CFEFB4', {bgm:true});
-    chips();
-    FarmView.mount($('#farm'), {farm:() => F, today, flowers:flowerCounts, weeds, onArea, npcNew}, onTap, {reset:!!S.farmNews || !!S.welcome});
+    chips(); stripHtml = ''; todoCache = null; strip();
+    FarmView.mount($('#farm'), {farm:() => F, today, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark}, onTap, {reset:!!S.farmNews || !!S.welcome});
     if (S.farmNews) { const nw = S.farmNews; S.farmNews = null; const tk = S.tok; setTimeout(() => { if (tk === S.tok) celebrate(nw); }, 600); }
-    else if (S.welcome) { S.welcome = false; setMsg(`ようこそ、${NAME}の ぼくじょうへ！<br>まずは はたけを タップして、かぶの タネを まいてみよう`); }
+    else if (S.welcome) { S.welcome = false; setMsg(`ようこそ、${NAME}の ぼくじょうへ！<br>きいろい やじるしの はたけを タップして、かぶの タネを まいてみよう`); }
   }
   function loading(){
     S.bootWaited = true;
@@ -291,7 +392,7 @@ ${revBtn}
 
   /* ---------- 5分の おしらせ：牧場の画面を その日 ぜんぶで5分 開いたら、ピコが知らせる（止めはしない） ---------- */
   const TIME_KEY = 'eitango-farm-time:' + ((window.EITANGO_USER && window.EITANGO_USER.id) || 'user'), TIME_LIMIT = 300;
-  const TIMED = {home:1, shop:1, flowers:1, bag:1, fishdex:1, notebook:1, prices:1, ledger:1, map:1};   /* えほんを読む時間と、単語の練習は数えない */
+  const TIMED = {home:1, shop:1, flowers:1, bag:1, fishdex:1, notebook:1, prices:1, ledger:1, map:1, todo:1};   /* えほんを読む時間と、単語の練習は数えない */
   let timeNow = null;   /* きょうの記録（1秒ごとに数え、5秒ごとに端末へ書く） */
   function timeRec(){
     const t = today();
@@ -302,11 +403,12 @@ ${revBtn}
   }
   const timeUp = () => timeRec().told;
   function tick(){
+    if (S.screen === 'home') strip();
     if (document.hidden || !F || !F.intro || !TIMED[S.screen]) return;
     const d = timeRec(); d.sec++;
     let told = false;
-    if (d.sec >= TIME_LIMIT && !d.told && S.screen === 'home' && !S.fishing && $('#fbub') && !($('#fact') && $('#fact').innerHTML)) {
-      d.told = told = true; sfx.good();
+    if (d.sec >= TIME_LIMIT && !d.told && S.screen === 'home' && !S.fishing && $('#fbub') && !($('#fact') && $('#fact').querySelector('.actb:not(.nxb)'))) {
+      d.told = told = true; sfx.good(); setAct(''); todoCache = null;
       setMsg(`${NAME}、きょうの ぼくじょうは ここまでに しよう。<br>つづきは あした！ おつかれさま♪`);
     }
     if (d.sec % 5 === 0 || told) lsSet(TIME_KEY, JSON.stringify(d));
@@ -328,7 +430,13 @@ ${revBtn}
     bookshop: () => `ほんや（<span class="en">bookstore</span>）だよ。<br>モリじいさんから えいごの えほんが かえるよ`,
     mountain: () => `やま（<span class="en">mountain</span>）の つりばだよ。<br>みずうみを タップすると つりが できるよ。<small>エサ のこり ${F.bait}こ</small>`
   };
-  function onArea(area){ S.fishing = null; setAct(''); setMsg((AREA_MSG[area] || AREA_MSG.farm)()); }
+  function onArea(area){
+    S.fishing = null; todoCache = null;
+    const t = nextTodo(), g = target(t);
+    setMsg(g && g.area === area ? guideText(t) : (AREA_MSG[area] || AREA_MSG.farm)());
+    setAct(area === 'farm' || !(g && g.area === area) ? nextBtn() : '');
+    strip();
+  }
 
   /* ---------- ひろい はたけ：1れつ まとめて ---------- */
   const rowList = r => r === 'home' ? L.homePlots(F) : (L.rowOpen(F, r) ? L.rowPlots(r) : []);
@@ -759,6 +867,8 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     bookja(){ S.bookJa = !S.bookJa; readBook(S.bookI || 0); },
     readall(){ const b = FarmTalk.BOOKS[S.bookI || 0]; if (b) speakEn(b.lines.map(l => l[0]).join(' ')); },
     intro2(){ intro(2); },
+    todo(){ todoScreen(); }, todogo(d){ todoGo(d.id); },
+    howto(d){ howto(d.i); }, howtodone(){ if (!F.howto) { F.howto = 1; Farm.touch(); } home(); },
     petpick(d){ const i = $('#petname'); S.introName = i ? i.value : ''; S.introPet = d.k === 'cat' ? 'cat' : 'dog'; intro(2); },
     introdone(){
       const kind = S.introPet || 'dog', i = $('#petname'), name = ((i ? i.value : '') || '').trim().slice(0, 8) || PET_DEFAULT[kind];
@@ -772,5 +882,5 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     home();
     pr.then(() => { if (S.screen === 'select') select(); else if (S.screen === 'home') home(); });
   }
-  return {boot, home, shop, flowers, bag, fishdex, books, notebook, map};
+  return {boot, home, shop, flowers, bag, fishdex, books, notebook, map, changed, todos};
 })();

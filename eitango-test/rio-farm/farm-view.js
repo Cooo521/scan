@@ -158,7 +158,7 @@ const FarmView = (() => {
           const p = plotXY(i), st = FarmLogic.stageOf(F.plots[i]);
           if ((st === 'empty' || st === 'ripe') && inR(x, y, p.x, p.y, p.x + 16, p.y + 16)) return {type:'plot', i, to:{x:p.x + 8, y:p.y + 15}, fx:{x:p.x + 8, y:p.y + 6}};   /* empty には かたい土・じゃまものも ふくむ */
         }
-        for (let i = 0; i < V.hens.length; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
+        for (let i = 0; i < V.hens.length && !skipAnimals; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
         const pet = petHit(x, y, F); if (pet) return pet;
         { const rk = rockHit(x, y, F); if (rk) return rk; }
         for (let i = 0; i < V.weeds; i++) { const w = WEEDS[i]; if (inR(x, y, w[0], w[1] + 2, w[0] + 16, w[1] + 16)) return {type:'weed', i, to:{x:w[0] + 8, y:w[1] + 20, face:'b'}}; }
@@ -342,7 +342,7 @@ const FarmView = (() => {
       },
       over(c, F, t, bob){ if (FarmLogic.nestCount(F) > 0) d(c, 'bubble_ex', 67, 14 + bob + 26); henHearts(c, F, t, bob); },
       hit(x, y, F){
-        for (let i = 0; i < V.hens.length; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
+        for (let i = 0; i < V.hens.length && !skipAnimals; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
         const pet = petHit(x, y, F); if (pet) return pet;
         if (inR(x, y, 8, 24, 136, 48)) return {type:'thing', id:'nest', to:{x:Math.max(20, Math.min(124, x)), y:54, face:'b'}, fx:{x:72, y:30}};
         if (inR(x, y, 56, 0, 88, 24)) return {type:'thing', id:'chickboard', to:{x:72, y:54, face:'b'}};
@@ -386,7 +386,7 @@ const FarmView = (() => {
         V.barnA.forEach((a, i) => { const fa = F.barn[i]; if (fa && fa.pet !== today && Math.floor(t / 1.1 + i) % 3 === 0) d(c, 'heart_s', a.x - 4, a.y - 26 + bob); });
       },
       hit(x, y, F){
-        for (let i = 0; i < V.barnA.length; i++) { const a = V.barnA[i]; if (Math.abs(x - a.x) < 13 && y > a.y - 18 && y < a.y + 4) { const h = beside({type:'barn', i}, a, 18); h.to.x = a.x + (V.rio.x < a.x ? -17 : 17); return h; } }
+        for (let i = 0; i < V.barnA.length && !skipAnimals; i++) { const a = V.barnA[i]; if (Math.abs(x - a.x) < 13 && y > a.y - 18 && y < a.y + 4) { const h = beside({type:'barn', i}, a, 18); h.to.x = a.x + (V.rio.x < a.x ? -17 : 17); return h; } }
         const pet = petHit(x, y, F); if (pet) return pet;
         if (inR(x, y, 24, 28, 48, 52) || inR(x, y, 92, 32, 116, 54)) return {type:'thing', id:'stall', to:{x:72, y:60, face:'b'}, fx:{x:x < 72 ? 36 : 104, y:34}};
         if (inR(x, y, 52, 0, 92, 32)) return {type:'thing', id:'barnboard', to:{x:72, y:58, face:'b'}};
@@ -455,7 +455,7 @@ const FarmView = (() => {
 
   function petHit(x, y, F){
     const p = V.pet;
-    if (F.pet && Math.abs(x - p.x) < 10 && y > p.y - 18 && y < p.y + 4) return beside({type:'pet'}, p);
+    if (!skipAnimals && F.pet && Math.abs(x - p.x) < 10 && y > p.y - 18 && y < p.y + 4) return beside({type:'pet'}, p);
     return null;
   }
   /* 相手のとなりに立つ */
@@ -530,7 +530,7 @@ const FarmView = (() => {
     if (raf) cancelAnimationFrame(raf); raf = 0;
     if (cv) cv.removeEventListener('pointerdown', pointer);
     if (resizeH) window.removeEventListener('resize', resizeH);
-    if (V) { const wk = AREAS[V.area].walk; keep = {area:V.area, x:Math.max(wk.x0, Math.min(wk.x1, V.rio.x)), y:Math.max(wk.y0, Math.min(wk.y1, V.rio.y))}; }
+    if (V && !V.placed) { const wk = AREAS[V.area].walk; keep = {area:V.area, x:Math.max(wk.x0, Math.min(wk.x1, V.rio.x)), y:Math.max(wk.y0, Math.min(wk.y1, V.rio.y))}; }
     cv = null; V = null; resizeH = null;
   }
   function loop(ts){
@@ -598,6 +598,46 @@ const FarmView = (() => {
     V.texts = V.texts.filter(f => (f.age += dt) < f.dur);
   }
 
+  /* ---------- ガイド（f7）：「つぎは これ！」の矢印。目あてが この場所に あれば その上に、べつの場所なら そこへ行く出口に出す ---------- */
+  const routes = {};
+  function exitToward(from, to){
+    const key = from + '>' + to; if (key in routes) return routes[key];
+    const seen = {[from]:1}, queue = []; let found = null;
+    AREAS[from].exits.forEach(e => { if (!seen[e.to]) { seen[e.to] = 1; queue.push({first:e, at:e.to}); } });
+    while (queue.length && !found) {
+      const n = queue.shift();
+      if (n.at === to) found = n.first;
+      else AREAS[n.at].exits.forEach(e => { if (!seen[e.to]) { seen[e.to] = 1; queue.push({first:n.first, at:e.to}); } });
+    }
+    return routes[key] = found;
+  }
+  /* もどり値：{dir 矢印の向き, x, y 矢印の先, aim 目あての中の点／exit 出口} */
+  let skipAnimals = false;   /* 矢印を タップしたときは、手前に どうぶつが いても 目あてを 先に */
+  function guideMark(){
+    const g = M.guide ? M.guide() : null; if (!g || !g.area || !AREAS[g.area] || V.fade) return null;
+    if (g.area === V.area) {
+      if (g.npc) { const n = (V.npcs || []).find(n => M.npcNew && M.npcNew(n.id)); return n ? {dir:'s', x:n.x, y:n.y - 33, aim:{x:n.x, y:n.y - 10}} : null; }
+      return {dir:'s', x:g.x, y:g.y, aim:{x:g.x, y:g.y + (g.dy || 7)}};
+    }
+    const e = exitToward(V.area, g.area); if (!e) return null;
+    if (!e.arrow) return {dir:'s', x:e.at.x, y:e.at.y - 18, exit:e};
+    const a = e.arrow, dir = a[0];
+    return dir === 'n' ? {dir, x:a[1] + 5, y:a[2] + 11, exit:e} : dir === 's' ? {dir, x:a[1] + 5, y:a[2] - 1, exit:e} : dir === 'e' ? {dir, x:a[1] - 1, y:a[2] + 5, exit:e} : {dir, x:a[1] + 11, y:a[2] + 5, exit:e};
+  }
+  /* 矢印の絵を タップしたら、目あてを タップしたのと 同じに する（下に 何が あっても 目あてが先）。
+     目あての上に どうぶつが いて、そこを タップしたときも 目あてが先。矢印は ほかの物の上に かぶらない場所に出すこと */
+  function guideHit(x, y){
+    const gm = guideMark(); if (!gm) return null;
+    const on = gm.dir === 's' ? inR(x, y, gm.x - 7, gm.y - 15, gm.x + 8, gm.y + 2) : gm.dir === 'n' ? inR(x, y, gm.x - 7, gm.y - 1, gm.x + 8, gm.y + 16)
+      : gm.dir === 'e' ? inR(x, y, gm.x - 15, gm.y - 7, gm.x + 2, gm.y + 8) : inR(x, y, gm.x - 1, gm.y - 7, gm.x + 16, gm.y + 8);
+    if (on && gm.exit) return {type:'exit', exit:gm.exit, to:gm.exit.at};
+    if (gm.exit) return null;
+    if (!on && !(GUIDE_ANIMAL[hit(x, y).type] && Math.abs(x - gm.aim.x) < 10 && Math.abs(y - gm.aim.y) < 10)) return null;
+    skipAnimals = true; const h = hit(gm.aim.x, gm.aim.y); skipAnimals = false;
+    return h;
+  }
+  const GUIDE_ANIMAL = {pet:1, hen:1, barn:1, duck:1};
+
   /* ---------- 描く ---------- */
   function frame(){
     const c = bx, F = M.farm(), t = V.t, walk = Math.floor(t / .14) % 2, A = AREAS[V.area];
@@ -624,6 +664,12 @@ const FarmView = (() => {
     /* となりの場所への矢印 */
     const slide = Math.floor(t / .35) % 2;
     A.exits.forEach(e => { if (e.arrow) { const a = e.arrow; d(c, 'arrow_' + a[0], a[1] + (a[0] === 'e' ? slide : a[0] === 'w' ? -slide : 0), a[2] + (a[0] === 's' ? slide : a[0] === 'n' ? -slide : 0)); } });
+    const gm = guideMark();
+    if (gm) {
+      const hop = Math.sin(t * 7) > 0 ? 0 : 2;
+      if (gm.dir === 's') d(c, 'guide_s', gm.x - 6, gm.y - 12 - hop); else if (gm.dir === 'n') d(c, 'guide_n', gm.x - 6, gm.y + hop);
+      else if (gm.dir === 'e') d(c, 'guide_e', gm.x - 12 - hop, gm.y - 6); else d(c, 'guide_w', gm.x + hop, gm.y - 6);
+    }
     V.fx.forEach(f => {
       const q = f.age / f.dur;
       c.globalAlpha = q > .7 ? Math.max(0, (1 - q) / .3) : 1;
@@ -641,6 +687,11 @@ const FarmView = (() => {
     if (V.area === 'village') V.npcs.forEach(n => label(FarmTalk.PEOPLE[n.id].name, n.x, Math.min(173, n.y + 7), 3.8, '#4b1528'));
     if (V.area === 'barn') V.barnA.forEach((a, i) => { const fa = F.barn[i]; if (fa) label(`${fa.name} ♥${fa.heart}`, a.x, Math.min(173, a.y + 7), 3.8, '#4b1528'); });
     if (V.area === 'coop') V.hens.forEach((h, i) => { const fh = F.hens[i]; if (fh) label(`${fh.name} ♥${fh.heart}`, h.x, Math.min(173, h.y + 7), 3.8, '#4b1528'); });
+    if (gm) {
+      const gx = Math.max(22, Math.min(122, gm.dir === 'e' ? gm.x - 8 : gm.dir === 'w' ? gm.x + 8 : gm.x));
+      const gy = gm.dir === 'n' ? gm.y + 21 : gm.dir === 's' ? (gm.y - 17 < 6 ? gm.y + 7 : gm.y - 17) : gm.y - 10;
+      label('つぎは これ！', gx, gy, 4.6, '#993c1d');
+    }
     V.texts.forEach(f => { ctx.globalAlpha = f.age > f.dur - .3 ? Math.max(0, (f.dur - f.age) / .3) : 1; label(f.text, f.x, f.y - f.age * 12, f.px || 7, f.col || '#b7791f'); ctx.globalAlpha = 1; });
     if (V.title) { ctx.globalAlpha = V.title.age > 1.5 ? Math.max(0, (2 - V.title.age) / .5) : Math.min(1, V.title.age / .2); label(V.title.text, 72, 20, 9, '#4b1528'); ctx.globalAlpha = 1; }
     if (V.fade) { const f = V.fade, q = f.age / f.dur; ctx.fillStyle = `rgba(255,253,246,${Math.max(0, 1 - Math.abs(q - .5) * 2)})`; ctx.fillRect(0, 0, W * k, H * k); }
@@ -660,7 +711,7 @@ const FarmView = (() => {
     const rc = cv.getBoundingClientRect();
     const x = (e.clientX - rc.left) / rc.width * W, y = (e.clientY - rc.top) / rc.height * H;
     e.preventDefault();
-    const h = hit(x, y);
+    const h = guideHit(x, y) || hit(x, y);
     if (h.type === 'exit') { V.q = []; V.rio.cb = null; start(h, () => travel(h.exit.to, h.exit.spawn)); if (onTap) onTap({type:'leaving', to:h.exit.to}); return; }
     if (onTap) onTap(h);
   }
@@ -687,8 +738,8 @@ const FarmView = (() => {
     swing(name){ if (V) V.tool = {name, age:0, dur:.34}; },
     /* つりの ようす（'wait' まっている／'bite' かかった／null なし） */
     fishing(state){ if (V) V.fishing = state ? {state} : null; },
-    /* テスト用：今の中身をのぞく */
-    peek:() => V,
+    /* テスト用：今の中身と、ガイドの矢印の場所をのぞく */
+    peek:() => V, guideMark:() => V ? guideMark() : null,
     /* 家の中やお店の画面から、牧場の決まった場所へもどす */
-    place(area, x, y){ keep = {area, x, y}; }};
+    place(area, x, y){ keep = {area, x, y}; if (V) V.placed = true; }};   /* 牧場の画面を出したまま呼んでも、つぎの mount で その場所から始まる */
 })();
