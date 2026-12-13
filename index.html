@@ -393,10 +393,11 @@ button.mark .badge{color:#b23a62}
     <div class="kmCard">
       <h2>いまの状況</h2>
       <p class="kmWarn" id="kmWarn" hidden></p>
+      <button class="kmSub" id="kmSetup" hidden>設定リンクを貼り付ける</button>
       <div class="kmRow"><span class="lab">いまの予約</span><div id="kmNow">—</div></div>
       <div class="kmRow"><span class="lab">前回のレッスン</span><div id="kmLast">—</div></div>
       <div class="kmRow"><span class="lab">次回の内容</span><div id="kmNext">—</div></div>
-      <div class="kmMeta"><span id="kmStamp"></span><a id="kmRefresh" href="#" target="_blank" rel="noopener">最新にする</a></div>
+      <div class="kmMeta"><span id="kmStamp"></span><a id="kmRefresh" href="#" target="_blank" rel="noopener">Claudeに確認してもらう</a></div>
     </div>
 
     <div class="kmCard">
@@ -1502,6 +1503,7 @@ async function testUpload(){
   try{ const j = await (await fetch(upload.u)).json(); toast(j && j.ok ? 'ドライブへ直接送る設定ができました' : '設定しましたが、受け取り係から返事がありません'); }
   catch(e){ toast('設定しましたが、受け取り係につながりませんでした'); }
   syncHomeFoot();
+  if($('#kimini').classList.contains('active')) kimLoad();
 }
 function syncHomeFoot(){
   const n = NATIVE_DRIVE ? driveCount() : 0, all = Object.keys(DEST).length;
@@ -1904,11 +1906,12 @@ function kimLine(box, main, sub){
 }
 function kimRender(){
   const s = Kim.status, w = $('#kmWarn');
-  const why = { nosetup:'受け取り係の設定がまだなので、ほかのスマホでした予約や前回のレッスンは表示できません。予約はできます。',
+  const why = { nosetup:'このスマホには受け取り係の設定がまだ入っていないので、いまの予約や前回のレッスンを表示できません。下のボタンから設定リンクを貼り付けてください（1回だけ）。',
     old:'受け取り係の更新がまだなので、いまの状況を読めません。予約はできます。',
-    key:'合言葉が合わないので、いまの状況を読めません。設定リンクを入れ直してください。',
+    key:'合言葉が合わないので、いまの状況を読めません。下のボタンから設定リンクを入れ直してください。',
     fail:'いまの状況を読めませんでした（電波を確かめてください）。'+(s ? '下は前に読んだ内容です。' : '') }[Kim.err];
   w.hidden = !why; w.textContent = why || '';
+  $('#kmSetup').hidden = !(Kim.err==='nosetup' || Kim.err==='key');
   const asked = kimAsked();
   if(s){
     const rs = (s.reservations||[]).filter(r=>r && r.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -1978,6 +1981,7 @@ $('#kimBtn').onclick = ()=>{
   Kim.touched = false; $('#kmPreBox').hidden = true; show('kimini'); $('#kimini').scrollTop = 0; kimRender(); kimLoad();
 };
 $('#kmBack').onclick = ()=>show('home');
+$('#kmSetup').onclick = ()=>$('#setupBtn').click();
 $('#kmDate').onchange = ()=>{ Kim.touched = true; kimFillTime(true); kimCheck(); };
 $('#kmTime').onchange = ()=>{ Kim.touched = true; kimCheck(); };
 $('#kmGo').addEventListener('click', e=>{
