@@ -157,6 +157,12 @@ button.mark.kim{background:#c6ebd8;color:#2c5f49;box-shadow:0 3px 0 #9ad2b6}
 button.mark.kim .ic{background:#fff}
 button.mark.kim b{color:#1a5a40}
 button.mark.kim small{color:#2f6650}
+/* ---------- プリント取り込み（Claudeにまとめて頼む） ---------- */
+a.mark.tori{width:100%;text-align:left;text-decoration:none;background:#ded8f6;color:#4a3f78;box-shadow:0 3px 0 #bdb2ea;transition:transform .08s}
+a.mark.tori:active{transform:translateY(2px)}
+a.mark.tori .ic{background:#fff}
+a.mark.tori b{color:#3d3270}
+a.mark.tori small{color:#574b88}
 /* ---------- Kimini予約（莉緒の英語） ---------- */
 #kimini{background:#fff7ee;color:#3b2f2f;overflow-y:auto}
 .kmIn{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:12px 16px 28px}
@@ -277,6 +283,11 @@ button.mark.kim small{color:#2f6650}
       <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f8a5c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9.5 15 2 2 3.5-4"/></svg></span>
       <div><b>Kimini予約</b><small>莉緒の英語のレッスンを予約します</small></div>
     </button>
+
+    <a class="mark tori" id="toriBtn" href="#" target="_blank" rel="noopener" role="button">
+      <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6753c0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8 9.5l4 4 4-4"/><path d="M4 14v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg></span>
+      <div><b>プリント取り込み</b><small>撮ってある分を、まとめて取り込みます</small></div>
+    </a>
 
     <button class="mark" id="fixBtn">
       <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d14f74" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
@@ -2042,6 +2053,10 @@ $('#kmPreSave').onclick = ()=>{
   kSet('kscan.kimPreset', pre); $('#kmPreBox').hidden = true; Kim.touched = false; kimRender(); toast('プリセット時間を保存しました');
 };
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && $('#kimini').classList.contains('active')) kimLoad(); });
+// ---------- プリント取り込み：頼む文つきでClaudeを開く（取り込みは佑莉・莉緒の復習の決まりどおりにClaudeがやる） ----------
+const TORI_PROMPT = '佑莉と莉緒の受付にたまっているPDF（採点した復習テスト、【取込】の塾プリント・問題集・テキスト・テスト）を全部読み込んで。読み込みだけで、今日の復習テストは作らなくていい。佑莉、莉緒の順でやって、終わったら何を何件取り込んだか教えて。';
+$('#toriBtn').href = KIM_LINK + encodeURIComponent(TORI_PROMPT);
+$('#toriBtn').addEventListener('click', ()=>{ kimCopy(TORI_PROMPT); toast('Claudeが開きます。送信を押してください'); });
 syncHomeFoot(); refreshDrive();
 // テスト用に中の処理を外から呼べるようにしておく
 window.Scan={detect,renderPage,buildPdf,loadFile,imageDataOf,state,settings,DEST,Cam};
