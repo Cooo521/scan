@@ -153,6 +153,37 @@ button.mark .ic{background:#ffd9e2}
 button.mark b{color:#8a2d4b}
 button.mark small{color:#8a5566}
 button.mark .badge{color:#b23a62}
+/* ---------- Kimini予約（莉緒の英語） ---------- */
+#kimini{background:#fff7ee;color:#3b2f2f;overflow-y:auto}
+.kmIn{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:12px 16px 28px}
+.kmHead{display:flex;align-items:center;gap:6px}
+.kmHead h1{margin:0;font-size:21px;font-weight:700}
+.kmHead span{font-size:13px;font-weight:500;color:#7a6253;margin-left:6px}
+.kmCard{background:#fff;border-radius:22px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 3px 0 #f1e3d6}
+.kmCard h2{margin:0;font-size:15px;font-weight:700;color:#8a2d4b}
+.kmRow{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.55}
+.kmRow .lab{font-size:12px;font-weight:700;color:#9a7f6f}
+.kmRow b{font-size:15.5px}
+.kmTag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-left:6px;vertical-align:1px}
+.kmTag.new{background:#e2efff;color:#23406e}.kmTag.cont{background:#ffe8cc;color:#7a3a0c}
+.kmMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#9a7f6f}
+.kmMeta a{color:#8a2d4b;font-weight:700;text-decoration:none;border:2px solid #ffd9e2;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.kmWarn{margin:0;background:#fff1e0;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.6;color:#7a3a0c}
+.kmPick{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.kmPick label,.kmPre label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#9a7f6f}
+#kimini select{font:inherit;font-size:17px;font-weight:700;color:#3b2f2f;min-height:50px;border-radius:14px;border:2px solid #f1e3d6;background:#fffaf4;padding:0 10px;width:100%}
+.kmMsg{margin:0;font-size:14px;font-weight:700;line-height:1.6;color:#c0392b}
+.kmMsg.ok{color:#2e7d4f}
+.kmGo{min-height:56px;border-radius:18px;background:#d14f74;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 3px 0 #a93a5b}
+.kmGo[aria-disabled=true]{background:#e6dcd3;color:#a3948a;box-shadow:none;pointer-events:none}
+.kmNote{margin:0;font-size:12.5px;line-height:1.65;color:#7a6253}
+.kmSub{min-height:46px;border-radius:14px;background:#fff;border:2px solid #ffd9e2;color:#8a2d4b;font-size:14px;font-weight:700}
+.kmPre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kmPre label{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:#3b2f2f}
+.kmPre label span{width:1.4em;text-align:center}
+.kmPreBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kmPreBar button{min-height:46px;border-radius:14px;font-size:14px;font-weight:700;background:#f1ece6;color:#5a473b}
+.kmPreBar button.primary{background:#d14f74;color:#fff}
 #fix{overflow:hidden}
 .fHead{display:flex;align-items:center;gap:6px;padding:10px 12px 6px}
 .fHead h1{margin:0;font-size:19px;font-weight:700}
@@ -226,6 +257,11 @@ button.mark .badge{color:#b23a62}
         <button class="tile" data-dest="rio-test"><span class="ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b5560f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg></span><b>テスト</b></button>
       </div>
     </section>
+
+    <button class="mark" id="kimBtn">
+      <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d14f74" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9.5 15 2 2 3.5-4"/></svg></span>
+      <div><b>Kimini予約</b><small>莉緒の英語のレッスンを予約します</small></div>
+    </button>
 
     <button class="mark" id="fixBtn">
       <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d14f74" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
@@ -342,6 +378,42 @@ button.mark .badge{color:#b23a62}
     <div class="bigBtns">
       <button id="sMore">続けて撮る（同じ送り先）</button>
       <button class="primary" id="sHome">送り先の選択にもどる</button>
+    </div>
+  </div>
+</section>
+
+<!-- Kimini予約（莉緒の英語） -->
+<section id="kimini" class="screen">
+  <div class="kmIn">
+    <div class="kmHead">
+      <button class="iconBtn" id="kmBack" aria-label="もどる"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b2f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h1>Kimini予約</h1><span>莉緒の英語</span>
+    </div>
+
+    <div class="kmCard">
+      <h2>いまの状況</h2>
+      <p class="kmWarn" id="kmWarn" hidden></p>
+      <div class="kmRow"><span class="lab">いまの予約</span><div id="kmNow">—</div></div>
+      <div class="kmRow"><span class="lab">前回のレッスン</span><div id="kmLast">—</div></div>
+      <div class="kmRow"><span class="lab">次回の内容</span><div id="kmNext">—</div></div>
+      <div class="kmMeta"><span id="kmStamp"></span><a id="kmRefresh" href="#" target="_blank" rel="noopener">最新にする</a></div>
+    </div>
+
+    <div class="kmCard">
+      <h2>次の予約</h2>
+      <div class="kmPick">
+        <label>日にち<select id="kmDate"></select></label>
+        <label>時間<select id="kmTime"></select></label>
+      </div>
+      <p class="kmMsg" id="kmMsg" hidden></p>
+      <a class="kmGo" id="kmGo" href="#" target="_blank" rel="noopener" role="button">予約する</a>
+      <p class="kmNote">「予約する」を押すと Claude が開きます。<b>送信</b>を押すと予約が始まります（頼む文が入っていないときは、貼り付けて送信）。パソコンの電源と Chrome が入っている必要があります。</p>
+      <button class="kmSub" id="kmPreBtn">プリセット時間を修正</button>
+      <div id="kmPreBox" hidden style="display:flex;flex-direction:column;gap:10px">
+        <p class="kmNote">曜日ごとの基本の時間です。このスマホの中に保存します。</p>
+        <div class="kmPre" id="kmPre"></div>
+        <div class="kmPreBar"><button id="kmPreCancel">やめる</button><button class="primary" id="kmPreSave">保存する</button></div>
+      </div>
     </div>
   </div>
 </section>
@@ -1016,7 +1088,7 @@ function ask(msg,okLabel){ return new Promise(res=>{ $('#askMsg').textContent=ms
   const done=v=>{ w.classList.remove('on'); $('#askYes').onclick=$('#askNo').onclick=null; res(v); }; $('#askYes').onclick=()=>done(true); $('#askNo').onclick=()=>done(false); }); }
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
-  document.querySelector('meta[name=theme-color]').content = id==='home' ? '#fff7ee' : '#000000';
+  document.querySelector('meta[name=theme-color]').content = (id==='home' || id==='kimini') ? '#fff7ee' : '#000000';
   if(id==='camera') startCamera(); else stopCamera();
 }
 function newPage(geom){ const sp = settings.split[state.dest]||0; return {id:nextId++, geom, filter:state.filter, rot:0, split:sp>0, rtl:sp===2, outs:[], srcBlob:null, pending:true}; }
@@ -1779,6 +1851,161 @@ $('#setupCancel').onclick = ()=>$('#setupWrap').classList.remove('on');
 $('#setupOk').onclick = ()=>{ const m = $('#setupText').value.match(/#setup=([A-Za-z0-9_-]+)/); if(!m){ toast('設定リンクが見つかりませんでした'); return; }
   if(applySetup(m[1])){ $('#setupWrap').classList.remove('on'); syncHomeFoot();
     if($('#fix').classList.contains('active') && Fix.outs.length && !Fix.saved) setTimeout(fixSave, 600); } };   // 補正ありスキャンの保存をやり直す
+/* ======================= Kimini予約（莉緒の英語） ======================= */
+// 予約そのものは Claude がパソコンの Chrome でする。アプリは「頼む文」を入れて Claude を開くだけ。
+// いまの状況（予約・前回のレッスン）は、Claude がドライブの「Kimini予約の記録」に書いたものを、受け取り係を通して読む。
+// 曜日ごとの時間の最初の値も、その記録ファイルの中にある（このページには入れていない）。
+const KIM_FILE = '1Ix2JfgsFGn-IIByRhg4hLZmh3Z0WEI3u';
+const KIM_LINK = 'https://claude.ai/code/new?q=';
+const KIM_DOW = ['日','月','火','水','木','金','土'];
+const Kim = { status:null, base:null, err:'', loading:false, touched:false };
+const kPad = n=>String(n).padStart(2,'0');
+const kYmd = d=>d.getFullYear()+'-'+kPad(d.getMonth()+1)+'-'+kPad(d.getDate());
+const kDay = s=>{ const p=String(s).split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
+const kLabel = s=>{ const d=kDay(s); return (d.getMonth()+1)+'月'+d.getDate()+'日（'+KIM_DOW[d.getDay()]+'）'; };
+const kShort = s=>{ const d=kDay(s); return (d.getMonth()+1)+'/'+d.getDate()+'（'+KIM_DOW[d.getDay()]+'）'; };
+function kGet(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+function kSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function kimPreset(){ return kGet('kscan.kimPreset') || (Kim.base && Kim.base.preset) || {}; }
+// このスマホで「予約する」を押した記録（Claudeの記録が新しくなるまでのつなぎ）
+function kimAsked(){
+  const a = kGet('kscan.kimAsked'); if(!a || !a.date) return null;
+  const up = Kim.status && Kim.status.updated ? new Date(String(Kim.status.updated).replace(' ','T')).getTime() : 0;
+  if(up && up > a.at) return null;                    // 記録のほうが新しい → 記録を信じる
+  if(Date.now() - a.at > 36*3600*1000) return null;    // 古すぎる
+  return a;
+}
+function kimBooked(date){
+  const s = Kim.status || {};
+  const r = (s.reservations||[]).find(x=>x && x.date===date); if(r) return {how:'res', r};
+  if(s.last && s.last.date===date) return {how:'done', r:s.last};
+  const a = kimAsked(); if(a && a.date===date) return {how:'asked', r:a};
+  return null;
+}
+async function kimLoad(){
+  if(Kim.loading) return; Kim.loading = true; Kim.err = '';
+  if(!upload){ Kim.err = 'nosetup'; Kim.loading = false; kimRender(); return; }
+  $('#kmStamp').textContent = '読み込み中…';
+  try{
+    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 20000);
+    const res = await fetch(upload.u, {method:'POST', body:JSON.stringify({key:upload.k, action:'kimini'}), signal:ctl.signal});
+    clearTimeout(t);
+    const j = await res.json();
+    if(j && j.ok && j.status){ Kim.status = j.status; Kim.base = j.base || Kim.base; kSet('kscan.kimCache', {status:j.status, base:Kim.base}); }
+    else Kim.err = j && j.error==='key' ? 'key' : j && j.error==='dest' ? 'old' : 'fail';
+  }catch(e){ console.warn('kimini', e); Kim.err = 'fail'; }
+  Kim.loading = false; kimRender();
+}
+function kimLesson(o){ if(!o) return ''; return [o.course, (o.lesson!=null && o.lesson!=='' ? 'Lesson '+o.lesson : '')].filter(Boolean).join(' '); }
+function kimLine(box, main, sub){
+  box.textContent = '';
+  const b = document.createElement('b'); b.textContent = main; box.appendChild(b);
+  if(sub){ const d = document.createElement('div'); d.textContent = sub; box.appendChild(d); }
+}
+function kimRender(){
+  const s = Kim.status, w = $('#kmWarn');
+  const why = { nosetup:'受け取り係の設定がまだなので、ほかのスマホでした予約や前回のレッスンは表示できません。予約はできます。',
+    old:'受け取り係の更新がまだなので、いまの状況を読めません。予約はできます。',
+    key:'合言葉が合わないので、いまの状況を読めません。設定リンクを入れ直してください。',
+    fail:'いまの状況を読めませんでした（電波を確かめてください）。'+(s ? '下は前に読んだ内容です。' : '') }[Kim.err];
+  w.hidden = !why; w.textContent = why || '';
+  const asked = kimAsked();
+  if(s){
+    const rs = (s.reservations||[]).filter(r=>r && r.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    const now = $('#kmNow'); now.textContent = '';
+    if(rs.length) rs.forEach(r=>{ const d=document.createElement('div'); const b=document.createElement('b'); b.textContent = kShort(r.date)+' '+(r.time||''); d.appendChild(b); d.appendChild(document.createTextNode(r.teacher ? '　'+r.teacher+'先生' : '')); now.appendChild(d); });
+    else now.textContent = '予約はありません';
+    if(asked && !rs.some(r=>r.date===asked.date)){ const d=document.createElement('div'); d.style.color='#8a2d4b'; d.textContent = kShort(asked.date)+' '+asked.time+' を頼みました（記録の反映まち）'; now.appendChild(d); }
+    if(s.last && s.last.date) kimLine($('#kmLast'), kShort(s.last.date)+' '+(s.last.time||'')+(s.last.teacher ? '　'+s.last.teacher+'先生' : ''), [kimLesson(s.last), s.last.title].filter(Boolean).join('　')); else $('#kmLast').textContent = '—';
+    const nx = $('#kmNext');
+    if(s.next && (s.next.lesson!=null || s.next.title)){
+      kimLine(nx, kimLesson(s.next), s.next.title||'');
+      if(s.last && s.last.lesson!=null && s.next.lesson!=null){
+        const cont = String(s.last.lesson)===String(s.next.lesson) && (s.last.course||'')===(s.next.course||'');
+        const t = document.createElement('span'); t.className = 'kmTag '+(cont ? 'cont' : 'new'); t.textContent = cont ? '前回の続き' : '新しい単元'; nx.querySelector('b').appendChild(t);
+      }
+    } else nx.textContent = '—';
+    $('#kmStamp').textContent = s.updated ? String(s.updated).slice(5).replace('-','/')+' 時点' : '';
+  } else {
+    $('#kmNow').textContent = asked ? kShort(asked.date)+' '+asked.time+' を頼みました' : '—'; $('#kmLast').textContent = '—'; $('#kmNext').textContent = '—'; $('#kmStamp').textContent = '';
+  }
+  $('#kmRefresh').href = KIM_LINK + encodeURIComponent(kimPrompt(null));
+  if(!Kim.touched) kimSuggest();
+  kimCheck();
+}
+// 次の予約の候補：今日まだなら今日、もう予約していれば明日。時間はその曜日のプリセット
+function kimSuggest(){
+  const today = new Date(), dates = [];
+  for(let i=0;i<7;i++){ const d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i); dates.push(kYmd(d)); }
+  const sel = $('#kmDate'); sel.textContent = '';
+  dates.forEach((d,i)=>{ const o=document.createElement('option'); o.value=d; o.textContent = kLabel(d)+(i===0 ? ' きょう' : i===1 ? ' あした' : ''); sel.appendChild(o); });
+  sel.value = kimBooked(dates[0]) ? dates[1] : dates[0];
+  kimFillTime(true);
+}
+function kimFillTime(usePreset){
+  const sel = $('#kmTime'), keep = sel.value, date = $('#kmDate').value, pre = kimPreset()[kDay(date).getDay()] || '';
+  sel.textContent = '';
+  const o0 = document.createElement('option'); o0.value=''; o0.textContent='えらぶ'; sel.appendChild(o0);
+  for(let h=6;h<24;h++) for(const m of [0,30]){ const v=kPad(h)+':'+kPad(m); const o=document.createElement('option'); o.value=v; o.textContent=h+':'+kPad(m); sel.appendChild(o); }
+  const want = usePreset ? pre : keep;
+  sel.value = [...sel.options].some(o=>o.value===want) ? want : '';
+}
+function kimPrompt(when){
+  const tail = 'ドライブの「Kimini予約の記録」（ファイルID '+KIM_FILE+'）の説明欄を、そのファイルに書いてあるやり方で最新にして。';
+  if(!when) return 'Kiminiのダッシュボードを見て、'+tail+'予約はしないで。';
+  return '莉緒の英語を'+kLabel(when.date)+when.time.replace(/^0/,'')+'で予約して。予約のあと、'+tail;
+}
+function kimCheck(){
+  const date = $('#kmDate').value, time = $('#kmTime').value, msg = $('#kmMsg'), go = $('#kmGo');
+  let bad = '', okNote = '';
+  const bk = date ? kimBooked(date) : null;
+  if(!date || !time) bad = '時間をえらんでください'+(Object.keys(kimPreset()).length ? '' : '（下の「プリセット時間を修正」で、曜日ごとの時間を入れておけます）');
+  else if(bk && bk.how==='res') bad = kShort(date)+'は、もう予約ずみです（'+(bk.r.time||'')+(bk.r.teacher ? ' '+bk.r.teacher+'先生' : '')+'）。';
+  else if(bk && bk.how==='done') bad = kShort(date)+'は、もうレッスンを受けています。';
+  else if(bk && bk.how==='asked') bad = kShort(date)+' '+bk.r.time+' の予約を、このスマホから頼んであります。';
+  else if(new Date(date+'T'+time+':00').getTime() <= Date.now()) bad = (date===kYmd(new Date()) ? '今日の' : '')+time.replace(/^0/,'')+'は過ぎたので、予約できません。日にちか時間を変えてください。';
+  else okNote = kLabel(date)+' '+time.replace(/^0/,'')+' で予約します。';
+  msg.hidden = false; msg.className = 'kmMsg'+(bad ? '' : ' ok'); msg.textContent = bad || okNote;
+  go.setAttribute('aria-disabled', bad ? 'true' : 'false');
+  go.href = bad ? '#' : KIM_LINK + encodeURIComponent(kimPrompt({date, time}));
+}
+async function kimCopy(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  try{ const t=document.createElement('textarea'); t.value=text; t.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); return ok; }catch(e){ return false; }
+}
+$('#kimBtn').onclick = ()=>{
+  const c = kGet('kscan.kimCache'); if(c && !Kim.status){ Kim.status = c.status; Kim.base = c.base; }
+  Kim.touched = false; $('#kmPreBox').hidden = true; show('kimini'); $('#kimini').scrollTop = 0; kimRender(); kimLoad();
+};
+$('#kmBack').onclick = ()=>show('home');
+$('#kmDate').onchange = ()=>{ Kim.touched = true; kimFillTime(true); kimCheck(); };
+$('#kmTime').onchange = ()=>{ Kim.touched = true; kimCheck(); };
+$('#kmGo').addEventListener('click', e=>{
+  const go = $('#kmGo'); if(go.getAttribute('aria-disabled')==='true'){ e.preventDefault(); return; }
+  const date = $('#kmDate').value, time = $('#kmTime').value;
+  kimCopy(kimPrompt({date, time}));                                // 文が入らなかったときのために、コピーもしておく
+  kSet('kscan.kimAsked', {date, time, at:Date.now()});
+  toast('Claudeが開きます。送信を押してください');
+  setTimeout(()=>{ Kim.touched = false; kimRender(); }, 800);
+});
+$('#kmRefresh').addEventListener('click', ()=>{ kimCopy(kimPrompt(null)); toast('Claudeが開きます。送信を押してください'); });
+$('#kmPreBtn').onclick = ()=>{
+  const box = $('#kmPre'), pre = kimPreset(); box.textContent = '';
+  for(const i of [1,2,3,4,5,6,0]){
+    const lab = document.createElement('label'), sp = document.createElement('span'), sel = document.createElement('select');
+    sp.textContent = KIM_DOW[i]; sel.dataset.dow = i;
+    const o0 = document.createElement('option'); o0.value=''; o0.textContent='なし'; sel.appendChild(o0);
+    for(let h=6;h<24;h++) for(const m of [0,30]){ const v=kPad(h)+':'+kPad(m); const o=document.createElement('option'); o.value=v; o.textContent=h+':'+kPad(m); sel.appendChild(o); }
+    sel.value = pre[i] || ''; lab.appendChild(sp); lab.appendChild(sel); box.appendChild(lab);
+  }
+  $('#kmPreBox').hidden = false; $('#kmPreBox').scrollIntoView({block:'nearest'});
+};
+$('#kmPreCancel').onclick = ()=>{ $('#kmPreBox').hidden = true; };
+$('#kmPreSave').onclick = ()=>{
+  const pre = {}; $('#kmPre').querySelectorAll('select').forEach(s=>{ if(s.value) pre[s.dataset.dow] = s.value; });
+  kSet('kscan.kimPreset', pre); $('#kmPreBox').hidden = true; Kim.touched = false; kimRender(); toast('プリセット時間を保存しました');
+};
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && $('#kimini').classList.contains('active')) kimLoad(); });
 syncHomeFoot(); refreshDrive();
 // テスト用に中の処理を外から呼べるようにしておく
 window.Scan={detect,renderPage,buildPdf,loadFile,imageDataOf,state,settings,DEST,Cam};
