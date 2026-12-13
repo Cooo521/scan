@@ -180,7 +180,7 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 .bcase div{text-align:center;font-size:11px;line-height:1.3}.bcase svg{width:46px;height:46px;display:block;margin:0 auto}
 .bcase .off svg{filter:grayscale(1) brightness(.5);opacity:.35}.bcase .off{color:#9a8c70}
 
-.room{position:relative;width:100%;aspect-ratio:5/8;max-height:calc(100% - 60px);min-height:420px;flex:none;overflow:hidden;border-bottom:4px solid #33231a;background:#f9ecd0}
+.room{position:relative;width:100%;aspect-ratio:5/8;max-height:calc(100% - 122px);min-height:420px;flex:none;overflow:hidden;border-bottom:4px solid #33231a;background:#f9ecd0}
 .rbg,.rbg svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .rwin{position:absolute;left:36.5%;top:16.6%;width:27%;height:16.6%;overflow:hidden;background:#8fd0f5}.rwin svg{width:100%;height:100%;display:block}
 .rwinf{position:absolute;left:34%;top:15%;width:32%;height:20.3%;pointer-events:none;z-index:2}.rwinf svg{width:100%;height:100%;display:block}
@@ -244,6 +244,36 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 .endc .e1{position:absolute;left:18%;bottom:4px;width:130px;height:130px}
 .endc .e2{position:absolute;right:16%;bottom:4px;width:110px;height:110px}
 .endc svg{width:100%;height:100%}
+
+/* とっくん道場 */
+.rbar{flex-wrap:wrap;align-content:flex-start}
+.djbtn{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:3px solid #33231a;border-radius:13px;background:linear-gradient(#8a5a2a,#6a3f1a);color:#fff6cf;font:inherit;font-size:17px;font-weight:700;padding:7px 10px;box-shadow:0 4px 0 #33231a;cursor:pointer;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.djbtn small{font-size:11px;font-weight:400;opacity:.9}.djbtn .dji{font-size:20px}
+.djbtn.ch{background:linear-gradient(#e8452c,#b8281c)}.djbtn .djn{background:#fffdf4;color:#b8281c;border:2px solid #33231a;border-radius:10px;padding:0 8px;font-size:13px;text-shadow:none}
+.djtabs{display:flex;gap:4px;margin:2px 0 8px;flex-wrap:wrap}
+.djtabs button{flex:1;position:relative;border:2.5px solid #33231a;border-radius:10px;background:#fffdf4;font:inherit;font-size:12px;font-weight:700;padding:7px 2px;color:#33231a;white-space:nowrap;cursor:pointer}
+.djtabs button.on{background:#7a2d12;color:#fff}.djtabs button i{position:absolute;right:-4px;top:-7px;background:#e8452c;color:#fff;border:2px solid #33231a;border-radius:9px;font-size:10px;font-style:normal;padding:0 5px;line-height:1.5}
+.djhead{background:#fff6cf;border:2px dashed #eaa51c;border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:14px;text-align:center;line-height:1.5}
+.djhead.gold{background:linear-gradient(#ffe98a,#f6c945);border:3px solid #33231a}.djhead.silver{background:linear-gradient(#f4f6fa,#c8d0dc);border:3px solid #33231a}
+.djgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.djc{display:flex;gap:4px;align-items:center;text-align:left;background:#fffdf4;border:3px solid #33231a;border-radius:13px;padding:6px 6px 6px 2px;box-shadow:0 3px 0 rgba(51,35,26,.25);font:inherit;color:#33231a;cursor:pointer;min-width:0;position:relative}
+.djc.ch{border-color:#b8281c;background:#fff0ec}
+.djp{width:54px;height:54px;flex:none}.djp svg{width:100%;height:100%;display:block}
+.djt{flex:1;min-width:0;line-height:1.3}.djt b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.djt small{font-size:10px;color:#7a6a58;white-space:nowrap}
+.djs{color:#c8c0b0;font-size:15px;letter-spacing:1px}.djs.s1,.djs.s2,.djs.s3{color:#eaa51c}
+.djbar{display:block;height:7px;background:#e8dcc4;border:1.5px solid #33231a;border-radius:5px;overflow:hidden;margin:2px 0}
+.djbar i{display:block;height:100%;background:#b8b0a0}.djbar i.good{background:#3fae5a}.djbar i.mid{background:#e8b923}.djbar i.bad{background:#e0452c}
+.djm{display:inline-block;vertical-align:2px;margin-left:5px;border:1.5px solid #33231a;border-radius:8px;font-size:10px;font-weight:700;padding:0 5px;line-height:1.5;letter-spacing:0;background:#fffdf4;color:#33231a}
+.djm.ch{background:#e8452c;color:#fff}.djm.bad{background:#ffd0c8;color:#b8281c}.djm.good{background:#d0f0d0;color:#1c6a2a}
+.djbig{width:150px;height:150px;margin:2px auto}.djbig svg{width:100%;height:100%}
+.djsay{white-space:pre-line;font-size:16px;font-weight:700;text-align:center;position:relative}
+.djsc{padding:6px 8px;text-align:left}
+.djrow{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;border-bottom:1px dashed #d8c8a8;padding:5px 0;font:inherit;color:#33231a;cursor:pointer}
+.djrow:last-child{border-bottom:0}.djrow .nm{width:38%;font-size:12px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.djrow .djbar{flex:1;height:10px;margin:0}.djrow .pc{width:34px;font-size:12px;text-align:right}.djrow .st{width:58px;font-size:12px;color:#c8c0b0;text-align:right;white-space:nowrap}.djrow .st.s1,.djrow .st.s2,.djrow .st.s3{color:#eaa51c}
+.djw{display:block;width:100%;text-align:left;background:#fff0ec;border:2px solid #b8281c;border-radius:10px;padding:6px 10px;margin:5px 0 0;font:inherit;font-size:14px;color:#33231a;cursor:pointer}
+.djk.good{color:#3fae5a}.djk.mid{color:#e8b923}.djk.bad{color:#e0452c}
+.djcert{border:6px double #8a5a2a;border-radius:8px;background:linear-gradient(#fffdf4,#fff0c0);padding:16px 12px;text-align:center;margin:6px 0;color:#33231a}
+.djcert.silver{background:linear-gradient(#fdfdff,#dfe4ee);border-color:#7a8494}.djcert h2{font-size:34px;margin:4px 0;letter-spacing:6px;font-family:serif;color:#7a2d12}.djcert.silver h2{color:#4a5464}.djcert p{margin:6px 0;font-size:15px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -265,6 +295,7 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
   <div class="rbar">
     <div class="rst"><b id="hName"></b>　Lv <span id="hLv"></span><div class="bar"><i id="hExp"></i></div></div>
     <button class="btn small" style="width:auto;margin:0;padding:9px 12px" onclick="show('set')">せってい</button>
+    <button class="djbtn" id="hDojo" onclick="openDojo()">🥋 とっくん道場</button>
   </div>
 </div>
 
@@ -298,7 +329,11 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 <div class="screen" id="s-result"><h1 id="rTitle"></h1><div class="pad">
   <div class="card" id="rSum"></div><div id="rRw"></div>
   <div class="card"><table id="rTable"></table></div>
-  <button class="btn main" onclick="goHome()">マップへ</button></div></div>
+  <button class="btn main" id="rBack" onclick="goHome()">マップへ</button></div></div>
+
+<div class="screen" id="s-dojo"><h1>🥋 とっくん道場</h1><div class="pad">
+  <div class="djtabs" id="djTabs"></div><div id="djBody"></div>
+  <button class="btn" onclick="goHome()">へやに もどる</button></div></div>
 
 <div class="screen" id="s-zukan"><h1>ずかん <span id="zkN" style="font-size:14px"></span></h1><div class="pad">
   <div id="zk"></div><button class="btn" onclick="goHome()">もどる</button></div></div>
@@ -2662,6 +2697,377 @@ hatopisu2:()=>rg('b','#ffffff','#e4ecf8')+shadow+`<path d="M8 76 A52 52 0 0 1 11
  +eL('M60 78 Q74 84 86 80','#3f9450',2.6)+eE(70,86,4,7,'#5ab06a',-50)+eE(80,88,4,7,'#5ab06a',-30)+eE(88,84,4,7,'#5ab06a',-70)
  +[[14,92,'#e88ab0'],[104,96,'#8a5ad8'],[20,14,'#f6c945']].map(p=>`<g transform="translate(${p[0]} ${p[1]})"><path d="M-9 0 L0 -5 L9 0 L0 3Z M0 -5 L-3 -12 L0 3Z M9 0 l5 -5 l-2 6Z" fill="${p[2]}" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/></g>`).join('')+star(104,14,5),
 });
+// ================= とっくん道場：師範 38人（ぜんぶ オリジナル） =================
+const dH={ // かみ・ぼうし・小物の 部品
+ long:c=>`<path d="M37 40 Q26 72 38 84 L46 54Z M83 40 Q94 72 82 84 L74 54Z" fill="${c}" ${SK}/>`,
+ bob:c=>`<path d="M36 38 Q28 60 38 66 L44 50Z M84 38 Q92 60 82 66 L76 50Z" fill="${c}" ${SK}/>`,
+ knot:c=>`<ellipse cx="60" cy="13" rx="6" ry="8" fill="${c}" ${SK}/>`,
+ mizura:c=>`<ellipse cx="33" cy="54" rx="6" ry="10" fill="${c}" ${SK}/><ellipse cx="87" cy="54" rx="6" ry="10" fill="${c}" ${SK}/>`,
+ bun:c=>`<ellipse cx="60" cy="12" rx="14" ry="9" fill="${c}" ${SK}/><ellipse cx="34" cy="34" rx="8" ry="11" fill="${c}" ${SK}/><ellipse cx="86" cy="34" rx="8" ry="11" fill="${c}" ${SK}/>`,
+ pony:c=>`<path d="M80 26 Q104 24 100 56 Q92 44 82 42Z" fill="${c}" ${SK}/>`,
+ front:c=>`<path d="M36 43 Q32 16 60 16 Q88 16 84 43 Q79 29 60 28 Q41 29 36 43Z" fill="${c}" ${SK}/>`,
+ part:c=>`<path d="M36 44 Q30 16 60 16 Q90 16 84 44 Q80 30 62 26 Q50 34 36 44Z" fill="${c}" ${SK}/>`,
+ bang:c=>`<path d="M35 46 Q30 16 60 16 Q90 16 85 46 Q82 36 74 34 L70 40 L62 33 L54 40 L48 34 Q38 36 35 46Z" fill="${c}" ${SK}/>`,
+ kasa:(c='#e6c078')=>`<path d="M22 32 L60 4 L98 32 Q60 42 22 32Z" fill="${c}" ${SK}/><path d="M60 4 L44 34M60 4 L76 34M60 4 V36" stroke="#b8904a" stroke-width="1.4"/>`,
+ eboshi:(c='#26263a')=>`<path d="M44 24 Q42 -6 62 -4 Q78 0 76 24Z" fill="${c}" ${SK}/><path d="M40 24 H80" stroke="${OL}" stroke-width="2.4"/>`,
+ kanmuri:(c='#26263a')=>`<path d="M42 24 Q44 10 60 10 Q76 10 78 24Z" fill="${c}" ${SK}/><path d="M66 12 Q70 -6 82 -2 Q78 6 74 14Z" fill="${c}" ${SK}/>`,
+ kabuto:(c='#3a4a6a',g='#f6c945')=>`<path d="M34 34 Q34 8 60 8 Q86 8 86 34Z" fill="${c}" ${SK}/><path d="M30 32 H90 L94 40 H26Z" fill="${c}" ${SK}/><path d="M50 12 L40 -4 L52 16Z M70 12 L80 -4 L68 16Z" fill="${g}" ${SK}/><circle cx="60" cy="16" r="5" fill="${g}" ${SK}/>`,
+ silk:(c='#26263a')=>`<rect x="42" y="-2" width="36" height="24" rx="3" fill="${c}" ${SK}/><rect x="42" y="14" width="36" height="5" fill="#e8452c"/><ellipse cx="60" cy="23" rx="28" ry="5" fill="${c}" ${SK}/>`,
+ cloche:(c='#c8506a')=>`<path d="M33 36 Q32 8 60 8 Q88 8 87 36 Q60 28 33 36Z" fill="${c}" ${SK}/><path d="M34 30 Q60 22 86 30" fill="none" stroke="#fff" stroke-width="3"/><circle cx="80" cy="26" r="4" fill="#ffd95a" ${SK}/>`,
+ cap:(c='#26324a',g='#f6c945')=>`<path d="M36 30 Q36 8 60 8 Q84 8 84 30Z" fill="${c}" ${SK}/><path d="M34 28 H86 V34 H34Z" fill="${c}" ${SK}/><path d="M38 34 Q60 44 82 34 Q60 36 38 34Z" fill="#15151c" ${SK}/><circle cx="60" cy="20" r="4.4" fill="${g}" ${SK}/>`,
+ helmet:(c='#ffd23a')=>`<path d="M34 32 Q34 6 60 6 Q86 6 86 32Z" fill="${c}" ${SK}/><path d="M30 30 H90 V36 H30Z" fill="${c}" ${SK}/><path d="M60 6 V30" stroke="${OL}" stroke-width="2"/>`,
+ pith:(c='#f0e4c0')=>`<path d="M36 30 Q36 4 60 4 Q84 4 84 30Z" fill="${c}" ${SK}/><path d="M26 30 Q60 20 94 30 Q60 40 26 30Z" fill="${c}" ${SK}/><path d="M40 26 Q60 20 80 26" fill="none" stroke="#8a5a2a" stroke-width="3"/>`,
+ straw:(c='#f0d890')=>`<ellipse cx="60" cy="28" rx="40" ry="8" fill="${c}" ${SK}/><path d="M38 28 Q40 6 60 6 Q80 6 82 28Z" fill="${c}" ${SK}/><path d="M38 25 Q60 31 82 25" fill="none" stroke="#e8452c" stroke-width="3.4"/>`,
+ beret:(c='#a03a3a')=>`<path d="M32 30 Q30 8 62 8 Q92 10 86 30 Q60 22 32 30Z" fill="${c}" ${SK}/><path d="M62 8 l4 -7" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/>`,
+ band:(c='#fffdf4')=>`<path d="M36 28 Q60 20 84 28 L84 34 Q60 26 36 34Z" fill="${c}" ${SK}/><path d="M84 30 l12 -4 M84 32 l11 5" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+ glass:()=>`<circle cx="51" cy="46" r="8" fill="none" stroke="${OL}" stroke-width="2.2"/><circle cx="69" cy="46" r="8" fill="none" stroke="${OL}" stroke-width="2.2"/><path d="M59 46 h2" stroke="${OL}" stroke-width="2.2"/>`,
+ beard:(c='#f4f4f4')=>`<path d="M42 56 Q44 80 60 82 Q76 80 78 56 Q70 64 60 62 Q50 64 42 56Z" fill="${c}" ${SK}/><path d="M54 60 q6 4 12 0" fill="none" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>`,
+ collar:(c='#fffdf4')=>`<path d="M50 62 L60 76 L70 62" fill="${c}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`,
+ kimono:(c='#fffdf4')=>`<path d="M46 62 L62 84 M74 62 L56 80" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/><path d="M36 84 H84" stroke="${OL}" stroke-width="5"/>`,
+ tie:(c='#e8452c')=>`<path d="M50 62 L60 72 L70 62" fill="#fffdf4" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M58 70 h4 l3 18 l-5 6 l-5 -6Z" fill="${c}" ${SK}/>`,
+ scroll:(x=88,y=84)=>`<rect x="${x-9}" y="${y-12}" width="18" height="24" rx="2" fill="#fffdf4" ${SK}/><path d="M${x-5} ${y-6} h10M${x-5} ${y-1} h10M${x-5} ${y+4} h7" stroke="#8a5a2a" stroke-width="1.5"/><rect x="${x-11}" y="${y-15}" width="22" height="5" rx="2" fill="#8a5a2a" ${SK}/>`,
+ book:(x=88,y=84,c='#3a7ae8')=>`<rect x="${x-10}" y="${y-12}" width="20" height="24" rx="2" fill="${c}" ${SK}/><rect x="${x-10}" y="${y-12}" width="5" height="24" fill="#1c3a9a"/><path d="M${x-2} ${y-5} h8M${x-2} ${y} h8" stroke="#fff" stroke-width="1.6"/>`,
+ fan:(x=88,y=84,c='#f6c945')=>`<path d="M${x} ${y+8} L${x-16} ${y-12} Q${x} ${y-22} ${x+16} ${y-12}Z" fill="${c}" ${SK}/><path d="M${x} ${y+8} L${x-8} ${y-15}M${x} ${y+8} V${y-18}M${x} ${y+8} L${x+8} ${y-15}" stroke="#b8862a" stroke-width="1.4"/><circle cx="${x}" cy="${y-8}" r="3.4" fill="#e8452c"/>`,
+ stick:(x,y1,y2,c='#8a5a2a',w=4)=>`<path d="M${x} ${y1} V${y2}" stroke="${OL}" stroke-width="${w+2.4}" stroke-linecap="round"/><path d="M${x} ${y1} V${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,
+};
+const dP=o=>()=>person(o);
+Object.assign(ART,{
+// ---------- 地理 ----------
+dj_g_kawa:dP({top:'#2f7ad8',leg:'#3a3a4a',hair:'#3a2a1c',hat:dH.kasa(),body:dH.kimono('#bfe3f5'),
+ prop:dH.stick(92,30,104,'#c89a5a',4)+`<path d="M84 96 Q92 112 100 96Z" fill="#c89a5a" ${SK}/><path d="M6 106 q7 -6 14 0 t14 0" fill="none" stroke="#5ab0f0" stroke-width="3" stroke-linecap="round"/>`}),
+dj_g_yama:dP({top:'#3f9450',sleeve:'#e8452c',leg:'#5a4a3a',hair:'#5a3a22',hat:`<path d="M36 30 Q36 8 60 8 Q84 8 84 30Z" fill="#e8452c" ${SK}/><path d="M30 30 Q60 22 90 30 Q60 38 30 30Z" fill="#e8452c" ${SK}/><circle cx="60" cy="6" r="4" fill="#fffdf4" ${SK}/>`,
+ body:`<path d="M44 66 L50 96 M76 66 L70 96" stroke="#8a5a2a" stroke-width="5" stroke-linecap="round"/>`,back:`<rect x="38" y="58" width="44" height="36" rx="10" fill="#f6a03a" ${SK}/>`,
+ prop:dH.stick(92,56,106,'#9aa4b0',3)+`<path d="M82 56 Q92 48 104 58" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M82 56 Q92 48 104 58" fill="none" stroke="#9aa4b0" stroke-width="3.4" stroke-linecap="round"/>`}),
+dj_g_umi:dP({top:'#fffdf4',leg:'#26324a',hair:'#3a2a1c',hairBack:dH.bob('#3a2a1c'),hat:`<path d="M38 26 Q38 10 60 10 Q82 10 82 26Z" fill="#fffdf4" ${SK}/><path d="M34 24 H86 V31 H34Z" fill="#26324a" ${SK}/><path d="M60 10 l0 -6" stroke="#e8452c" stroke-width="4" stroke-linecap="round"/>`,
+ body:`<path d="M44 62 L60 80 L76 62" fill="none" stroke="#26324a" stroke-width="5" stroke-linejoin="round"/><path d="M54 78 h12 l-6 12Z" fill="#e8452c" ${SK}/>`,
+ prop:`<circle cx="92" cy="86" r="13" fill="#fffdf4" ${SK}/><circle cx="92" cy="86" r="6" fill="#bfe3f5" ${SK}/><path d="M92 73 v7M92 92 v7M79 86 h7M98 86 h7" stroke="#e8452c" stroke-width="5"/>`}),
+dj_g_toshi:dP({top:'#5a7ab0',leg:'#3a4a6a',hair:'#2a2018',hat:dH.helmet(),body:`<rect x="50" y="72" width="20" height="14" rx="2" fill="#4a6aa0" ${SK}/><path d="M40 70 L80 70" stroke="#ffd23a" stroke-width="3"/>`,
+ prop:`<path d="M92 98 L92 70" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M92 98 L92 70" stroke="#9aa4b0" stroke-width="4" stroke-linecap="round"/><path d="M84 62 Q84 72 92 72 Q100 72 100 62 L96 62 V67 H88 V62Z" fill="#9aa4b0" ${SK}/>`}),
+dj_g_ken:dP({top:'#e8452c',leg:'#26324a',hair:'#3a2a1c',hat:dH.cap('#e8452c','#fffdf4'),body:dH.collar()+`<path d="M40 68 L74 96" stroke="#8a5a2a" stroke-width="5" stroke-linecap="round"/><rect x="64" y="84" width="18" height="13" rx="2" fill="#a8703a" ${SK}/>`,
+ prop:`<rect x="14" y="74" width="30" height="24" rx="2" fill="#fffdf4" ${SK}/><path d="M20 90 q4 -12 10 -8 q6 2 8 -6" fill="none" stroke="#3f9450" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="80" r="2.4" fill="#e8452c"/>`}),
+dj_g_kiko:dP({top:'#ffd23a',leg:'#3a7ad8',hair:'#5a3a22',hairBack:dH.pony('#5a3a22'),hairFront:dH.bang('#5a3a22'),body:`<path d="M60 64 V96" stroke="${OL}" stroke-width="2"/><circle cx="56" cy="74" r="2" fill="${OL}"/><circle cx="56" cy="84" r="2" fill="${OL}"/>`,
+ prop:dH.stick(94,36,100,'#8a5a2a',3)+`<path d="M72 38 Q94 10 116 38 Q110 34 105 38 Q100 34 94 38 Q88 34 83 38 Q78 34 72 38Z" fill="#5ab0f0" ${SK}/><g fill="#fff" stroke="${OL}" stroke-width="1.6"><ellipse cx="18" cy="24" rx="13" ry="7"/><ellipse cx="26" cy="19" rx="8" ry="6"/></g>`}),
+dj_g_nou:dP({top:'#6ab04a',leg:'#5a4a3a',hair:'#3a2a1c',hat:dH.straw(),body:`<path d="M44 66 V96 M76 66 V96" stroke="#3a6a2a" stroke-width="5"/><rect x="48" y="76" width="24" height="16" rx="3" fill="#4a8a3a" ${SK}/>`,
+ prop:`<path d="M78 84 H106 L102 104 H82Z" fill="#c89a5a" ${SK}/><circle cx="86" cy="82" r="6" fill="#e8452c" ${SK}/><circle cx="96" cy="80" r="6" fill="#f6a03a" ${SK}/><path d="M100 78 q4 -10 8 -8" fill="none" stroke="#3f9450" stroke-width="3" stroke-linecap="round"/>`+dH.stick(26,44,104,'#8a5a2a',3)+`<path d="M18 44 h16 M20 44 v-10 M26 44 v-12 M32 44 v-10" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`}),
+dj_g_kou:dP({top:'#3a3a4a',leg:'#26263a',hair:'#2a2018',hat:dH.band(),body:`<path d="M40 70 H80 V98 H40Z" fill="#8a5a2a" ${SK}/><path d="M46 62 L52 72 M74 62 L68 72" stroke="#8a5a2a" stroke-width="4"/>`,
+ prop:dH.stick(92,60,100,'#8a5a2a',4)+`<rect x="80" y="50" width="26" height="14" rx="3" fill="#9aa4b0" ${SK}/>`+`<path d="M12 96 h26 l-4 10 h-18Z" fill="#5a5a66" ${SK}/><path d="M18 92 q2 -8 6 -2 q3 -8 6 0" fill="#ffb03a" stroke="${OL}" stroke-width="1.6"/>`}),
+dj_g_kigo:dP({top:'#f6a03a',leg:'#5a5a4a',hair:'#3a2a1c',hat:dH.helmet('#fffdf4'),body:`<path d="M40 74 H80 M40 84 H80" stroke="#ffe66a" stroke-width="4"/>`,
+ prop:`<path d="M92 70 L82 108 M92 70 L104 108 M92 70 V108" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/><rect x="82" y="56" width="20" height="14" rx="3" fill="#ffd23a" ${SK}/><circle cx="100" cy="63" r="4" fill="#bfe3f5" ${SK}/>`+`<path d="M14 84 l6 -12 l6 12Z" fill="none" stroke="${OL}" stroke-width="2.4"/><circle cx="20" cy="80" r="1.6" fill="${OL}"/>`}),
+dj_g_sekai:dP({top:'#c8a86a',leg:'#7a6a4a',hair:'#8a5a2a',hat:dH.pith(),body:dH.collar()+`<rect x="42" y="78" width="12" height="10" rx="2" fill="#a8884a" ${SK}/><rect x="66" y="78" width="12" height="10" rx="2" fill="#a8884a" ${SK}/>`,
+ prop:`<circle cx="94" cy="80" r="14" fill="#5ab0f0" ${SK}/><path d="M86 74 q6 -6 10 0 q-2 6 -8 4Z M94 86 q8 -4 10 2 q-6 6 -10 -2Z" fill="#6ac06a"/><path d="M80 80 H108 M94 66 V94" stroke="#fff" stroke-width="1"/><path d="M94 94 V102 M86 104 H102" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`}),
+// ---------- 歴史：時代 ----------
+dj_e_jomon:dP({top:'#b8824a',leg:'#8a5a2a',hair:'#3a2a1c',hairBack:dH.long('#3a2a1c'),hairFront:dH.bang('#3a2a1c'),hat:dH.band('#e8452c'),
+ body:`<path d="M40 66 Q60 80 80 66" fill="none" stroke="#fffdf4" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><path d="M36 92 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6" fill="none" stroke="#5a3a1c" stroke-width="3"/>`,
+ prop:`<path d="M82 78 Q80 100 86 104 H102 Q108 100 106 78Z" fill="#c8804a" ${SK}/><path d="M80 78 q4 -8 7 0 q4 -8 7 0 q4 -8 7 0 q3 -6 6 0" fill="#c8804a" ${SK}/><path d="M86 88 q7 6 14 0" fill="none" stroke="#8a4a2a" stroke-width="2"/>`}),
+dj_e_yayoi:dP({top:'#fffdf4',leg:'#e8d8a0',hair:'#3a2a1c',hairBack:dH.mizura('#3a2a1c'),body:`<path d="M36 80 H84" stroke="#e8452c" stroke-width="4"/><path d="M52 62 L60 72 L68 62" fill="none" stroke="#e8452c" stroke-width="3"/>`,
+ prop:`<path d="M94 104 Q92 70 96 52" fill="none" stroke="#8fbf4a" stroke-width="3.4" stroke-linecap="round"/>`+[0,1,2,3,4].map(i=>`<ellipse cx="${99+(i%2?5:-3)}" cy="${52+i*7}" rx="3.4" ry="5" fill="#f6c945" ${SK}/>`).join('')}),
+dj_e_kofun:dP({top:'#fffdf4',leg:'#fffdf4',hair:'#26263a',hairBack:dH.mizura('#26263a'),body:`<path d="M36 78 H84" stroke="#3a7ad8" stroke-width="5"/>`+`<path d="M44 64 Q60 76 76 64" fill="none" stroke="#5ad0a0" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>`,
+ hat:`<path d="M44 22 L46 8 L54 16 L60 4 L66 16 L74 8 L76 22Z" fill="#f6c945" ${SK}/>`,
+ prop:`<path d="M90 100 L92 40 L96 100Z" fill="#dfe6ee" ${SK}/><rect x="84" y="86" width="18" height="5" rx="2" fill="#f6c945" ${SK}/><circle cx="22" cy="84" r="11" fill="#6ab89a" ${SK}/><circle cx="22" cy="84" r="5" fill="#bfe3d5" ${SK}/>`}),
+dj_e_asuka:dP({top:'#7a3ab0',leg:'#fffdf4',hair:'#26263a',hat:dH.kanmuri(),body:dH.kimono('#f6c945'),mouth:smile(60,56,5,3.5)+`<path d="M56 62 q4 8 8 0" fill="#26263a" stroke="${OL}" stroke-width="1.4"/>`,
+ prop:`<rect x="84" y="60" width="9" height="34" rx="3" fill="#f0d8a0" ${SK}/>`}),
+dj_e_nara:dP({top:'#d8402c',leg:'#fffdf4',hair:'#26263a',hat:dH.eboshi(),body:`<path d="M50 62 Q60 70 70 62" fill="none" stroke="#fffdf4" stroke-width="3"/><path d="M36 82 H84" stroke="#26263a" stroke-width="5"/>`,prop:dH.scroll(92,84)}),
+dj_e_heian:dP({top:'#e88ab0',sleeve:'#7a3a9a',leg:'#d8402c',hair:'#15151c',hairBack:`<path d="M36 38 Q20 80 30 106 H46 L44 56Z M84 38 Q100 80 90 106 H74 L76 56Z" fill="#15151c" ${SK}/>`,hairFront:dH.part('#15151c'),
+ body:`<path d="M44 62 L60 82 L76 62" fill="#f6c945" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M50 62 L60 76 L70 62" fill="#8fd07a" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`,prop:dH.fan(90,84,'#f6c945')}),
+dj_e_kamakura:dP({top:'#2f6a5a',leg:'#26324a',hair:'#26263a',hat:dH.eboshi(),body:dH.kimono('#fffdf4')+`<circle cx="46" cy="72" r="3" fill="#fffdf4"/><circle cx="74" cy="72" r="3" fill="#fffdf4"/>`,
+ prop:`<path d="M96 36 Q112 70 96 104" fill="none" stroke="${OL}" stroke-width="5.4" stroke-linecap="round"/><path d="M96 36 Q112 70 96 104" fill="none" stroke="#8a5a2a" stroke-width="3" stroke-linecap="round"/><path d="M96 36 V104" stroke="#fffdf4" stroke-width="1.2"/>`}),
+dj_e_muromachi:dP({top:'#3a3a4a',leg:'#5a5a66',hair:'#3a2a1c',hairFront:'',body:`<path d="M40 66 Q62 70 70 98 H50Z" fill="#c8a03a" ${SK}/>`+dH.kimono('#fffdf4'),
+ prop:dH.stick(90,58,90,'#8a5a2a',3)+`<path d="M86 90 Q90 106 94 90Z" fill="#15151c" ${SK}/>`+`<rect x="10" y="70" width="28" height="30" rx="2" fill="#fffdf4" ${SK}/><path d="M14 94 q6 -16 10 -8 q4 -10 10 4" fill="none" stroke="#3a3a4a" stroke-width="2.4" stroke-linecap="round"/>`}),
+dj_e_sengoku:dP({top:'#8a1410',leg:'#26263a',hair:'#26263a',hat:dH.kabuto('#26263a'),body:`<path d="M40 72 H80 M40 82 H80 M40 92 H80" stroke="#f6c945" stroke-width="3"/>`,mouth:`<path d="M54 57 h12" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/>`,
+ prop:dH.stick(92,74,104,'#26263a',3)+`<path d="M78 56 Q78 40 92 38 Q106 40 106 56 Q106 72 92 76 Q78 72 78 56Z" fill="#fffdf4" ${SK}/><circle cx="92" cy="56" r="7" fill="#e8452c"/>`}),
+dj_e_azuchi:dP({top:'#f6c945',sleeve:'#e8452c',leg:'#26263a',hair:'#26263a',hairBack:dH.knot('#26263a'),body:`<path d="M44 62 L60 84 L76 62" fill="#fffdf4" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 86 l8 -8 l8 8 l8 -8 l8 8 l8 -8" fill="none" stroke="#e8452c" stroke-width="3"/>`,
+ hat:`<path d="M30 28 Q60 12 90 28 Q60 22 30 28Z" fill="#26263a" ${SK}/><path d="M44 24 Q46 4 60 4 Q74 4 76 24Z" fill="#26263a" ${SK}/><path d="M74 10 q12 -10 16 2" fill="none" stroke="#e8452c" stroke-width="4" stroke-linecap="round"/>`,
+ prop:`<path d="M80 84 h24 q0 16 -12 16 q-12 0 -12 -16Z" fill="#3a2a1c" ${SK}/><ellipse cx="92" cy="85" rx="11" ry="3.4" fill="#8fbf4a" stroke="${OL}" stroke-width="1.5"/>`}),
+dj_e_edo:dP({top:'#f08ab0',sleeve:'#f08ab0',leg:'#f08ab0',hair:'#15151c',hairBack:dH.bun('#15151c'),hairFront:dH.part('#15151c'),body:dH.kimono('#fffdf4')+`<path d="M36 84 H84" stroke="#e8452c" stroke-width="7"/>`,
+ hat:`<path d="M74 10 l16 -8" stroke="#f6c945" stroke-width="3.4" stroke-linecap="round"/><circle cx="90" cy="2" r="4" fill="#e8452c" ${SK}/>`,
+ prop:dH.stick(94,62,100,'#c89a5a',2.4)+`<circle cx="94" cy="62" r="6" fill="#f8b8c8" ${SK}/><circle cx="94" cy="74" r="6" fill="#fffdf4" ${SK}/><circle cx="94" cy="86" r="6" fill="#a8d86a" ${SK}/>`}),
+dj_e_bakumatsu:dP({top:'#26324a',leg:'#5a5a66',hair:'#26263a',hairBack:dH.pony('#26263a'),hairFront:dH.bang('#26263a'),body:dH.kimono('#fffdf4')+`<path d="M36 86 H84" stroke="#8a5a2a" stroke-width="5"/>`,
+ prop:`<path d="M72 92 L108 58" stroke="${OL}" stroke-width="6.4" stroke-linecap="round"/><path d="M72 92 L108 58" stroke="#26263a" stroke-width="4" stroke-linecap="round"/><path d="M74 86 l8 8" stroke="#f6c945" stroke-width="4" stroke-linecap="round"/><rect x="43" y="102" width="16" height="9" rx="3" fill="#5a3a1c" ${SK}/><rect x="61" y="102" width="16" height="9" rx="3" fill="#5a3a1c" ${SK}/>`}),
+dj_e_meiji:dP({top:'#26263a',leg:'#5a5a66',hair:'#3a2a1c',hat:dH.silk(),body:dH.tie('#e8452c'),mouth:`<path d="M48 56 Q54 50 60 55 Q66 50 72 56 Q66 59 60 56 Q54 59 48 56Z" fill="#3a2a1c" ${SK}/>`,
+ prop:dH.stick(94,70,106,'#8a5a2a',3)+`<circle cx="94" cy="68" r="4" fill="#f6c945" ${SK}/>`}),
+dj_e_taisho:dP({top:'#3aa8a0',leg:'#fffdf4',hair:'#3a2a1c',hairBack:dH.bob('#3a2a1c'),hairFront:dH.bang('#3a2a1c'),hat:dH.cloche(),body:`<path d="M48 64 Q60 76 72 64" fill="none" stroke="#fffdf4" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/><path d="M36 86 H84" stroke="#26263a" stroke-width="3"/>`,
+ prop:`<rect x="80" y="82" width="22" height="18" rx="3" fill="#c8506a" ${SK}/><path d="M84 82 q7 -12 14 0" fill="none" stroke="${OL}" stroke-width="2.6"/><circle cx="91" cy="91" r="2.4" fill="#f6c945"/>`}),
+dj_e_showa:dP({top:'#26263a',leg:'#26263a',hair:'#15151c',hat:dH.cap('#26263a'),body:`<path d="M60 64 V98" stroke="${OL}" stroke-width="1.6"/>`+[70,78,86,94].map(y=>`<circle cx="60" cy="${y}" r="2.2" fill="#f6c945" stroke="${OL}" stroke-width="1"/>`).join(''),
+ prop:`<rect x="76" y="76" width="30" height="24" rx="4" fill="#a8703a" ${SK}/><rect x="80" y="80" width="14" height="14" rx="2" fill="#f0e0b0" ${SK}/><path d="M83 80 v14M87 80 v14M91 80 v14" stroke="#8a5a2a" stroke-width="1.2"/><circle cx="100" cy="84" r="2.6" fill="#33231a"/><circle cx="100" cy="93" r="2.6" fill="#33231a"/><path d="M100 76 L108 62" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>`}),
+dj_e_sengo:dP({top:'#26324a',leg:'#26324a',hair:'#3a2a1c',hat:dH.cap('#26324a'),body:dH.tie('#3a7ad8')+`<circle cx="46" cy="78" r="2.4" fill="#f6c945"/><circle cx="46" cy="88" r="2.4" fill="#f6c945"/><circle cx="74" cy="78" r="2.4" fill="#f6c945"/><circle cx="74" cy="88" r="2.4" fill="#f6c945"/>`,
+ prop:dH.stick(94,58,92,'#fffdf4',2.4)+`<circle cx="94" cy="52" r="9" fill="#3fae5a" ${SK}/><path d="M90 52 l3 3 l6 -7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`+`<circle cx="32" cy="91" r="5.6" fill="#fffdf4" ${SK}/>`}),
+// ---------- 歴史：テーマ ----------
+dj_t_hito:dP({top:'#7a6a9a',leg:'#5a4a6a',hair:'#f4f4f4',hairFront:`<path d="M36 40 Q34 18 60 16 Q86 18 84 40 Q78 26 60 26 Q42 26 36 40Z" fill="#f4f4f4" ${SK}/>`,mouth:dH.beard(),body:dH.kimono('#f0e0b0'),
+ hat:`<path d="M42 38 q8 -6 14 0M64 38 q8 -6 14 0" fill="none" stroke="#f4f4f4" stroke-width="4" stroke-linecap="round"/>`,prop:dH.book(92,84,'#a8703a')}),
+dj_t_nen:dP({top:'#3a5a9a',leg:'#26324a',hair:'#5a3a22',hairFront:dH.part('#5a3a22'),hat:dH.glass(),body:`<path d="M44 62 L60 82 L76 62" fill="#fffdf4" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M48 70 Q50 86 64 84" fill="none" stroke="#f6c945" stroke-width="2.4"/>`,
+ prop:`<circle cx="92" cy="84" r="15" fill="#f6c945" ${SK}/><circle cx="92" cy="84" r="11" fill="#fffdf4" ${SK}/><path d="M92 84 V76 M92 84 L98 88" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><rect x="89" y="64" width="6" height="6" rx="2" fill="#f6c945" ${SK}/>`}),
+dj_t_bunka:dP({top:'#5a8a6a',leg:'#3a3a4a',hair:'#3a2a1c',hairBack:dH.knot('#3a2a1c'),hat:dH.beret('#7a3a9a'),body:dH.kimono('#fffdf4')+`<circle cx="48" cy="88" r="3" fill="#e8452c"/><circle cx="70" cy="92" r="3" fill="#3a7ad8"/>`,
+ prop:dH.stick(92,54,88,'#c89a5a',3)+`<path d="M88 54 Q92 38 96 54Z" fill="#26263a" ${SK}/>`+`<rect x="8" y="68" width="30" height="34" rx="2" fill="#fffdf4" ${SK}/><circle cx="28" cy="78" r="5" fill="#e8452c"/><path d="M12 96 q8 -14 14 -4 q4 -6 10 4" fill="#5ab06a" stroke="${OL}" stroke-width="1.6"/>`}),
+dj_t_gaiko:dP({top:'#26324a',leg:'#fffdf4',hair:'#8a5a2a',hat:`<path d="M36 28 Q36 8 60 8 Q84 8 84 28Z" fill="#fffdf4" ${SK}/><path d="M34 26 H86 V33 H34Z" fill="#26324a" ${SK}/><path d="M40 33 Q60 42 80 33 Q60 35 40 33Z" fill="#15151c" ${SK}/><path d="M60 12 v10 M55 17 h10" stroke="#f6c945" stroke-width="3" stroke-linecap="round"/>`,
+ body:dH.collar()+`<path d="M60 76 V98" stroke="#f6c945" stroke-width="2"/><circle cx="52" cy="82" r="2.4" fill="#f6c945"/><circle cx="68" cy="82" r="2.4" fill="#f6c945"/><circle cx="52" cy="92" r="2.4" fill="#f6c945"/><circle cx="68" cy="92" r="2.4" fill="#f6c945"/><path d="M38 66 h10 M72 66 h10" stroke="#f6c945" stroke-width="4" stroke-linecap="round"/>`,mouth:dH.beard('#8a5a2a'),
+ prop:`<path d="M82 92 L110 66" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M82 92 L110 66" stroke="#c89a5a" stroke-width="6" stroke-linecap="round"/><path d="M100 76 L110 66" stroke="#f6c945" stroke-width="6" stroke-linecap="round"/>`}),
+dj_t_seiji:dP({top:'#5a6a8a',leg:'#3a4a6a',hair:'#26263a',hairBack:dH.knot('#26263a'),back:`<path d="M22 62 L42 66 L44 80 L30 80Z M98 62 L78 66 L76 80 L90 80Z" fill="#3a5a9a" ${SK}/>`,body:dH.kimono('#fffdf4')+`<circle cx="46" cy="72" r="3.4" fill="#fffdf4" stroke="${OL}" stroke-width="1"/><circle cx="74" cy="72" r="3.4" fill="#fffdf4" stroke="${OL}" stroke-width="1"/>`,
+ mouth:`<path d="M54 57 h12" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/>`,prop:dH.fan(92,84,'#fffdf4')}),
+dj_t_kurashi:dP({top:'#8a6a3a',leg:'#5a4a3a',hair:'#26263a',hairBack:dH.knot('#26263a'),body:dH.kimono('#f0e0b0')+`<path d="M42 82 H78 V100 H42Z" fill="#26324a" ${SK}/><circle cx="60" cy="91" r="5" fill="none" stroke="#fffdf4" stroke-width="2"/>`,
+ prop:`<rect x="76" y="78" width="32" height="18" rx="2" fill="#a8703a" ${SK}/><path d="M76 84 H108" stroke="${OL}" stroke-width="1.6"/>`+[0,1,2,3,4].map(i=>`<circle cx="${81+i*5.6}" cy="81" r="2" fill="#f6c945"/><circle cx="${81+i*5.6}" cy="88" r="2" fill="#33231a"/><circle cx="${81+i*5.6}" cy="92.6" r="2" fill="#33231a"/>`).join('')}),
+// ---------- 公民 ----------
+dj_p_kenpo:dP({top:'#3a7ae8',leg:'#26324a',hair:'#5a3a22',hairBack:dH.long('#5a3a22'),hairFront:dH.part('#5a3a22'),hat:dH.glass(),body:dH.collar(),
+ prop:dH.book(92,82,'#3a7ae8')+`<path d="M86 76 h10" stroke="#f6c945" stroke-width="2.4"/>`+dH.stick(26,60,96,'#c89a5a',2.4)}),
+dj_p_kokkai:dP({top:'#3a3a4a',leg:'#3a3a4a',hair:'#8a8a94',hairFront:dH.part('#8a8a94'),body:dH.tie('#3a7ad8')+`<circle cx="47" cy="72" r="3.4" fill="#f6c945" ${SK}/>`,
+ prop:`<rect x="72" y="88" width="36" height="16" rx="3" fill="#8a5a2a" ${SK}/><rect x="78" y="76" width="18" height="12" rx="2" fill="#fffdf4" ${SK}/><path d="M82 80 h10M82 84 h7" stroke="#8a5a2a" stroke-width="1.4"/><path d="M100 88 V70" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="100" cy="66" rx="4" ry="5.4" fill="#9aa4b0" ${SK}/>`}),
+dj_p_naikaku:dP({top:'#15151c',sleeve:'#15151c',leg:'#15151c',hair:'#3a2a1c',hairBack:dH.bob('#3a2a1c'),hairFront:dH.part('#3a2a1c'),body:`<path d="M52 62 L60 74 L68 62" fill="#fffdf4" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M60 74 V98" stroke="#3a3a4a" stroke-width="2"/>`,
+ mouth:`<path d="M54 57 q6 3 12 0" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`,
+ prop:dH.stick(92,70,96,'#8a5a2a',3)+`<rect x="80" y="58" width="24" height="13" rx="4" fill="#a8703a" ${SK}/>`+`<path d="M22 72 V100 M10 76 H34" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/><path d="M6 84 q4 6 8 0Z M30 84 q4 6 8 0Z" fill="#f6c945" ${SK}/><path d="M10 76 v8 M34 76 v8" stroke="${OL}" stroke-width="1.4"/>`}),
+dj_p_senkyo:dP({top:'#fffdf4',leg:'#3a4a6a',hair:'#3a2a1c',hairFront:dH.bang('#3a2a1c'),body:dH.tie('#3fae5a')+`<path d="M42 66 L78 96" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M42 66 L78 96" stroke="#e8452c" stroke-width="8" stroke-linecap="round"/>`,
+ prop:`<rect x="74" y="84" width="32" height="20" rx="3" fill="#dfe6ee" ${SK}/><rect x="72" y="80" width="36" height="6" rx="2" fill="#7a8aa0" ${SK}/><rect x="84" y="66" width="12" height="16" rx="1.6" fill="#fffdf4" ${SK}/><circle cx="90" cy="72" r="3" fill="#e8452c"/>`}),
+dj_p_zei:dP({top:'#5a7a5a',leg:'#3a4a3a',hair:'#26263a',hairFront:dH.part('#26263a'),hat:dH.glass(),body:dH.tie('#f6c945'),
+ prop:`<path d="M78 80 Q76 104 92 104 Q108 104 106 80 Q100 76 92 78 Q84 76 78 80Z" fill="#c89a5a" ${SK}/><path d="M84 78 q8 -6 16 0" fill="none" stroke="${OL}" stroke-width="2.6"/><text x="92" y="97" font-size="13" font-weight="700" text-anchor="middle" fill="${OL}" font-family="sans-serif">税</text><circle cx="20" cy="96" r="7" fill="#f6c945" ${SK}/><circle cx="28" cy="88" r="7" fill="#f6c945" ${SK}/>`}),
+dj_p_kokusai:dP({top:'#5a9ae8',leg:'#fffdf4',hair:'#8a5a2a',hairBack:dH.long('#8a5a2a'),hairFront:dH.bang('#8a5a2a'),hat:`<path d="M34 34 Q34 8 60 8 Q86 8 86 34 Q60 24 34 34Z" fill="#5a9ae8" ${SK}/>`,body:dH.collar(),
+ prop:`<circle cx="92" cy="82" r="14" fill="#5ab0f0" ${SK}/><path d="M84 76 q6 -6 10 0 q-2 6 -8 4Z M92 88 q8 -4 10 2 q-6 6 -10 -2Z" fill="#6ac06a"/><path d="M76 96 Q92 110 108 96" fill="none" stroke="#3f9450" stroke-width="3" stroke-linecap="round"/><ellipse cx="78" cy="92" rx="3" ry="5" fill="#5ab06a" transform="rotate(-30 78 92)"/><ellipse cx="106" cy="92" rx="3" ry="5" fill="#5ab06a" transform="rotate(30 106 92)"/>`}),
+});
+// ================= とっくん道場：問題を 道場に 分ける =================
+const DJ_ERA=[['e_jomon','旧石器・縄文',-99999,-300],['e_yayoi','弥生',-300,300],['e_kofun','古墳',300,593],['e_asuka','飛鳥',593,710],['e_nara','奈良',710,794],['e_heian','平安',794,1185],['e_kamakura','鎌倉',1185,1333],['e_muromachi','室町',1333,1467],['e_sengoku','戦国',1467,1573],['e_azuchi','安土桃山',1573,1603],['e_edo','江戸',1603,1853],['e_bakumatsu','幕末',1853,1868],['e_meiji','明治',1868,1912],['e_taisho','大正',1912,1926],['e_showa','昭和（戦前・戦中）',1926,1945],['e_sengo','戦後・現代',1945,99999]];
+const DJ_PRE={aj:'e_jomon',ay:'e_yayoi',ak:'e_kofun',aa:'e_asuka',an:'e_nara',ah:'e_heian',am:'e_kamakura',bm:'e_muromachi',bs:'e_sengoku',bn:'e_azuchi',be:'e_edo',bb:'e_bakumatsu',cm:'e_meiji',ct:'e_taisho',cs:'e_showa',cg:'e_sengo'};
+const DJ_KW={
+ e_jomon:/旧石器|縄文|土偶|貝塚|竪穴|打製石器|磨製石器|岩宿|三内丸山|野尻湖|ナウマン/,
+ e_yayoi:/弥生|卑弥呼|邪馬台国|銅鐸|青銅器|高床|吉野ヶ里|登呂|奴国|金印|魏志|稲作.*伝/,
+ e_kofun:/古墳|はにわ|埴輪|大和政権|大和朝廷|渡来人|大王|ワカタケル|前方後円|須恵器/,
+ e_asuka:/聖徳太子|厩戸|蘇我|冠位十二階|十七条|遣隋使|小野妹子|法隆寺|飛鳥|大化の改新|中大兄|中臣鎌足|天智天皇|天武天皇|壬申の乱|白村江|大宝律令|公地公民|班田収授|藤原京|推古/,
+ e_nara:/奈良時代|平城京|聖武|光明皇后|大仏|東大寺|国分寺|鑑真|唐招提寺|行基|墾田永年|三世一身|万葉集|古事記|日本書紀|風土記|正倉院|天平|防人|雑徭|和同開珎|紫香楽/,
+ e_heian:/平安|桓武|長岡京|坂上田村麻呂|蝦夷|最澄|空海|天台宗|真言宗|菅原道真|藤原道長|藤原頼通|摂関|摂政.*関白|紫式部|清少納言|源氏物語|枕草子|古今和歌集|紀貫之|土佐日記|国風文化|かな文字|寝殿造|平等院|浄土信仰|平将門|藤原純友|院政|白河上皇|平清盛|保元|平治|日宋貿易|厳島|奥州藤原|中尊寺|源義家|荘園/,
+ e_kamakura:/鎌倉|源頼朝|源義経|壇ノ浦|御家人|執権|北条|承久の乱|六波羅|御成敗式目|元寇|文永|弘安|防塁|フビライ|チンギス|御恩|奉公|守護|地頭|問注所|政所|侍所|親鸞|法然|日蓮|道元|栄西|一遍|浄土真宗|浄土宗|臨済宗|曹洞宗|運慶|快慶|金剛力士|平家物語|方丈記|徒然草|新古今|永仁の徳政令|二毛作.*始|定期市/,
+ e_muromachi:/室町|足利|建武の新政|後醍醐|南北朝|南朝|北朝|金閣|銀閣|勘合|日明貿易|応仁の乱|観阿弥|世阿弥|狂言|雪舟|水墨画|書院造|土一揆|正長|山城の?国一揆|一向一揆|惣|馬借|土倉|酒屋|倭寇|管領|鎌倉府|御伽草子|琉球王国|コシャマイン|東山文化|北山文化/,
+ e_sengoku:/戦国大名|小田原|戦国|下剋上|分国法|武田信玄|上杉謙信|川中島|今川|毛利元就|北条早雲|城下町|鉄砲.*伝|種子島|ザビエル|南蛮|キリスト教.*伝|甲州法度/,
+ e_azuchi:/織田信長|豊臣秀吉|安土|桃山|楽市|太閤検地|検地|刀狩|長篠|桶狭間|本能寺|明智光秀|朝鮮出兵|文禄|慶長の役|千利休|わび茶|狩野永徳|出雲の阿国|かぶき踊り|バテレン|石見銀山|兵農分離|天正遣欧/,
+ e_edo:/江戸|徳川家康|徳川秀忠|徳川家光|徳川綱吉|徳川吉宗|関ヶ原|大阪の陣|幕藩|参勤交代|武家諸法度|禁中並|鎖国|出島|島原|天草|絵踏|踏絵|寺請|享保|寛政|天保の改革|田沼|松平定信|水野忠邦|大塩平八郎|新井白石|生類憐み|元禄|化政|近松|井原西鶴|松尾芭蕉|歌川|葛飾|浮世絵|喜多川|東洲斎|菱川|蘭学|国学|杉田玄白|前野良沢|解体新書|本居宣長|伊能忠敬|シーボルト|寺子屋|藩校|五街道|東海道|蔵屋敷|天下の台所|株仲間|百姓一揆|打ちこわし|千歯こき|備中ぐわ|天領|幕領|朱印船|日本町|山田長政|シャクシャイン|朝鮮通信使|ラクスマン|レザノフ|林子平|異国船打払|間宮林蔵|十返舎|滝沢馬琴|小林一茶|与謝蕪村|川柳|狂歌|目安箱|公事方|上米|五人組|慶安|親藩|譜代|外様|老中|大老|飛脚|北前船|西廻り|東廻り|菱垣|樽廻|新田開発|工場制手工業|問屋制|ききん|二宮尊徳|三都|旗本|御三家|俵屋宗達|尾形光琳|歌舞伎|人形浄瑠璃|オランダ風説書|フェートン|蛮社の獄|渡辺崋山|高野長英/,
+ e_bakumatsu:/ペリー|黒船|浦賀|日米和親|日米修好|ハリス|井伊直弼|安政の大獄|桜田門|尊王攘夷|薩長|坂本竜馬|坂本龍馬|大政奉還|王政復古|戊辰|鳥羽.?伏見|徳川慶喜|生麦|薩英|四国艦隊|下関砲撃|吉田松陰|松下村塾|高杉晋作|勝海舟|開国|五稜郭|世直し/,
+ e_meiji:/明治|五箇条|五榜|版籍奉還|廃藩置県|地租改正|徴兵令|学制|文明開化|富岡製糸|殖産興業|富国強兵|自由民権|板垣退助|大隈重信|伊藤博文|大日本帝国憲法|欽定憲法|帝国議会|教育勅語|日清戦争|日露戦争|下関条約|ポーツマス|三国干渉|韓国併合|条約改正|陸奥宗光|小村寿太郎|ノルマントン|領事裁判権|関税自主権|八幡製鉄|足尾|田中正造|福沢諭吉|夏目漱石|樋口一葉|森鷗外|野口英世|北里柴三郎|志賀潔|西南戦争|西郷隆盛|大久保利通|木戸孝允|岩倉|津田梅子|屯田兵|樺太.?千島|日英同盟|与謝野晶子|東郷平八郎|立憲改進党|自由党|民撰議院|秩父事件|内閣制度|鹿鳴館|日比谷|義和団|解放令|せんい工業|渋沢栄一|新橋|太陽暦|岡倉天心|黒田清輝|滝廉太郎/,
+ e_taisho:/大正|第一次世界大戦|二十一か条|米騒動|原敬|政党内閣|普通選挙法|治安維持法|関東大震災|平塚らいてう|全国水平社|国際連盟|ベルサイユ|パリ講和|ロシア革命|シベリア出兵|吉野作造|民本主義|護憲運動|五.?四運動|三.?一独立|サラエボ|新渡戸稲造|ワシントン会議|市川房枝|芥川|ラジオ放送.*始|満25才/,
+ e_showa:/世界恐慌|金融恐慌|満州|五.?一五|二.?二六|犬養毅|日中戦争|盧溝橋|国家総動員|太平洋戦争|真珠湾|学童疎開|集団疎開|原子爆弾|原爆|ポツダム宣言|ヤルタ|日独伊|ニューディール|ブロック経済|ファシズム|ヒトラー|ナチス|沖縄戦|東京大空襲|大政翼賛|配給|勤労動員|学徒出陣|南京|リットン|国際連盟.*脱退|第二次世界大戦|ミッドウェー|玉音/,
+ e_sengo:/GHQ|マッカーサー|農地改革|財閥解体|日本国憲法|サンフランシスコ平和|日米安全保障|国際連合|朝鮮戦争|特需|高度経済成長|東京オリンピック|東海道新幹線|公害|四大公害|石油危機|オイルショック|沖縄.*返還|日中共同声明|日中平和友好|日韓基本|日ソ共同宣言|バブル|冷戦|冷たい戦争|ベルリンの壁|マルタ会談|湾岸戦争|PKO|消費税|阪神.?淡路|東日本大震災|EU|ソビエト連邦|ソ連|キューバ危機|ベトナム戦争|非核三原則|佐藤栄作|吉田茂|田中角栄|アジア.?アフリカ会議|第五福竜丸|核拡散|核兵器|中華人民共和国|北方領土|三種の神器|所得倍増|池田勇人|万国博覧会|教育基本法|労働組合法|労働基準法|女性.*参政権.*認|20才以上|アフリカの年|イラク|同時多発|北大西洋|ワルシャワ|38度|拉致|京都議定書|インド.*独立|ガンジー|イラン革命|第四次中東|国民主権|平和主義|基本的人権/};
+const DJ_THEME=[
+ ['t_bunka',/文化|発見した|ビタミン|オリンピック|万国博覧会|屈葬|ほうむ|書いた|著し|あらわした|えがいた|描いた|よんだ|寺を|寺は|寺の|寺$|院$|堂$|閣$|大仏|仏教|仏像|宗を|宗の|宗$|禅|念仏|神社|物語|随筆|歌集|和歌|俳句|俳人|絵師|絵巻|水墨画|浮世絵|屏風|像は|像$|芸能|能を|能の|能楽|狂言|歌舞伎|かぶき|浄瑠璃|茶の湯|わび茶|文学|学問|蘭学|国学|儒学|小説|作家|建築|教えを|キリスト教|作者|作品|土偶|はにわ|埴輪|銅鐸|土器|古墳|貝塚|遺跡|学校|寺子屋|藩校|新聞|雑誌|ラジオ|テレビ|医学|細菌|黄熱|破傷風|書院造|寝殿造|校倉造|かな文字|漢字|日記|紀行|歴史書|地図を|解体新書|学問のす|古事記|日本書紀|風土記|万葉集|正倉院|金閣|銀閣|法隆寺|東大寺|平等院|中尊寺|日光東照宮|姫路城|天守|庭園|祭り|年中行事|文明開化|洋服|太陽暦|ノーベル/],
+ ['t_gaiko',/貿易|条約|遣隋|遣唐|使節|通信使|使いを|使いは|使いとして|外国|開国|来航|鎖国|同盟|元軍|元の|元が|元寇|明と|明の|宋と|宋の|唐の|唐と|隋|魏|漢の|百済|新羅|高句麗|朝鮮|中国|清と|清の|清から|ロシア|アメリカ|イギリス|フランス|ドイツ|オランダ|ポルトガル|スペイン|ソ連|韓国|満州|台湾|琉球|蝦夷地|アイヌ|戦争|の戦い|の乱|の変|の役|事件|講和|国際|占領|出兵|攻め|やぶれ|やぶっ|やぶった|ほろぼ|ほろん|たおし|合戦|空襲|原爆|原子爆弾|賠償|領土|返還|植民地|独立運動|連合国|大戦|会談|宣言を受け|ポツダム|冷戦|冷たい戦争|国連|連盟|渡来|伝来|南蛮|倭寇|反乱|暗殺|革命|出島|日本町|朱印船|勘合|防人|防塁|領事裁判|関税自主|不平等/],
+ ['t_kurashi',/土倉|酒屋|高利貸|馬借|農民|農具|農村|百姓|商人|商業|工業|産業|くらし|生活|道具|石器|鉄器|住居|貨幣|銭|お金|小判|定期市|座を|座と|楽市|株仲間|問屋|交通|街道|鉄道|新幹線|工場|製糸|製鉄|ききん|経済|景気|恐慌|公害|米の|米を|稲作|作物|肥料|特産|鉱山|銀山|金山|銅山|漁|綿|絹|生糸|電気|家電|三種の神器|高度経済成長|バブル|石油危機|物価|配給|疎開|人口|城下町|宿場|港町|門前町|飛脚|廻船|航路|蔵屋敷|台所|輸出|輸入|一揆|打ちこわし|米騒動|年貢|二毛作|千歯|備中|新田|地租|小作|労働|財閥|水俣|イタイイタイ|四日市|身分|五人組|町人|武士の生活|むら|惣/]];
+const DJ_HITO=/人物|誰|だれ|天皇は|将軍は|首相は|大名は|僧は|作者は|絵師は|思想家|学者は|大臣は|執権は|武将は|歌人は|作家は|医者|医学者|大統領|皇帝は|王は|女王は|総領事|使いは|上皇は|関白は|摂政は|老中は|大老は|浮世絵師|俳人|画家|作曲家|研究者|指導者|司令官|長官|豪族は|皇子|きさき|弟は|子は|人は？|のは誰|者は？|のはだれ/;
+const DJ_NOTHITO=/[年世紀時代]$|[県市町村都府国島湾川山城寺宮京港]$|条約|戦争|の乱|の変|の役|法$|令$|制$|文化$|[一揆]$/;
+const DJ_GEO=[
+ ['g_kigo',q=>q.fig&&q.fig.t==='記号'||/^gk/.test(q.k)||/地図記号/.test(q.q)],
+ ['g_map',q=>q.fig&&q.fig.t==='地図'||/^gm/.test(q.k)],
+ ['g_ken',q=>/^gc/.test(q.k)||['g01','g02','g11','g12'].includes(q.k)],
+ ['g_kiko',q=>['g03','g04'].includes(q.k)],['g_nou',q=>['g05','g06','g07'].includes(q.k)],['g_kou',q=>['g08','g09','g10'].includes(q.k)],
+ ['g_sekai',q=>/大陸|首都|運河|砂漠|民族|宗教|[^仏]教|中国|インド|アメリカ|ヨーロッパ|アフリカ|アジア|オーストラリア|ブラジル|ロシア|EU|経線|緯線|経度|緯度|赤道|図法|子午線|時差|日付変更|熱帯|温帯|寒帯|乾燥帯|アルプス|ウラル|ロッキー|アンデス|ヒマラヤ|黄河|長江|ナイル|アマゾン|ミシシッピ|ガンジス|人口.*億|世界|国は|国を|国の|共和国|民国|王国|連邦|海峡|半島.*国|石油|イスラ|ヒンドゥ|カースト|アパルトヘイト|プランテーション|一人っ子|経済特区|グリニッジ|エルニーニョ|セルバ|ポルダー|イヌイット|モンゴル|タイ|台湾|韓国|朝鮮/.test(q.q+q.a)],
+ ['g_kiko',q=>/気候|季節風|梅雨|台風|前線|雪|雨|気温|降水|海流|黒潮|親潮|やませ|フェーン|扇状地|三角州|リアス|カルデラ|火山|地震|津波|盆地|平野|山脈|川|湖|地形|干拓|輪中/.test(q.q+q.a)],
+ ['g_nou',q=>/米|農|栽培|畑|果|野菜|茶|畜産|酪農|牧|漁|養殖|水あげ|林業|生産量|田植え|稲|特産/.test(q.q+q.a)],
+ ['g_kou',q=>/工業|工場|発電|エネルギー|伝統|工芸|製|自動車|鉄鋼|石油化学|貿易|輸出|輸入|新幹線|道路|空港|港|交通|運|キャリアカー|橋/.test(q.q+q.a)],
+ ['g_ken',q=>true]];
+const DJ_MAPSUB=n=>/川$|湖$|ヶ浦$/.test(n)?'g_kawa':/山$|岳$|山脈$|山地$|高地$|平野$|盆地$|台地$|牧ノ原/.test(n)?'g_yama':/半島$|湾$|海$|海峡$|海岸$|島$|対馬/.test(n)?'g_umi':'g_toshi';
+const DJ_CIV=[
+ ['p_kenpo',['p01','p02','p03','p22'],/憲法|[^主政]権(?!分立)|自由|平等|義務|人権宣言|記念日|の日|象徴|公共の福祉|バリアフリー|ノーマライ|ユニバーサル|ワイマール|リンカーン|ルソー|ロック|第9条|国事行為|三大原則|国民主権|平和主義/],
+ ['p_kokusai',['p15','p16','p17','p18','p20'],/国連|国際|難民|ODA|PKO|EU|環境|温暖化|ユネスコ|ユニセフ|赤十字|BRICS|OECD|湾岸|条約|協定|安全保障|自衛隊|WHO|NGO|サミット|青年海外|核|SDGs|持続可能|メディア|SNS|AI|情報|地震|災害/],
+ ['p_naikaku',['p06','p07','p08','p09'],/裁判|内閣|総理|大臣|行政|省|庁|司法|弾劾|審査|三権|モンテスキュー|閣議|総辞職|控訴|上告|検察|弁護|番人/],
+ ['p_kokkai',['p04','p05','p21'],/国会|議員|議院|衆議|参議|法律|予算|本会議|委員会|解散|立法|優越|両院|任期|定数|465|248|召集|特別会|臨時会|通常/],
+ ['p_senkyo',['p10','p11'],/選挙|投票|知事|市長|地方|条例|住民|請求|リコール|被選挙|世論|政党|与党|野党|マニフェスト|民主主義|代表者|有権者|過半数|3分の|50分の/],
+ ['p_zei',['p12','p13','p14','p19'],/税|保険|年金|財政|円|銀行|消費|価格|景気|保障|福祉|公衆衛生|生活保護|介護|少子|高齢|クーリング|製造物|国債|歳入|歳出|インフレ|デフレ|株|企業|労働|会計年度|4月1日|3月31日/]];
+function djEraOf(q,KE){
+  const k=q.k||'',p=k.replace(/\d+$/,'');
+  if(DJ_PRE[p]&&/^[abc][a-z]\d*$/.test(k))return DJ_PRE[p];
+  if(KE&&KE[k])return KE[k];
+  const t=q.q+' '+q.a;let best=null,bs=0;
+  for(const e in DJ_KW){const m=t.match(new RegExp(DJ_KW[e].source,'g'));const s=m?m.length:0;if(s>bs){bs=s;best=e;}}
+  const ym=q.y||(/(?:^|[^0-9])(\d{3,4})年/.exec(t)||[])[1];
+  if(ym){const y=+ym,e=DJ_ERA.find(e=>y>=e[2]&&y<e[3]),edge=DJ_ERA.some(e=>e[2]===y);if(e&&(!best||(bs<2&&!edge)))return e[0];}
+  return best;}
+function djThemes(q,names){const t=q.q+' '+q.a;
+  if(q.auto||q.y||/何年|西暦|何世紀|何時代/.test(q.q)||/^\d{1,4}年$|世紀$/.test(q.a))return['t_nen'];
+  const T=[(DJ_THEME.find(x=>x[1].test(t))||['t_seiji'])[0]];
+  if(DJ_HITO.test(q.q)&&!DJ_NOTHITO.test(q.a)||names&&names.has(q.a))T.push('t_hito');
+  return T;}
+function djClassify(QS,KE){
+  const names=new Set(QS.filter(q=>q.set[0]==='h'&&DJ_HITO.test(q.q)&&!DJ_NOTHITO.test(q.a)&&!q.y).map(q=>q.a));
+  const M={},byId={};QS.forEach(q=>byId[q.id]=q);const add=(d,q)=>(M[d]||(M[d]=[])).push(q);
+  for(const q of QS){
+    if(q.set==='g'){let d=DJ_GEO.find(x=>x[1](q))[0];if(d==='g_map')d=DJ_MAPSUB(q.fig?q.fig.v:(q.k||'').slice(2));add(d,q);}
+    else if(q.set==='p'){const t=q.q+' '+q.a;const c=DJ_CIV.find(x=>x[1].includes(q.k))||DJ_CIV.find(x=>x[2].test(t))||DJ_CIV[0];add(c[0],q);}
+    else{const e=djEraOf(q,KE)||(q.auto&&byId[q.id.slice(0,-1)]?djEraOf(byId[q.id.slice(0,-1)],KE):null);if(e)add(e,q);let T=djThemes(q,names);if(!T.length)T=['t_seiji'];T.forEach(d=>add(d,q));}}
+  return M;}
+
+// ================= とっくん道場：道場・師範・しくみ =================
+const DJ_KE={"k01":"e_jomon","k02":"e_jomon","k03":"e_jomon","k04":"e_yayoi","k05":"e_yayoi","k06":"e_yayoi","k07":"e_yayoi","k08":"e_kofun","k09":"e_kofun","k10":"e_asuka","k11":"e_asuka","k12":"e_asuka","k13":"e_asuka","k14":"e_asuka","k15":"e_asuka","k16":"e_nara","k17":"e_nara","k18":"e_nara","k19":"e_nara","k20":"e_nara","k21":"e_heian","k22":"e_heian","k23":"e_heian","k24":"e_heian","k25":"e_heian","k26":"e_heian","k27":"e_heian","k28":"e_heian","k29":"e_heian","k30":"e_kamakura","k31":"e_heian","k32":"e_kamakura","k33":"e_kamakura","k34":"e_kamakura","k35":"e_kamakura","k36":"e_kamakura","k37":"e_kamakura","k38":"e_muromachi","k39":"e_muromachi","k40":"e_muromachi","k41":"e_muromachi","k42":"e_muromachi","k43":"e_muromachi","k44":"e_sengoku","k46":"e_azuchi","k47":"e_azuchi","k48":"e_azuchi","k49":"e_edo","k52":"e_edo","k53":"e_edo","k54":"e_edo","k55":"e_edo","k56":"e_edo","k57":"e_edo","k58":"e_edo","k59":"e_edo","k60":"e_edo","k61":"e_edo","k62":"e_bakumatsu","k63":"e_bakumatsu","k67":"e_meiji","k68":"e_meiji","k69":"e_meiji","k70":"e_meiji","k71":"e_meiji","k72":"e_meiji","k73":"e_meiji","k74":"e_meiji","k75":"e_meiji","k76":"e_meiji","k81":"e_taisho","k82":"e_taisho","k83":"e_taisho","k84":"e_taisho","k86":"e_showa","k87":"e_showa","k88":"e_showa","k89":"e_showa","k92":"e_sengo","k93":"e_sengo","k94":"e_sengo","k95":"e_sengo","k96":"e_sengo","k97":"e_sengo"};
+const DJ_GRP=[['g','地理'],['he','歴史・時代'],['ht','歴史・テーマ'],['p','公民']];
+const DOJOS=[
+ {id:'g_kawa',g:'g',nm:'川・湖',pl:'新潟県',ms:'ナガレ',hi:'川の ながれを\n読めるかな？'},
+ {id:'g_yama',g:'g',nm:'山・平野',pl:'長野県',ms:'ミネ',hi:'山も 平野も\nぜんぶ のぼるぞ！'},
+ {id:'g_umi',g:'g',nm:'半島・湾・島',pl:'長崎県',ms:'ミサキ',hi:'海の かたちを\nおぼえよう！'},
+ {id:'g_toshi',g:'g',nm:'都市・工業地帯',pl:'愛知県',ms:'タクミ',hi:'ものづくりの 町を\nあんないするぞ！'},
+ {id:'g_ken',g:'g',nm:'都道府県',pl:'東京都',ms:'ハヤテ',hi:'47都道府県、\nひとっとびだ！'},
+ {id:'g_kiko',g:'g',nm:'気候・地形',pl:'沖縄県',ms:'ソラ',hi:'きょうの 天気は\nとっくん日和！'},
+ {id:'g_nou',g:'g',nm:'農業・水産',pl:'北海道',ms:'ミノリ',hi:'とれたての 問題、\nめしあがれ！'},
+ {id:'g_kou',g:'g',nm:'工業・エネルギー',pl:'福岡県',ms:'テツ',hi:'鉄は 熱いうちに\n打て！'},
+ {id:'g_kigo',g:'g',nm:'地図記号',pl:'茨城県',ms:'ハカル',hi:'この記号、\nなんだか わかる？'},
+ {id:'g_sekai',g:'g',nm:'世界',pl:'神奈川県',ms:'ワタル',hi:'世界一周の\n旅に 出よう！'},
+ {id:'e_jomon',g:'he',nm:'旧石器・縄文',pl:'青森県',ms:'モリ',hi:'森の めぐみに\nかんしゃ だ！'},
+ {id:'e_yayoi',g:'he',nm:'弥生',pl:'佐賀県',ms:'イナ',hi:'米づくりの ムラへ\nようこそ！'},
+ {id:'e_kofun',g:'he',nm:'古墳',pl:'大阪府',ms:'タケル',hi:'大王の 力を\n見せてやろう！'},
+ {id:'e_asuka',g:'he',nm:'飛鳥',pl:'奈良県',ms:'ミコト',hi:'和を もって\nとうとしと なす。'},
+ {id:'e_nara',g:'he',nm:'奈良',pl:'奈良県',ms:'テンピョウ',hi:'あおによし\n奈良の 都へ！'},
+ {id:'e_heian',g:'he',nm:'平安',pl:'京都府',ms:'ミヤビ',hi:'みやびな 世界へ\nようこそ。'},
+ {id:'e_kamakura',g:'he',nm:'鎌倉',pl:'神奈川県',ms:'ヤブサメ',hi:'いざ 鎌倉！\nかくごは よいか！'},
+ {id:'e_muromachi',g:'he',nm:'室町',pl:'京都府',ms:'ボクサイ',hi:'心を しずめて\n答えなさい。'},
+ {id:'e_sengoku',g:'he',nm:'戦国',pl:'山梨県',ms:'ライゾウ',hi:'下剋上じゃ！\nかかって まいれ！'},
+ {id:'e_azuchi',g:'he',nm:'安土桃山',pl:'滋賀県',ms:'カブキ',hi:'天下統一の\n夢を 見ようぞ！'},
+ {id:'e_edo',g:'he',nm:'江戸',pl:'東京都',ms:'オハナ',hi:'お江戸の ことなら\nおまかせ！'},
+ {id:'e_bakumatsu',g:'he',nm:'幕末',pl:'山口県',ms:'リョウ',hi:'日本の 夜明けは\n近いぜよ！'},
+ {id:'e_meiji',g:'he',nm:'明治',pl:'神奈川県',ms:'ハイカラ',hi:'文明開化の\n音が するね。'},
+ {id:'e_taisho',g:'he',nm:'大正',pl:'東京都',ms:'モガ',hi:'モダンに\nいきましょ！'},
+ {id:'e_showa',g:'he',nm:'昭和（〜終戦）',pl:'東京都',ms:'マモル',hi:'この時代を\nわすれないで。'},
+ {id:'e_sengo',g:'he',nm:'戦後・現代',pl:'東京都',ms:'ヒカリ',hi:'出発進行！\n未来へ むかうよ！'},
+ {id:'t_hito',g:'ht',nm:'人物',pl:'島根県',ms:'カタリ',hi:'むかし むかしの\n人の 話じゃ。'},
+ {id:'t_nen',g:'ht',nm:'年号',pl:'兵庫県',ms:'トキ',hi:'時間は\nまってくれないよ！'},
+ {id:'t_bunka',g:'ht',nm:'文化',pl:'石川県',ms:'イロハ',hi:'美しいものを\nたくさん 見よう。'},
+ {id:'t_gaiko',g:'ht',nm:'貿易・外交・戦い',pl:'長崎県',ms:'カイ',hi:'海の むこうへ\n船を 出すぞ！'},
+ {id:'t_seiji',g:'ht',nm:'政治・しくみ',pl:'静岡県',ms:'オブギョウ',hi:'しずまれ！\nおさばきの 時間だ。'},
+ {id:'t_kurashi',g:'ht',nm:'くらし・産業',pl:'大阪府',ms:'アキンド',hi:'もうかりまっか？\n問題 いきまっせ！'},
+ {id:'p_kenpo',g:'p',nm:'憲法・人権',pl:'東京都',ms:'ノリ',hi:'みんなの 権利を\n学びましょう。'},
+ {id:'p_kokkai',g:'p',nm:'国会',pl:'東京都',ms:'ギイン',hi:'これより\n会議を はじめます。'},
+ {id:'p_naikaku',g:'p',nm:'内閣・裁判所',pl:'東京都',ms:'サバキ',hi:'静粛に。\n開廷します。'},
+ {id:'p_senkyo',g:'p',nm:'選挙・地方自治',pl:'高知県',ms:'イッピョウ',hi:'きよき 一票を\nおねがいします！'},
+ {id:'p_zei',g:'p',nm:'税・くらしの経済',pl:'大阪府',ms:'カンジョウ',hi:'お金の ながれ、\n計算できる？'},
+ {id:'p_kokusai',g:'p',nm:'国際・環境',pl:'京都府',ms:'アース',hi:'地球の 未来を\nいっしょに 考えよう。'}];
+const DJ_BY=Object.fromEntries(DOJOS.map(d=>[d.id,d]));
+let djC=null,djTab='g',djBack=null;
+function djMap(){if(!djC||djC.qs!==QS){const M=djClassify(QS,DJ_KE),of={};for(const d in M)for(const q of M[d])(of[q.id]||(of[q.id]=[])).push(d);djC={qs:QS,M,of};}return djC;}
+const djQ=id=>djMap().M[id]||[];
+const djR=id=>{S.dojo=S.dojo||{};return S.dojo[id]||(S.dojo[id]={s:0});};
+// 道場ごとの せいせき（ぼうけん・とっくん ぜんぶの記録から）
+function djStat(id){let n=0,ok=0,seen=0,weak=0;const qs=djQ(id);for(const q of qs){const r=S.rec[q.id];if(r&&r.n){n+=r.n;ok+=r.ok||0;seen++;if(r.lastOk===false)weak++;}}
+  const rate=n?ok/n:null;return{all:qs.length,n,ok,seen,weak,rate,lv:n<10?'':rate<.7?'bad':rate>=.85?'good':'mid'};}
+// 挑戦状：★をとった道場に、新しい問題が入った／10日たった とき（まちがえたときは djMiss）
+function djScan(){if(!QS.some(isP))return djLetters();for(const d of DOJOS){const r=djR(d.id),tk=djQ(d.id).filter(isP).length;
+    if(r.tk==null)r.tk=tk;
+    if(r.s>=1&&!r.ch){if(tk>r.tk){r.ch=1;r.cw='new';}else if(r.cd&&dayNum()-r.cd>=10){r.ch=1;r.cw='old';}}
+    r.tk=tk;}
+  return djLetters();}
+const djLetters=()=>DOJOS.filter(d=>S.dojo&&S.dojo[d.id]&&S.dojo[d.id].ch).length;
+function djMiss(q,except){const a=djMap().of[q.id]||[];for(const d of a){if(d===except)continue;const r=djR(d);if(r.s>=1&&!r.ch){r.ch=1;r.cw='miss';}}}
+const djStars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const djCertOf=g=>{const ds=DOJOS.filter(d=>d.g===g);return ds.every(d=>djR(d.id).s>=3)?(ds.some(d=>djR(d.id).ch)?'silver':'gold'):'';};
+const DJ_WHY={new:'新しい 問題が 入ったぞ。',miss:'この道場の 問題を\nまちがえたそうだな。',old:'10日 たった。\nわすれて おらぬか？'};
+function djHome(){const b=$('hDojo');if(!b)return;const n=djScan();b.innerHTML='<span class="dji">🥋</span> とっくん道場'+(n?'<span class="djn">✉ 挑戦状 '+n+'通</span>':'<small>にがてを きたえる</small>');b.className='djbtn'+(n?' ch':'');}
+// ---------- 道場えらび ----------
+function openDojo(tab){mic.close();if(tab)djTab=tab;djScan();drawDojo();show('dojo');music.play('map');}
+function djCard(d){const r=djR(d.id),st=djStat(d.id),pc=st.rate==null?'':Math.round(st.rate*100)+'%';
+  return `<button class="djc${r.ch?' ch':''}" onclick="djOpen('${d.id}')"><div class="djp">${artSvg('dj_'+d.id)}</div><div class="djt"><b>${d.nm}</b><div class="djs s${r.s||0}">${djStars(r.s||0)}${r.ch?`<span class="djm ch">✉ ${r.lost?'ちょうせん中':'挑戦状'}</span>`:st.lv==='bad'?'<span class="djm bad">にがて</span>':st.lv==='good'?'<span class="djm good">とくい</span>':''}</div>
+    <div class="djbar"><i class="${st.lv}" style="width:${st.rate==null?0:Math.max(4,st.rate*100)}%"></i></div><small>${st.n?pc+'（'+st.seen+'/'+st.all+'問）':'まだ（'+st.all+'問）'}</small></div></button>`;}
+function drawDojo(){const tabs=[...DJ_GRP,['sc','せいせき']];
+  $('djTabs').innerHTML=tabs.map(([k,n])=>{const c=k!=='sc'&&DOJOS.filter(d=>d.g===k&&djR(d.id).ch).length;return `<button class="${djTab===k?'on':''}" onclick="djTab='${k}';drawDojo()">${n}${c?'<i>'+c+'</i>':''}</button>`;}).join('');
+  if(djTab==='sc'){drawDjScore();return;}
+  const ds=DOJOS.filter(d=>d.g===djTab),gn=DJ_GRP.find(x=>x[0]===djTab)[1],cert=djCertOf(djTab),s3=ds.filter(d=>djR(d.id).s>=3).length,tot=ds.reduce((a,d)=>a+(djR(d.id).s||0),0);
+  $('djBody').innerHTML=`<div class="djhead ${cert}">${cert?`<b onclick="djCert('${djTab}')">📜 免許皆伝（${cert==='gold'?'金':'銀：挑戦状が とどいている'}）</b>`:`<b>${gn}の 道場</b>　★ ${tot} / ${ds.length*3}<br><small>ぜんぶ ★3で 免許皆伝（いま ${s3}/${ds.length}）</small>`}</div>
+    <div class="djgrid">${ds.map(djCard).join('')}</div>
+    <button class="btn small" onclick="djRun('${djTab}','weak')">🎯 ${gn}の にがてだけ 10問</button>`;}
+function drawDjScore(){const all=DOJOS.map(d=>({d,st:djStat(d.id),r:djR(d.id)})),worst=all.filter(x=>x.st.n>=10).sort((a,b)=>a.st.rate-b.st.rate).slice(0,3);
+  const row=x=>`<button class="djrow" onclick="djOpen('${x.d.id}')"><span class="nm">${x.d.nm}</span><span class="djbar"><i class="${x.st.lv}" style="width:${x.st.rate==null?0:Math.max(3,x.st.rate*100)}%"></i></span><span class="pc">${x.st.rate==null||x.st.n<10?'—':Math.round(x.st.rate*100)+'%'}</span><span class="st s${x.r.s||0}">${djStars(x.r.s||0)}${x.r.ch?'✉':''}</span></button>`;
+  $('djBody').innerHTML=`<div class="card"><b>にがて ベスト3</b>${worst.length?worst.map((x,i)=>`<button class="djw" onclick="djOpen('${x.d.id}')">${i+1}　${x.d.nm}道場　<b>${Math.round(x.st.rate*100)}%</b>　いま× ${x.st.weak}問　▶</button>`).join(''):'<div class="note">まだ 記録が 少ないよ（10回 答えると 出る）</div>'}</div>
+    <div class="note" style="margin:6px 2px">正解率は ぼうけん＋とっくんの 記録ぜんぶ。<span class="djk good">■</span>とくい 85%〜　<span class="djk mid">■</span>ふつう　<span class="djk bad">■</span>にがて 〜70%　—は 10回みまん</div>`
+   +DJ_GRP.map(([g,n])=>{const a=all.filter(x=>x.d.g===g).sort((x,y)=>(x.st.n>=10?x.st.rate:2)-(y.st.n>=10?y.st.rate:2)),N=a.reduce((s,x)=>s+x.st.n,0),O=a.reduce((s,x)=>s+x.st.ok,0);
+     return `<div class="zh">${n}${N?'　ぜんたい '+Math.round(O/N*100)+'%':''}</div><div class="card djsc">${a.map(row).join('')}</div>`;}).join('');}
+function djOpen(id){const d=DJ_BY[id],r=djR(id),st=djStat(id),n=Math.min(10,st.all);
+  $('shIn').innerHTML=`<h1 style="padding-top:2px">${d.nm}道場</h1><div class="note" style="text-align:center">ところ：${d.pl}　／　師範：${d.ms}</div>
+   <div class="djbig">${artSvg('dj_'+id)}</div>
+   <div class="card djsay">${r.ch?(r.lost?'まだ まだ！\nもういちど かかってこい！':'✉ 挑戦状\n'+(DJ_WHY[r.cw]||DJ_WHY.old)+'\nうでを 見せてみよ！'):d.hi}</div>
+   <div class="card" style="font-size:14px;text-align:left"><b class="djs s${r.s||0}" style="font-size:20px">${djStars(r.s||0)}</b>　${r.df?'ぼうえい '+r.df+'回　':''}${r.bo!=null?'ベスト '+r.bo+'問・'+(r.bt||0).toFixed(1)+'秒':''}<br>
+     問題 ${st.all}問（出た ${st.seen}問・いま× ${st.weak}問）${st.n?'　正解率 '+Math.round(st.rate*100)+'%':''}<br>
+     <span class="note">★1：${Math.ceil(n*.7)}問 せいかい　★2：${Math.ceil(n*.9)}問　★3：ぜんぶ せいかい＋平均3秒以内${r.ch?'<br>挑戦状は '+Math.ceil(n*.7)+'問 せいかいで ぼうえい成功':''}</span></div>
+   <button class="btn main" onclick="djRun('${id}','${r.ch?'letter':'keiko'}')">${r.ch?'✉ 挑戦状を うける':'けいこを はじめる'}（10問）</button>
+   <button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;$('sheet').classList.add('on');}
+function djCert(g){const gn=DJ_GRP.find(x=>x[0]===g)[1],c=djCertOf(g);if(!c)return;
+  $('shIn').innerHTML=`<div class="djcert ${c}"><small>めんきょ かいでん</small><h2>免許皆伝</h2><p>${(typeof USER!=='undefined'&&USER.name)||'あなた'} どの</p><p>${gn}の 道場 ${DOJOS.filter(d=>d.g===g).length}こ ぜんぶで<br>★3を とったことを しょうします</p><small>${(S.djCert||{})[g]||''}　とっくん道場</small></div>
+   ${c==='silver'?'<div class="note" style="text-align:center">挑戦状に ぜんぶ かつと、金色に もどるよ</div>':''}<button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;$('sheet').classList.add('on');}
+// ---------- 出題：×だった問題 → まだ出ていない問題 → むかし出た問題 ----------
+function djPick(id,mode){let pool=mode==='weak'?DOJOS.filter(d=>d.g===id).flatMap(d=>djQ(d.id)):djQ(id);pool=[...new Map(pool.map(q=>[q.id,q])).values()];
+  const rnd=a=>a.map(q=>[Math.random(),q]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),R=q=>S.rec[q.id];
+  const A=rnd(pool.filter(q=>R(q)&&R(q).lastOk===false)),B=rnd(pool.filter(q=>!R(q))),C=pool.filter(q=>R(q)&&R(q).lastOk!==false).sort((a,b)=>(R(a).last||0)-(R(b).last||0));
+  const order=mode==='weak'?[...A,...rnd(C.filter(q=>R(q).n>=2&&R(q).ok/R(q).n<.6)),...B,...C]
+    :mode==='letter'?[...A,...B.filter(isP),...B.filter(q=>!isP(q)),...C]
+    :[...A.slice(0,4),...B.slice(0,4),...rnd(C.slice(0,30)),...A.slice(4),...B.slice(4),...C.slice(30)];
+  const out=[],ans=new Set(),ks={};
+  for(const q of order){if(out.length>=10)break;const a=norm(q.a);if(ans.has(a)||(ks[q.k]||0)>=2||out.includes(q))continue;ans.add(a);ks[q.k]=(ks[q.k]||0)+1;out.push(q);}
+  for(const q of order){if(out.length>=10)break;if(!out.includes(q))out.push(q);}
+  return rnd(out);}
+function djBg(d){const ch=d?d.nm[0]:'特';return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><rect width="400" height="150" fill="#f4e6c4"/><rect y="150" width="400" height="110" fill="#c8935a"/>
+  ${[0,1,2,3,4,5].map(i=>`<path d="M0 ${168+i*18} H400" stroke="#a8763a" stroke-width="1.6"/>`).join('')}${[40,130,220,310].map((x,i)=>`<path d="M${x+(i%2)*30} 150 V260" stroke="#a8763a" stroke-width="1.2" opacity=".6"/>`).join('')}
+  <rect y="142" width="400" height="10" fill="#7a4a22"/><rect width="400" height="14" fill="#7a4a22"/>
+  ${[14,306].map(x=>`<g><rect x="${x}" y="30" width="80" height="104" fill="#fffdf4" stroke="#7a4a22" stroke-width="4"/><path d="M${x+27} 30 V134 M${x+54} 30 V134 M${x} 64 H${x+80} M${x} 98 H${x+80}" stroke="#7a4a22" stroke-width="2"/></g>`).join('')}
+  <rect x="140" y="30" width="60" height="104" fill="#fffdf4" stroke="#33231a" stroke-width="3"/><rect x="134" y="26" width="72" height="8" rx="3" fill="#7a4a22"/><rect x="134" y="130" width="72" height="8" rx="3" fill="#7a4a22"/>
+  <text x="170" y="100" font-size="52" font-weight="700" text-anchor="middle" fill="#33231a" font-family="serif">${ch}</text></svg>`;}
+// ---------- とっくん（10問） ----------
+async function djRun(id,mode){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
+  const weak=mode==='weak',letter=mode==='letter',d=weak?null:DJ_BY[id],gn=weak?DJ_GRP.find(x=>x[0]===id)[1]:'',qs=djPick(id,mode),n=qs.length;if(!n)return;
+  $('sheet').classList.remove('on');music.init();ensureDay();
+  const pid=S.partner,L0=lvInfo(S.exp),ms=weak?'にがて 10問':d.ms,title=weak?gn+'の にがて':d.nm+'道場',aid=weak?'trainer':'dj_'+id;
+  let eHp=n,pHp=10,total=0,combo=0,maxCombo=0;const rows=[];
+  show('battle');const app=$('app'),iv=document.createElement('div');iv.className='intro';app.appendChild(iv);setTimeout(()=>iv.remove(),950);sfx.appear();music.play(letter?'boss':'battle');
+  const eSp=$('eSp'),pSp=$('pSp');$('bg').innerHTML=djBg(d);$('btns').innerHTML='';$('msg').textContent='';$('qbox').style.display='none';$('mbox').style.display='flex';
+  eSp.querySelector('.in').innerHTML=weak?artSvg(pid):artSvg(aid);pSp.querySelector('.in').innerHTML=artSvg(pid);
+  eSp.className='sprite enemy off';pSp.className='sprite player off';eSp.style.opacity=weak?0:1;eSp.style.transform='';$('scroll').className='';$('combo').className='';
+  $('eName').textContent=weak?'にがて':d.ms;$('eType').textContent='';$('eTag').textContent=weak?'とっくん':letter?'挑戦状':'師範';$('eTag').style.display='';
+  $('pName').textContent=monName(pid);$('pLv').textContent=L0.l;setHp($('eHp'),1);setHp($('pHp'),1);
+  await say(title+'\n'+(weak?'×だった 問題を\nやっつけよう！':letter?'挑戦状の しょうぶ！':'けいこ はじめ！'),500);
+  if(!weak){eSp.classList.remove('off');await sleep(450);await say('師範の '+d.ms+'\n「'+(letter?(DJ_WHY[djR(id).cw]||DJ_WHY.old)+'\nうでを 見せてみよ！':d.hi)+'」',1000);}
+  pSp.classList.remove('off');await say('たのむぞ！ '+monName(pid)+'！',350);
+  const kind=weak?'とっくん（にがて）':letter?'とっくん（挑戦状）':'とっくん';
+  for(let i=0;i<n;i++){const q=qs[i],isRev=!!(S.rec[q.id]&&S.rec[q.id].lastOk===false);const r=await ask(q,0,isRev,title+'　'+(i+1)+' / '+n);let ok=r.ok,t=r.t;
+    if(!ok){sfx.miss();if(!weak)await anim(eSp,'lunge-e',300);await anim(pSp,'shake');pHp--;setHp($('pHp'),pHp/10);
+      $('qbox').style.display='none';$('mbox').style.display='flex';
+      $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'');
+      const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);
+      if(await choose(opts)){ok=true;t=3.5;pHp++;setHp($('pHp'),pHp/10);}}
+    if(ok){combo=t<=3.5?combo+1:0;maxCombo=Math.max(maxCombo,combo);const mult=combo>=5?1.5:combo>=3?1.2:1,sc=Math.round(damage(t)*mult),crit=t<=2;
+      total+=sc;eHp--;await anim(pSp,'lunge-p',300);crit?sfx.crit():sfx.hit();anim($('burst'),'go',450);if(crit){anim($('flash'),'go',350);sparks(72,26,10);}
+      const dm=$('dmg');dm.textContent=sc;anim(dm,'go',1000);
+      const cb=$('combo');if(combo>=2){cb.textContent=combo+'コンボ！'+(combo>=5?' ×1.5':combo>=3?' ×1.2':'');cb.className='on';anim(cb,'pop',400);}else cb.className='';
+      setHp($('eHp'),eHp/n);if(!weak)await anim(eSp,crit?'flashS':'shake',400);
+      await say(q.a+'\n\n'+(crit?'一本！ ':'せいかい！ ')+t.toFixed(1)+'秒\n'+sc+'てん！'+(isRev?' リベンジ せいこう！':''),crit||isRev?800:600);}
+    else{combo=0;$('combo').className='';}
+    rows.push({q,ok,t});
+    queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:ok?+t.toFixed(1):'',kind,heard:r.heard||''});
+    const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;if(!ok){rc.due=dayNum()+1;djMiss(q,weak?null:id);}
+    if(ok&&isP(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}
+    S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();}
+  $('combo').className='';
+  // やりなおしタイム：×だった問題を、ぜんぶ○になるまで
+  const retry=rows.filter(r=>!r.ok).map(r=>r.q),retryN=retry.length;
+  if(retryN){await say('やりなおしタイム！\n×だった '+retryN+'問を ぜんぶ ○にしよう！',500);
+    while(retry.length){const q=retry.shift(),r=await ask(q,0,false,'やりなおし（のこり'+(retry.length+1)+'問）');let ok=r.ok;
+      if(!ok){sfx.miss();$('qbox').style.display='none';$('mbox').style.display='flex';
+        $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'')+'\nあとで もういちど 出るよ';
+        const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);ok=await choose(opts);}
+      queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':'×',sec:r.ok?+r.t.toFixed(1):'',kind:'やりなおし',heard:r.heard||''});
+      if(ok){sfx.hit();await say(q.a+'\n\nよし！ おぼえた！',500);}else retry.push(q);}
+    await say('ぜんぶ ○に なった！',400);}
+  // けっか：ほし・挑戦状・ごほうび
+  const okN=rows.filter(r=>r.ok).length,ts=rows.filter(r=>r.ok).map(r=>r.t),avgN=ts.length?ts.reduce((a,b)=>a+b,0)/ts.length:9,avg=ts.length?avgN.toFixed(1):'-';
+  const p1=Math.ceil(n*.7),p2=Math.ceil(n*.9),star=weak?0:okN>=n&&avgN<=3?3:okN>=p2?2:okN>=p1?1:0,pass=star>=1,rw=[];let gain=okN*6,old=0,up=0,defOk=false;
+  if(!weak){const r=djR(id);old=r.s||0;r.n=(r.n||0)+1;if(r.bo==null||okN>r.bo||(okN===r.bo&&avgN<(r.bt||9))){r.bo=okN;r.bt=+avgN.toFixed(1);}r.bc=Math.max(r.bc||0,maxCombo);r.hs=Math.max(r.hs||0,total);
+    if(pass){gain+=20;r.cd=dayNum();if(star>old){up=star-old;r.s=star;gain+=up*40;rw.push('⭐ '+d.nm+'道場で '+djStars(star)+' を とった！');
+        if(star>=2){const it=Math.random()<.5?'power':'flute';S.items[it]++;rw.push('🎁 '+ITEM[it]+'を もらった');}}
+      if(letter){defOk=true;r.ch=0;r.lost=0;r.df=(r.df||0)+1;gain+=60;const it=Math.random()<.5?'power':'flute';S.items[it]++;rw.push('✉ 挑戦状に かった！ ぼうえい '+r.df+'回目　'+ITEM[it]+'を もらった');}}
+    else if(letter){r.lost=1;rw.push('✉ 挑戦状は まだ のこっている。もういちど いどもう（'+p1+'問 せいかいで ぼうえい成功）');}
+    else if(old>=1&&!r.ch){r.ch=1;r.cw='miss';rw.push('✉ '+d.ms+'から 挑戦状が とどいた！');}
+    if(pass){sfx.win();sparks(72,30,20);eSp.classList.add('dizzy');await say((letter?'ぼうえい せいこう！':star>old?'一本！ ほしを とった！':'一本！')+'\n'+okN+'問 せいかい　'+djStars(star),700);
+      await say(d.ms+'\n「'+(star>=3?'みごと！\nもう おしえることは ない。':star>=2?'うむ、なかなか やるな！':'よし。\nつぎは もっと 上を めざせ！')+'」',900);}
+    else{sfx.lose();await say(okN+'問 せいかい…\nあと '+(p1-okN)+'問で ★1だった！',700);await say(d.ms+'\n「まだ まだ！\nまた おいで。」',800);}
+    S.djCert=S.djCert||{};if(!S.djCert[d.g]&&DOJOS.filter(x=>x.g===d.g).every(x=>djR(x.id).s>=3)){S.djCert[d.g]=today();gain+=300;rw.push('📜 '+DJ_GRP.find(x=>x[0]===d.g)[1]+'の 免許皆伝！ ぜんぶの 道場で ★3');await say('免許皆伝！\n'+DJ_GRP.find(x=>x[0]===d.g)[1]+'の 道場を\nぜんぶ きわめた！',1200);}}
+  else{sfx.win();await say('おつかれさま！\n'+okN+'問 せいかい！',600);}
+  S.exp+=gain;save();const L1=lvInfo(S.exp);
+  await say(monName(pid)+'は けいけんちを\n'+gain+' もらった！',400);
+  if(L1.l>L0.l){sfx.lvup();$('pLv').textContent=L1.l;await say(monName(pid)+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ レベル'+L1.l+'に あがった');}
+  if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
+  pushSave();
+  djResult({title,weak,letter,d,okN,n,avg,star,old,maxCombo,total,gain,retryN,rw,rows,defOk,pass,p1,tab:weak?id:d.g});}
+function djResult(x){mic.close();
+  $('rTitle').textContent=x.title+'：'+x.okN+' / '+x.n+'問 せいかい'+(x.weak?'':x.letter?(x.defOk?'　ぼうえい せいこう！':'　ざんねん…'):'　'+djStars(x.star));
+  $('rSum').innerHTML=`<div style="margin:4px 0">${x.weak?'':`<b class="djs s${Math.max(x.star,x.old)}" style="font-size:22px">${djStars(Math.max(x.star,x.old))}</b>${x.star>x.old?'　ほしが ふえた！':x.pass?'':'　★1まで あと '+(x.p1-x.okN)+'問'}<br>`}
+    <span class="note">正解 ${x.okN}/${x.n}　平均 ${x.avg}秒　さいだい ${x.maxCombo}コンボ　とくてん ${x.total}　けいけんち +${x.gain}${x.retryN?'　やりなおし '+x.retryN+'問→ぜんぶ○':''}</span></div>`;
+  $('rRw').innerHTML=x.rw.map(s=>`<div class="rw">${s}</div>`).join('');
+  $('rTable').innerHTML=x.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b></td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('');
+  const b=$('rBack');b.textContent='道場に もどる';b.onclick=()=>openDojo(x.tab);show('result');music.play('map');}
 // ---------- 時代とモンスター ----------
 const ERAS=[
  {id:'jomon',name:'縄文',place:'縄文の森',ks:['k01','k02','k03'],mons:['kaizukai','yajirisu','kurinoo'],col:'#3f9450'},
@@ -2930,7 +3336,7 @@ let S={rec:{},log:[],days:{},caught:{dokidon:1},seen:{},partner:'dokidon',items:
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 normS();
 function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};
+function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};
   ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
   if(!S.mig2){S.mig2=1;if(S.course&&S.course.h2&&S.course.h2.nushi>=1){S.course.h2.nushi=0;S.course.h2.since=0;}}
   if(!S.course){S.course={};let n=0;while(n<ERAS.length&&S.era[ERAS[n].id].badge)n++;
@@ -3097,6 +3503,7 @@ function homeLines(h){const L=[],hr=new Date().getHours(),hi=hr<10?'おはよう
     if(h.dn.length)L.push('まえの ×が '+h.dn.length+'問 あるよ。\nリベンジしよう！');
     if(tLeft())L.push('じゅくリベンジが\nあと '+tLeft()+'問。さきに 出るよ！');
     if(kLeft())L.push('じゅくテキストが\nあと '+kLeft()+'問。さきに 出るよ！');
+    if(djLetters())L.push('✉ 挑戦状が '+djLetters()+'通\nとどいているよ！');
     if(S.items.power||S.items.flute)L.push('たからばこに\nどうぐが あるよ');
     if(S.day.done.length<3)L.push('けいじばんの ミッションも\n見てみてね');}
   L.push('ずかんは '+ALLMON.filter(m=>S.caught[m]).length+' / '+ALLMON.length+'。\nなかまを ふやそう！');
@@ -3122,7 +3529,7 @@ function goHome(){mic.close();ensureDay();const L=lvInfo(S.exp),h=homeState();
    +hs(useSel.power||useSel.flute?'rv':'',72,79.7,24,13,'openItems()',useSel.power||useSel.flute?'つかう ✔':`どうぐ<small>×${items}</small>`);
   const vis=ALLMON.filter(m=>S.caught[m]&&m!==S.partner&&!STARTERS.includes(m)).sort(()=>Math.random()-.5).slice(0,2);
   $('rVis').innerHTML=vis.map((m,i)=>`<button class="rvis" style="left:${i?61:23}%" onclick="hop(this)"><span>${monName(m)}</span><div class="in">${artSvg(m)}</div></button>`).join('');
-  talkL=homeLines(h);talkI=0;$('rBub').textContent=talkL[0];
+  djHome();talkL=homeLines(h);talkI=0;$('rBub').textContent=talkL[0];
   show('home');music.play('map');if(!S.gymIntro)setTimeout(()=>{if($('s-home').classList.contains('on')&&!$('sheet').classList.contains('on'))openIntro();},400);}
 function openItems(){const row=(k,d)=>`<label class="irow"><input type="checkbox" ${useSel[k]?'checked':''} ${S.items[k]?'':'disabled'} onchange="useSel.${k}=this.checked"><span>${ITEM[k]} × ${S.items[k]}<small>${d}</small></span></label>`;
   $('shIn').innerHTML=`<h1 style="padding-top:2px">たからばこ</h1><div class="note" style="text-align:center">チェックを入れると、つぎの ぼうけんの さいしょのセットで つかう</div>
@@ -3314,7 +3721,7 @@ async function battle(ck,sg,use){
     else{combo=0;$('combo').className='';}
     rows.push({q,ok,t});
     queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:r.ok?'○':ok?'○（いまのは正解）':r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:ok?+t.toFixed(1):'',kind:isRev?'リベンジ':tWait(q)?'じゅくリベンジ':kWait(q)?'じゅくテキスト':'ふつう',heard:r.heard||''});
-    const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;if(!ok)rc.due=dayNum()+1;
+    const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});rc.n++;if(ok)rc.ok++;rc.last=Date.now();rc.lastOk=ok;rc.t=ok?+t.toFixed(2):null;if(!ok){rc.due=dayNum()+1;djMiss(q);}
     if(ok&&isP(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}
     S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();
   }
@@ -3381,7 +3788,7 @@ function showResult(res){mic.close();if(!res.length){goHome();return;}
     <span class="note">正解 ${r.okN}/10　平均 ${r.avg}秒　さいだい ${r.maxCombo}コンボ　ダメージ ${r.total}（相手のHP ${r.maxHp}）　けいけんち +${r.gain}${r.retryN?'　やりなおし '+r.retryN+'問→ぜんぶ○':''}</span></div>`).join('');
   $('rRw').innerHTML=res.flatMap(r=>r.rw).map(x=>`<div class="rw">${x}</div>`).join('');
   $('rTable').innerHTML=res.map(r=>`<tr><th colspan="4">${hd(r)}</th></tr>`+r.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b></td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('')).join('');
-  show('result');music.play('map');}
+  $('rBack').textContent='マップへ';$('rBack').onclick=goHome;show('result');music.play('map');}
 
 // ---------- ずかん・ミッション・きろく・せってい ----------
 function drawZukan(){const cell=id=>{const c=S.caught[id],s=S.seen[id];
