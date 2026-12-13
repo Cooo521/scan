@@ -192,7 +192,12 @@ function save(keepTime){
 }
 function addExp(n){ S.exp += n; S.lvExp[S.level] = (S.lvExp[S.level] || 0) + n; }
 /* ---------- 1日の出し方とステータス ---------- */
-const NEW_PER_DAY = 15, REV_PER_DAY = 15, DAY_CAP = 30, HOLD_DAYS = 14;
+/* 牧場 f8: 1回＝あたらしい10こ＋ふくしゅう10こ（上限20こ）。1日 3回まで（2回目・3回目は やっても やらなくても よい） */
+const NEW_PER_DAY = 10, REV_PER_DAY = 10, DAY_CAP = 20, HOLD_DAYS = 14, ROUNDS_PER_DAY = 3;
+const roundOf = p => (p && p.n > 1) ? p.n : 1;
+/* 牧場の「1日」のしるし：1回目は日付そのまま（前の版と同じ）、2回目からは「日付#回」 */
+const roundKey = p => p.date + (roundOf(p) > 1 ? '#' + roundOf(p) : '');
+function farmDayKey(){ const p = S.plans[S.level]; return p && p.date === today() ? roundKey(p) : today(); }
 const ST_LABEL = {new:'はじめて', redo:'やり直し', hold:'保留', grad:'卒業'};
 const ymd = t => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
 function today(){ return ymd(new Date()); }
@@ -214,12 +219,28 @@ function planFor(id){
     const untouched = Object.keys(p.first).length === 0 && !p.finished;
     if (!(untouched && (items.length === 0 || items.length < p.rev.length + p.nw.length || newList(id).length > p.nw.length && p.nw.length < NEW_PER_DAY))) return p;
   }
+  S.plans[id] = makePlan(id, p && p.date === t ? roundOf(p) : 1);
+  save(true);
+  return S.plans[id];
+}
+function makePlan(id, n){
   const nw = newList(id), newN = Math.min(NEW_PER_DAY, nw.length);
   const revN = nw.length < NEW_PER_DAY ? DAY_CAP - newN : REV_PER_DAY;
   const rv = dueList(id).slice(0, revN);
-  S.plans[id] = {date:t, rev:rv.map(w => w.en), nw:nw.slice(0, newN).map(w => w.en), first:{}, finished:false};
-  save(true);
-  return S.plans[id];
+  const p = {date:today(), rev:rv.map(w => w.en), nw:nw.slice(0, newN).map(w => w.en), first:{}, finished:false};
+  if (n > 1) p.n = n;
+  return p;
+}
+/* きょうの つぎの回が できるか（きょうの回が おわっていて、3回までで、出す単語が ある） */
+function canNextRound(id){
+  const p = S.plans[id];
+  return !!p && p.date === today() && !!p.finished && roundOf(p) < ROUNDS_PER_DAY && (newList(id).length > 0 || dueList(id).length > 0);
+}
+function nextRound(id){
+  if (!canNextRound(id)) return false;
+  S.plans[id] = makePlan(id, roundOf(S.plans[id]) + 1);
+  save();
+  return true;
 }
 function planLeft(p){ return p.rev.concat(p.nw).filter(en => !(en in p.first)); }
 function backlog(id){
@@ -394,7 +415,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f7';
+const FARM_VER = 'f8';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
@@ -490,7 +511,7 @@ function select(){
 ${F && F.intro ? '<button class="sbtn" data-a="home" style="margin-top:8px;">← ぼくじょうへ もどる</button>' : ''}
 <div class="center" style="margin-top:10px;"><div class="bub" id="bub">${NAME}、どの レベルを やる？</div>${pico('n', 110)}</div>
 <div style="margin-top:10px;">${rows}</div>
-<div class="note">【おうちの人へ】牧場のテスト版です（${NAME}用のリンク）。ここでやった練習も、今までと同じ記録（この端末と、つないだGoogleの「きろく」）に入ります。1日に あたらしい単語${NEW_PER_DAY}こ＋ふくしゅう${REV_PER_DAY}こ（上限${DAY_CAP}こ）。最初に○の単語は卒業、×と△は翌日やり直し→○で保留→${HOLD_DAYS}日後に定着確認→○で卒業です。牧場は、きょうの分がおわると1日ぶん育ちます（1日1回）。マイクの許可を聞かれたら「許可」を押してください。<br>この級の単語 ${(lvlOf(S.level).words || []).length}語・まだ出していない単語 ${newList(S.level).length}語<br><span id="gasline">${gasLine()}</span>
+<div class="note">【おうちの人へ】牧場のテスト版です（${NAME}用のリンク）。ここでやった練習も、今までと同じ記録（この端末と、つないだGoogleの「きろく」）に入ります。1回に あたらしい単語${NEW_PER_DAY}こ＋ふくしゅう${REV_PER_DAY}こ（上限${DAY_CAP}こ）で、1日${ROUNDS_PER_DAY}回まで できます（2回目からは やらなくても だいじょうぶ）。最初に○の単語は卒業、×と△は翌日やり直し→○で保留→${HOLD_DAYS}日後に定着確認→○で卒業です。牧場は、1回おわるごとに1日ぶん育ちます。マイクの許可を聞かれたら「許可」を押してください。<br>この級の単語 ${(lvlOf(S.level).words || []).length}語・まだ出していない単語 ${newList(S.level).length}語<br><span id="gasline">${gasLine()}</span>
 <div id="gasbox" style="display:none;margin-top:8px;"><input id="gasurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;font-size:16px;padding:8px;border-radius:10px;border:1px solid #ED93B1;box-sizing:border-box;"><button class="sbtn" data-a="gasok" style="margin-top:6px;">つなぐ</button> <span id="gasmsg"></span></div>
 <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button class="sbtn" data-a="gasopen" style="font-size:12px;padding:4px 10px;">Googleと つなぐ</button><button class="sbtn" data-a="reset" id="resetb" style="font-size:12px;padding:4px 10px;">きろくを けす</button></div></div>`, '#FBEAF0');
 }
@@ -710,7 +731,7 @@ function finish(){
   }
   /* 牧場: きょうの分がおわったら牧場の1日が進む（1日1回）。ふくしゅうだけ のときは ひりょう1こ（1日1回） */
   const farm = Farm.ensure(); let farmDay = null, fertGot = false;
-  if (R.mode === 'daily') { farmDay = FarmLogic.dayEnd(farm, t); if (farmDay) { S.farmNews = farmDay; R.gains.coin += farmDay.bonus; } }
+  if (R.mode === 'daily') { farmDay = FarmLogic.dayEnd(farm, S.plans[S.level] ? roundKey(S.plans[S.level]) : t); if (farmDay) { S.farmNews = farmDay; R.gains.coin += farmDay.bonus; } }
   if (R.mode === 'review') fertGot = FarmLogic.reviewBonus(farm, t);
   Farm.touch(true);
   queueLog(R.log); R.log = [];
@@ -772,6 +793,7 @@ async function animateExp(fromExp, toExp, tk){
 const ACT = {
   start: startRun,
   review: startReview,
+  nextround(){ if (nextRound(S.level)) startRun(); else home(); },   /* 牧場 f8: きょうの 2回目・3回目 */
   select: select,
   pick(d){ S.level = d.l; save(); pushSave(); home(); },
   gasopen(){ const b = $('#gasbox'); if (b) b.style.display = 'block'; const i = $('#gasurl'); if (i) i.value = G.url || ''; },

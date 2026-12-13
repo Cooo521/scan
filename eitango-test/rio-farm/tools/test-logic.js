@@ -400,7 +400,7 @@ t('f5までのデータ：今の はたけは たがやしてある状態で引�
 t('きょうの やること：まく → えいたんご → たまご → しゅっか の順。やることが ある所だけ「いま」', () => {
   const f = L.newFarm(0), c = {studyDone:false, studyNone:false, npcNew:2, canFish:true};
   let list = L.todoList(f, c), ids = list.map(t => t.id);
-  assert.deepStrictEqual(ids, ['harvest', 'sow', 'study', 'eggs', 'ship', 'talk', 'fish']);
+  assert.deepStrictEqual(ids, ['harvest', 'sow', 'study', 'eggs', 'talk', 'fish', 'ship']);
   assert.strictEqual(list.find(t => t.todo).id, 'sow', 'はじめは タネまき');
   assert.strictEqual(list.find(t => t.id === 'sow').text, 'タネを まく'); assert.strictEqual(list.find(t => t.id === 'sow').plot, 0);
   assert.ok(list.find(t => t.id === 'eggs').wait, 'たまごは えいたんごの あとで');
@@ -408,10 +408,10 @@ t('きょうの やること：まく → えいたんご → たまご → し�
   list = L.todoList(f, c); assert.strictEqual(list.find(t => t.todo).id, 'study'); assert.ok(list.find(t => t.id === 'harvest').wait);
   L.dayEnd(f, 'd1'); c.studyDone = true;
   list = L.todoList(f, c); assert.strictEqual(list.find(t => t.todo).id, 'eggs'); assert.strictEqual(list.find(t => t.id === 'eggs').area, 'coop');
-  L.collectEggs(f); assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'ship');
-  L.shipAll(f); assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'talk');
+  L.collectEggs(f); assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'talk');
   c.npcNew = 0; assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'fish');
-  f.bait = 0; assert.ok(L.todoDone(L.todoList(f, c)), 'ぜんぶ おわり');
+  f.bait = 0; assert.strictEqual(L.todoList(f, c).find(t => t.todo).id, 'ship', 'しゅっかは さいご');
+  L.shipAll(f); assert.ok(L.todoDone(L.todoList(f, c)), 'ぜんぶ おわり');
 });
 t('きょうの やること：じゃまもの・かたい土・タネなし・なやの どうぶつ', () => {
   const f = L.newFarm(0), c = {studyDone:true, studyNone:false, npcNew:0, canFish:false};
@@ -425,5 +425,18 @@ t('きょうの やること：じゃまもの・かたい土・タネなし・�
   f.hens = []; assert.ok(!L.todoList(f, c).some(t => t.id === 'eggs'));
   const g = L.newFarm(0); g.seeds = {}; for (let i = 0; i < 6; i++) g.plots[i] = {c:'turnip', g:2};
   assert.strictEqual(L.todoList(g, {studyDone:false, studyNone:false, npcNew:0, canFish:true}).find(t => t.todo).id, 'harvest', '前の日に みのった分は 先に しゅうかく');
+});
+t('ことばの カギ：1回で せいかい なら +5コイン、やり直しは 0。回数を数える', () => {
+  const f = L.newFarm(0), c = f.coins;
+  assert.deepStrictEqual(L.keyDone(f, true), {coin:5}); assert.strictEqual(f.coins, c + 5);
+  assert.deepStrictEqual(L.keyDone(f, false), {coin:0}); assert.strictEqual(f.coins, c + 5);
+  assert.deepStrictEqual([f.keyN, f.keyOk], [2, 1]);
+  const old = L.fix({coins:10, plots:[]}); assert.deepStrictEqual([old.keyN, old.keyOk], [0, 0]);
+});
+t('牧場の1日は「回」ごと：同じ日でも しるしが ちがえば もう1日 すすむ', () => {
+  const f = L.newFarm(0); L.plant(f, 0, 'turnip');
+  assert.ok(L.dayEnd(f, '2026-12-13')); assert.strictEqual(L.dayEnd(f, '2026-12-13'), null);
+  const r2 = L.dayEnd(f, '2026-12-13#2'); assert.ok(r2); assert.strictEqual(f.day, 2); assert.strictEqual(L.stageOf(f.plots[0]), 'ripe');
+  assert.strictEqual(L.dayEnd(f, '2026-12-13#2'), null); assert.ok(L.dayEnd(f, '2026-12-13#3')); assert.strictEqual(f.day, 3);
 });
 console.log(n + ' tests passed');

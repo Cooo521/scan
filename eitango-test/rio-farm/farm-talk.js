@@ -261,6 +261,22 @@ const FarmTalk = (() => {
     for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
     return {ja:a.main, answer:a.en, options:opts.map(o => o.en), weak:from === weak};
   }
-  return {PEOPLE, TALK, BOOKS, TURN, isTurn, talkNum, dayNum, pick, html, quiz, fishQuiz};
+  /* ことばの カギ（f8）：えいご→いみ の3たく。×だった単語・保留の単語が 3回に2回。n＝これまでに出した数（出るたびに かわる） */
+  function keyQuiz(words, n){
+    const pool = (words || []).filter(w => w && w.en && w.main);
+    if (pool.length < 3) return null;
+    let s = (((n + 7) * 2654435761) ^ (pool.length * 40503)) >>> 0;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const weak = pool.filter(w => w.st === 'redo' || w.st === 'hold');
+    const from = (n % 3 !== 2 && weak.length) ? weak : pool;
+    const a = from[Math.floor(rnd() * from.length)];
+    const others = pool.filter(w => w.en !== a.en && w.main !== a.main);
+    if (others.length < 2) return null;
+    const pickOne = arr => arr.splice(Math.floor(rnd() * arr.length), 1)[0];
+    const opts = [a, pickOne(others), pickOne(others)];
+    for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+    return {en:a.en, answer:a.main, options:opts.map(o => o.main), weak:from === weak};
+  }
+  return {PEOPLE, TALK, BOOKS, TURN, isTurn, talkNum, dayNum, pick, html, quiz, fishQuiz, keyQuiz};
 })();
 if (typeof module !== 'undefined') module.exports = FarmTalk;

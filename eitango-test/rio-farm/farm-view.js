@@ -124,7 +124,7 @@ const FarmView = (() => {
       ],
       labels:[['むら', 57, 24, 5.2, '#7a4826'], ['しゅっか', 90, 17, 4.4, '#b0406a'], ['とりごや', 122, 50, 4.2, '#0c447c'], ['はなのおか', 120, 97, 4.4, '#b0406a'], ['まきば', 25, 63, 4.4, '#3b6d11'], ['はたけ', 72, 163, 4.4, '#7a4826'], ['まとめて', 77, 98, 3.8, '#27500a'], ['しゅっか', 94, 110, 3.8, '#b0406a']],
       under(c, F, t){
-        const wet = F.grown === M.today(), stepN = FarmLogic.nextPlotStep(F);
+        const wet = F.grown === (M.fday ? M.fday() : M.today()), stepN = FarmLogic.nextPlotStep(F);
         for (let i = 0; i < FarmLogic.MAX_PLOTS; i++) {
           const p = plotXY(i);
           if (i < F.plotN) drawSoil(c, F, i, p, wet);
@@ -261,7 +261,7 @@ const FarmView = (() => {
       exits:[{to:'farm', rect:[56, 0, 92, 14], at:{x:72, y:3}, spawn:{x:72, y:160, dir:'b'}, arrow:['n', 67, 1]}],
       labels:[['ぼくじょう', 100, 9, 4.2, '#7a4826'], ['しゅっか', 54, 14, 4, '#b0406a']],
       under(c, F, t){
-        const wet = F.grown === M.today(), stepN = FarmLogic.nextFieldStep(F);
+        const wet = F.grown === (M.fday ? M.fday() : M.today()), stepN = FarmLogic.nextFieldStep(F);
         for (let j = 0; j < FarmLogic.FIELD_PLOTS; j++) {
           const p = plotXY(FB + j);
           if (j < F.fieldN) drawSoil(c, F, FB + j, p, wet);

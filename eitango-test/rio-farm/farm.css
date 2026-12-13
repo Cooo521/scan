@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ===================== ここから牧場（上は app.css v12 の写し） ===================== */
 #app{max-width:480px}
-.spr{display:inline-block;background-image:url(img/atlas.png?v=7);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
+.spr{display:inline-block;background-image:url(img/atlas.png?v=8);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
 .spr.dim{filter:grayscale(1) brightness(1.15);opacity:.5}
 .en{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700;color:#0C447C}
 .coinp{background:#FFF1B8;color:#7A4E00;display:inline-flex;align-items:center;gap:4px}
@@ -133,8 +133,8 @@ button{font-family:inherit;cursor:pointer}
 .chip.sel{border-color:#D4537E;background:#FBEAF0}
 .chip.stat{background:#F1EFE8}
 .chipnote{font-size:13px;color:#5F5E5A}
-.fnav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-.fnav .navb{font-size:12px}
+.fnav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+.fnav .navb{font-size:11px;white-space:nowrap}
 .navb{border:0;background:#FFFFFF;border-radius:16px;padding:8px 2px 6px;font-size:13px;font-weight:700;color:#4B1528;border-bottom:4px solid #A9D48A;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;justify-content:center}
 .shophead{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
 .lbl2{font-size:13px;font-weight:700;margin:14px 4px 6px;color:#72243E}
@@ -239,3 +239,12 @@ button{font-family:inherit;cursor:pointer}
 .hownav{display:flex;gap:8px;margin-top:8px}.hownav .btn{flex:1;margin:0}.hownav .mintb{flex:.6}
 .donep.fin{font-size:14px;padding:6px 0;margin:6px 0}
 @media (max-width:380px){.fbar{gap:4px}.fbar .fic{width:31px;height:31px;font-size:16px}.fbar .pill{padding:4px 8px;font-size:12.5px}}
+
+/* f8：ことばの カギ・2かいめの ボタン */
+.nx.key{background:#D9ECFF;color:#0C447C}
+.en.kw{font-size:1.25em;font-weight:700}
+.actb.qz.off{opacity:.35;text-decoration:line-through}
+.qzrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qzrow .actb{flex:1 1 30%}
+.keyn{color:#0C447C}
+.btn.start.again{background:#F6B94B;border-bottom-color:#B7791F;color:#4B1528;font-size:18px}
