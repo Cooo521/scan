@@ -1885,7 +1885,7 @@ $('#setupOk').onclick = ()=>{ const m = $('#setupText').value.match(/#setup=([A-
 // いまの状況（予約・前回のレッスン）は、Claude がドライブの「Kimini予約の記録」に書いたものを、受け取り係を通して読む。
 // 曜日ごとの時間の最初の値も、その記録ファイルの中にある（このページには入れていない）。
 const KIM_FILE = '1Ix2JfgsFGn-IIByRhg4hLZmh3Z0WEI3u';
-const KIM_LINK = 'https://claude.ai/code/new?q=';
+const KIM_LINK = 'https://claude.ai/new?q=';   // ふつうのチャットを、頼む文つきで開く（Codeではない）
 const KIM_DOW = ['日','月','火','水','木','金','土'];
 const Kim = { status:null, base:null, err:'', loading:false, touched:false };
 const kPad = n=>String(n).padStart(2,'0');
