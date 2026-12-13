@@ -1066,6 +1066,61 @@ SPR['shop_lady'] = grid([
     "...kooooowwwwwwwwwwwwwwoooook...", "..koooooookwwwwwwwwwwkoooooook..", "..koooooooookkwwwwkkooooooooOk..", ".kooooooooooookkkkoooooooooOOOk.",
     ".koooooooooooooooooooooooooOOOk.", ".kooooolooooooooooooooolooooOOk.", ".koooooooooooooooooooooooooOOOk.", ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk."])
 
+# ------------------------------------------------------------ f9：もり・うみ・みさき（とうだい）
+def sand(seed):
+    im = Image.new('RGBA', (T, T), hx('#f6e7b8'))
+    speckle(im, ['#ead7a0', '#fff6d8', '#ead7a0'], 26, seed)
+    return im
+SPR['sand0'] = sand(71); SPR['sand1'] = sand(72)
+SPR['i_mushroom'] = grid([
+    "................", "................", ".....kkkkkk.....", "...kkrrrrrrkk...", "..krrwrrrrwrrk..", ".krrrrrrwrrrrrk.",
+    ".krwrrrrrrrrwrk.", ".krrrrrwwrrrrrk.", "..kkkkkkkkkkkk..", ".....kffffk.....", ".....kfffdk.....", ".....kfffdk.....",
+    ".....kffddk.....", "......kkkk......", "................", "................"])
+SPR['i_nut'] = grid([
+    "................", "................", ".......kk.......", "......kHHk......", "....kkHHHHkk....", "...kHHHHHHHHk...",
+    "...kHbHbHbHbk...", "...kkkkkkkkkk...", "...kQQQQQQQMk...", "...kQwQQQQMMk...", "...kQQQQQQMMk...", "....kQQQQMMk....",
+    "....kQQQMMMk....", ".....kQMMMk.....", "......kkkk......", "................"])
+SPR['i_shell'] = grid([
+    "................", "................", "................", ".....kkkkkk.....", "...kknnnnnnkk...", "..knnUnnnnUnnk..",
+    ".knnUnnUUnnUnnk.", ".knUnnUnnUnnUnk.", ".knUnnUnnUnnUnk.", "..knUnUnnUnUnk..", "...knUnnnnUnk...", "....kkUnnUkk....",
+    ".....kknnkk.....", ".......kk.......", "................", "................"])
+SPR['i_starfish'] = grid([
+    "................", ".......kk.......", "......kook......", "......kook......", ".....koooOk.....", ".kkkkkooooOkkkk.",
+    "kooooooooooooOOk", ".kooooowooooOOk.", "..kkooooooOOkk..", "....koooooOk....", "...kooooooOOk...", "...koookkoOOk...",
+    "..kookk..kkOOk..", "..kkk......kkk..", "................", "................"])
+SPR['i_sardine'] = fish('x', 'A'); SPR['i_mackerel'] = fish('4', 'z'); SPR['i_bream'] = fish('n', 'r'); SPR['i_tuna'] = fish('z', 'Z')
+def gate():
+    im = canvas(22, 18); d = ImageDraw.Draw(im)
+    for x in (1, 18): d.rectangle((x, 2, x + 2, 16), fill=hx('#8a5a2c'))
+    for y in (5, 11): d.rectangle((3, y, 18, y + 2), fill=hx('#b7906a'))
+    d.rectangle((8, 7, 13, 13), fill=hx('#ffe36e')); d.rectangle((9, 4, 12, 7), outline=hx('#e0a81c'))
+    d.point((10, 10), fill=hx(K)); d.point((11, 10), fill=hx(K))
+    return outline(im)
+SPR['gate'] = gate()
+def lighthouse():
+    im = canvas(30, 62); d = ImageDraw.Draw(im)
+    d.polygon([(8, 60), (21, 60), (19, 16), (10, 16)], fill=hx('#ffffff'))
+    d.rectangle((10, 26, 19, 32), fill=hx('#e8564e')); d.rectangle((9, 44, 20, 50), fill=hx('#e8564e'))
+    d.rectangle((7, 12, 22, 16), fill=hx('#4f86d9'))
+    d.rectangle((10, 5, 19, 12), fill=hx('#ffe36e')); d.line((14, 5, 14, 12), fill=hx('#e0a81c'))
+    d.polygon([(8, 5), (21, 5), (15, 0), (14, 0)], fill=hx('#e8564e'))
+    d.rectangle((13, 52, 16, 60), fill=hx('#7a4826'))
+    return outline(im)
+SPR['lighthouse'] = lighthouse()
+def palm():
+    im = canvas(26, 36); d = ImageDraw.Draw(im)
+    d.line((13, 34, 12, 12), fill=hx('#8a5a2c'), width=3)
+    for (x, y) in ((3, 12), (22, 12), (6, 4), (20, 4), (13, 1)): d.line((12, 11, x, y), fill=hx('#3f9140'), width=3)
+    for (x, y) in ((1, 15), (24, 15)): d.line((12, 11, x, y), fill=hx('#63b84a'), width=2)
+    return outline(im)
+SPR['palm'] = palm()
+def stump():
+    im = canvas(16, 12); d = ImageDraw.Draw(im)
+    d.rectangle((2, 4, 13, 10), fill=hx('#8a5a2c')); d.ellipse((2, 1, 13, 6), fill=hx('#d9a868')); d.ellipse((5, 2, 10, 5), outline=hx('#b7906a'))
+    return outline(im)
+SPR['stump'] = stump()
+npc('npc_keep', recolor(TRAVEL, {'4': 'z', 'z': 'w', 'B': 'W'}), {'p': 'z', 'P': 'Z', 't': 'w', 'T': 'x'}, {'p': 'w', 'P': 'W'})
+
 # ------------------------------------------------------------ 書き出し
 def pack(sprites, width=256):
     names = sorted(sprites, key=lambda n: (-sprites[n].size[1], n))

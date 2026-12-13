@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ===================== ここから牧場（上は app.css v12 の写し） ===================== */
 #app{max-width:480px}
-.spr{display:inline-block;background-image:url(img/atlas.png?v=8);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
+.spr{display:inline-block;background-image:url(img/atlas.png?v=9);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
 .spr.dim{filter:grayscale(1) brightness(1.15);opacity:.5}
 .en{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700;color:#0C447C}
 .coinp{background:#FFF1B8;color:#7A4E00;display:inline-flex;align-items:center;gap:4px}
@@ -248,3 +248,8 @@ button{font-family:inherit;cursor:pointer}
 .qzrow .actb{flex:1 1 30%}
 .keyn{color:#0C447C}
 .btn.start.again{background:#F6B94B;border-bottom-color:#B7791F;color:#4B1528;font-size:18px}
+
+/* f9：ちず（5れつ）と、まだ ひらいていない場所 */
+.mapg.w5{grid-template-columns:repeat(5,1fr);gap:4px}
+.mapg.w5 .mapb{font-size:10.5px;padding:8px 0 6px;white-space:nowrap}
+.mapb.lock{background:#EEF1F5;color:#5F6B7A;border-bottom-color:#C4CCD8}

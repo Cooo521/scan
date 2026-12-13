@@ -439,4 +439,40 @@ t('牧場の1日は「回」ごと：同じ日でも しるしが ちがえば �
   const r2 = L.dayEnd(f, '2026-12-13#2'); assert.ok(r2); assert.strictEqual(f.day, 2); assert.strictEqual(L.stageOf(f.plots[0]), 'ripe');
   assert.strictEqual(L.dayEnd(f, '2026-12-13#2'), null); assert.ok(L.dayEnd(f, '2026-12-13#3')); assert.strictEqual(f.day, 3);
 });
+t('f9 ことばの とびら：おぼえた単語の数で ひらく', () => {
+  assert.deepStrictEqual(L.GATES, {forest:170, beach:220, cape:280});
+  assert.ok(!L.gateOpen(169, 'forest')); assert.ok(L.gateOpen(170, 'forest')); assert.ok(!L.gateOpen(219, 'beach')); assert.ok(L.gateOpen(280, 'cape')); assert.ok(L.gateOpen(0, 'farm'));
+});
+t('f9 ひろいもの：1か所1こ。牧場の1日が すすむと また出る。しゅっか できる', () => {
+  const f = L.newFarm(0); f.bag = {};
+  assert.strictEqual(L.forageLeft(f, 'forest').length, 4); assert.strictEqual(L.forageLeft(f, 'beach').length, 3);
+  const r = L.pickSpot(f, 'forest', 'fo0'); assert.deepStrictEqual(r, {ok:true, item:'mushroom'}); assert.deepStrictEqual(f.bag, {mushroom:1});
+  assert.strictEqual(L.pickSpot(f, 'forest', 'fo0').ok, false); assert.strictEqual(L.pickSpot(f, 'forest', 'nope').ok, false);
+  assert.strictEqual(L.forageLeft(f, 'forest').length, 3); assert.strictEqual(L.sellValue(f), 15);
+  L.dayEnd(f, 'd1'); assert.strictEqual(L.forageLeft(f, 'forest').length, 4); assert.strictEqual(L.pickSpot(f, 'forest', 'fo0').item, 'nut', '日によって かわる');
+  L.pickSpot(f, 'beach', 'be1'); assert.ok(f.bag.shell || f.bag.starfish);
+});
+t('f9 うみの つり：うみの さかなだけ。ずかんに のる', () => {
+  const f = L.newFarm(0); f.bag = {};
+  const a = L.catchFish(f, true), b = L.catchFish(f, true), c = L.catchFish(f);
+  assert.deepStrictEqual([a.id, b.id, c.id], ['sardine', 'mackerel', 'goldfish']); assert.ok(a.first);
+  assert.deepStrictEqual([f.seaN, f.fishN], [2, 1]); assert.ok(L.FISH.tuna && L.SEA_FISH.tuna && !L.SEA_FISH.carp);
+});
+t('f9 とうだいの クイズ：牧場の1日に1回。5もん ぜんぶで +55 と ほし', () => {
+  const f = L.newFarm(0), c = f.coins;
+  assert.deepStrictEqual(L.masterDone(f, 'd1', 3), {coin:15, perfect:false, ok:3}); assert.strictEqual(L.masterDone(f, 'd1', 5), null);
+  assert.deepStrictEqual(L.masterDone(f, 'd1#2', 5), {coin:55, perfect:true, ok:5}); assert.deepStrictEqual([f.coins - c, f.stars, f.master.n], [70, 1, 2]);
+  const old = L.fix({coins:1, plots:[], master:'x'}); assert.deepStrictEqual([old.master, old.picked, old.opened, old.seaN, old.stars], [{key:'', n:0}, {}, {}, 0, 0]);
+});
+t('f9 きょうの やること：ひらいた場所の分だけ ふえる', () => {
+  const f = L.newFarm(0), c = {studyDone:true, studyNone:false, npcNew:0, canFish:true, dayKey:'d1'};
+  assert.ok(!L.todoList(f, c).some(t => t.id === 'forage' || t.id === 'master'));
+  c.open = {forest:true, beach:false, cape:false};
+  let fo = L.todoList(f, c).find(t => t.id === 'forage'); assert.deepStrictEqual([fo.todo, fo.area, fo.spot.id], [true, 'forest', 'fo0']);
+  L.FORAGE.forest.forEach(s => L.pickSpot(f, 'forest', s.id)); assert.strictEqual(L.todoList(f, c).find(t => t.id === 'forage').todo, false);
+  c.open = {forest:true, beach:true, cape:true};
+  fo = L.todoList(f, c).find(t => t.id === 'forage'); assert.deepStrictEqual([fo.todo, fo.area], [true, 'beach']);
+  assert.strictEqual(L.todoList(f, c).find(t => t.id === 'master').todo, true); L.masterDone(f, 'd1', 2); assert.strictEqual(L.todoList(f, c).find(t => t.id === 'master').todo, false);
+  assert.deepStrictEqual(L.todoList(f, c).map(t => t.id).slice(-4), ['forage', 'master', 'fish', 'ship']);
+});
 console.log(n + ' tests passed');
