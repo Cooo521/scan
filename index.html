@@ -165,11 +165,22 @@ button.mark.kim small{color:#2f6650}
 .kmHead span{font-size:13px;font-weight:500;color:#7a6253;margin-left:6px}
 .kmCard{background:#fff;border-radius:22px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 3px 0 #f1e3d6}
 .kmCard h2{margin:0;font-size:15px;font-weight:700;color:#8a2d4b}
-.kmRow{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.55}
-.kmRow .lab{font-size:12px;font-weight:700;color:#9a7f6f}
-.kmRow b{font-size:15.5px}
-.kmTag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-left:6px;vertical-align:1px}
-.kmTag.new{background:#e2efff;color:#23406e}.kmTag.cont{background:#ffe8cc;color:#7a3a0c}
+.kmTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.kmTop span{font-size:12px;color:#9a7f6f}
+.kmBox{border-radius:16px;padding:10px 14px 12px;background:#fff8f0;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5}
+.kmBox .lab{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#9a7f6f}
+.kmBox .les{font-size:19px;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.kmBox .les i{font-style:normal;font-size:12.5px;font-weight:700;border-radius:8px;padding:1px 8px;background:#fff;color:#6b5446}
+.kmBox .ttl{font-size:15px;font-weight:500}
+.kmBox .sub{font-size:12.5px;color:#7a6253}
+.kmBox .big{font-size:16px;font-weight:700}
+.kmBox .why{margin:4px 0 0;font-size:13.5px;font-weight:700;line-height:1.55}
+.kmBox.has{background:#e3f5ec}.kmBox.has .lab{color:#2f6650}
+.kmBox.new{background:#e9f2ff}.kmBox.new .lab{color:#3f5f91}.kmBox.new .why{color:#23406e}
+.kmBox.cont{background:#fff0dc}.kmBox.cont .lab{color:#8e4b17}.kmBox.cont .why{color:#7a3a0c}
+.kmArrow{display:flex;justify-content:center;margin:-4px 0}
+.kmTag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:700}
+.kmTag.new{background:#cfe0ff;color:#23406e}.kmTag.cont{background:#ffd7b0;color:#7a3a0c}
 .kmMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#9a7f6f}
 .kmMeta a{color:#8a2d4b;font-weight:700;text-decoration:none;border:2px solid #ffd9e2;border-radius:999px;padding:7px 12px;white-space:nowrap}
 .kmWarn{margin:0;background:#fff1e0;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.6;color:#7a3a0c}
@@ -395,13 +406,14 @@ button.mark.kim small{color:#2f6650}
     </div>
 
     <div class="kmCard">
-      <h2>いまの状況</h2>
+      <div class="kmTop"><h2>いまの状況</h2><span id="kmStamp"></span></div>
       <p class="kmWarn" id="kmWarn" hidden></p>
       <button class="kmSub" id="kmSetup" hidden>設定リンクを貼り付ける</button>
-      <div class="kmRow"><span class="lab">いまの予約</span><div id="kmNow">—</div></div>
-      <div class="kmRow"><span class="lab">前回のレッスン</span><div id="kmLast">—</div></div>
-      <div class="kmRow"><span class="lab">次回の内容</span><div id="kmNext">—</div></div>
-      <div class="kmMeta"><span id="kmStamp"></span><a id="kmRefresh" href="#" target="_blank" rel="noopener">Claudeに確認してもらう</a></div>
+      <div class="kmBox" id="kmNowBox"><span class="lab">いまの予約</span><div id="kmNow">—</div></div>
+      <div class="kmBox"><span class="lab">前回のレッスン</span><div id="kmLast">—</div></div>
+      <div class="kmArrow" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M2 2l7 7 7-7" fill="none" stroke="#c9b5a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="kmBox" id="kmNextBox"><span class="lab">次回のレッスン<span class="kmTag" id="kmTag" hidden></span></span><div id="kmNext">—</div><p class="why" id="kmWhy" hidden></p></div>
+      <div class="kmMeta"><span id="kmCourse"></span><a id="kmRefresh" href="#" target="_blank" rel="noopener">Claudeに確認してもらう</a></div>
     </div>
 
     <div class="kmCard">
@@ -1902,11 +1914,18 @@ async function kimLoad(){
   }catch(e){ console.warn('kimini', e); Kim.err = 'fail'; }
   Kim.loading = false; kimRender();
 }
-function kimLesson(o){ if(!o) return ''; return [o.course, (o.lesson!=null && o.lesson!=='' ? 'Lesson '+o.lesson : '')].filter(Boolean).join(' '); }
-function kimLine(box, main, sub){
+const kT = t=>String(t||'').replace(/^0/,'');
+function kimEl(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+// 「【会話】…」を、種類（会話）と題名に分けます
+function kimParts(o){ const m=/^【(.+?)】\s*(.*)$/.exec(String((o&&o.title)||'')); return m ? {kind:m[1], title:m[2]} : {kind:'', title:String((o&&o.title)||'')}; }
+// レッスン1つ分の表示：Lesson 5［リーディング］／題名／（日時・先生）
+function kimLessonBox(box, o, sub){
   box.textContent = '';
-  const b = document.createElement('b'); b.textContent = main; box.appendChild(b);
-  if(sub){ const d = document.createElement('div'); d.textContent = sub; box.appendChild(d); }
+  const p = kimParts(o), les = kimEl('div','les', o.lesson!=null && o.lesson!=='' ? 'Lesson '+o.lesson : (o.course||''));
+  if(p.kind) les.appendChild(kimEl('i','',p.kind));
+  box.appendChild(les);
+  if(p.title) box.appendChild(kimEl('div','ttl',p.title));
+  if(sub) box.appendChild(kimEl('div','sub',sub));
 }
 function kimRender(){
   const s = Kim.status, w = $('#kmWarn');
@@ -1917,24 +1936,33 @@ function kimRender(){
   w.hidden = !why; w.textContent = why || '';
   $('#kmSetup').hidden = !(Kim.err==='nosetup' || Kim.err==='key');
   const asked = kimAsked();
+  const nowBox = $('#kmNowBox'), nextBox = $('#kmNextBox'), tag = $('#kmTag'), whyEl = $('#kmWhy'), now = $('#kmNow');
+  nowBox.className = 'kmBox'; nextBox.className = 'kmBox'; tag.hidden = true; whyEl.hidden = true; $('#kmCourse').textContent = '';
   if(s){
     const rs = (s.reservations||[]).filter(r=>r && r.date).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-    const now = $('#kmNow'); now.textContent = '';
-    if(rs.length) rs.forEach(r=>{ const d=document.createElement('div'); const b=document.createElement('b'); b.textContent = kShort(r.date)+' '+(r.time||''); d.appendChild(b); d.appendChild(document.createTextNode(r.teacher ? '　'+r.teacher+'先生' : '')); now.appendChild(d); });
-    else now.textContent = '予約はありません';
-    if(asked && !rs.some(r=>r.date===asked.date)){ const d=document.createElement('div'); d.style.color='#8a2d4b'; d.textContent = kShort(asked.date)+' '+asked.time+' を頼みました（記録の反映まち）'; now.appendChild(d); }
-    if(s.last && s.last.date) kimLine($('#kmLast'), kShort(s.last.date)+' '+(s.last.time||'')+(s.last.teacher ? '　'+s.last.teacher+'先生' : ''), [kimLesson(s.last), s.last.title].filter(Boolean).join('　')); else $('#kmLast').textContent = '—';
+    now.textContent = '';
+    if(rs.length){ nowBox.classList.add('has'); rs.forEach(r=>now.appendChild(kimEl('div','big', kShort(r.date)+' '+kT(r.time)+(r.teacher ? '　'+r.teacher+'先生' : '')))); }
+    else now.appendChild(kimEl('div','big','まだ予約していません'));
+    if(asked && !rs.some(r=>r.date===asked.date)){ const d=kimEl('div','sub', kShort(asked.date)+' '+kT(asked.time)+' を頼みました（記録の反映まち）'); d.style.color='#8a2d4b'; d.style.fontWeight='700'; now.appendChild(d); }
+    if(s.last && s.last.date) kimLessonBox($('#kmLast'), s.last, kShort(s.last.date)+' '+kT(s.last.time)+(s.last.teacher ? '　'+s.last.teacher+'先生' : '')); else $('#kmLast').textContent = '—';
     const nx = $('#kmNext');
     if(s.next && (s.next.lesson!=null || s.next.title)){
-      kimLine(nx, kimLesson(s.next), s.next.title||'');
+      kimLessonBox(nx, s.next, '');
+      // 続きか新規か：前回と同じコース・同じLesson番号なら「続き」、ちがえば「新しい単元」
       if(s.last && s.last.lesson!=null && s.next.lesson!=null){
-        const cont = String(s.last.lesson)===String(s.next.lesson) && (s.last.course||'')===(s.next.course||'');
-        const t = document.createElement('span'); t.className = 'kmTag '+(cont ? 'cont' : 'new'); t.textContent = cont ? '前回の続き' : '新しい単元'; nx.querySelector('b').appendChild(t);
+        const sameCourse = (s.last.course||'')===(s.next.course||''), cont = sameCourse && String(s.last.lesson)===String(s.next.lesson);
+        tag.hidden = false; tag.className = 'kmTag '+(cont ? 'cont' : 'new'); tag.textContent = cont ? '前回の続き' : '新しい単元';
+        nextBox.classList.add(cont ? 'cont' : 'new');
+        whyEl.hidden = false;
+        whyEl.textContent = cont ? '前回と同じ Lesson '+s.next.lesson+' です。続きからやります。'
+          : sameCourse ? '前回（Lesson '+s.last.lesson+'）の次に進みます。Lesson '+s.next.lesson+' を最初からやります。'
+          : '新しいコースに入ります。Lesson '+s.next.lesson+' を最初からやります。';
       }
     } else nx.textContent = '—';
+    $('#kmCourse').textContent = (s.next && s.next.course) || (s.last && s.last.course) || '';
     $('#kmStamp').textContent = s.updated ? String(s.updated).slice(5).replace('-','/')+' 時点' : '';
   } else {
-    $('#kmNow').textContent = asked ? kShort(asked.date)+' '+asked.time+' を頼みました' : '—'; $('#kmLast').textContent = '—'; $('#kmNext').textContent = '—'; $('#kmStamp').textContent = '';
+    now.textContent = asked ? kShort(asked.date)+' '+kT(asked.time)+' を頼みました' : '—'; $('#kmLast').textContent = '—'; $('#kmNext').textContent = '—'; $('#kmStamp').textContent = '';
   }
   $('#kmRefresh').href = KIM_LINK + encodeURIComponent(kimPrompt(null));
   if(!Kim.touched) kimSuggest();
