@@ -2322,7 +2322,7 @@ function gymIcon(x,y,col,state){const O=`stroke="${OL}" stroke-width="1.6" strok
    +`<rect x="-9" y="-6" width="18" height="13" rx="2" fill="#fffdf4" ${O}/><path d="M-12 -5 Q0 -22 12 -5Z" fill="${col}" ${O}/><path d="M-3 7 V0 Q0 -3 3 0 V7Z" fill="#7a4a22" ${O}/>`
    +`<circle cy="-11" r="3.4" fill="#ffd95a" ${O}/>`+(state==='lock'?`<rect x="-5" y="-4" width="10" height="8" rx="1.5" fill="#8a8478" ${O}/><path d="M-3 -4 V-7 Q0 -11 3 -7 V-4" fill="none" stroke="${OL}" stroke-width="1.6"/>`:'')+`</g>`;}
 // o={gyms:[{at,col,state,label,dots,wait,click}],league:{open,won},dest}
-function mapSvg(o){const K=`stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"`,N=MAPN;
+function gymMapSvg(o){const K=`stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"`,N=MAPN;
   let s=`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="msea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd4f6"/><stop offset="1" stop-color="#4fa6e0"/></linearGradient><linearGradient id="mland" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6e08a"/><stop offset="1" stop-color="#7cc46a"/></linearGradient></defs><rect width="300" height="400" fill="url(#msea)"/>`;
   for(let i=0;i<26;i++){const x=(i*73)%290+4,y=(i*127)%392+4;s+=`<path d="M${x} ${y} q4 -3 8 0 t8 0" fill="none" stroke="#fff" stroke-width="1.3" opacity=".5" stroke-linecap="round"/>`;}
   MAPLAND.forEach(l=>{const d=blobPath(l);s+=`<path d="${d}" fill="none" stroke="#f6e7b0" stroke-width="9" stroke-linejoin="round" opacity=".9"/>`;});
@@ -2856,7 +2856,7 @@ const DJ_GEO=[
  ['g_nou',q=>/米|農|栽培|畑|果|野菜|茶|畜産|酪農|牧|漁|養殖|水あげ|林業|生産量|田植え|稲|特産/.test(q.q+q.a)],
  ['g_kou',q=>/工業|工場|発電|エネルギー|伝統|工芸|製|自動車|鉄鋼|石油化学|貿易|輸出|輸入|新幹線|道路|空港|港|交通|運|キャリアカー|橋/.test(q.q+q.a)],
  ['g_ken',q=>true]];
-const DJ_MAPSUB=n=>/川$|湖$|ヶ浦$/.test(n)?'g_kawa':/山$|岳$|山脈$|山地$|高地$|平野$|盆地$|台地$|牧ノ原/.test(n)?'g_yama':/半島$|湾$|海$|海峡$|海岸$|島$|対馬/.test(n)?'g_umi':'g_toshi';
+const DJ_MAPSUB=n=>/川$|湖$|ヶ浦$/.test(n)?'g_kawa':/山$|岳$|山脈$|山地$|高地$|平野$|盆地$|台地$|牧ノ原|^桜島$/.test(n)?'g_yama':/半島$|湾$|海$|海峡$|海岸$|島$|対馬/.test(n)?'g_umi':'g_toshi';
 const DJ_CIV=[
  ['p_kenpo',['p01','p02','p03','p22'],/憲法|[^主政]権(?!分立)|自由|平等|義務|人権宣言|記念日|の日|象徴|公共の福祉|バリアフリー|ノーマライ|ユニバーサル|ワイマール|リンカーン|ルソー|ロック|第9条|国事行為|三大原則|国民主権|平和主義/],
  ['p_kokusai',['p15','p16','p17','p18','p20'],/国連|国際|難民|ODA|PKO|EU|環境|温暖化|ユネスコ|ユニセフ|赤十字|BRICS|OECD|湾岸|条約|協定|安全保障|自衛隊|WHO|NGO|サミット|青年海外|核|SDGs|持続可能|メディア|SNS|AI|情報|地震|災害/],
@@ -3543,7 +3543,7 @@ const mapData=(dest,click)=>({dest,legend:CKEY.map(k=>[SETS[k].name.replace('歴
     return{at:g.at,col:GCOL[k],label:g.short,state,dots:state==='open'?'●'.repeat(st.since)+'○'.repeat(NEED-st.since):'',wait:(state==='open'&&st.since>=NEED)||(remWait(k)&&remZ(k)===i),click:click?`gymInfo('${k}',${i})`:''};})),
   league:{open:badgeGot()>=badgeAll(),won:!!S.champ,click:click?'leagueInfo()':''}});
 const walker=()=>`<div class="tr">${artSvg('trainer')}</div><div class="pt">${artSvg(S.partner)}</div>`;
-const mapHtml=(dest,from,click)=>{const [x,y]=MAPN[from];return `<div class="jmap">${mapSvg(mapData(dest,click))}<div class="mw" id="mw" style="left:${x/3}%;top:${y/4}%">${walker()}</div></div>`;};
+const mapHtml=(dest,from,click)=>{const [x,y]=MAPN[from];return `<div class="jmap">${gymMapSvg(mapData(dest,click))}<div class="mw" id="mw" style="left:${x/3}%;top:${y/4}%">${walker()}</div></div>`;};
 function openMap(){const got=badgeGot(),all=badgeAll();
   $('shIn').innerHTML=`<h1 style="padding-top:2px">ジムマップ</h1><div class="note" style="text-align:center">ジムを おすと、リーダーが 見られる（バッジ ${got} / ${all}）</div>${mapHtml(null,curPos(),true)}<div id="gInfo"></div>`
    +(got>=all?`<button class="btn gold" onclick="champRun()">👑 チャンピオンリーグに いどむ</button>`:'')+`<button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;
