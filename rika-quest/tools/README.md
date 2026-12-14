@@ -4,5 +4,6 @@
 
 - `mapgen.py`：ワールドマップ（サイエンシアの ちず）を えがく。地図の絵 `map_w_new.png` と、場所・道のデータ `mapdata.json` が できる。
 - `sprgen.py`：そうびの絵（主人公に かさねる 48×48 の絵）を えがく。もとの絵は `index.html` の `SPR` から `spr/` に 取り出しておく。
+- `doc.py`：はかせの研究所の はかせ 10人の絵（48×48）を えがく。1人につき「いい はかせ（`dr_`＋研究室のID）」と「大魔王に あやつられた はかせ（`dre_`＋研究室のID）」の 2まい。できた `docs.json` を、`index.html` の「はかせの研究所」の ところの `Object.assign(SPR,{…})` に 入れる。
 
 できた絵は、`index.html` の `const SPR={…}` に 入れます（地図は `map_w`、そうびは `p_` ＋ そうびのID）。場所と道は `const POS=…,ROADS=…` に 入れます。
