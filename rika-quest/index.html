@@ -161,21 +161,29 @@ input[type=text]{width:100%;background:#111;border:2px solid #f4f4ff;border-radi
 .zgrid{grid-template-columns:repeat(5,1fr)!important;gap:4px!important}.zgrid img{width:56px!important;height:56px!important}.zgrid .q{height:56px!important;line-height:56px!important}.zgrid button{font-size:10px!important;overflow:hidden;white-space:nowrap}
 .btn.exq{color:#b8b8c8;font-size:14px;padding:12px 4px}
 .exb{background:#000;color:#cfcfe6;border:2px solid #8a8aa6;border-radius:8px;font-size:12px;padding:2px 8px;margin-left:8px;white-space:nowrap}
-.lrow{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px dashed #333;padding:5px 2px;color:#fff;text-align:left;font-size:16px}
-.lrow img{width:52px;height:52px;flex:none}.lrow .lt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.lrow .lt b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lrow .lr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.lrow.evil .lt b{color:#d0a0ff}
 .lst{color:#555a6a;letter-spacing:1px;white-space:nowrap}.lst.s1,.lst.s2,.lst.s3{color:#ffd84a}
 .lbar{display:block;height:7px;border:1.5px solid #f4f4ff;border-radius:3px;background:#111;overflow:hidden;max-width:150px}
 .lbar i{display:block;height:100%;background:#777}.lbar i.good{background:#35c24b}.lbar i.mid{background:#e8b923}.lbar i.bad{background:#e0452c}
 .lev{color:#ff8a8a}.lgd{color:#7dff9a}
-.lhead{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .lcert{background:#000;border:2px solid #ffd84a;border-radius:8px;color:#ffd84a;font-size:13px;padding:2px 8px}.lcert.silver{border-color:#c8d0dc;color:#c8d0dc}
-.lsub{font-size:15px;padding:8px;margin:8px 0 2px}
-.lw{display:block;width:100%;text-align:left;background:#1a0a0a;border:2px solid #ff8a8a;border-radius:8px;color:#fff;font-size:15px;padding:6px 10px;margin-top:5px}
 .ltalk{display:flex;align-items:center;gap:10px;white-space:pre-line;font-size:15px;line-height:1.5}.ltalk img{width:64px;height:64px;flex:none}
 .ldoc{width:128px!important;height:128px!important}
 .lcertp{border:6px double #ffd84a;border-radius:8px;background:#141008;color:#ffd84a;padding:18px 12px;text-align:center;margin:10px 0;white-space:pre-line}
 .lcertp.silver{border-color:#c8d0dc;color:#dfe4ee;background:#0c0e14}.lcertp h2{font-size:30px;margin:6px 0;letter-spacing:4px;font-weight:400}.lcertp p{margin:8px 0;font-size:16px;line-height:1.6;color:#fff}
+.scene.home{height:112px}.scene.home .ppl .h{width:84px;height:84px}.scene.home .ppl .c{width:52px;height:52px}
+.hstat{padding:6px 12px}.hstat .nm{font-size:17px}.hstat .hg{font-size:16px;white-space:nowrap}
+.btn.go{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:22px;padding:9px 8px;margin:8px 0}.btn.go .side{font-size:12px;color:#b9b9d6}
+.btn.go.dim{color:#6c6c80}.btn.go.alert{color:#ff7a7a;animation:blink 1s steps(2) infinite}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.tile{background:#000;border:3px solid #f4f4ff;border-radius:10px;box-shadow:0 0 0 2px #000;color:#fff;padding:7px 4px;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-align:center}
+.tile:active,.lfc:active{background:#1c1c3a}.tile .ic{font-size:24px;line-height:1.15}.tile .nm{white-space:nowrap}.tile .side{font-size:12px;color:#b9b9d6;line-height:1.35}
+.tile.big{padding:14px 4px;font-size:18px}.tile.big .ic{font-size:34px}
+.lcard img{width:72px;height:72px}.lcard.evil{border-color:#b98be0}.lcard.evil .nm{color:#d0a0ff}.lcard .lbar{width:80%;margin:2px 0}
+.lfc{display:flex;align-items:center;gap:8px;width:100%;background:#000;border:3px solid #f4f4ff;border-radius:10px;box-shadow:0 0 0 2px #000;color:#fff;padding:8px 10px;margin:8px 0;text-align:left}
+.lfc .lft{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.lfc .lft b{font-weight:400;font-size:20px;color:#ffd84a}
+.lfc .lff{display:flex;flex:none}.lfc .lff img{width:40px;height:40px;margin-left:-4px}.lfc .lfa{color:#ffd84a;flex:none}
+.lbad{font-size:12px;color:#ff8a8a;border:1.5px solid #ff8a8a;border-radius:6px;padding:0 5px;vertical-align:2px}
+@media (max-height:720px){.scene.home{height:84px}.scene.home .ppl .h{width:70px;height:70px}.scene.home .ppl .c{width:44px;height:44px}.tile .ic{font-size:20px}.tile{padding:5px 4px}}
 </style>
 </head>
 <body>
@@ -592,7 +600,8 @@ const img=(id,cls='')=>`<img class="pix ${cls}" src="${SPR[id]}" alt="">`;
 function render(html){$app.innerHTML='<div class="scr">'+html+'</div>';window.scrollTo(0,0);}
 const musBtn=()=>`<button class="sbtn" onclick="setBgm(!S.bgm);this.textContent=S.bgm?'♪ オン':'♪ オフ'">${S.bgm?'♪ オン':'♪ オフ'}</button>`;
 function setBgm(v){S.bgm=v;save();music.stop();if(v){music.init();music.play(music.cur||'town');}}
-const back=`<button class="btn sub" onclick="sfx.sel();goHome()">もどる</button>`;
+const back=`<button class="btn sub" onclick="sfx.sel();goBack()">もどる</button>`;
+let HUB=null;function goBack(){HUB?hub(HUB):goHome();}
 async function say(t,wait=650){$('qbox').style.display='none';$('mbox').style.display='block';const m=$('msg');m.textContent='';
   for(const c of t){m.textContent+=c;if(c!=='\n'&&c!==' ')await sleep(18);}await sleep(wait);}
 function choose(list){return new Promise(res=>{const b=$('btns');b.innerHTML='';list.forEach(([label,val,cls])=>{
@@ -603,30 +612,35 @@ function popDmg(n,crit){const d=document.createElement('div');d.className='dmg'+
 function setHp(el,r){el.style.width=Math.max(0,r*100)+'%';el.style.background=r>.5?'#35c24b':r>.2?'#e8b923':'#e0452c';}
 
 // ---------- ホーム ----------
-function goHome(){mic.close();ensureDay();music.play('town');const st=stats(),L=lvInfo(S.exp),n=dayN(),k=setNow(),aid=nextAid(k),ar=AREAS[aid],w=waiting(),allDone=n>=LAPS*3,lap=Math.min(Math.floor(n/3),LAPS-1),inLap=allDone?3:n-lap*3;
+function goHome(){HUB=null;mic.close();ensureDay();music.play('town');const st=stats(),L=lvInfo(S.exp),n=dayN(),k=setNow(),aid=nextAid(k),ar=AREAS[aid],w=waiting(),allDone=n>=LAPS*3,lap=Math.min(Math.floor(n/3),LAPS-1),inLap=allDone?3:n-lap*3;
   const maouOn=maouOpen(),clr=AKEY.filter(a=>S.area[a].boss).length,epD=epDue(k);
   const sync=G.url?(G.loading?'Google 読みこみ中…':G.status==='err'?'⚠ Googleに つながりません':'Google 接続中'):'Google 未接続（この端末だけに保存）';
+  const tile=(ic,nm,side,fn,cls='')=>`<button class="tile ${cls}" onclick="sfx.sel();${fn}"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="side">${side}</span></button>`;
+  const ev=labEvilN(),note=[tLeft()?'<span class="gold">じゅくリベンジ あと'+tLeft()+'問</span>':'',kLeft()?'<span class="gold">じゅくテキスト あと'+kLeft()+'問</span>':'',w?'リベンジ待ち '+w+'問':'リベンジ待ち なし',S.streak.n>1?'🔥'+S.streak.n+'日':''].filter(Boolean).join('　');
   render(`<div class="top"><div class="logo"><h1>理科クエスト</h1></div>${musBtn()}</div>
-  <div class="scene"><img class="bgimg" src="${SPR.bg_h}"><div class="ppl">${hero('big idle')}${S.party.map(id=>cimg(id,'c idle')).join('')}</div></div>
-  <div class="win stat"><div class="nm"><span>${HERO}　Lv ${st.l}</span><span class="ttl">${titleOf(st.l)}</span></div>
-    <div class="grid"><div><span>HP</span><span>${st.hp}</span></div><div><span>こうげき</span><span>${st.atk}${S.party.length?' +'+partyAtk():''}</span></div><div><span>まもり</span><span>${st.def}</span></div><div><span>かしこさ</span><span>${st.wis}</span></div><div><span>ゴールド</span><span class="gold">${S.gold} G</span></div><div><span>バッジ</span><span>${badges()} こ</span></div></div>
-    <div class="xbar"><i style="width:${Math.round(L.cur/L.need*100)}%"></i></div><div class="small">つぎの レベルまで あと ${L.need-L.cur}　<span style="color:#ffd84a">${nextTitle(st.l)}</span></div></div>
-  <div class="win"><div class="today"><span>きょう ${lap+1}しゅう目</span>${SKEY.map((x,i)=>`<span class="s ${inLap>i?'done':inLap===i?'now':''}">${inLap>i?'✔':''}${SETS[x].name}</span>`).join('')}${allDone?'<span class="gold">3しゅう たっせい！</span>':lap?'<span class="gold">'+lap+'しゅう クリア</span>':''}</div>
-    <div class="small">${tLeft()?'<span class="gold">じゅくリベンジ あと '+tLeft()+'問（さきに 出ます）</span><br>':''}${kLeft()?'<span class="gold">じゅくテキスト あと '+kLeft()+'問（さきに 出ます）</span><br>':''}${w?'リベンジ待ち '+w+'問（×の問題は つぎの日に また出ます）':'リベンジ待ちは ありません'}${S.streak.n>1?'　🔥'+S.streak.n+'日れんぞく':''}</div></div>
-  <div class="win" style="padding:4px 6px">
-    ${allDone?`<button class="cmd dim" onclick="startSet()"><span>きょうは ここまで</span><span class="side">1日3しゅうまで。また あした！</span></button>`:`<button class="cmd first" onclick="startSet()"><span>${lap&&!inLap?(lap+1)+'しゅう目に 出る':'ぼうけんに 出る'}</span><span class="side">${epD?'📖 ':''}${ar.name}〔${SETS[k].name}〕${S.area[aid].since>=NEED?' ボス！':''}</span></button>`}
-    ${maouOn?`<button class="cmd alert" onclick="startSet(true)"><span>大魔王に いどむ</span><span class="side">${epRead()<EPN?'さいごの たたかい！':'3分野ミックス'}</span></button>`:''}
-    <button class="cmd" onclick="sfx.sel();storyList()"><span>ものがたり</span><span class="side">${epRead()>=EPN?'ぜんぶ 読んだ！':(epRead()?'第'+epRead()+'話まで 読んだ':'これから はじまる')+'（ぜんぶで '+EPN+'話）'}</span></button>
-    <button class="cmd" onclick="sfx.sel();labHome()"><span>はかせの 研究所</span><span class="side">${labEvilN()?'😈 あやつられた はかせ '+labEvilN()+'人':'みんな ぶじ！'}</span></button>
-    <button class="cmd" onclick="sfx.sel();worldMap()"><span>ちず</span><span class="side">ボスを たおした エリア ${clr}/9</span></button>
-    <button class="cmd" onclick="sfx.sel();shop()"><span>ばいてん</span><span class="side">そうび・アイテムを 買う</span></button>
-    <button class="cmd" onclick="sfx.sel();equip()"><span>そうび</span><span class="side">${S.items.length}/${ITEMS.length}</span></button>
-    <button class="cmd" onclick="sfx.sel();bag()"><span>もちもの</span><span class="side">${S.armed.filter(id=>bagN(id)>0).length?'つぎに つかう：'+S.armed.filter(id=>bagN(id)>0).map(id=>conOf(id).ic).join(''):'アイテム '+CITEMS.reduce((a,c)=>a+bagN(c.id),0)+'こ'}</span></button>
-    <button class="cmd" onclick="sfx.sel();party()"><span>なかま</span><span class="side">${Object.keys(S.comps).length}ひき</span></button>
-    <button class="cmd" onclick="sfx.sel();zukan()"><span>ずかん</span><span class="side">${ALLMON.filter(m=>S.beat[m]).length}/${ALLMON.length}</span></button>
-    <button class="cmd" onclick="sfx.sel();records()"><span>きろく</span><span class="side"></span></button>
-    <button class="cmd" onclick="sfx.sel();settings()"><span>せってい</span><span class="side"></span></button></div>
+  <div class="scene home"><img class="bgimg" src="${SPR.bg_h}"><div class="ppl">${hero('big idle')}${S.party.map(id=>cimg(id,'c idle')).join('')}</div></div>
+  <div class="win stat hstat"><div class="nm"><span>${HERO}　Lv ${st.l}　<span class="ttl">${titleOf(st.l)}</span></span><span class="gold hg">${S.gold} G</span></div>
+    <div class="xbar"><i style="width:${Math.round(L.cur/L.need*100)}%"></i></div><div class="small">Lvアップまで あと${L.need-L.cur}　<span style="color:#ffd84a">${nextTitle(st.l).replace('つぎの しょうごう：','つぎ：')}</span></div>
+    <div class="today" style="margin-top:5px"><span>きょう ${lap+1}しゅう目</span>${SKEY.map((x,i)=>`<span class="s ${inLap>i?'done':inLap===i?'now':''}">${inLap>i?'✔':''}${SETS[x].name}</span>`).join('')}${allDone?'<span class="gold">3しゅう たっせい！</span>':lap?'<span class="gold">'+lap+'しゅう クリア</span>':''}</div>
+    <div class="small">${note}</div></div>
+  ${allDone?`<button class="btn go dim" onclick="startSet()"><span>きょうは ここまで</span><span class="side">1日3しゅうまで。また あした！</span></button>`:`<button class="btn go" onclick="startSet()"><span>▶ ${lap&&!inLap?(lap+1)+'しゅう目に 出る':'ぼうけんに 出る'}</span><span class="side">${epD?'📖 ':''}${ar.name}〔${SETS[k].name}〕${S.area[aid].since>=NEED?' ボス！':''}</span></button>`}
+  ${maouOn?`<button class="btn go alert" onclick="startSet(true)"><span>大魔王に いどむ</span><span class="side">${epRead()<EPN?'さいごの たたかい！':'3分野ミックス'}</span></button>`:''}
+  <div class="tiles">
+    ${tile('🧪','はかせの 研究所',ev?'<span class="lev">😈 あやつられ中 '+ev+'人</span>':'みんな ぶじ！','labHome()')}
+    ${tile('📖','ものがたり・ちず',(epRead()>=EPN?'ぜんぶ 読んだ':'第'+epRead()+'話')+'　エリア '+clr+'/9',"hub('world')")}
+    ${tile('🛒','ばいてん・そうび','そうび '+S.items.length+'/'+ITEMS.length,"hub('shop')")}
+    ${tile('🐾','なかま・ずかん',Object.keys(S.comps).length+'ひき　ずかん '+ALLMON.filter(m=>S.beat[m]).length+'/'+ALLMON.length,"hub('pals')")}
+    ${tile('📊','きろく','つよさ・せいせき','records()')}
+    ${tile('⚙️','せってい','音・問題の 出し方','settings()')}</div>
   <div class="small center">${sync}　問題 ${QS.length}問</div>`);}
+// まとめ画面（町の タイルを おした先。2列の タイルから えらぶ）
+const HUBS={world:{nm:'ものがたり・ちず',it:()=>[['📖','ものがたり',epRead()>=EPN?'ぜんぶ 読んだ！':(epRead()?'第'+epRead()+'話まで 読んだ':'これから はじまる')+'（ぜんぶで '+EPN+'話）','storyList()'],['🗺️','ちず','ボスを たおした エリア '+AKEY.filter(a=>S.area[a].boss).length+'/9','worldMap()']]},
+  shop:{nm:'ばいてん・そうび',it:()=>[['🛒','ばいてん','そうび・アイテムを 買う','shop()'],['🗡️','そうび','もっている '+S.items.length+'/'+ITEMS.length,'equip()'],['🎒','もちもの',S.armed.filter(id=>bagN(id)>0).length?'つぎに つかう：'+S.armed.filter(id=>bagN(id)>0).map(id=>conOf(id).ic).join(''):'アイテム '+CITEMS.reduce((a,c)=>a+bagN(c.id),0)+'こ','bag()']]},
+  pals:{nm:'なかま・ずかん',it:()=>[['🐾','なかま',Object.keys(S.comps).length+'ひき（つれていく '+S.party.length+'ひき）','party()'],['📗','ずかん','たおした まもの '+ALLMON.filter(m=>S.beat[m]).length+'/'+ALLMON.length,'zukan()']]}};
+function hub(k){const h=HUBS[k];if(!h)return goHome();HUB=k;mic.close();
+  render(`<div class="top"><span class="hd">${h.nm}</span><span class="gold">${S.gold} G</span></div>
+   <div class="tiles">${h.it().map(([ic,nm,side,fn])=>`<button class="tile big" onclick="sfx.sel();${fn}"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="side">${side}</span></button>`).join('')}</div>
+   <button class="btn sub" onclick="sfx.sel();goHome()">もどる</button>`);}
 // ---------- ものがたり・ちず ----------
 function story(pages,bg,last,then){let i=0;music.play('town');const show=()=>{render(`<div class="scene tall"><img class="bgimg" src="${SPR[bg]}"><div class="ppl">${img('hakase','h')}${hero('big idle')}</div></div>
   <div class="win"><p class="msg" style="min-height:6.6em">${esc(pages[i])}</p></div><button class="btn" id="stn">${i<pages.length-1?'つぎへ ▶':last}</button>`);
@@ -728,7 +742,7 @@ function ask(q,label,revenge){return new Promise(resolve=>{window.__q=q;
 
 // ---------- たたかい ----------
 let busy=false;
-function startSet(maou){if(busy)return;if(!maou&&dayN()>=LAPS*3){alert('きょうの 3しゅうは おわりました。おつかれさま！ また あした。');return;}if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}sfx.sel();
+function startSet(maou){if(busy)return;HUB=null;if(!maou&&dayN()>=LAPS*3){alert('きょうの 3しゅうは おわりました。おつかれさま！ また あした。');return;}if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}sfx.sel();
   if(maou){travel('maou',()=>battle(null));return;}
   const k=setNow(),e=epDue(k),aid=nextAid(k),go=()=>travel(aid,()=>battle(k,aid));
   if(e){const i=epRead();playEp(i,()=>{S.story.ep=i+1;S.story.lap=lapKey();S.story.op=1;save();go();},'ぼうけんに 出る ▶');}else go();}
@@ -900,7 +914,11 @@ function zDetail(id){if(!S.beat[id])return;sfx.sel();const a=monArea(id),o=docum
 // ---------- きろく・せってい ----------
 function records(){const L=S.log,td=L.filter(x=>x.d===today()),pc=a=>a.length?Math.round(a.filter(x=>x.ok).length/a.length*100)+'％':'—';
   const done=new Set(Object.keys(S.rec));
+  const st=stats(),LV=lvInfo(S.exp);
   render(`<div class="top"><span class="hd">きろく</span></div>
+  <div class="win stat"><div class="nm"><span>${HERO}　Lv ${st.l}</span><span class="ttl">${titleOf(st.l)}</span></div>
+    <div class="grid"><div><span>HP</span><span>${st.hp}</span></div><div><span>こうげき</span><span>${st.atk}${S.party.length?' +'+partyAtk():''}</span></div><div><span>まもり</span><span>${st.def}</span></div><div><span>かしこさ</span><span>${st.wis}</span></div><div><span>ゴールド</span><span class="gold">${S.gold} G</span></div><div><span>バッジ</span><span>${badges()} こ</span></div></div>
+    <div class="small">つぎの レベルまで あと ${LV.need-LV.cur}　<span style="color:#ffd84a">${nextTitle(st.l)}</span></div></div>
   <div class="win stat"><div class="grid"><div><span>きょう</span><span>${td.filter(x=>x.ok).length} / ${td.length}問</span></div><div><span>せいかい率</span><span>${pc(td)}</span></div>
    <div><span>これまで</span><span>${L.filter(x=>x.ok).length} / ${L.length}問</span></div><div><span>せいかい率</span><span>${pc(L)}</span></div>
    <div><span>れんぞく</span><span>${S.streak.n||0}日</span></div><div><span>リベンジ待ち</span><span>${waiting()}問</span></div></div></div>
@@ -924,7 +942,7 @@ function settings(){mixTmp=null;render(`<div class="top"><span class="hd">せっ
    <button class="btn sub" onclick="sfx.sel();exList()">一覧を 見る・もどす</button></div>
   <div class="win"><div>Google スプレッドシート</div><div class="small">${G.url?(G.status==='err'?'⚠ つながりません':'接続中')+'：社会と同じシートに 記録します（なまえ「'+USER.name+'」）':'未接続：この端末だけに 保存しています。社会のゲームで つないだ URLを はりつけると、同じシートに 記録されます。'}</div>
    <input type="text" id="gasurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(G.url)}"><button class="btn sub" onclick="gasConnect()">つなぐ</button><div class="small" id="gasmsg"></div></div>
-  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 2.3</div>${back}`);}
+  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 2.4</div>${back}`);}
 
 // ---------- はかせの研究所（単元ごとの とっくん。大魔王に あやつられた はかせを たすける） ----------
 // はかせの絵：dr_＜研究室＞＝いい はかせ、dre_＜研究室＞＝あやつられた はかせ（tools/doc.py で 作る）
@@ -977,17 +995,25 @@ function labMiss(q){const l=labMap().of[q.id];if(!l||l===labNow)return;const r=l
 const labCertOf=f=>{const ds=LABS.filter(d=>d.f===f);return ds.every(d=>labR(d.id).s>=3)?(ds.some(d=>labR(d.id).ch)?'silver':'gold'):'';};
 const labBar=st=>`<span class="lbar"><i class="${st.lv}" style="width:${st.rate==null?0:Math.max(4,st.rate*100)}%"></i></span>`;
 // ---------- 研究所の 画面 ----------
-function labHome(){mic.close();labScan();save();const ev=labEvilN(),all=LABS.map(d=>({d,st:labStat(d.id),r:labR(d.id)})),worst=all.filter(x=>x.st.n>=10&&x.st.rate<.8).sort((a,b)=>a.st.rate-b.st.rate).slice(0,3);
-  const row=x=>{const e=labEvil(x.d.id);return `<button class="lrow ${e?'evil':''}" onclick="sfx.sel();labOpen('${x.d.id}')"><img class="pix" src="${labSpr(x.d.id,e)}" alt="">
-    <span class="lt"><b>${x.d.nm}</b><span class="small">${x.d.dr}はかせ${e?'　<span class="lev">😈 あやつられ中</span>':''}</span>${labBar(x.st)}</span>
-    <span class="lr"><span class="lst s${x.r.s||0}">${labStars(x.r.s||0)}</span><span class="small">${x.st.n>=10?Math.round(x.st.rate*100)+'%':'—'}${x.st.lv==='bad'?' <span class="lev">にがて</span>':x.st.lv==='good'?' <span class="lgd">とくい</span>':''}</span></span></button>`;};
-  render(`<div class="top"><span class="hd">はかせの 研究所</span><span class="small">あやつられた はかせ ${ev} / ${LABS.length}人</span></div>
-   <div class="win ltalk">${img('hakase')}<div>${ev===LABS.length?'わしの なかまの はかせたちが、\n大魔王に あやつられておる。\n「なぜ？」の ひかりで、たすけてやってくれ！':ev?'あと '+ev+'人じゃ。\n7問 せいかいすれば、やみは はれる。\nたのんだぞ、'+HERO+'くん！':'みんな 元に もどった！\nじゃが 大魔王は しつこい。\nときどき ようすを 見に 来ておくれ。'}</div></div>
-   ${worst.length?`<div class="win"><div class="small">にがて ベスト3（ぼうけん＋研究所の 記録から）</div>${worst.map((x,i)=>`<button class="lw" onclick="sfx.sel();labOpen('${x.d.id}')">${i+1}　${x.d.nm}　<b>${Math.round(x.st.rate*100)}%</b>　いま× ${x.st.weak}問　▶</button>`).join('')}</div>`:''}
-   ${LAB_F.map(([f,n])=>{const c=labCertOf(f),a=all.filter(x=>x.d.f===f),N=a.reduce((s,x)=>s+x.st.n,0),O=a.reduce((s,x)=>s+x.st.ok,0);
-     return `<div class="win" style="padding:6px 8px"><div class="lhead"><span class="gold">${n}</span><span class="small">${N?'ぜんたい '+Math.round(O/N*100)+'%':''}</span>${c?`<button class="lcert ${c}" onclick="sfx.sel();labCert('${f}')">📜 ${n}はかせ号</button>`:`<span class="small">ぜんぶ ★3で「${n}はかせ号」</span>`}</div>${a.map(row).join('')}
-       <button class="btn sub lsub" onclick="sfx.sel();labRun('${f}','weak')">🎯 ${n}の にがてだけ 10問</button></div>`;}).join('')}
-   <div class="small center">■ とくい 85%〜　■ にがて 〜70%　— は 10回みまん</div>${back}`);}
+function labHome(){HUB=null;mic.close();labScan();save();const ev=labEvilN();
+  const card=([f,n])=>{const ds=LABS.filter(d=>d.f===f),sts=ds.map(d=>labStat(d.id)),N=sts.reduce((a,x)=>a+x.n,0),O=sts.reduce((a,x)=>a+x.ok,0),e=ds.filter(d=>labEvil(d.id)).length,c=labCertOf(f),bad=sts.some(x=>x.lv==='bad');
+    return `<button class="lfc" onclick="sfx.sel();labField('${f}')"><span class="lft"><b>${n}${bad?' <span class="lbad">にがて あり</span>':''}${c?` <span class="lcert ${c}">📜 はかせ号</span>`:''}</b>
+      <span class="small"><span class="lst s1">★ ${ds.reduce((a,d)=>a+(labR(d.id).s||0),0)}/${ds.length*3}</span>　正解率 ${N>=10?Math.round(O/N*100)+'%':'—'}</span>
+      <span class="small">${e?'<span class="lev">😈 あやつられ中 '+e+'人</span>':'<span class="lgd">みんな ぶじ！</span>'}</span></span>
+      <span class="lff">${ds.map(d=>`<img class="pix" src="${labSpr(d.id,labEvil(d.id))}" alt="">`).join('')}</span><span class="lfa">▶</span></button>`;};
+  render(`<div class="top"><span class="hd">はかせの 研究所</span><span class="small">あやつられ中 ${ev} / ${LABS.length}人</span></div>
+   <div class="win ltalk">${img('hakase')}<div>${ev===LABS.length?'なかまの はかせたちが、\n大魔王に あやつられておる。\nたすけてやってくれ！':ev?'あと '+ev+'人じゃ。7問 せいかいで\nやみは はれる。たのんだぞ！':'みんな 元に もどった！\nときどき ようすを 見に 来ておくれ。'}</div></div>
+   ${LAB_F.map(card).join('')}${back}`);}
+function labField(f){mic.close();const n=LAB_F.find(x=>x[0]===f)[1],c=labCertOf(f),ds=LABS.filter(d=>d.f===f);
+  const card=d=>{const e=labEvil(d.id),r=labR(d.id),st=labStat(d.id);
+    return `<button class="tile lcard ${e?'evil':''}" onclick="sfx.sel();labOpen('${d.id}')"><img class="pix" src="${labSpr(d.id,e)}" alt=""><span class="nm">${d.nm}</span>
+      <span class="side">${d.dr}はかせ${e?'<br><span class="lev">😈 あやつられ中</span>':''}</span><span class="lst s${r.s||0}">${labStars(r.s||0)}</span>${labBar(st)}
+      <span class="side">${st.n>=10?Math.round(st.rate*100)+'%':'—'}${st.lv==='bad'?' <span class="lev">にがて</span>':st.lv==='good'?' <span class="lgd">とくい</span>':''}</span></button>`;};
+  render(`<div class="top"><span class="hd">${n}の 研究室</span>${c?`<button class="lcert ${c}" onclick="sfx.sel();labCert('${f}')">📜 ${n}はかせ号</button>`:`<span class="small">ぜんぶ ★3で「${n}はかせ号」</span>`}</div>
+   <div class="tiles">${ds.map(card).join('')}</div>
+   <button class="btn sub" onclick="sfx.sel();labRun('${f}','weak')">🎯 ${n}の にがてだけ 10問</button>
+   <div class="small center">緑＝とくい／赤＝にがて／—＝10回みまん</div>
+   <button class="btn sub" onclick="sfx.sel();labHome()">もどる</button>`);}
 function labOpen(id){const d=LAB_BY[id],r=labR(id),st=labStat(id),e=labEvil(id),n=Math.min(10,st.all),p1=Math.ceil(n*.7);
   render(`<div class="top"><span class="hd">${d.nm}の 研究室</span><span class="small">${d.dr}はかせ</span></div>
    <div class="field ${e?'dark':''}" style="height:150px"><img class="bgimg" src="${SPR[LAB_BG[d.f]]}"><div class="mons"><div class="mon"><img class="pix ldoc" src="${labSpr(id,e)}" alt=""></div></div></div>
@@ -996,10 +1022,10 @@ function labOpen(id){const d=LAB_BY[id],r=labR(id),st=labStat(id),e=labEvil(id),
      <div class="small">問題 ${st.all}問（出た ${st.seen}問・いま× ${st.weak}問）${st.n?'　正解率 '+Math.round(st.rate*100)+'%':''}</div>
      <div class="small">${e?p1+'問 せいかいで やみが はれて、元の はかせに もどる（★1）。':''}★2：${Math.ceil(n*.9)}問　★3：ぜんぶ せいかい＋平均3秒以内</div></div>
    <button class="btn ${e?'ng':''}" onclick="labRun('${id}','${e?'fight':'study'}')">${e?'はかせを たすける（10問）':'いっしょに 研究する（10問）'}</button>
-   <button class="btn sub" onclick="sfx.sel();labHome()">もどる</button>`);}
+   <button class="btn sub" onclick="sfx.sel();labField('${d.f}')">もどる</button>`);}
 function labCert(f){const n=LAB_F.find(x=>x[0]===f)[1],c=labCertOf(f);if(!c)return;
   render(`<div class="lcertp ${c}"><div class="small" style="color:inherit">はかせごう</div><h2>${n}はかせ号</h2><p>${HERO} どの</p><p>${n}の 研究室 ${LABS.filter(d=>d.f===f).length}つ ぜんぶで\n★3を とったことを しょうします</p><div class="small" style="color:inherit">${(S.labCert||{})[f]||''}　サイエンシア はかせの 研究所</div></div>
-   ${c==='silver'?'<div class="small center">あやつられた はかせを ぜんいん たすけると、金色に もどるよ</div>':''}<button class="btn sub" onclick="sfx.sel();labHome()">もどる</button>`);}
+   ${c==='silver'?'<div class="small center">あやつられた はかせを ぜんいん たすけると、金色に もどるよ</div>':''}<button class="btn sub" onclick="sfx.sel();labField('${f}')">もどる</button>`);}
 // ---------- 出題：×だった問題 → まだ出ていない問題 → むかし出た問題 ----------
 function labPick(id,mode){let pool=mode==='weak'?LABS.filter(d=>d.f===id).flatMap(d=>labQ(d.id)):labQ(id);
   const rnd=a=>a.map(q=>[Math.random(),q]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),R=q=>S.rec[q.id];
@@ -1024,7 +1050,7 @@ async function labRun(id,mode){if(G.loading){alert('Googleから 読みこみ中
    <div class="win" id="mbox"><p class="msg" id="msg"></p></div>
    <div class="win" id="qbox" style="display:none"><div class="qno" id="qno"></div><div id="figbox"></div><p id="qtext"></p><div class="gauge"><i id="gauge"></i></div><div class="qfoot"><span id="heard"></span><span id="sec"></span></div></div>
    <div id="btns"></div>`);
-  let quit=false;$('quit').onclick=()=>{if(confirm('やめて もどりますか？（答えた問題の記録は のこります）')){quit=true;busy=false;labNow=null;mic.close();music.duck(false);try{window.__q=null;}catch(e){}labHome();}};
+  let quit=false;$('quit').onclick=()=>{if(confirm('やめて もどりますか？（答えた問題の記録は のこります）')){quit=true;busy=false;labNow=null;mic.close();music.duck(false);try{window.__q=null;}catch(e){}labField(f);}};
   const alive=()=>!quit&&!!$('mons');
   const showMsg=html=>{$('qbox').style.display='none';$('mbox').style.display='block';$('msg').innerHTML=html;};
   const bar=()=>{if(!alive())return;$('eName').textContent=weak?'にがて たいじ':d.dr+'はかせ'+(evil?'（やみ）':'');
@@ -1082,7 +1108,7 @@ async function labRun(id,mode){if(G.loading){alert('Googleから 読みこみ中
     ${!weak&&!pass&&(old<1||evil0)?`<p class="small center">${old<1?'★1まで':'たすけるまで'} あと ${p1-okN}問</p>`:''}${maxCombo>=3?`<p class="small center">さいだい ${maxCombo}れんぞく せいかい</p>`:''}</div>
    <div class="win res">${res.map(x=>`<div class="ln"><b class="${x.ok?'o':'x'}">${x.ex?'—':x.ok?'○':'×'}</b><span style="flex:1">${esc(x.q.q)}<br><span class="a">${esc(x.q.a)}</span>${x.ex?'　<span class="small">（除外した）</span>':x.ok?'　<span class="small">'+(x.self?'自分で○':x.t.toFixed(1)+'秒')+'</span>':'　<span class="small">→ あした リベンジ</span>'}${!x.ex&&canEx(x.q)?`<button class="exb" onclick="exAsk('${x.q.id}',this)">除外</button>`:''}</span></div>`).join('')}</div>
    <div class="small center" id="syncNote"></div>
-   ${weak?'':`<button class="btn" onclick="sfx.sel();labOpen('${id}')">もういちど</button>`}<button class="btn sub" onclick="sfx.sel();labHome()">研究所に もどる</button>`);}
+   ${weak?'':`<button class="btn" onclick="sfx.sel();labOpen('${id}')">もういちど</button>`}<button class="btn sub" onclick="sfx.sel();labField('${f}')">${fn}の 研究室に もどる</button>`);}
 
 // ---------- はじまり ----------
 goHome();
