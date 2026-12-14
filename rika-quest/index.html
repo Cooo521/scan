@@ -159,6 +159,8 @@ input[type=text]{width:100%;background:#111;border:2px solid #f4f4ff;border-radi
 .wmap .lb.al{color:#ff7a7a;animation:blink 1s steps(2) infinite}
 .list .it .mini{display:flex;gap:2px;margin-top:2px}.list .it .mini img{width:30px;height:30px}.list .it .mini i{width:30px;height:30px;line-height:30px;text-align:center;color:#444;font-style:normal}
 .zgrid{grid-template-columns:repeat(5,1fr)!important;gap:4px!important}.zgrid img{width:56px!important;height:56px!important}.zgrid .q{height:56px!important;line-height:56px!important}.zgrid button{font-size:10px!important;overflow:hidden;white-space:nowrap}
+.btn.exq{color:#b8b8c8;font-size:14px;padding:12px 4px}
+.exb{background:#000;color:#cfcfe6;border:2px solid #8a8aa6;border-radius:8px;font-size:12px;padding:2px 8px;margin-left:8px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -458,8 +460,23 @@ let S=fresh();
 function normS(){const f=fresh();Object.keys(f).forEach(k=>{if(S[k]==null)S[k]=f[k];});SKEY.forEach(k=>{S.field[k]=Object.assign({wins:0,since:0,boss:0},S.field[k]);});
   S.equip=Object.assign({w:'w0',a:'a0',h:'',s:''},S.equip);
   if(!S.story.mig){S.story.mig=1;[['b','b2'],['e','e1'],['c','c1']].forEach(([k,a])=>{S.area[a]=Object.assign({wins:0,since:0,boss:0},S.field[k]);S.area[a].since=Math.min(S.area[a].since,NEED);});}
-  AKEY.forEach(a=>{S.area[a]=Object.assign({wins:0,since:0,boss:0},S.area[a]);});S.turn=Object.assign({b:0,e:0,c:0},S.turn);S.party=(S.party||[]).filter(id=>S.comps[id]).slice(0,3);}
+  AKEY.forEach(a=>{S.area[a]=Object.assign({wins:0,since:0,boss:0},S.area[a]);});S.turn=Object.assign({b:0,e:0,c:0},S.turn);S.party=(S.party||[]).filter(id=>S.comps[id]).slice(0,3);S.ex=S.ex||{};exApply();}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S=d;}}catch(e){}
+// ---------- この問題を除外（最初に作った問題だけ。じゅくリベンジ・じゅくテキストは 対象外） ----------
+// S.ex={問題ID:除外した日}。QSALL＝シートの問題ぜんぶ、QS＝除外をのぞいた 出題用
+let QSALL=QS;
+const canEx=q=>!isP(q);
+function exApply(){const ex=S.ex||{};QS=QSALL.filter(q=>!ex[q.id]);}
+function exAdd(id){S.ex=S.ex||{};S.ex[id]=today();exApply();save();}
+function exDel(id){if(S.ex)delete S.ex[id];exApply();save();pushSave();}
+function exAsk(id,b){const q=QSALL.find(x=>x.id===id);if(!q||!canEx(q))return;
+  if(!confirm('この問題を 除外しますか？\n\n'+q.q+'\n→ '+q.a+'\n\n（もう 出なくなります。「せってい」で もどせます）'))return;
+  exAdd(id);pushSave();b.outerHTML='<span class="small">（除外した）</span>';}
+function exList(){const ids=Object.keys(S.ex||{}).sort((a,b)=>String(S.ex[b]).localeCompare(String(S.ex[a]))),by={};QSALL.forEach(q=>by[q.id]=q);
+  render(`<div class="top"><span class="hd">除外した 問題（${ids.length}問）</span></div><div class="small center">「もどす」を おすと、また 出るように なる</div>`
+   +(ids.length?ids.map(id=>{const q=by[id];return `<div class="win"><div style="font-size:15px">${q?esc(q.q):'（シートに ない問題：'+esc(id)+'）'}</div><div class="a" style="color:#ffd84a">${q?esc(q.a):''}</div>
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="small">${q?SETS[q.set].name+'・L'+q.lv+'　':''}${esc(String(S.ex[id]))} に 除外</span><button class="exb" onclick="exDel('${id}');exList()">もどす</button></div></div>`;}).join(''):'<div class="win small">まだ ありません</div>')
+   +`<button class="btn sub" onclick="sfx.sel();settings()">もどる</button>`);}
 normS();
 function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function ensureDay(){if(S.day.d!==today())S.day={d:today(),bonus:false};}
@@ -482,7 +499,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},lsSe
 (()=>{const m=/[#&]gas=([^&]+)/.exec(location.hash);if(m){lsSet(GAS_KEY,decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search);}G.url=lsGet(GAS_KEY)||'';})();
 const sheetRows=v=>v.map(r=>{const q=String(r[4]).trim();let h=0;for(const c of q)h=(h*31+c.charCodeAt(0))>>>0;
   return{id:String(r[0]).trim()||'n'+h.toString(36),set:SHEETSET[String(r[1]).trim()]||'',k:String(r[2]).trim(),lv:parseInt(r[3])||1,q,a:String(r[5]).trim().replace(/%/g,'％'),acc:spl(r[6]),ng:spl(r[7])};});
-function useRows(v){try{const q=buildQS(sheetRows(v));if(SKEY.every(k=>q.filter(x=>x.set===k).length>=20)){QS=q;return true;}}catch(e){}return false;}
+function useRows(v){try{const q=buildQS(sheetRows(v));if(SKEY.every(k=>q.filter(x=>x.set===k).length>=20)){QSALL=q;exApply();return true;}}catch(e){}return false;}
 (()=>{try{const c=JSON.parse(lsGet(QCACHE)||'null');if(G.url&&c)useRows(c);}catch(e){}})();
 function gasGet(params){const q=Object.keys(params).map(k=>k+'='+encodeURIComponent(params[k])).join('&');
   return fetch(G.url+(G.url.includes('?')?'&':'?')+q,{redirect:'follow'}).then(r=>r.json());}
@@ -705,11 +722,13 @@ function mark(q,r,kind){const rc=S.rec[q.id]||(S.rec[q.id]={n:0,ok:0});const t=+
     if(r.ok&&isP(q)&&rc.tl!==dayNum()){rc.td=(rc.td||0)+1;rc.tl=dayNum();}}
   queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:qFull(q),a:q.a,res:r.ok?(r.self?'○（自己申告）':'○'):r.why==='time'?'×（時間切れ）':r.why==='pass'?'×（わからない）':'×',sec:t,kind,heard:r.heard||''});save();}
 // ×になったとき、ダメージの前に「合っていた？」を聞く（声のときだけ。「わからない」を押したときは聞かない）
-async function recheck(q,r){if(r.ok||r.why==='pass'||r.why==='mic'||S.manual||!SR)return r;
+async function recheck(q,r){if(r.ok)return r;const voice=!(r.why==='pass'||r.why==='mic'||S.manual||!SR);if(!voice&&!canEx(q))return r;
   $('qbox').style.display='none';$('mbox').style.display='block';sfx.miss();
-  $('msg').innerHTML=(r.why==='time'?'じかんぎれ！':'ざんねん…')+'　こたえは\n<span class="ans">'+esc(q.a)+'</span>\n<span class="small">'+(r.heard?'🎤 聞きとった言葉：'+esc(r.heard):'🎤 聞きとれませんでした')+'</span>';
-  const v=await choose([['○ 合っていた（聞きとりミス）',true,'ok'],['× まちがえた',false,'ng']]);
-  if(v){r.ok=true;r.t=3;r.self=true;}else r.shown=true;return r;}
+  const html=(r.why==='time'?'じかんぎれ！':'ざんねん…')+'　こたえは\n<span class="ans">'+esc(q.a)+'</span>'+(voice?'\n<span class="small">'+(r.heard?'🎤 聞きとった言葉：'+esc(r.heard):'🎤 聞きとれませんでした')+'</span>':'');
+  for(;;){$('msg').innerHTML=html;const o=voice?[['○ 合っていた（聞きとりミス）','ok','ok'],['× まちがえた','ng','ng']]:[['つぎへ','ng','']];if(canEx(q))o.push(['この問題を除外','ex','exq']);
+    const v=await choose(o);if(v==='ok'){r.ok=true;r.t=3;r.self=true;return r;}if(v==='ng'){r.shown=true;return r;}
+    $('msg').innerHTML='この問題を 除外する？\n<span class="small">もう 出なくなる。「せってい」で もどせる</span>';
+    if(await choose([['除外する',true,'exq'],['やめる',false,'']])){exAdd(q.id);r.ex=true;r.shown=true;return r;}}}
 function fxOn(el,txt,big){if(!el)return;const d=document.createElement('div');d.className='fx'+(big?' big':'');d.textContent=txt;el.appendChild(d);setTimeout(()=>d.remove(),650);}
 async function battle(ck,fa){busy=true;music.init();ensureDay();
   if(S.streak.d!==today()){S.streak.n=S.streak.d===yesterday()?S.streak.n+1:1;S.streak.d=today();}
@@ -748,7 +767,9 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
   if(U.c2&&alive()){const bd=120+st.l*6;sfx.crit();flash();anim($app.querySelector('.scr'),'shake',400);group.forEach((x,j)=>{if(!x.rare&&x.hp>0){x.hp=Math.max(1,x.hp-bd);fxOn($('m'+j),'💥',true);anim($('m'+j),'hurt',380);}});bar();
     await say(`ばくはつフラスコが はじけた！\nてき ぜんたいに ${bd}の ダメージ！`,500);}
   for(let i=0;i<qs.length;i++){if(!alive())return;const q=qs[i],rev=pk.due.has(q.id);
-    let r=await ask(q,'問 '+(i+1)+' / 10',rev);if(!alive())return;r=await recheck(q,r);if(!alive())return;mark(q,r,rev?'リベンジ':'本番');res.push({q,ok:r.ok,t:r.t,self:r.self});
+    let r=await ask(q,'問 '+(i+1)+' / 10',rev);if(!alive())return;r=await recheck(q,r);if(!alive())return;
+    if(r.ex){res.push({q,ok:false,t:0,ex:true});queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:qFull(q),a:q.a,res:'（除外した）',sec:'',kind:'除外',heard:r.heard||''});combo=0;$('cmb').textContent='';showMsg('この問題は もう 出ないよ');await sleep(800);continue;}
+    mark(q,r,rev?'リベンジ':'本番');res.push({q,ok:r.ok,t:r.t,self:r.self});
     const m=group[cur],me=$('m'+cur),crit=r.ok&&r.t<=2&&!r.self;
     if(r.ok){combo++;maxCombo=Math.max(maxCombo,combo);gauge=Math.min(5,gauge+(crit?2:1));$('cmb').textContent=combo>1?combo+'れんぞく！':'';
       showMsg('せいかい！　'+(r.self?'（自分で○）':r.t.toFixed(1)+'秒')+'\n<span class="ans">'+esc(q.a)+'</span>');bar();await sleep(750);}
@@ -781,9 +802,9 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
   }
   if(!alive())return;
   // やりなおしタイム
-  let wrong=res.filter(x=>!x.ok).map(x=>x.q);
+  let wrong=res.filter(x=>!x.ok&&!x.ex).map(x=>x.q);
   if(wrong.length){music.play('town');await say(`やりなおしタイム！\nまちがえた ${wrong.length}問を、合うまで もういちど。`,900);
-    let guard=0;while(wrong.length&&alive()&&guard++<40){const q=wrong.shift();let r=await ask(q,'やりなおし（のこり '+(wrong.length+1)+'問）',false);if(!alive())return;r=await recheck(q,r);if(!alive())return;mark(q,r,'やりなおし');
+    let guard=0;while(wrong.length&&alive()&&guard++<40){const q=wrong.shift();let r=await ask(q,'やりなおし（のこり '+(wrong.length+1)+'問）',false);if(!alive())return;r=await recheck(q,r);if(!alive())return;if(r.ex){showMsg('この問題は もう 出ないよ');await sleep(800);continue;}mark(q,r,'やりなおし');
       if(r.ok){sfx.pico();showMsg('せいかい！\n<span class="ans">'+esc(q.a)+'</span>');await sleep(800);}
       else{if(!r.shown)sfx.miss();showMsg('こたえは\n<span class="ans">'+esc(q.a)+'</span>\nもういちど 出るよ');await sleep(r.shown?900:1800);wrong.push(q);}}}
   if(!alive())return;
@@ -817,7 +838,7 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
     ${L1>L0?`<p class="big">レベルが ${L1}に 上がった！</p><p class="center small">HP +${(L1-L0)*4}　こうげき +${(L1-L0)*2}　まもり +${L1-L0}${titleOf(L1)!==titleOf(L0)?'<br>しょうごう「'+titleOf(L1)+'」':''}</p>`:''}
     ${lines.map(l=>`<p style="margin-top:4px">${l}</p>`).join('')}
     ${maxCombo>=3?`<p class="small center">さいだい ${maxCombo}れんぞく せいかい</p>`:''}</div>
-   <div class="win res">${res.map((x,i)=>`<div class="ln"><b class="${x.ok?'o':'x'}">${x.ok?'○':'×'}</b><span style="flex:1">${esc(x.q.q)}<br><span class="a">${esc(x.q.a)}</span>${x.ok?'　<span class="small">'+(x.self?'自分で○':x.t.toFixed(1)+'秒')+'</span>':'　<span class="small">→ あした リベンジ</span>'}</span></div>`).join('')}</div>
+   <div class="win res">${res.map((x,i)=>`<div class="ln"><b class="${x.ok?'o':'x'}">${x.ex?'—':x.ok?'○':'×'}</b><span style="flex:1">${esc(x.q.q)}<br><span class="a">${esc(x.q.a)}</span>${x.ex?'　<span class="small">（除外した）</span>':x.ok?'　<span class="small">'+(x.self?'自分で○':x.t.toFixed(1)+'秒')+'</span>':'　<span class="small">→ あした リベンジ</span>'}${!x.ex&&canEx(x.q)?`<button class="exb" onclick="exAsk('${x.q.id}',this)">除外</button>`:''}</span></div>`).join('')}</div>
    <div class="small center" id="syncNote"></div>
    ${end1?`<button class="btn" onclick="sfx.sel();finale()">さいごの 話を 読む ▶</button>`:''}
    ${lapEnd?`<p class="big">${dn/3}しゅう目 クリア！${dn>=LAPS*3?'　きょうは ここまで':''}</p>`:''}${nxt?`<button class="btn ${lapEnd?'sub':''}" onclick="startSet()">${lapEnd?(dn/3+1)+'しゅう目を はじめる':'つぎへ すすむ'}（${nxt.name}〔${SETS[nxt.f].name}〕）</button>`:''}
@@ -882,9 +903,11 @@ function settings(){mixTmp=null;render(`<div class="top"><span class="hd">せっ
   <div class="win"><div>問題の レベルの まぜかた（1回10問）</div>${['レベル1（きほん）','レベル2（標準）','レベル3（むずかしい）'].map((t,i)=>`<div class="stp"><span style="flex:1;font-size:15px">${t}</span><button onclick="mixAdj(${i},-1)">−</button><b id="mx${i}">${S.mix[i]}</b><button onclick="mixAdj(${i},1)">＋</button></div>`).join('')}<div class="small" id="mixNote">OK（合計10問）</div></div>
   <div class="win"><div>こたえかた</div><div class="row2"><button class="btn sub" style="${S.manual?'':'color:#ffd84a'}" onclick="S.manual=false;save();settings()">声で こたえる</button><button class="btn sub" style="${S.manual?'color:#ffd84a':''}" onclick="S.manual=true;save();settings()">自分で ○×</button></div>
    <button class="btn sub" onclick="micTest()">マイクの テスト</button><div class="small" id="micOut"></div></div>
+  <div class="win"><div>除外した 問題</div><div class="small">${Object.keys(S.ex||{}).length?Object.keys(S.ex).length+'問を 除外中（もう 出ない）':'はんいを こえている問題は、答えの画面の「この問題を除外」で 出なくできる'}</div>
+   <button class="btn sub" onclick="sfx.sel();exList()">一覧を 見る・もどす</button></div>
   <div class="win"><div>Google スプレッドシート</div><div class="small">${G.url?(G.status==='err'?'⚠ つながりません':'接続中')+'：社会と同じシートに 記録します（なまえ「'+USER.name+'」）':'未接続：この端末だけに 保存しています。社会のゲームで つないだ URLを はりつけると、同じシートに 記録されます。'}</div>
    <input type="text" id="gasurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(G.url)}"><button class="btn sub" onclick="gasConnect()">つなぐ</button><div class="small" id="gasmsg"></div></div>
-  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 2.1</div>${back}`);}
+  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 2.2</div>${back}`);}
 
 // ---------- はじまり ----------
 goHome();

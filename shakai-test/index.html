@@ -274,6 +274,10 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 .djk.good{color:#3fae5a}.djk.mid{color:#e8b923}.djk.bad{color:#e0452c}
 .djcert{border:6px double #8a5a2a;border-radius:8px;background:linear-gradient(#fffdf4,#fff0c0);padding:16px 12px;text-align:center;margin:6px 0;color:#33231a}
 .djcert.silver{background:linear-gradient(#fdfdff,#dfe4ee);border-color:#7a8494}.djcert h2{font-size:34px;margin:4px 0;letter-spacing:6px;font-family:serif;color:#7a2d12}.djcert.silver h2{color:#4a5464}.djcert p{margin:6px 0;font-size:15px;line-height:1.6}
+
+/* この問題を除外 */
+.btn.exq{background:#efe6d4;color:#6a5a48;font-size:12px;padding-left:4px;padding-right:4px;box-shadow:0 3px 0 #33231a}
+.exb{border:2px solid #33231a;border-radius:8px;background:#efe6d4;color:#6a5a48;font:inherit;font-size:11px;font-weight:700;padding:2px 7px;margin-top:3px;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -360,6 +364,8 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
     <div class="note" id="rNote"></div></div>
   <div class="card"><label><input type="checkbox" id="bgmC" onchange="setBgm(this.checked)"> 音楽をならす</label><br>
     <label><input type="checkbox" id="manual" onchange="S.manual=this.checked;save()"> 声を使わない（答えを見て自分で○×）</label></div>
+  <div class="card"><div>除外した 問題</div><div class="note" id="exNote"></div>
+    <button class="btn small" onclick="exList()">一覧を 見る・もどす</button></div>
   <div class="card"><div>Google（スプレッドシート）</div><div class="note" id="gasst"></div>
     <input id="gasurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;font-size:14px;padding:8px;margin-top:6px;border:2px solid #33231a;border-radius:8px">
     <button class="btn small" onclick="gasConnect()">Googleと つなぐ</button><div class="note" id="gasmsg"></div>
@@ -2998,7 +3004,7 @@ function djBg(d){const ch=d?d.nm[0]:'特';return `<svg viewBox="0 0 400 260" pre
   <text x="170" y="100" font-size="52" font-weight="700" text-anchor="middle" fill="#33231a" font-family="serif">${ch}</text></svg>`;}
 // ---------- とっくん（10問） ----------
 async function djRun(id,mode){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
-  const weak=mode==='weak',letter=mode==='letter',d=weak?null:DJ_BY[id],gn=weak?DJ_GRP.find(x=>x[0]===id)[1]:'',qs=djPick(id,mode),n=qs.length;if(!n)return;
+  const weak=mode==='weak',letter=mode==='letter',d=weak?null:DJ_BY[id],gn=weak?DJ_GRP.find(x=>x[0]===id)[1]:'',qs=djPick(id,mode);let n=qs.length;if(!n)return;
   $('sheet').classList.remove('on');music.init();ensureDay();
   const pid=S.partner,L0=lvInfo(S.exp),ms=weak?'にがて 10問':d.ms,title=weak?gn+'の にがて':d.nm+'道場',aid=weak?'trainer':'dj_'+id;
   let eHp=n,pHp=10,total=0,combo=0,maxCombo=0;const rows=[];
@@ -3015,9 +3021,10 @@ async function djRun(id,mode){if(G.loading){alert('Googleから 読みこみ中�
   for(let i=0;i<n;i++){const q=qs[i],isRev=!!(S.rec[q.id]&&S.rec[q.id].lastOk===false);const r=await ask(q,0,isRev,title+'　'+(i+1)+' / '+n);let ok=r.ok,t=r.t;
     if(!ok){sfx.miss();if(!weak)await anim(eSp,'lunge-e',300);await anim(pSp,'shake');pHp--;setHp($('pHp'),pHp/10);
       $('qbox').style.display='none';$('mbox').style.display='flex';
-      $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'');
-      const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);
-      if(await choose(opts)){ok=true;t=3.5;pHp++;setHp($('pHp'),pHp/10);}}
+      const mc=await missChoice(q,r,(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':''));
+      if(mc==='ok'){ok=true;t=3.5;pHp++;setHp($('pHp'),pHp/10);}
+      else if(mc==='ex'){pHp++;setHp($('pHp'),pHp/10);combo=0;$('combo').className='';rows.push({q,ok:false,t,ex:true});
+        queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:'（除外した）',sec:'',kind:'除外',heard:r.heard||''});await say('この問題は\nもう 出ないよ',300);continue;}}
     if(ok){combo=t<=3.5?combo+1:0;maxCombo=Math.max(maxCombo,combo);const mult=combo>=5?1.5:combo>=3?1.2:1,sc=Math.round(damage(t)*mult),crit=t<=2;
       total+=sc;eHp--;await anim(pSp,'lunge-p',300);crit?sfx.crit():sfx.hit();anim($('burst'),'go',450);if(crit){anim($('flash'),'go',350);sparks(72,26,10);}
       const dm=$('dmg');dm.textContent=sc;anim(dm,'go',1000);
@@ -3032,7 +3039,7 @@ async function djRun(id,mode){if(G.loading){alert('Googleから 読みこみ中�
     S.log.push({d:today(),q:q.id,ok:ok?1:0,t:+t.toFixed(2)});save();}
   $('combo').className='';
   // やりなおしタイム：×だった問題を、ぜんぶ○になるまで
-  const retry=rows.filter(r=>!r.ok).map(r=>r.q),retryN=retry.length;
+  const retry=rows.filter(r=>!r.ok&&!r.ex).map(r=>r.q),retryN=retry.length;
   if(retryN){await say('やりなおしタイム！\n×だった '+retryN+'問を ぜんぶ ○にしよう！',500);
     while(retry.length){const q=retry.shift(),r=await ask(q,0,false,'やりなおし（のこり'+(retry.length+1)+'問）');let ok=r.ok;
       if(!ok){sfx.miss();$('qbox').style.display='none';$('mbox').style.display='flex';
@@ -3042,6 +3049,7 @@ async function djRun(id,mode){if(G.loading){alert('Googleから 読みこみ中�
       if(ok){sfx.hit();await say(q.a+'\n\nよし！ おぼえた！',500);}else retry.push(q);}
     await say('ぜんぶ ○に なった！',400);}
   // けっか：ほし・挑戦状・ごほうび
+  const exN=rows.filter(r=>r.ex).length;n-=exN;if(n<1)n=1;
   const okN=rows.filter(r=>r.ok).length,ts=rows.filter(r=>r.ok).map(r=>r.t),avgN=ts.length?ts.reduce((a,b)=>a+b,0)/ts.length:9,avg=ts.length?avgN.toFixed(1):'-';
   const p1=Math.ceil(n*.7),p2=Math.ceil(n*.9),star=weak?0:okN>=n&&avgN<=3?3:okN>=p2?2:okN>=p1?1:0,pass=star>=1,rw=[];let gain=okN*6,old=0,up=0,defOk=false;
   if(!weak){const r=djR(id);old=r.s||0;r.n=(r.n||0)+1;if(r.bo==null||okN>r.bo||(okN===r.bo&&avgN<(r.bt||9))){r.bo=okN;r.bt=+avgN.toFixed(1);}r.bc=Math.max(r.bc||0,maxCombo);r.hs=Math.max(r.hs||0,total);
@@ -3066,7 +3074,7 @@ function djResult(x){mic.close();
   $('rSum').innerHTML=`<div style="margin:4px 0">${x.weak?'':`<b class="djs s${Math.max(x.star,x.old)}" style="font-size:22px">${djStars(Math.max(x.star,x.old))}</b>${x.star>x.old?'　ほしが ふえた！':x.pass?'':'　★1まで あと '+(x.p1-x.okN)+'問'}<br>`}
     <span class="note">正解 ${x.okN}/${x.n}　平均 ${x.avg}秒　さいだい ${x.maxCombo}コンボ　とくてん ${x.total}　けいけんち +${x.gain}${x.retryN?'　やりなおし '+x.retryN+'問→ぜんぶ○':''}</span></div>`;
   $('rRw').innerHTML=x.rw.map(s=>`<div class="rw">${s}</div>`).join('');
-  $('rTable').innerHTML=x.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b></td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('');
+  $('rTable').innerHTML=x.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ex?'—':w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b>${exCell(w)}</td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('');
   const b=$('rBack');b.textContent='道場に もどる';b.onclick=()=>openDojo(x.tab);show('result');music.play('map');}
 // ---------- 時代とモンスター ----------
 const ERAS=[
@@ -3332,11 +3340,32 @@ function pick2(mixArr,rec,pref,si,rnd=Math.random){
 
 // ---------- 保存 ----------
 const KEY='shakai_test_v1';
+// ---------- この問題を除外（最初に作った問題だけ。じゅくリベンジ・じゅくテキストは 対象外） ----------
+// S.ex={問題ID:除外した日}。QSALL＝シートの問題ぜんぶ、QS＝除外をのぞいた 出題用（何世紀・何時代の 自動問題は 親といっしょに 除外）
+let QSALL=QS;
+const canEx=q=>!isP(q);
+function exApply(){const ex=(typeof S!=='undefined'&&S.ex)||{};QS=QSALL.filter(q=>!ex[q.id]&&!(q.auto&&ex[q.id.slice(0,-1)]));}
+function exAdd(id){S.ex=S.ex||{};S.ex[id]=today();exApply();save();}
+function exDel(id){if(S.ex)delete S.ex[id];exApply();save();pushSave();}
+// まちがえたあとの えらび：'ok'（いまのは正解）／'ng'（つぎへ）／'ex'（除外した）
+async function missChoice(q,r,msg){for(;;){$('msg').textContent=msg;const opts=[['つぎへ','ng','']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解','ok','ok small']);if(canEx(q))opts.push(['この問題を除外','ex','small exq']);
+    const v=await choose(opts);if(v!=='ex')return v;
+    $('msg').textContent='この問題を 除外する？\n（もう 出なくなる。\n「せってい」で もどせる）';
+    if(await choose([['除外する',true,'small exq'],['やめる',false,'']])){exAdd(q.id);return 'ex';}}}
+function exAsk(id,b){const q=QSALL.find(x=>x.id===id);if(!q||!canEx(q))return;
+  if(!confirm('この問題を 除外しますか？\n\n'+q.q+'\n→ '+q.a+'\n\n（もう 出なくなります。「せってい」で もどせます）'))return;
+  exAdd(id);pushSave();b.outerHTML='<span class="note">（除外した）</span>';}
+const exCell=w=>w.ex?' <span class="note">（除外した）</span>':canEx(w.q)&&!(S.ex||{})[w.q.id]?` <button class="exb" onclick="exAsk('${w.q.id}',this)">除外</button>`:'';
+function exList(){const ids=Object.keys(S.ex||{}),by={};QSALL.forEach(q=>by[q.id]=q);
+  $('shIn').innerHTML=`<h1 style="padding-top:2px">除外した 問題（${ids.length}問）</h1><div class="note" style="text-align:center">「もどす」を おすと、また 出るように なる</div>`
+   +(ids.length?ids.sort((a,b)=>String(S.ex[b]).localeCompare(String(S.ex[a]))).map(id=>{const q=by[id];return `<div class="card" style="text-align:left;font-size:14px"><div>${q?q.q:'（シートに ない問題：'+id+'）'}</div><b>${q?q.a:''}</b>
+       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="note">${q?SETS[q.set].name+'・L'+q.lv+'　':''}${S.ex[id]===1?'':S.ex[id]} に 除外</span><button class="exb" onclick="exDel('${id}');exList();drawSet()">もどす</button></div></div>`;}).join(''):'<div class="card note">まだ ありません</div>')
+   +`<button class="btn small" onclick="$('sheet').classList.remove('on')">とじる</button>`;$('sheet').classList.add('on');}
 let S={rec:{},log:[],days:{},caught:{dokidon:1},seen:{},partner:'dokidon',items:{power:0,flute:0},era:{},day:{},streak:{d:'',n:0},mix:[5,3,2],manual:false,bgm:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 normS();
 function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};
+function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};S.ex=S.ex||{};exApply();
   ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
   if(!S.mig2){S.mig2=1;if(S.course&&S.course.h2&&S.course.h2.nushi>=1){S.course.h2.nushi=0;S.course.h2.since=0;}}
   if(!S.course){S.course={};let n=0;while(n<ERAS.length&&S.era[ERAS[n].id].badge)n++;
@@ -3356,7 +3385,7 @@ const setKey=x=>{x=String(x).trim();return x==='地理'?'g':x==='公民'?'p':/^[
 const sheetRows=v=>v.map((r,i)=>{const sp=x=>String(x||'').split(/[、,，]/).map(t=>t.trim()).filter(Boolean),q=String(r[4]).trim();
   let h=0;for(const c of q)h=(h*31+c.charCodeAt(0))>>>0;const id=String(r[0]).trim()||'n'+h.toString(36);
   return{id,set:setKey(r[1]),k:String(r[2]).trim()||id,lv:parseInt(r[3])||1,q,a:String(r[5]).trim().replace(/%/g,'％'),acc:sp(r[6]),ng:sp(r[7])};});
-function useRows(v){try{const q=buildQS(sheetRows(v));if(q.length>=30){QS=q;return true;}}catch(e){}return false;}
+function useRows(v){try{const q=buildQS(sheetRows(v));if(q.length>=30){QSALL=q;exApply();return true;}}catch(e){}return false;}
 (()=>{try{const c=JSON.parse(lsGet(QCACHE)||'null');if(G.url&&c)useRows(c);}catch(e){}})();
 function gasGet(params){const q=Object.keys(params).map(k=>k+'='+encodeURIComponent(params[k])).join('&');
   return fetch(G.url+(G.url.includes('?')?'&':'?')+q,{redirect:'follow'}).then(r=>r.json());}
@@ -3705,9 +3734,10 @@ async function battle(ck,sg,use){
     const q=qs[i],isRev=revSet.has(q.id);const r=await ask(q,i+1,isRev);let ok=r.ok,t=r.t;
     if(!ok){sfx.miss();await anim(eSp,'lunge-e',300);await anim(pSp,'shake');pHp--;setHp($('pHp'),pHp/10);
       $('qbox').style.display='none';$('mbox').style.display='flex';
-      $('msg').textContent=(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':'');
-      const opts=[['つぎへ',false,'']];if(r.heard&&r.why!=='pass')opts.unshift(['いまのは正解',true,'ok small']);
-      if(await choose(opts)){ok=true;t=3.5;pHp++;setHp($('pHp'),pHp/10);}}
+      const mc=await missChoice(q,r,(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':''));
+      if(mc==='ok'){ok=true;t=3.5;pHp++;setHp($('pHp'),pHp/10);}
+      else if(mc==='ex'){pHp++;setHp($('pHp'),pHp/10);combo=0;$('combo').className='';rows.push({q,ok:false,t,ex:true});
+        queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:'（除外した）',sec:'',kind:'除外',heard:r.heard||''});await say('この問題は\nもう 出ないよ',300);continue;}}
     if(ok){combo=t<=3.5?combo+1:0;maxCombo=Math.max(maxCombo,combo);
       const mult=(combo>=5?1.5:combo>=3?1.2:1)*(use.power?1.2:1),d=Math.round(damage(t)*mult),crit=t<=2,was=eHp;
       total+=d;eHp=Math.max(0,eHp-d);if(isRev)revOk++;if(crit)S.day.crit++;
@@ -3727,7 +3757,7 @@ async function battle(ck,sg,use){
   }
   $('combo').className='';
   // やりなおしタイム：×だった問題を、ぜんぶ○になるまで
-  const retry=rows.filter(r=>!r.ok).map(r=>r.q),retryN=retry.length;
+  const retry=rows.filter(r=>!r.ok&&!r.ex).map(r=>r.q),retryN=retry.length;
   if(retryN){await say('やりなおしタイム！\n×だった '+retryN+'問を ぜんぶ ○にしよう！',500);
     while(retry.length){const q=retry.shift(),r=await ask(q,0,false,'やりなおし（のこり'+(retry.length+1)+'問）');let ok=r.ok;
       if(!ok){sfx.miss();$('qbox').style.display='none';$('mbox').style.display='flex';
@@ -3787,7 +3817,7 @@ function showResult(res){mic.close();if(!res.length){goHome();return;}
   $('rSum').innerHTML=res.map(r=>`<div style="margin:4px 0"><b>${hd(r)}</b>：${out(r)}<br>
     <span class="note">正解 ${r.okN}/10　平均 ${r.avg}秒　さいだい ${r.maxCombo}コンボ　ダメージ ${r.total}（相手のHP ${r.maxHp}）　けいけんち +${r.gain}${r.retryN?'　やりなおし '+r.retryN+'問→ぜんぶ○':''}</span></div>`).join('');
   $('rRw').innerHTML=res.flatMap(r=>r.rw).map(x=>`<div class="rw">${x}</div>`).join('');
-  $('rTable').innerHTML=res.map(r=>`<tr><th colspan="4">${hd(r)}</th></tr>`+r.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b></td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('')).join('');
+  $('rTable').innerHTML=res.map(r=>`<tr><th colspan="4">${hd(r)}</th></tr>`+r.rows.map(w=>`<tr><td class="${w.ok?'o':'x'}">${w.ex?'—':w.ok?'○':'×→○'}</td><td>${w.q.q}<br><b>${w.q.a}</b>${exCell(w)}</td><td>${w.ok?w.t.toFixed(1)+'秒':''}</td><td>L${w.q.lv}</td></tr>`).join('')).join('');
   $('rBack').textContent='マップへ';$('rBack').onclick=goHome;show('result');music.play('map');}
 
 // ---------- ずかん・ミッション・きろく・せってい ----------
@@ -3816,7 +3846,7 @@ function drawRec(){const L=S.log,td=L.filter(x=>x.d===today());
   const weak=QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false);
   $('recWeak').innerHTML=weak.length?weak.map(q=>`<tr><td>${q.q}<br><b>${q.a}</b></td><td>L${q.lv}</td></tr>`).join(''):'<tr><td>いまはなし</td></tr>';}
 function ratio(k,d){const v=S.ratio[k]+d;if(v<0||v>3)return;S.ratio[k]=v;save();drawSet();}
-function drawSet(){mixTmp=null;$('rg').textContent=S.ratio.g;$('rp').textContent=S.ratio.p;$('rNote').textContent='1日 '+seq().length+'セット（'+seq().map(k=>SETS[k].sub).join('→')+'）';for(let i=0;i<3;i++)$('m'+i).textContent=S.mix[i];const s=S.mix[0]+S.mix[1]+S.mix[2];
+function drawSet(){mixTmp=null;{const n=Object.keys(S.ex||{}).length;$('exNote').textContent=n?n+'問を 除外中（もう 出ない）':'はんいを こえている問題は、答えの画面の「この問題を 除外」で 出なくできる';}$('rg').textContent=S.ratio.g;$('rp').textContent=S.ratio.p;$('rNote').textContent='1日 '+seq().length+'セット（'+seq().map(k=>SETS[k].sub).join('→')+'）';for(let i=0;i<3;i++)$('m'+i).textContent=S.mix[i];const s=S.mix[0]+S.mix[1]+S.mix[2];
   $('mixNote').textContent=s===10?'合計10問 OK':'合計が'+s+'問です。10問になるようにしてください。';$('mixNote').style.color=s===10?'#1a9a3a':'#d22';$('manual').checked=!!S.manual;$('bgmC').checked=!!S.bgm;
   $('gasst').textContent=G.url?(G.status==='err'?'つながっていますが、いま 読み書きできませんでした（あとで自動でやり直します）':'つながっています（問題 '+QS.filter(q=>!q.auto).length+'問＋自動 '+QS.filter(q=>q.auto).length+'問）'):'まだ つながっていません（記録はこの端末の中だけ）';}
 let mixTmp=null;
