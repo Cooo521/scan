@@ -35,7 +35,7 @@ const FarmStory = (() => {
         ['mayor', 'まずは 木に 元気を あげたい。たんごを <b>20こ</b> おぼえて、かぶを <b>3こ</b> とどけて おくれ。かぶの スープを 木の ねもとに まくんじゃ。']],
       outro:[['mayor', 'ありがとう、リオ！ ほら、木に 小さな め（{bud}）が 出たよ。'],
         ['mayor', 'お礼に、ざっかやの リリに 店を あけるよう 言って おいた。のぞいて ごらん。']],
-      hint:'かぶを そだてて、もちものに 3こ ためよう。しゅっか すると なくなるよ'},
+      hint:'かぶを そだてて しゅうかく しよう。たのまれた 3こは しゅっか されずに のこるよ'},
     {title:'かじやの 火', giver:'smith', words:30, items:{wood:3, stone:3}, reward:{coins:150, unlock:'smith'},
       intro:[['smith', 'おう、リオか。おれは かじや（{blacksmith}）の ガンだ。'],
         ['smith', 'ことばの木が かれてから、ろの 火（{fire}）が つかなく なっちまった。どうぐを なおせないんだ。'],
@@ -82,7 +82,7 @@ const FarmStory = (() => {
   /* はじまりの話を 見おわった */
   function begin(f){ if (st(f) === 'new') f.story.st = cur(f) ? 'ask' : 'end'; return f.story.st; }
   /* たのまれごとを うける。known＝いま おぼえている単語の数 */
-  function accept(f, known){ if (st(f) !== 'ask' || !cur(f)) return false; f.story.st = 'run'; f.story.base = known; return true; }
+  function accept(f, known){ if (st(f) !== 'ask' || !cur(f)) return false; f.story.st = 'run'; f.story.base = known; f.hold = Object.assign({}, cur(f).items || {}); return true; }   /* たのまれた物は しゅっか されない */
   /* すすみぐあい。x＝{fish つりで手に入る さかなの数（もちもの）, friends ♥が heart以上の 人の数を返す関数} */
   function progress(f, known, x){
     const c = cur(f); if (!c || st(f) !== 'run') return null;
@@ -102,7 +102,7 @@ const FarmStory = (() => {
     f.coins += c.reward.coins; f.earned = (f.earned || 0) + c.reward.coins;
     if (c.reward.unlock) f.unlock[c.reward.unlock] = 1;
     if (c.reward.unlock === 'seasons') f.seasonBase = f.day;
-    f.story.ch++; f.story.st = cur(f) ? 'ask' : 'end'; f.story.base = known;
+    f.story.ch++; f.story.st = cur(f) ? 'ask' : 'end'; f.story.base = known; f.hold = {};
     return {reward:c.reward, ended:f.story.st === 'end', title:c.title, outro:c.outro};
   }
   return {WHO, OPENING, CH, HEART, st, cur, treeStage, begin, accept, progress, complete};

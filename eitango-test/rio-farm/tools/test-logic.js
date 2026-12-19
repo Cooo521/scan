@@ -362,7 +362,7 @@ t('道具：石はハンマー、草はかま、えだはおの。大きな石�
   assert.deepStrictEqual(f.bag, {stone:4, wood:1}); assert.deepStrictEqual(f.junk, {});
   [0, 1, 2, 3].forEach(i => assert.strictEqual(L.soilOf(f, i), 'hard'));
   assert.ok(!L.hitJunk(f, 0).ok); assert.ok(!L.hitJunk(f, 30).ok);
-  assert.strictEqual(L.sellValue(f), 30);
+  assert.strictEqual(L.sellValue(f), 0);   // f12：いし・きは しゅっか しない（どうぐ・いえ・お話で つかう）
 });
 t('広げた はたけは あれた土地（かたい土＋じゃまもの）から はじまる', () => {
   const f = L.newFarm(0); f.coins = 9999;
@@ -532,5 +532,50 @@ t('f11 おまつり：きせつの 7日め だけ。1きせつに 1回。ざっ�
   f.day = 7; assert.ok(!L.festivalToday(f)); f.day = 20; assert.ok(L.festivalOpen(f)); assert.deepStrictEqual(L.festivalDone(f, 2).season.id, 'summer'); assert.strictEqual(f.fest.cup, 1);
   assert.ok(L.todoList(Object.assign(L.newFarm(0), {unlock:{seasons:1, festival:1}, day:6}), {studyDone:true, canFish:true}).some(t => t.id === 'festival'));
   const g = L.newFarm(0); g.coins = 100; g.bag = {}; assert.ok(L.buyZakka(g, 'present').ok); assert.deepStrictEqual([g.coins, g.bag.present], [20, 1]); assert.deepStrictEqual(L.buyZakka(g, 'cookie'), {ok:false, why:'coins', need:20});
+});
+t('f12 どうぐの レベル：かじやで（お話2章の あと）。こうせきと コイン。ハンマーは 岩を はやく、おのは きが 多く', () => {
+  const f = L.newFarm(0); f.bag = {copper:3, silver:3, gold:3}; f.coins = 2000;
+  assert.strictEqual(L.toolLv(f, 'hammer'), 1); assert.deepStrictEqual(L.toolNext(f, 'hammer'), {ore:'copper', n:3, coins:200});
+  assert.deepStrictEqual(L.upgradeTool(f, 'hammer'), {ok:true, lv:2}); assert.deepStrictEqual([f.bag.copper || 0, f.coins], [0, 1800]);
+  assert.deepStrictEqual(L.upgradeTool(f, 'axe'), {ok:false, why:'ore', need:3, ore:'copper'});
+  assert.ok(L.upgradeTool(f, 'hammer').ok); assert.strictEqual(L.upgradeTool(f, 'hammer').why, 'story'); f.unlock.gold = 1; assert.strictEqual(L.upgradeTool(f, 'hammer').lv, 4); assert.strictEqual(L.upgradeTool(f, 'hammer').why, 'max');
+  const g = L.newFarm(0); g.junk = {0:{k:'bigrock', hp:3}, 1:{k:'branch', hp:1}}; g.bag = {};
+  assert.strictEqual(L.hitJunk(g, 0).left, 2); g.tools = {hammer:2, axe:2}; assert.ok(L.hitJunk(g, 0).done); assert.deepStrictEqual(L.hitJunk(g, 1).got, {id:'wood', n:2});
+  assert.strictEqual(L.hitSceneRock(g, 'farm1').left, 1); assert.ok(L.hitSceneRock(g, 'farm1').done);
+  const h = L.newFarm(0); h.tools = {rod:2}; h.bag = {}; L.catchFish(h); L.catchFish(h); const r3 = L.catchFish(h); assert.strictEqual(r3.bonus, 1);
+});
+t('f12 どうくつ：岩6こ、ハンマー2回（強いと1回）。牧場の1日で もどる。きんは お話5章の あとだけ', () => {
+  const f = L.newFarm(0); f.bag = {};
+  assert.strictEqual(L.mineLeft(f).length, 6); assert.deepStrictEqual(L.hitMine(f, 'm0'), {ok:true, done:false, left:1});
+  const r = L.hitMine(f, 'm0'); assert.ok(r.done && L.defOf(r.got.id)); assert.strictEqual(L.hitMine(f, 'm0').ok, false); assert.strictEqual(L.mineLeft(f).length, 5);
+  f.tools = {hammer:2}; assert.ok(L.hitMine(f, 'm1').done);
+  L.dayEnd(f, 'd1'); assert.strictEqual(L.mineLeft(f).length, 6);
+  const seen = {}; for (let d = 0; d < 60; d++) { f.day = d; L.MINE.forEach(m => { seen[L.mineOre(f, m.id)] = (seen[L.mineOre(f, m.id)] || 0) + 1; }); }
+  assert.ok(seen.stone && seen.copper && seen.silver && seen.gem && !seen.gold, JSON.stringify(seen)); assert.ok(seen.silver >= 60, 'ぎんは 3こ あつまる 数が 出る');
+  f.unlock.gold = 1; let gold = 0; for (let d = 0; d < 60; d++) { f.day = d; L.MINE.forEach(m => { if (L.mineOre(f, m.id) === 'gold') gold++; }); } assert.ok(gold > 5);
+});
+t('f12 いえを 大きく → キッチンで りょうり。りょうりは だれに あげても すき', () => {
+  const f = L.newFarm(0); f.bag = {milk:1, potato:1, carrot:1, wood:5, stone:5}; f.coins = 900;
+  assert.strictEqual(L.cook(f, 'stew').why, 'house'); assert.ok(L.upgradeHouse(f).ok); assert.deepStrictEqual([f.house, f.coins, f.bag.wood || 0], [2, 100, 0]); assert.strictEqual(L.upgradeHouse(f).why, 'max');
+  assert.ok(L.canCook(f, 'stew')); assert.ok(L.cook(f, 'stew').ok); assert.deepStrictEqual([f.bag.stew, f.bag.milk || 0, f.cooked], [1, 0, 1]); assert.strictEqual(L.cook(f, 'stew').why, 'items');
+  assert.ok(L.giveGift(f, 'kid', 'stew', 'd1').like); assert.strictEqual(L.fix({coins:1, plots:[], house:7}).house, 2);
+  Object.keys(L.RECIPES).forEach(id => { assert.ok(L.defOf(id)); Object.keys(L.RECIPES[id]).forEach(k => assert.ok(L.defOf(k), k)); });
+});
+t('f12 どうぶつ：ブラシは 1日1回 ♥+1。♥5で 3日たつと 赤ちゃん（1回だけ）。赤ちゃんは 3日 ミルクなし', () => {
+  const f = L.newFarm(0); f.barn = [{kind:'cow', name:'モーモ', heart:4, days:0, pet:''}]; f.stall = {};
+  assert.deepStrictEqual(L.brushBarn(f, 0, 'd1'), {ok:true, up:true, heart:5}); assert.strictEqual(L.brushBarn(f, 0, 'd1').up, false);
+  let born = []; ['a', 'b', 'c'].forEach(k => { born = L.dayEnd(f, k).born; });
+  assert.strictEqual(born.length, 1); assert.deepStrictEqual([f.barn.length, f.barn[1].name, f.barn[1].baby, f.barn[0].kid], [2, 'ちびモーモ', 3, 1]);
+  const milk0 = f.stall.milk; L.dayEnd(f, 'd'); assert.strictEqual(f.stall.milk, milk0 + 1, '赤ちゃんは まだ 出さない');
+  L.dayEnd(f, 'e'); L.dayEnd(f, 'f'); const m1 = f.stall.milk; L.dayEnd(f, 'g'); assert.strictEqual(f.stall.milk, m1 + 2, '大きく なった');
+  ['h', 'i', 'j', 'k'].forEach(k => L.dayEnd(f, k)); assert.strictEqual(f.barn.length, 2, '同じ 親からは 1回だけ');
+  const g = L.fix(JSON.parse(JSON.stringify(f))); assert.deepStrictEqual([g.barn[0].kid, g.barn[1].baby, g.barn[0].brush], [1, 0, 'd1']);
+});
+t('f12 しゅっか：プレゼント・こうせき・き・いし と、お話で たのまれた分は のこる', () => {
+  const f = L.newFarm(0); f.bag = {turnip:5, stone:4, wood:2, present:1, silver:3, egg:2}; f.shipped = {};
+  ST.begin(f); ST.accept(f, 0); assert.deepStrictEqual(f.hold, {turnip:3});
+  assert.strictEqual(L.sellValue(f), 2 * 25 + 2 * 20);
+  const r = L.shipAll(f); assert.strictEqual(r.coins, 90); assert.deepStrictEqual(f.bag, {turnip:3, stone:4, wood:2, present:1, silver:3});
+  assert.strictEqual(L.sellValue(f), 0); assert.ok(ST.complete(f, 20)); assert.deepStrictEqual(f.hold, {}); assert.strictEqual(f.bag.turnip, undefined);
 });
 console.log(n + ' tests passed');

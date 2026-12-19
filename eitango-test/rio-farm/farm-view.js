@@ -34,6 +34,8 @@ const FarmView = (() => {
         else if (t === 'p') { d(c, 'path' + ((tx + ty) % 2), x, y); sides(n => n === '.').forEach(s => d(c, 'fringe_' + s, x, y)); }
         else if (t === 's') { d(c, 'stone' + ((tx + ty) % 2), x, y); sides(n => n === '.').forEach(s => d(c, 'fringe_' + s, x, y)); }
         else if (t === 'a') d(c, 'sand' + ((tx + ty) % 2), x, y);   /* f9：すなはま */
+        else if (t === 'c') d(c, 'cave' + ((tx + ty) % 2), x, y);   /* f12：どうくつ */
+        else if (t === 'C') d(c, 'cavewall', x, y);
         else if (t === 'f') d(c, 'floor' + ((tx + ty) % 2), x, y);
         else if (t === 'W') d(c, 'wall0', x, y);
         else if (t === 'B') d(c, 'wall1', x, y);
@@ -313,15 +315,16 @@ const FarmView = (() => {
     mountain: {
       title:'やま', walk:{x0:6, x1:138, y0:66, y1:172},
       map:['.........', '.........', '.........', '......w..', '......w..', '.wwwwwww.', '.wwwwwww.', '.wwwwwww.', '..wwwww..', '....ppppp', '.........'],
-      exits:[{to:'pasture', rect:[131, 146, 144, 174], at:{x:142, y:160}, spawn:{x:8, y:80, dir:'s', flip:false}, arrow:['e', 133, 154]}],
-      labels:[['つりば', 50, 147, 4.6, '#0c447c'], ['まきば', 124, 172, 4.2, '#7a4826']],
+      exits:[{to:'pasture', rect:[131, 146, 144, 174], at:{x:142, y:160}, spawn:{x:8, y:80, dir:'s', flip:false}, arrow:['e', 133, 154]},
+        {to:'cave', rect:[2, 40, 30, 72], at:{x:16, y:72, face:'b'}, spawn:{x:72, y:158, dir:'b'}}],   /* f12 */
+      labels:[['つりば', 50, 147, 4.6, '#0c447c'], ['まきば', 124, 172, 4.2, '#7a4826'], ['どうくつ', 20, 80, 4.2, '#444b59']],
       under(c, F, t){
         d(c, 'mountains', 0, 0); d(c, 'pier', 64, 112);
         d(c, 'lily', 30, 96); d(c, 'lily', 104, 120);
       },
       objects(put, F, t){
         put('waterfall' + (Math.floor(t / .25) % 2), 91, 8);
-        put('pine', 2, 38); put('pine', 24, 30); put('pine', 46, 40); put('pine', 66, 28); put('pine', 120, 34); put('pine', 0, 136);
+        put('cave_door', 2, 44); put('pine', 28, 30); put('pine', 46, 40); put('pine', 66, 28); put('pine', 120, 34); put('pine', 0, 136);
         sceneRocks(put, F, 'mountain'); put('reed', 10, 120, 134); put('reed', 126, 96, 110); put('bush', 104, 162);
         put('sign_shop', 42, 150); put('bucket', 84, 150);
       },
@@ -405,6 +408,24 @@ const FarmView = (() => {
         return null;
       }
     },
+    /* ---------- f12：どうくつ（やまから）。岩を ハンマーで こわすと こうせきが 出る ---------- */
+    cave: {
+      title:'どうくつ', walk:{x0:8, x1:136, y0:56, y1:170}, indoor:true,
+      map:['CCCCCCCCC', 'CCCCCCCCC', 'CCCCCCCCC', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc', 'ccccccccc'],
+      exits:[{to:'mountain', rect:[56, 164, 88, 176], at:{x:72, y:174}, spawn:{x:18, y:80, dir:'f'}, arrow:['s', 67, 165]}],
+      labels:[['やま', 72, 162, 4.2, '#e9e2d2']],
+      under(){},
+      objects(put, F, t){
+        FarmLogic.mineLeft(F).forEach(m => put(F.mineHp[m.id] !== undefined ? 'junk_bigrock1' : 'junk_bigrock0', m.x - 8, m.y - 13, m.y));
+        put('lamp', 22, 30); put('lamp', 114, 30);
+      },
+      over(c, F, t){ if (Math.floor(t / .5) % 2) FarmLogic.mineLeft(F).slice(0, 2).forEach(m => d(c, 'spark0', m.x + 2, m.y - 14)); },
+      hit(x, y, F){
+        const pet = petHit(x, y, F); if (pet) return pet;
+        for (const m of FarmLogic.mineLeft(F)) if (Math.abs(x - m.x) < 10 && y > m.y - 16 && y < m.y + 4) return {type:'mine', id:m.id, to:{x:m.x + (V.rio.x < m.x ? -13 : 13), y:m.y + 1, face:'s', ff:V.rio.x >= m.x}, fx:{x:m.x, y:m.y - 8}};
+        return null;
+      }
+    },
     coop: {
       title:'とりごや', walk:{x0:8, x1:136, y0:50, y1:172}, indoor:true, map:ROOM('V', 'U', 'y'),
       exits:[DOOR('farm', {x:120, y:50, dir:'f'})], labels:[OUT_LABEL, ['ひよこを むかえる', 72, 24, 3.8, '#27500a']],
@@ -450,7 +471,8 @@ const FarmView = (() => {
         V.barnA.forEach((a, i) => {
           const fa = F.barn[i]; if (!fa) return;
           d(bx, 'shadow12', a.x - 6, a.y - 3);
-          if (fa.kind === 'cow') put('cow' + (a.mv ? walk : 0), a.x - 12, a.y - 16, a.y, a.flip);
+          if (fa.baby > 0) put(fa.kind + 'b' + (a.mv ? walk : 0), a.x - 8, a.y - 10, a.y, a.flip);   /* f12：赤ちゃん */
+          else if (fa.kind === 'cow') put('cow' + (a.mv ? walk : 0), a.x - 12, a.y - 16, a.y, a.flip);
           else put('sheep' + (a.mv ? walk : 0), a.x - 10, a.y - 13, a.y, a.flip);
         });
       },
@@ -512,10 +534,12 @@ const FarmView = (() => {
       objects(put){
         put('window', 62, 5, 20); put('calendar', 98, 8, 20);
         put('bed', 6, 24); put('bookshelf', 114, 12); put('table', 62, 28); put('backpack', 118, 136); put('petbed', 12, 142);
+        if (M.farm().house >= 2) put('stove', 34, 16);   /* f12：いえを 大きくすると キッチン */
       },
       over(){},
       hit(x, y, F){
         const pet = petHit(x, y, F); if (pet) return pet;
+        if (F.house >= 2 && inR(x, y, 34, 14, 60, 50)) return {type:'thing', id:'kitchen', to:{x:47, y:54, face:'b'}, fx:{x:47, y:30}};
         if (inR(x, y, 6, 24, 30, 60)) return {type:'thing', id:'bed', to:{x:38, y:58, face:'s', ff:true}};
         if (inR(x, y, 112, 10, 140, 48)) return {type:'thing', id:'bookshelf', to:{x:126, y:52, face:'b'}};
         if (inR(x, y, 94, 4, 112, 26)) return {type:'thing', id:'calendar', to:{x:103, y:48, face:'b'}};

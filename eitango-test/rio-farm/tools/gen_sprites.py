@@ -1167,6 +1167,47 @@ SPR['i_cookie'] = grid([
     ".kQQQQQQQQBQQMk.", ".kQQQQBQQQQQQMk.", ".kQQQQQQQQQQMMk.", ".kQQBQQQQBQQMMk.", "..kQQQQQQQQMMk..", "..kQQQBQQQMMMk..",
     "...kkMMMMMMkk...", ".....kkkkkk.....", "................", "................"])
 
+# ------------------------------------------------------------ f12：どうくつ・こうせき・りょうり・キッチン・ブラシ・赤ちゃん
+def cavefloor(seed):
+    im = Image.new('RGBA', (T, T), hx('#6f6a7a')); speckle(im, ['#625d6e', '#7d7889', '#57536a'], 30, seed); return im
+SPR['cave0'] = cavefloor(81); SPR['cave1'] = cavefloor(82)
+def cavewall():
+    im = Image.new('RGBA', (T, T), hx('#3b3648')); speckle(im, ['#2f2b3c', '#4a4558'], 40, 83)
+    ImageDraw.Draw(im).line((0, 15, 15, 15), fill=hx('#231f2e')); return im
+SPR['cavewall'] = cavewall()
+def cavedoor():
+    im = canvas(28, 28); d = ImageDraw.Draw(im)
+    d.pieslice((1, 2, 26, 44), 180, 360, fill=hx('#8a8494')); d.rectangle((1, 22, 26, 27), fill=hx('#8a8494'))
+    d.pieslice((6, 8, 21, 40), 180, 360, fill=hx('#231f2e')); d.rectangle((6, 22, 21, 27), fill=hx('#231f2e'))
+    return outline(im)
+SPR['cave_door'] = cavedoor()
+ORE = [
+    "................", "................", "......kkkk......", ".....kaaaak.....", "....kaawaaAk....", "...kaaaaaaAAk...",
+    "..kaawaaaaaAAk..", "..kaaaaaaaAAAk..", ".kaaaaaawaAAAAk.", ".kaaaaaaaaAAAAk.", ".kAaaaaaaAAAAAk.", "..kAAaaAAAAAAk..",
+    "...kkAAAAAAkk...", ".....kkkkkk.....", "................", "................"]
+SPR['i_copper'] = grid(recolor(ORE, {'a': 'o', 'A': 'O'})); SPR['i_silver'] = grid(recolor(ORE, {'a': 'x', 'A': 'a'}))
+SPR['i_gold'] = grid(recolor(ORE, {'a': 'l', 'A': 'L'})); SPR['i_gem'] = grid(recolor(ORE, {'a': '4', 'A': 'z'}))
+DISH = [
+    "................", "................", "................", "....kkkkkkkk....", "..kkaaaaaaaakk..", ".kwaaAaaaaAaawk.",
+    ".kwwaaaaaaaawwk.", ".kWwwwwwwwwwwWk.", "..kWWwwwwwwWWk..", "...kWWWWWWWWk...", "....kkWWWWkk....", "......kkkk......",
+    "................", "................", "................", "................"]
+SPR['i_stew'] = grid(recolor(DISH, {'a': 'd', 'A': 'o'})); SPR['i_salad'] = grid(recolor(DISH, {'a': 'g', 'A': 'r'}))
+SPR['i_omelet'] = grid(recolor(DISH, {'a': 'l', 'A': 'r'})); SPR['i_jam'] = grid(recolor(DISH, {'a': '1', 'A': 'q'}))
+SPR['i_brush'] = grid([
+    "................", "................", "..........kk....", ".........kNNk...", "........kNNk....", ".......kNNk.....",
+    "....kkkNNk......", "...kyyykk.......", "..kyYyYyk.......", "..kyYyYyk.......", "..kyYyYyk.......", "..kkkkkkk.......",
+    "................", "................", "................", "................"])
+def stove():
+    im = canvas(26, 32); d = ImageDraw.Draw(im)
+    d.rectangle((1, 8, 24, 30), fill=hx('#c3c7d2')); d.rectangle((1, 8, 24, 12), fill=hx('#9a9fae'))
+    d.ellipse((4, 5, 10, 9), fill=hx('#4a3222')); d.ellipse((15, 5, 21, 9), fill=hx('#4a3222'))
+    d.rectangle((5, 16, 20, 27), fill=hx('#7a4826')); d.rectangle((7, 18, 18, 23), fill=hx('#f7a531')); d.line((6, 15, 19, 15), fill=hx('#ffffff'))
+    return outline(im)
+SPR['stove'] = stove()
+for _k in ('cow', 'sheep'):
+    for _f in (0, 1):
+        _a = SPR['%s%d' % (_k, _f)]; SPR['%sb%d' % (_k, _f)] = _a.resize((max(1, _a.size[0] * 2 // 3), max(1, _a.size[1] * 2 // 3)), Image.NEAREST)
+
 # ------------------------------------------------------------ 書き出し
 def pack(sprites, width=256):
     names = sorted(sprites, key=lambda n: (-sprites[n].size[1], n))
