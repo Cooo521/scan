@@ -99,7 +99,7 @@ const FarmLogic = (() => {
       plotN:6, plots:new Array(MAX_PLOTS).fill(null), seeds:{turnip:6}, bag:{}, nest:{},
       hens:[{name:HEN_NAMES[0], heart:0, age:CHICK_DAYS, pet:''}],
       pet:null, decor:{}, friends:{}, field:new Array(FIELD_PLOTS).fill(null), fieldN:0, bait:BAIT_PER_DAY, fishN:0, fishDex:{},
-      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0};
+      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0, story:{ch:0, st:'new', base:0}, unlock:{}};
   }
   /* こわれた・古い保存を受け取っても動くように形をととのえる */
   function fix(f){
@@ -116,7 +116,7 @@ const FarmLogic = (() => {
     if (!Array.isArray(f.plots)) f.plots = [];
     f.plots = f.plots.slice(0, MAX_PLOTS).map(p => p && CROPS[p.c] ? {c:p.c, g:Math.max(0, Math.floor(+p.g || 0))} : null);
     while (f.plots.length < MAX_PLOTS) f.plots.push(null);
-    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
+    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master', 'story', 'unlock'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
     if (!Array.isArray(f.hens)) f.hens = d.hens;
     f.hens = f.hens.slice(0, MAX_HENS).map((h, i) => ({name:String((h && h.name) || HEN_NAMES[i] || 'コッコ').slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+(h && h.heart) || 0))), age:Math.max(0, Math.floor(+(h && h.age) || 0)), pet:String((h && h.pet) || '')}));
@@ -126,6 +126,7 @@ const FarmLogic = (() => {
     Object.keys(f.junk).forEach(k => { const j = f.junk[k], i = +k; if (!j || !JUNK[j.k] || !(i >= 0 && i < FIELD_BASE + FIELD_PLOTS)) delete f.junk[k]; else f.junk[k] = {k:j.k, hp:Math.min(JUNK[j.k].hp, Math.max(1, Math.floor(+j.hp || 1)))}; });
     f.weedCut = {date:String(f.weedCut.date || ''), n:Math.max(0, Math.floor(+f.weedCut.n || 0))};
     f.master = {key:String(f.master.key || ''), n:Math.max(0, Math.floor(+f.master.n || 0))};
+    f.story = {ch:Math.max(0, Math.floor(+f.story.ch || 0)), st:['new', 'ask', 'run', 'end'].includes(f.story.st) ? f.story.st : 'new', base:Math.max(0, Math.floor(+f.story.base || 0))};
     if (!Array.isArray(f.barn)) f.barn = [];
     f.barn = f.barn.filter(a => a && ANIMALS[a.kind]).slice(0, MAX_BARN).map(a => ({kind:a.kind, name:String(a.name || ANIMALS[a.kind].ja).slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+a.heart || 0))), days:Math.max(0, Math.floor(+a.days || 0)), pet:String(a.pet || '')}));
@@ -512,6 +513,7 @@ const FarmLogic = (() => {
     if (f.hens.some(isAdult)) put('eggs', 'たまごを ひろう', nestCount(f) > 0, {area:'coop', wait:after && !nestCount(f)});
     if (f.barn.length) put('barn', 'ミルク・けを もらう', stallCount(f) > 0, {area:'barn', wait:after && !stallCount(f)});
     put('talk', '「！」の 人と はなす', c.npcNew > 0, {area:'village'});
+    if (c.story) put('story', c.story.text, !!c.story.todo, {area:c.story.area, npcId:c.story.npcId});   /* f10：お話 */
     /* f9：ひらいた場所だけ ならびに出す。c.open＝{forest, beach, cape}、c.dayKey＝牧場の きょうの しるし */
     const op = c.open || {}, fa = ['forest', 'beach'].find(a => op[a] && forageLeft(f, a).length > 0);
     if (op.forest || op.beach) put('forage', 'もり・うみで ひろう', !!fa, {area:fa || (op.forest ? 'forest' : 'beach'), spot:fa ? forageLeft(f, fa)[0] : null});

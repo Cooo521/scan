@@ -6,7 +6,20 @@ const FarmTalk = (() => {
     book: {name:'モリじいさん', job:'ほんや',   sprite:'npc_book', hello:'ことばの ひみつを おしえよう。'},
     bake: {name:'ミミさん',     job:'パンや',   sprite:'npc_bake', hello:'おみせで つかう えいごだよ。'},
     trav: {name:'ソラさん',     job:'たびびと', sprite:'npc_trav', hello:'たびで しった ことを はなすね。'},
-    kid:  {name:'ルカ',         job:'むらの子', sprite:'npc_kid',  hello:'クイズ だすよ！'}
+    kid:  {name:'ルカ',         job:'むらの子', sprite:'npc_kid',  hello:'クイズ だすよ！'},
+    /* f10：あたらしい村の人。lines＝ふだんの ひとこと（日がわり） */
+    mayor: {name:'モモばあさん', job:'そんちょう', sprite:'npc_mayor', lines:[
+      ['{Good morning}、リオ。きょうも ことばの木を 見て きたよ。', 'Good morning'], ['むら（{village}）の みんなは、リオの がんばりを 見て いるよ。', 'village'],
+      ['ことばは たね（{seed}）と 同じ。まい日 少しずつが いちばん そだつんじゃ。', 'seed'], ['こまった ときは、いつでも おいで。{Take care}（気を つけて）。', 'Take care']]},
+    zakka: {name:'リリさん', job:'ざっかや', sprite:'npc_zakka', lines:[
+      ['いらっしゃい（{Welcome}）！ きょうも いい 天気ね。', 'Welcome'], ['プレゼント（{present}）を もらうと、だれでも うれしいものよ。', 'present'],
+      ['この リボン（{ribbon}）、かわいいでしょう？', 'ribbon'], ['また 来てね。{See you}！', 'See you']]},
+    smith: {name:'ガンさん', job:'かじや', sprite:'npc_smith', lines:[
+      ['どうぐ（{tool}）は だいじに つかえよ。', 'tool'], ['てつ（{iron}）は あつい うちに うて、って 言うだろ。', 'iron'],
+      ['ハンマー（{hammer}）の 音は いいもんだ。', 'hammer'], ['つよい（{strong}）どうぐが ほしく なったら 言いな。', 'strong']]},
+    fisher: {name:'カイくん', job:'りょうし', sprite:'npc_fisher', lines:[
+      ['うみ（{sea}）は ひろいなあ！', 'sea'], ['あさ（{morning}）は さかなが よく つれるんだ。', 'morning'],
+      ['なみ（{wave}）の 音を きくと、おちつくよ。', 'wave'], ['大きな さかなは、ふかい（{deep}）ところに いるよ。', 'deep']]}
   };
   const TALK = {
     /* ほんやの モリじいさん：ことばの なりたち・つづり */

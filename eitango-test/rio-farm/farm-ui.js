@@ -42,7 +42,7 @@ const FarmUI = (() => {
   }
   /* ---------- ガイド（f7）：つぎに やることを、いつも1つ はっきり見せる ----------
      ①きいろい矢印「つぎは これ！」（FarmView が かく） ②ピコの ふきだし ③「きょうの やること」の ならび（✓つき） */
-  const TODO_ICON = {harvest:'i_turnip', junk:'t_hammer0', sow:'seed_turnip', study:'i_card', eggs:'i_egg', barn:'i_milk', ship:'bin', talk:'bubble_ex', fish:'i_trout', forage:'i_mushroom', master:'i_book'};
+  const TODO_ICON = {harvest:'i_turnip', junk:'t_hammer0', sow:'seed_turnip', study:'i_card', eggs:'i_egg', barn:'i_milk', ship:'bin', talk:'bubble_ex', fish:'i_trout', forage:'i_mushroom', master:'i_book', story:'i_leaf'};
   /* f9：ことばの とびら。おぼえた単語（卒業）の数は ぜんぶの級の ごうけい */
   const knownAll = () => Object.keys(S.wst || {}).reduce((n, id) => n + Object.keys(S.wst[id] || {}).filter(en => S.wst[id][en].st === 'grad').length, 0);
   let knownAt = 0, knownN = 0;
@@ -55,7 +55,7 @@ const FarmUI = (() => {
     const now = Date.now();
     if (!todoCache || now - todoAt > 250) {
       const {p, empty} = planInfo();
-      todoCache = L.todoList(F, {studyDone:!!p.finished, studyNone:empty && !p.finished, npcNew:Object.keys(FarmTalk.TURN).filter(npcNew).length, canFish:fishWords().length >= 3, open:openAreas(), dayKey:fday()});
+      todoCache = L.todoList(F, {studyDone:!!p.finished, studyNone:empty && !p.finished, npcNew:Object.keys(FarmTalk.TURN).filter(npcNew).length, canFish:fishWords().length >= 3, open:openAreas(), dayKey:fday(), story:storyTodo()});
       todoAt = now;
     }
     return todoCache;
@@ -73,6 +73,7 @@ const FarmUI = (() => {
     if (t.id === 'eggs') return {area:'coop', x:18, y:30};
     if (t.id === 'barn') return L.count(F.stall, 'milk') || !L.count(F.stall, 'wool') ? {area:'barn', x:38, y:19, dy:16} : {area:'barn', x:104, y:25, dy:14};
     if (t.id === 'talk') return {area:'village', npc:true};
+    if (t.id === 'story') return {area:t.area, npcId:t.npcId};
     if (t.id === 'forage') return t.spot ? {area:t.area, x:t.spot.x, y:t.spot.y - 15, dy:9} : null;
     if (t.id === 'master') return {area:'cape', x:40, y:78, dy:24};
     if (t.id === 'fish') return {area:'mountain', x:72, y:96};
@@ -90,6 +91,7 @@ const FarmUI = (() => {
       barn:'なやで、ミルクや けを もらおう',
       ship:'しゅっかばこを タップして、コインに かえよう',
       talk:'むらの「！」の 人と はなして みよう',
+      story:`${t.text}。<small>むらの 東だよ</small>`,
       forage:t.area === 'beach' ? 'うみで かいがらを ひろおう' : 'もりで きのこや どんぐりを ひろおう',
       master:'みさきの とうだいで、クイズ 5もんに ちょうせん！',
       fish:`やまの みずうみで つりを しよう <small>（エサ ${F.bait}こ）</small>`
@@ -191,6 +193,7 @@ ${pg.lines.map(l => `<p class="howl">${l}</p>`).join('')}</div>
       return intro(1);
     }
     if ((F.howto || 0) < 2) return howto(0);   /* あそびかたを まだ見ていない */
+    if (FarmStory.st(F) === 'new') return scene(FarmStory.OPENING, () => { FarmStory.begin(F); Farm.touch(); home(); });   /* f10：お話の はじまり */
     const t = today(), {p, left, started, empty} = planInfo();
     /* 今の版（rio/）で きょうの分をおわらせていたときも、ここで牧場の1日を進める */
     if (p.finished && F.grown !== roundKey(p)) { const nw = L.dayEnd(F, roundKey(p)); if (nw) { S.farmNews = nw; Farm.touch(); } }
@@ -215,7 +218,7 @@ ${timeUp() ? `<div class="donep night">🌙 ぼくじょうは ここまで。${
 ${revBtn}
 <p class="note" style="font-size:11px;color:#5d7a45;">テスト版 ${FARM_VER} ／ ${gasLine()}</p>`, '#CFEFB4', {bgm:true});
     chips(); stripHtml = ''; todoCache = null; strip();
-    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => ['forest', 'beach', 'cape'].map(a => isLocked(a) ? 1 : 0).join(''), masterNew}, onTap, {reset:!!S.farmNews || !!S.welcome});
+    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => ['forest', 'beach', 'cape'].map(a => isLocked(a) ? 1 : 0).join(''), masterNew, treeStage:() => FarmStory.treeStage(F)}, onTap, {reset:!!S.farmNews || !!S.welcome});
     if (S.farmNews) { const nw = S.farmNews; S.farmNews = null; const tk = S.tok; setTimeout(() => { if (tk === S.tok) celebrate(nw); }, 600); }
     else if (S.welcome) { S.welcome = false; setMsg(`ようこそ、${NAME}の ぼくじょうへ！<br>きいろい やじるしの はたけを タップして、かぶの タネを まいてみよう`); }
   }
@@ -358,7 +361,8 @@ ${revBtn}
       });
     } else if (h.type === 'shop') FarmView.go(h, () => shop());
     else if (h.type === 'flowers') FarmView.go(h, () => flowers());
-    else if (h.type === 'npc') FarmView.go(h, () => npcTalk(h));
+    else if (h.type === 'npc') FarmView.go(h, () => { if (!storyTalk(h.id)) npcTalk(h); });
+    else if (h.type === 'house2') FarmView.go(h, () => house2(h));
     else if (h.type === 'duck') FarmView.go(h, () => { sfx.cluck(); FarmView.fx({name:'note', x:FarmView.at(h).x, y:FarmView.at(h).y, vy:-12, dur:.9}); talk('あひる（duck）'); });
     else if (h.type === 'thing') FarmView.go(h, () => thing(h));
     else if (h.type === 'leaving') { /* となりの場所へ歩いている */ }
@@ -396,7 +400,7 @@ ${revBtn}
     if (F.bread > 0 && who.heart < L.HEART_MAX) setAct(`<button class="actb" data-a="treat" data-t="${type}" data-i="${i}">${spr('i_bread', 2)} パンを あげる（のこり ${F.bread}）</button>`);
   }
   /* ---------- ちず：行きたい場所へ すぐ行く（やることが ある所に「！」） ---------- */
-  const npcNew = id => FarmTalk.isTurn(id, today()) && !L.talkedToday(F, id, today());
+  const npcNew = id => (FarmTalk.isTurn(id, today()) && !L.talkedToday(F, id, today())) || storyNew(id);
   const PLACES = {
     farm:{ja:'ぼくじょう', icon:'i_turnip', at:[76, 132]}, village:{ja:'むら', icon:'npc_trav0', at:[72, 150]}, hill:{ja:'はなのおか', icon:'fl_0', k:4, at:[30, 106]},
     pasture:{ja:'まきば', icon:'duck0', at:[110, 62]}, mountain:{ja:'やま（つり）', icon:'i_trout', at:[100, 160]}, field:{ja:'ひろい はたけ', icon:'i_carrot', at:[72, 24]},
@@ -434,7 +438,7 @@ ${revBtn}
   function go(k){ const p = PLACES[k]; if (!p) return; if (isLocked(k)) { home(); gateMsg(k); return; } FarmView.place(k, p.at[0], p.at[1]); home(); onArea(k); }
 
   /* ---------- 5分の おしらせ：牧場の画面を その日 ぜんぶで5分 開いたら、ピコが知らせる（止めはしない） ---------- */
-  const TIME_KEY = 'eitango-farm-time:' + ((window.EITANGO_USER && window.EITANGO_USER.id) || 'user'), TIME_LIMIT = 300;
+  const TIME_KEY = 'eitango-farm-time:' + ((window.EITANGO_USER && window.EITANGO_USER.id) || 'user'), TIME_LIMIT = 600;   /* f10：世界が 広くなったので 5分→10分（回ごと） */
   const TIMED = {home:1, shop:1, flowers:1, bag:1, fishdex:1, notebook:1, prices:1, ledger:1, map:1, todo:1};   /* えほんを読む時間と、単語の練習は数えない */
   let timeNow = null;   /* きょうの記録（1秒ごとに数え、5秒ごとに端末へ書く） */
   function timeRec(){
@@ -545,6 +549,76 @@ ${revBtn}
     k.then({first:k.miss === 0, coin:r.coin});
   }
 
+  /* ---------- f10：お話「ことばの木」。会話の場面・たのまれごと・ことばの木 ---------- */
+  const storyHtml = t => String(t).replace(/\{([^}]*)\}/g, '<span class="en">$1</span>');
+  function scene(lines, done, i){
+    i = i || 0; S.scene = lines; S.sceneDone = done; S.nextScreen = 'scene';
+    const who = lines[i][0], W = FarmStory.WHO[who] || FarmStory.WHO.narr;
+    const face = who === 'pico' ? pico('n', 110) : W.sprite ? spr(W.sprite + '0', 6) : spr('wordtree' + FarmStory.treeStage(F), 2);
+    render(`<div class="scn"><div class="scnpic">${face}</div>${W.name ? `<div class="scnname">${W.name}</div>` : ''}
+<div class="scntext">${storyHtml(lines[i][1])}</div>
+<button class="btn pink" data-a="scene" data-i="${i + 1}">${i + 1 < lines.length ? 'つぎへ ▶' : 'とじる'}</button><p class="small">${i + 1} / ${lines.length}</p></div>`, '#FFF7E6', {bgm:true});
+    const m = lines[i][1].match(/\{([^}]+)\}/); if (m) speakEn(m[1]);
+  }
+  function sceneNext(i){
+    if (S.scene && i < S.scene.length) return scene(S.scene, S.sceneDone, i);
+    const fn = S.sceneDone; S.scene = null; S.sceneDone = null; if (fn) fn(); else home();
+  }
+  const fishBag = () => Object.keys(F.bag).filter(id => L.FISH[id] && F.bag[id] > 0).sort((a, b) => L.FISH[a].sell - L.FISH[b].sell);
+  const storyX = () => ({fish:fishBag().reduce((n, id) => n + F.bag[id], 0), fishIds:fishBag().reduce((a, id) => a.concat(Array(F.bag[id]).fill(id)), []),
+    friends:h => Object.keys(F.friends).filter(k => (F.friends[k].heart || 0) >= h).length});
+  const storyProg = () => FarmStory.progress(F, knownAll(), storyX());
+  const giverArea = id => id === 'fisher' ? 'beach' : 'village';
+  function storyNew(id){ const c = FarmStory.cur(F), st = FarmStory.st(F); if (!c || c.giver !== id) return false; return st === 'ask' || (st === 'run' && storyProg().ok); }
+  function storyTodo(){
+    const c = FarmStory.cur(F), st = FarmStory.st(F); if (!c || st === 'new' || st === 'end') return null;
+    const nm = FarmStory.WHO[c.giver].name, base = {area:giverArea(c.giver), npcId:c.giver};
+    if (st === 'ask') return Object.assign(base, {text:`おはなし：${nm}に 会う`, todo:!isLocked(base.area)});
+    const ok = storyProg().ok;
+    return Object.assign(base, {text:ok ? `おはなし：${nm}に とどける` : `おはなし：${c.title}`, todo:ok});
+  }
+  function storyLines(c, p){
+    const row = (label, o) => `${o.have >= o.need ? '✅' : '▫️'} ${label} <b>${o.have}／${o.need}</b>`;
+    const a = [row('おぼえた たんご', p.words)].concat(p.items.map(i => row((L.defOf(i.id) || {ja:i.id === 'silver' ? 'ぎん' : i.id === 'stew' ? 'シチュー' : i.id}).ja, i)));
+    if (p.fish) a.push(row('さかな', p.fish)); if (p.friends) a.push(row(`なかよし（♥${p.friends.heart}）`, p.friends));
+    return a.join('<br>');
+  }
+  /* たのむ人に 話しかけた。お話が すすめば true */
+  function storyTalk(id){
+    const c = FarmStory.cur(F), st = FarmStory.st(F); if (!c || c.giver !== id || (st !== 'ask' && st !== 'run')) return false;
+    const W = FarmStory.WHO[id], who = spr(W.sprite + '0', 3), head = `<b class="nx">おはなし ${F.story.ch + 1}しょう</b> ${c.title}<br>`;
+    if (st === 'ask') { scene(c.intro, () => { FarmStory.accept(F, knownAll()); Farm.touch(); home(); storyTalk(id); }); return true; }
+    const p = storyProg();
+    setMsg(head + storyLines(c, p) + (p.ok ? '' : `<br><small>${c.hint}</small>`), who);
+    setAct(p.ok ? `<button class="actb nxb" data-a="storygive">${W.name}に とどける</button>` : '');
+    return true;
+  }
+  function storyGive(){
+    const r = FarmStory.complete(F, knownAll(), storyX()); if (!r) return;
+    Farm.touch(); sfx.lvup();
+    scene(r.outro, () => {
+      home(); coins();
+      setMsg(`<b class="nx">おはなし「${r.title}」 おしまい！</b><br>ごほうび <b>+${r.reward.coins}コイン</b>${r.ended ? '<br>ことばの木に 花が さいたよ。はなのおかへ 見に いこう！' : '<br>ことばの木が そだったよ。つぎの おはなしが まって いるよ'}`);
+    });
+  }
+  function treeTalk(h){
+    const st = FarmStory.treeStage(F), c = FarmStory.cur(F), p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 4 + st * 2);
+    const look = ['葉が ぜんぶ おちて、かれて いる…', '小さな めが 出て いるよ', 'わか葉が ひろがって きたよ', '葉が しげって、げんき いっぱい！', 'もも色の 花が まんかい！'][st];
+    setMsg(`<span class="en">word tree</span>（ことばの木）だよ。${look}<br><small>リオが おぼえた たんご：<b>${knownAll()}こ</b>${c ? `　いまの おはなし：${F.story.ch + 1}しょう「${c.title}」` : '　おはなしは ぜんぶ おわったよ'}</small>`); speakEn('word tree');
+  }
+  /* むらの東の たてもの：やくば（お話の きろく）・ざっかや・かじや */
+  function house2(h){
+    if (h.id === 'hall') {
+      const done = F.story.ch, c = FarmStory.cur(F);
+      setMsg(`<b>やくば</b>（<span class="en">town hall</span>）<br>${FarmStory.CH.map((x, i) => `${i < done ? '✅' : i === done ? '▶' : '・'} ${i + 1}しょう ${i <= done ? x.title : '？？？'}`).join('<br>')}${c ? '' : '<br><b>ぜんぶ おわり！</b>'}`); speakEn('town hall'); return;
+    }
+    if (h.id === 'zakka') return F.unlock.zakka ? zakka() : setMsg('<b>ざっかや</b>（<span class="en">shop</span>）<br>まだ しまって いるよ。<small>おはなしが すすむと ひらくよ</small>');
+    if (h.id === 'smith') return F.unlock.smith ? smithy() : setMsg('<b>かじや</b>（<span class="en">blacksmith</span>）<br>ろの 火が きえて いて、しまって いるよ。<small>おはなしが すすむと ひらくよ</small>');
+  }
+  /* 第2弾・第3弾で 中身が 入る */
+  function zakka(){ setMsg('<b>リリさん</b> <small>ざっかや</small><br>いらっしゃい！ いま しなものを ならべて いる ところなの。<small>もうすぐ ひらくよ</small>', spr('npc_zakka0', 3)); }
+  function smithy(){ setMsg('<b>ガンさん</b> <small>かじや</small><br>火は ついた。どうぐを 強くする じゅんびを して いる ところだ。<small>もうすぐ できるよ</small>', spr('npc_smith0', 3)); }
+
   /* ---------- f9：ことばの とびら と、とうだいの クイズ ---------- */
   function gateMsg(area){
     const need = L.GATES[area], n = known(); sfx.no();
@@ -639,6 +713,11 @@ ${rows}
       setAct(q.options.map(o => `<button class="actb qz" data-a="quiz" data-o="${esc(o)}">${esc(o)}</button>`).join(''));
       return;
     }
+    if (P.lines) {   /* f10：あたらしい村の人の ひとこと（日がわり） */
+      const r2 = L.talkTo(F, id, t), ln = P.lines[FarmTalk.dayNum(t) % P.lines.length];
+      if (r2.first) { Farm.touch(); if (r2.up) { sfx.heart(); const p = FarmView.at(h); FarmView.fx({name:'heart_s', x:p.x, y:p.y, vy:-14, dur:1}); } }
+      setMsg(`<b>${P.name}</b> <small>${P.job}</small> <span class="hearts">♥${r2.heart}</span><br>` + FarmTalk.html(ln[0]), who); speakEn(ln[1]); return;
+    }
     const tk = FarmTalk.pick(id, t);
     setMsg(head + FarmTalk.html(tk.text) + later, who);
     if (L.markHeard(F, id, tk.index)) Farm.touch(true);
@@ -664,6 +743,7 @@ ${rows}
     else if (id === 'petbed') say(F.pet ? `${esc(F.pet.name)}の ${en('bed', 'ベッド')}だよ` : `${en('bed', 'ベッド')}だよ`, 'bed');
     else if (id === 'backpack') bag();
     else if (id === 'fishsign') fishdex();
+    else if (id === 'wordtree') treeTalk(h);
     else if (id === 'stump') say(`${en('stump', 'きりかぶ')}だよ。<br>もり（<span class="en">forest</span>）には きのこ（<span class="en">mushroom</span>）や どんぐり（<span class="en">acorn</span>）が おちているよ`, 'stump');
     else if (id === 'lighthouse') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); say(`${en('lighthouse', 'とうだい')}だよ。<br>よる、ふねに ひかりで みちを おしえるんだ`, 'lighthouse'); }
     else if (id === 'well') { const p = FarmView.at(h); FarmView.fx({name:'drop', x:p.x, y:p.y, vy:-10, dur:.7}); sfx.good(); say(`${en('well', 'いど')}だよ。<br>つめたい みずが でるよ`, 'well'); }
@@ -973,7 +1053,7 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     readall(){ const b = FarmTalk.BOOKS[S.bookI || 0]; if (b) speakEn(b.lines.map(l => l[0]).join(' ')); },
     intro2(){ intro(2); },
     todo(){ todoScreen(); }, todogo(d){ todoGo(d.id); },
-    wkey(d){ keyAnswer(d); }, master(){ masterRun(0, 0); },
+    wkey(d){ keyAnswer(d); }, scene(d){ sceneNext(+d.i); }, storygive(){ storyGive(); }, master(){ masterRun(0, 0); },
     howto(d){ howto(d.i); }, howtodone(){ if ((F.howto || 0) < 2) { F.howto = 2; Farm.touch(); } home(); },   /* 2＝f8の あそびかた（1日3回・ことばの カギ）を 見た */
     petpick(d){ const i = $('#petname'); S.introName = i ? i.value : ''; S.introPet = d.k === 'cat' ? 'cat' : 'dog'; intro(2); },
     introdone(){

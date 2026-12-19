@@ -1121,6 +1121,42 @@ def stump():
 SPR['stump'] = stump()
 npc('npc_keep', recolor(TRAVEL, {'4': 'z', 'z': 'w', 'B': 'W'}), {'p': 'z', 'P': 'Z', 't': 'w', 'T': 'x'}, {'p': 'w', 'P': 'W'})
 
+# ------------------------------------------------------------ f10：むらの東・ことばの木・あたらしい村の人
+ICON_STAR = ["..l..", ".lll.", "lllll", ".lLl.", "l...l"]
+ICON_BAG = [".kkk.", "kpppk", "kpPpk", "kpppk", ".kkk."]
+ICON_ANVIL = ["aaaaa", ".aAa.", "..A..", ".AAA.", "AAAAA"]
+SPR['b_hall'] = building('#e8564e', '#c73a3e', '#f9a8a8', '#f8dc7c', ICON_STAR)
+SPR['b_zakka'] = building('#f58fb4', '#d96a94', '#ffc7da', '#7fc8f0', ICON_BAG)
+SPR['b_smith'] = building('#7c8494', '#5a6272', '#b3bac8', '#f7a531', ICON_ANVIL)
+def wordtree(stage):
+    """ことばの木。0＝かれ木／1＝め／2＝わか葉／3＝しげる／4＝花"""
+    im = canvas(64, 78); d = ImageDraw.Draw(im); rnd = random.Random(40 + stage)
+    d.polygon([(26, 76), (38, 76), (36, 44), (28, 44)], fill=hx('#8a5a2c')); d.line((36, 44, 37, 76), fill=hx('#6a3e1e'))
+    for (x0, y0, x1, y1) in ((30, 46, 14, 26), (34, 46, 50, 24), (32, 44, 32, 14), (22, 36, 8, 34), (42, 34, 56, 36), (32, 28, 22, 10), (32, 28, 44, 8)):
+        d.line((x0, y0, x1, y1), fill=hx('#8a5a2c'), width=3 if y0 > 40 else 2)
+    if stage >= 1:
+        blobs = [(32, 16, 15), (16, 26, 12), (48, 24, 12), (24, 12, 10), (42, 10, 10), (10, 36, 8), (54, 36, 8), (32, 30, 13)]
+        n = {1: 0, 2: 5, 3: 8, 4: 8}[stage]
+        for (cx, cy, r) in blobs[:n]:
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=hx('#3f9140')); d.ellipse((cx - r + 2, cy - r + 1, cx + r - 3, cy + r - 5), fill=hx('#63b84a'))
+        for _ in range({1: 14, 2: 26, 3: 40, 4: 40}[stage]):
+            x, y = rnd.randrange(6, 58), rnd.randrange(4, 42)
+            if stage == 1 or im.getpixel((x, y))[3]: d.point((x, y), fill=hx('#93da6c'))
+        if stage == 4:
+            for _ in range(34):
+                x, y = rnd.randrange(6, 58), rnd.randrange(3, 42)
+                if im.getpixel((x, y))[3]: d.rectangle((x, y, x + 1, y + 1), fill=hx('#ff8fb8')); d.point((x, y), fill=hx('#ffffff'))
+    return outline(im)
+for _s in range(5): SPR['wordtree%d' % _s] = wordtree(_s)
+npc('npc_mayor', recolor(GRANDPA, {'C': 's', 'w': 'V', 'W': '5'}), {'p': '5', 'P': 'Z', 't': 'V', 'T': '5'}, {'p': 'Z', 'P': 'Z', 'b': 'B'})
+npc('npc_smith', recolor(KID, {'H': 'e', 'h': 'e'}), {'p': 'A', 'P': 'e', 't': 'a', 'T': 'A'}, {'p': 'N', 'P': 'B'})
+npc('npc_zakka', recolor(BAKER, {'w': '1', 'W': 'q', 'h': 'o', 'H': 'O'}), {'p': 'C', 'P': '4', 't': 'w', 'T': 'x'}, {'p': 'w', 'P': 'W'})
+npc('npc_fisher', recolor(TRAVEL, {'4': '2', 'z': 'u', 'B': 'e'}), {'p': 'C', 'P': 'z', 't': 'w', 'T': 'x'}, {'p': 'N', 'P': 'N'})
+SPR['i_leaf'] = grid([
+    "................", "................", ".........kkkk...", ".......kkiigk...", "......kiiiiGk...", ".....kiigiGGk...",
+    "....kiiigiGGk...", "....kiigiGGk....", "...kiigiGGGk....", "...kigiGGGk.....", "...kgiGGGk......", "..kkGGGkk.......",
+    ".kBkkkk.........", ".kk.............", "................", "................"])
+
 # ------------------------------------------------------------ 書き出し
 def pack(sprites, width=256):
     names = sorted(sprites, key=lambda n: (-sprites[n].size[1], n))

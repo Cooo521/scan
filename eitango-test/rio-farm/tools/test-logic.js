@@ -475,4 +475,27 @@ t('f9 きょうの やること：ひらいた場所の分だけ ふえる', () 
   assert.strictEqual(L.todoList(f, c).find(t => t.id === 'master').todo, true); L.masterDone(f, 'd1', 2); assert.strictEqual(L.todoList(f, c).find(t => t.id === 'master').todo, false);
   assert.deepStrictEqual(L.todoList(f, c).map(t => t.id).slice(-4), ['forage', 'master', 'fish', 'ship']);
 });
+const ST = require('../farm-story.js');
+t('f10 お話：はじまり → たのまれる → 単語と物が そろうと とどけられる → つぎの章', () => {
+  const f = L.newFarm(0); f.bag = {};
+  assert.deepStrictEqual(f.story, {ch:0, st:'new', base:0}); assert.strictEqual(ST.treeStage(f), 0);
+  assert.strictEqual(ST.progress(f, 100), null); assert.strictEqual(ST.accept(f, 100), false);
+  assert.strictEqual(ST.begin(f), 'ask'); assert.ok(ST.accept(f, 100)); assert.deepStrictEqual([f.story.st, f.story.base], ['run', 100]);
+  let p = ST.progress(f, 110); assert.deepStrictEqual([p.words, p.items, p.ok], [{have:10, need:20}, [{id:'turnip', have:0, need:3}], false]);
+  f.bag.turnip = 5; assert.strictEqual(ST.progress(f, 119).ok, false); assert.strictEqual(ST.complete(f, 119), null);
+  const c0 = f.coins, r = ST.complete(f, 125);
+  assert.deepStrictEqual([r.reward.unlock, r.ended, f.bag.turnip, f.coins - c0, f.unlock.zakka], ['zakka', false, 2, 100, 1]);
+  assert.deepStrictEqual(f.story, {ch:1, st:'ask', base:125}); assert.strictEqual(ST.treeStage(f), 1); assert.strictEqual(ST.cur(f).giver, 'smith');
+});
+t('f10 お話：さかな・なかよしの じょうけん、きせつの はじまり、さいごまで', () => {
+  const f = L.newFarm(0); f.story = {ch:2, st:'ask', base:0}; f.bag = {egg:2, mushroom:1, carp:1}; f.day = 9;
+  ST.accept(f, 200); assert.strictEqual(ST.progress(f, 240, {fish:0}).ok, false);
+  const r = ST.complete(f, 240, {fish:1, fishIds:['carp']}); assert.ok(r); assert.deepStrictEqual(f.bag, {egg:1}); assert.deepStrictEqual([f.unlock.seasons, f.seasonBase], [1, 9]);
+  ST.accept(f, 240); f.bag.shell = 3;
+  assert.strictEqual(ST.progress(f, 280, {friends:h => 1}).ok, false); assert.deepStrictEqual(ST.progress(f, 280, {friends:h => h === 3 ? 2 : 0}).friends, {have:2, need:2, heart:3});
+  assert.ok(ST.complete(f, 280, {friends:() => 2}));
+  f.story = {ch:5, st:'run', base:0}; f.bag = {stew:1}; const e = ST.complete(f, 60); assert.ok(e.ended); assert.deepStrictEqual([f.story.st, ST.treeStage(f), ST.cur(f)], ['end', 4, null]);
+  const old = L.fix({coins:1, plots:[], story:{ch:'x', st:'zzz'}}); assert.deepStrictEqual([old.story, old.unlock], [{ch:0, st:'new', base:0}, {}]);
+  ST.CH.forEach(c => { assert.ok(ST.WHO[c.giver] && c.intro.length && c.outro.length && c.words > 0); Object.keys(c.items || {}).forEach(id => assert.ok(['stew', 'silver'].includes(id) || L.defOf(id), id)); });
+});
 console.log(n + ' tests passed');

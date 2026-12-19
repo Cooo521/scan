@@ -24,9 +24,10 @@ const FarmView = (() => {
   /* ---------- 地面（文字の地図から作る） . 草  p 道  s 石だたみ  w 水  f ゆか  W かべ  B かべ（下）  y わら  t タイル  V 木のかべ  U 木のかべ（下） ---------- */
   function buildGround(map){
     return [0, 1].map(ph => {
-      const g = document.createElement('canvas'); g.width = W; g.height = H; const c = g.getContext('2d');
-      const at = (tx, ty) => (tx < 0 || tx > 8 || ty < 0 || ty > 10) ? null : map[ty][tx];
-      for (let ty = 0; ty < 11; ty++) for (let tx = 0; tx < 9; tx++) {
+      const cols = map[0].length, rows = map.length;   /* f10：画面より 広い場所も 作れる */
+      const g = document.createElement('canvas'); g.width = cols * 16; g.height = rows * 16; const c = g.getContext('2d');
+      const at = (tx, ty) => (tx < 0 || tx >= cols || ty < 0 || ty >= rows) ? null : map[ty][tx];
+      for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
         const x = tx * 16, y = ty * 16, t = at(tx, ty), h = ((((tx + 3) * 73856093) ^ ((ty + 5) * 19349663)) >>> 0) % 11;
         const sides = test => [['n', 0, -1], ['s', 0, 1], ['w', -1, 0], ['e', 1, 0]].filter(e => { const n = at(tx + e[1], ty + e[2]); return n !== null && test(n); }).map(e => e[0]);
         if (t === 'w') { d(c, 'water' + ph, x, y); sides(n => n !== 'w').forEach(s => d(c, 'shore_' + s, x, y)); }
@@ -179,17 +180,20 @@ const FarmView = (() => {
     },
 
     village: {
-      title:'むら', walk:{x0:6, x1:138, y0:52, y1:174},
-      map:['.........', '.........', '.........', 'ppppppppp', '.sssssss.', '.sssssss.', '.sssssss.', '....p....', '....p....', '....p....', '....p....'],
+      title:'むら', walk:{x0:6, x1:282, y0:52, y1:174},
+      /* f10：横2画面（東に やくば・ざっかや・かじや） */
+      map:['..................', '..................', '..................', 'pppppppppppppppppp', '.sssssss.....p....', '.sssssss.....p....', '.sssssss.....p....', '....p........p....', '....p........ppp..', '....p.............', '....p.............'],
       exits:[{to:'farm', rect:[58, 162, 86, 176], at:{x:72, y:175}, spawn:{x:72, y:14, dir:'f'}, arrow:['s', 67, 165]},
         {to:'bakery', rect:[94, 0, 142, 50], at:{x:105, y:53, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
         {to:'bookshop', rect:[0, 126, 48, 176], at:{x:50, y:173, face:'s', ff:true}, spawn:{x:72, y:158, dir:'b'}}],
-      labels:[['タネやさん', 26, 60, 4.6, '#27500a'], ['パンや', 132, 60, 4.6, '#993c1d'], ['ほんや', 24, 126, 4.6, '#3c3489'], ['ぼくじょう', 72, 163, 4.2, '#7a4826']],
+      labels:[['タネやさん', 26, 60, 4.6, '#27500a'], ['パンや', 132, 60, 4.6, '#993c1d'], ['ほんや', 24, 126, 4.6, '#3c3489'], ['ぼくじょう', 72, 163, 4.2, '#7a4826'],
+        ['やくば', 182, 60, 4.6, '#a32d2d'], ['ざっかや', 250, 60, 4.6, '#b0406a'], ['かじや', 262, 122, 4.6, '#444b59']],
       under(){},
       objects(put, F, t, walk){
         put('b_seed', 2, 0); put('b_bakery', 94, 0); put('tree', 56, -8); put('b_book', 0, 126, 174);
         put('fountain' + (Math.floor(t / .4) % 2), 56, 72); put('lamp', 16, 78); put('lamp', 120, 78);
         put('tree', 106, 118); put('bush', 92, 150); put('bench', 96, 104); put('bush', 52, 152);
+        put('b_hall', 158, 0); put('b_zakka', 226, 0); put('b_smith', 238, 124, 174); put('tree', 150, 104); put('lamp', 176, 78); put('lamp', 268, 78); put('bush', 184, 150); put('bush', 276, 104); put('bench', 160, 150);
         V.npcs.forEach(n => {
           d(bx, 'shadow12', n.x - 6, n.y - 3);
           put(FarmTalk.PEOPLE[n.id].sprite + (n.mv ? 1 + walk : 0), n.x - 8, n.y - 20, n.y);
@@ -203,23 +207,28 @@ const FarmView = (() => {
         for (const n of V.npcs) if (Math.abs(x - n.x) < 10 && y > n.y - 22 && y < n.y + 4) return beside({type:'npc', id:n.id}, n, 20);
         const pet = petHit(x, y, F); if (pet) return pet;
         if (inR(x, y, 2, 0, 50, 50)) return {type:'shop', to:{x:13, y:53, face:'b'}};
+        if (inR(x, y, 158, 0, 206, 50)) return {type:'house2', id:'hall', to:{x:170, y:53, face:'b'}, fx:{x:182, y:30}};
+        if (inR(x, y, 226, 0, 274, 50)) return {type:'house2', id:'zakka', to:{x:238, y:53, face:'b'}, fx:{x:250, y:30}};
+        if (inR(x, y, 238, 124, 286, 174)) return {type:'house2', id:'smith', to:{x:232, y:170, face:'s', ff:false}, fx:{x:262, y:150}};
         if (inR(x, y, 56, 74, 88, 102)) return {type:'thing', id:'fountain', to:{x:72, y:108, face:'b'}, fx:{x:72, y:84}};
         return null;
       }
     },
 
     hill: {
-      title:'はなのおか', walk:{x0:6, x1:138, y0:40, y1:174},
-      map:['.........', '.........', '.........', '.........', '.........', '.........', 'ppp......', '.........', '.........', '.........', '.........'],
+      title:'はなのおか', walk:{x0:6, x1:282, y0:40, y1:174},
+      /* f10：横2画面（東に ことばの木） */
+      map:['..................', '..................', '..................', '..................', '..................', '..................', 'pppppppppppppppppp', '..................', '...........www....', '...........www....', '..................'],
       exits:[{to:'farm', rect:[0, 92, 12, 118], at:{x:2, y:106}, spawn:{x:134, y:108, dir:'s', flip:true}, arrow:['w', 1, 100]},
-        {to:'forest', rect:[131, 92, 144, 118], at:{x:142, y:106}, spawn:{x:8, y:106, dir:'s', flip:false}, arrow:['e', 133, 100], lock:'forest', gate:[122, 96]}],
-      labels:[['ぼくじょう', 19, 122, 4.2, '#7a4826'], ['もり', 128, 122, 4.2, '#7a4826']],
+        {to:'forest', rect:[275, 92, 288, 118], at:{x:286, y:106}, spawn:{x:8, y:106, dir:'s', flip:false}, arrow:['e', 277, 100], lock:'forest', gate:[266, 96]}],
+      labels:[['ぼくじょう', 19, 122, 4.2, '#7a4826'], ['もり', 272, 122, 4.2, '#7a4826'], ['ことばの木', 216, 88, 4.8, '#27500a']],
       under(c, F, t){
         V.fl.forEach(f => d(c, f.kind, f.x - 4, f.y - 4 + (Math.sin(t * 1.6 + f.n) > .92 ? -1 : 0)));
       },
       objects(put){
         put('tree', 104, 2); put('tree', 2, 0); put('bush', 40, 22); put('bush', 78, 18); sceneRocks(put, F, 'hill'); put('sign_flower', 46, 78); put('bench', 120, 46);
-        for (let x = 0; x < 144; x += 16) put('fence_h', x, -4);
+        for (let x = 0; x < 288; x += 16) put('fence_h', x, -4);
+        put('wordtree' + (M.treeStage ? M.treeStage() : 0), 184, 2); put('tree', 250, 0); put('bush', 160, 30); put('bush', 256, 60); put('reed', 172, 138); put('reed', 226, 150);
       },
       over(c, F, t){
         V.bf.forEach(b => { if (V.fl.length >= 3) d(c, 'bfly' + (Math.floor(t / .18) % 2), b.cx + Math.cos(b.a) * b.r, b.cy + Math.sin(b.a * 1.7) * b.r * .6); });
@@ -227,6 +236,7 @@ const FarmView = (() => {
       hit(x, y, F){
         const pet = petHit(x, y, F); if (pet) return pet;
         { const rk = rockHit(x, y, F); if (rk) return rk; }
+        if (inR(x, y, 190, 6, 242, 82)) return {type:'thing', id:'wordtree', to:{x:216, y:90, face:'b'}, fx:{x:216, y:40}};
         if (inR(x, y, 44, 76, 64, 96)) return {type:'flowers', to:{x:54, y:104, face:'b'}};
         for (const f of V.fl) if (Math.abs(x - f.x) < 5 && Math.abs(y - f.y) < 5) return {type:'flowers', to:{x:Math.max(8, f.x - 10), y:f.y + 4, face:'s', ff:false}};
         return null;
@@ -337,7 +347,7 @@ const FarmView = (() => {
     forest: {
       title:'もり', walk:{x0:6, x1:138, y0:52, y1:172},
       map:['.........', '.........', '.........', '.........', '.........', '.........', 'ppppp....', '....p....', '....ppp..', '.........', '.........'],
-      exits:[{to:'hill', rect:[0, 92, 12, 118], at:{x:2, y:106}, spawn:{x:134, y:106, dir:'s', flip:true}, arrow:['w', 1, 100]}],
+      exits:[{to:'hill', rect:[0, 92, 12, 118], at:{x:2, y:106}, spawn:{x:278, y:106, dir:'s', flip:true}, arrow:['w', 1, 100]}],
       labels:[['はなのおか', 20, 122, 4.2, '#7a4826']],
       under(){},
       objects(put, F, t){
@@ -360,12 +370,14 @@ const FarmView = (() => {
         {to:'cape', rect:[131, 58, 144, 92], at:{x:142, y:76}, spawn:{x:8, y:76, dir:'s', flip:false}, arrow:['e', 133, 70], lock:'cape', gate:[122, 66]}],
       labels:[['はたけ', 100, 9, 4.2, '#7a4826'], ['つりば', 72, 134, 4.6, '#0c447c'], ['みさき', 126, 96, 4.2, '#7a4826']],
       under(){},
-      objects(put, F, t){
+      objects(put, F, t, walk){
         put('palm', 4, 2); put('palm', 112, 0); put('bush', 28, 12); put('bucket', 88, 92);
         forageDraw(put, F, 'beach');
+        V.npcs.forEach(n => { d(bx, 'shadow12', n.x - 6, n.y - 3); put(FarmTalk.PEOPLE[n.id].sprite + (n.mv ? 1 + walk : 0), n.x - 8, n.y - 20, n.y); });
       },
-      over(c, F, t, bob){ fishingDraw(c, t, bob, 72, 132); },
+      over(c, F, t, bob){ fishingDraw(c, t, bob, 72, 132); V.npcs.forEach(n => { if (M.npcNew && M.npcNew(n.id)) d(c, 'bubble_ex', n.x - 5, n.y - 32 + bob); }); },
       hit(x, y, F){
+        for (const n of V.npcs) if (Math.abs(x - n.x) < 10 && y > n.y - 22 && y < n.y + 4) return beside({type:'npc', id:n.id}, n, 20);
         const pet = petHit(x, y, F); if (pet) return pet;
         const fo = forageHit(x, y, F, 'beach'); if (fo) return fo;
         if (y > 114) return {type:'fish', sea:true, to:{x:72, y:108, face:'f'}, fx:{x:72, y:128}};
@@ -541,7 +553,12 @@ const FarmView = (() => {
     bake:{x:112, y:60, x0:100, x1:118, y0:57, y1:62, sp:12},
     book:{x:56, y:150, x0:52, x1:60, y0:142, y1:156, sp:8},
     trav:{x:104, y:96, x0:94, x1:126, y0:84, y1:98, sp:14},
-    kid:{x:32, y:92, x0:20, x1:50, y0:70, y1:108, sp:34}
+    kid:{x:32, y:92, x0:20, x1:50, y0:70, y1:108, sp:34},
+    /* f10：あたらしい村の人（むらの東と、うみ） */
+    mayor:{x:182, y:62, x0:170, x1:198, y0:57, y1:66, sp:8},
+    zakka:{x:250, y:62, x0:238, x1:264, y0:57, y1:64, sp:10},
+    smith:{x:222, y:152, x0:210, x1:230, y0:142, y1:160, sp:8},
+    fisher:{area:'beach', x:116, y:98, x0:100, x1:130, y0:86, y1:104, sp:10}
   };
   function refresh(){
     if (!V) return;
@@ -565,7 +582,7 @@ const FarmView = (() => {
     const r = V.rio, wk = AREAS[V.area].walk;
     r.x = sp.x; r.y = sp.y; r.dir = sp.dir || 'f'; r.flip = !!sp.flip; r.mv = false; r.cb = null; V.q = [];
     V.pet.x = Math.max(wk.x0, Math.min(wk.x1, r.x + (r.x > 72 ? -14 : 14))); V.pet.y = Math.max(wk.y0 + 6, Math.min(wk.y1, r.y + 4)); V.pet.mv = false; V.pet.next = 2; V.pet.idle = 0;
-    V.npcs = V.area === 'village' ? Object.keys(NPC_HOME).map((id, i) => ({id, x:NPC_HOME[id].x, y:NPC_HOME[id].y, tx:0, ty:0, mv:false, wait:1 + i, flip:false})) : [];
+    V.npcs = Object.keys(NPC_HOME).filter(id => (NPC_HOME[id].area || 'village') === V.area).map((id, i) => ({id, x:NPC_HOME[id].x, y:NPC_HOME[id].y, tx:0, ty:0, mv:false, wait:1 + i, flip:false}));
     V.ducks = V.area === 'pasture' ? [{x:40, y:124, tx:0, ty:0, mv:false, wait:1, flip:false}, {x:70, y:136, tx:0, ty:0, mv:false, wait:2.4, flip:true}] : [];
     V.bf = V.area === 'hill' ? [{a:0, r:26, cx:70, cy:92, sp:.8}, {a:2, r:18, cx:98, cy:128, sp:-1.1}, {a:4, r:14, cx:44, cy:140, sp:1.3}] : [];
     V.fx = []; V.texts = []; V.fishing = null; V.title = {text:AREAS[V.area].title, age:0};
@@ -698,6 +715,7 @@ const FarmView = (() => {
   function guideMark(){
     const g = M.guide ? M.guide() : null; if (!g || !g.area || !AREAS[g.area] || V.fade) return null;
     if (g.area === V.area) {
+      if (g.npcId) { const n = (V.npcs || []).find(n => n.id === g.npcId); return n ? {dir:'s', x:n.x, y:n.y - 33, aim:{x:n.x, y:n.y - 10}} : null; }
       if (g.npc) { const n = (V.npcs || []).find(n => M.npcNew && M.npcNew(n.id)); return n ? {dir:'s', x:n.x, y:n.y - 33, aim:{x:n.x, y:n.y - 10}} : null; }
       return {dir:'s', x:g.x, y:g.y, aim:{x:g.x, y:g.y + (g.dy || 7)}};
     }
@@ -723,6 +741,8 @@ const FarmView = (() => {
   /* ---------- 描く ---------- */
   function frame(){
     const c = bx, F = M.farm(), t = V.t, walk = Math.floor(t / .14) % 2, A = AREAS[V.area];
+    const cam = camera();
+    c.setTransform(1, 0, 0, 1, -cam.x, -cam.y);   /* ここから下は 場所の中の ざひょうで かく */
     if (!grounds[V.area]) grounds[V.area] = buildGround(A.map);
     c.drawImage(grounds[V.area][Math.floor(t / .7) % 2], 0, 0);
     A.under(c, F, t);
@@ -746,7 +766,11 @@ const FarmView = (() => {
     /* となりの場所への矢印 */
     const slide = Math.floor(t / .35) % 2;
     A.exits.forEach(e => { if (locked(e)) { if (e.gate) d(c, 'gate', e.gate[0], e.gate[1]); return; } if (e.arrow) { const a = e.arrow; d(c, 'arrow_' + a[0], a[1] + (a[0] === 'e' ? slide : a[0] === 'w' ? -slide : 0), a[2] + (a[0] === 's' ? slide : a[0] === 'n' ? -slide : 0)); } });
-    const gm = guideMark();
+    let gm = guideMark();
+    if (gm && (gm.x < cam.x + 2 || gm.x > cam.x + W - 2)) {   /* 目あてが 画面の外：はしに 矢印を出す */
+      const east = gm.x > cam.x + W - 2;
+      gm = {dir:east ? 'e' : 'w', x:east ? cam.x + W - 2 : cam.x + 2, y:Math.max(cam.y + 40, Math.min(cam.y + H - 30, gm.y)), far:true};
+    }
     if (gm) {
       const hop = Math.sin(t * 7) > 0 ? 0 : 2;
       if (gm.dir === 's') d(c, 'guide_s', gm.x - 6, gm.y - 12 - hop); else if (gm.dir === 'n') d(c, 'guide_n', gm.x - 6, gm.y + hop);
@@ -759,24 +783,38 @@ const FarmView = (() => {
       if (a) d(c, name, f.x - a[2] / 2 + (f.vx || 0) * f.age, f.y - a[3] / 2 + (f.vy || 0) * f.age);
       c.globalAlpha = 1;
     });
+    c.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(buf, 0, 0, W * k, H * k);
     /* 文字は拡大したあとの画面に、なめらかに描く */
     ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-    const label = (s, x, y, px, col) => { ctx.font = `700 ${Math.round(px * k)}px 'M PLUS Rounded 1c', system-ui, sans-serif`; ctx.lineWidth = Math.max(2, k * .9); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeText(s, x * k, y * k); ctx.fillStyle = col; ctx.fillText(s, x * k, y * k); };
+    const label = (s, x, y, px, col) => { ctx.font = `700 ${Math.round(px * k)}px 'M PLUS Rounded 1c', system-ui, sans-serif`; ctx.lineWidth = Math.max(2, k * .9); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.strokeText(s, (x - cam.x) * k, (y - cam.y) * k); ctx.fillStyle = col; ctx.fillText(s, (x - cam.x) * k, (y - cam.y) * k); };
     A.labels.forEach(l => label(l[0], l[1], l[2], l[3], l[4]));
     if (V.area === 'hill') { const fl = M.flowers(); label(`さいた花 ${fl.grad}`, 55, 76, 4.4, '#b0406a'); }
-    if (V.area === 'village') V.npcs.forEach(n => label(FarmTalk.PEOPLE[n.id].name, n.x, Math.min(173, n.y + 7), 3.8, '#4b1528'));
+    if (V.npcs.length) V.npcs.forEach(n => label(FarmTalk.PEOPLE[n.id].name, n.x, Math.min(173, n.y + 7), 3.8, '#4b1528'));
     if (V.area === 'barn') V.barnA.forEach((a, i) => { const fa = F.barn[i]; if (fa) label(`${fa.name} ♥${fa.heart}`, a.x, Math.min(173, a.y + 7), 3.8, '#4b1528'); });
     if (V.area === 'coop') V.hens.forEach((h, i) => { const fh = F.hens[i]; if (fh) label(`${fh.name} ♥${fh.heart}`, h.x, Math.min(173, h.y + 7), 3.8, '#4b1528'); });
     if (gm) {
-      const gx = Math.max(22, Math.min(122, gm.dir === 'e' ? gm.x - 8 : gm.dir === 'w' ? gm.x + 8 : gm.x));
+      const gx = Math.max(cam.x + 22, Math.min(cam.x + 122, gm.dir === 'e' ? gm.x - 8 : gm.dir === 'w' ? gm.x + 8 : gm.x));
       const gy = gm.dir === 'n' ? gm.y + 21 : gm.dir === 's' ? (gm.y - 17 < 6 ? gm.y + 7 : gm.y - 17) : gm.y - 10;
       label('つぎは これ！', gx, gy, 4.6, '#993c1d');
     }
     V.texts.forEach(f => { ctx.globalAlpha = f.age > f.dur - .3 ? Math.max(0, (f.dur - f.age) / .3) : 1; label(f.text, f.x, f.y - f.age * 12, f.px || 7, f.col || '#b7791f'); ctx.globalAlpha = 1; });
-    if (V.title) { ctx.globalAlpha = V.title.age > 1.5 ? Math.max(0, (2 - V.title.age) / .5) : Math.min(1, V.title.age / .2); label(V.title.text, 72, 20, 9, '#4b1528'); ctx.globalAlpha = 1; }
+    if (V.title) { ctx.globalAlpha = V.title.age > 1.5 ? Math.max(0, (2 - V.title.age) / .5) : Math.min(1, V.title.age / .2); label(V.title.text, 72 + cam.x, 20 + cam.y, 9, '#4b1528'); ctx.globalAlpha = 1; }
     if (V.fade) { const f = V.fade, q = f.age / f.dur; ctx.fillStyle = `rgba(255,253,246,${Math.max(0, 1 - Math.abs(q - .5) * 2)})`; ctx.fillRect(0, 0, W * k, H * k); }
+  }
+
+  /* ---------- f10：カメラ。画面より 広い場所（size:[よこマス, たてマス]）では リオを 追いかける ---------- */
+  function areaSize(){ const m = AREAS[V.area].map; return [m[0].length * 16, m.length * 16]; }
+  function camera(peek){
+    const s = areaSize(), r = V.rio;
+    const tx = Math.max(0, Math.min(s[0] - W, r.x - 72)), ty = Math.max(0, Math.min(s[1] - H, r.y - 96));
+    if (!V.cam || V.cam.area !== V.area) V.cam = {area:V.area, x:tx, y:ty};
+    else if (!peek) {
+      V.cam.x += (tx - V.cam.x) * .16; V.cam.y += (ty - V.cam.y) * .16;
+      if (Math.abs(tx - V.cam.x) < .6) V.cam.x = tx; if (Math.abs(ty - V.cam.y) < .6) V.cam.y = ty;
+    }
+    return {x:Math.round(V.cam.x), y:Math.round(V.cam.y)};
   }
 
   /* ---------- タップ ---------- */
@@ -792,10 +830,11 @@ const FarmView = (() => {
   function pointer(e){
     if (!cv || !V || V.fade) return;
     const rc = cv.getBoundingClientRect();
-    const x = (e.clientX - rc.left) / rc.width * W, y = (e.clientY - rc.top) / rc.height * H;
+    const cm = camera(true);
+    const x = (e.clientX - rc.left) / rc.width * W + cm.x, y = (e.clientY - rc.top) / rc.height * H + cm.y;
     e.preventDefault();
     const h = guideHit(x, y) || hit(x, y);
-    if (h.type === 'exit' && locked(h.exit)) { if (onTap) onTap({type:'gate', area:h.exit.lock, to:{x:Math.max(8, Math.min(136, h.exit.at.x)), y:Math.max(20, Math.min(168, h.exit.at.y)), face:'b'}}); return; }
+    if (h.type === 'exit' && locked(h.exit)) { if (onTap) onTap({type:'gate', area:h.exit.lock, to:{x:Math.max(8, Math.min(areaSize()[0] - 8, h.exit.at.x)), y:Math.max(20, Math.min(areaSize()[1] - 8, h.exit.at.y)), face:'b'}}); return; }
     if (h.type === 'exit') { V.q = []; V.rio.cb = null; start(h, () => travel(h.exit.to, h.exit.spawn)); if (onTap) onTap({type:'leaving', to:h.exit.to}); return; }
     if (onTap) onTap(h);
   }
