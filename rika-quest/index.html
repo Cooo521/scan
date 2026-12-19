@@ -458,7 +458,9 @@ const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>dstr(new Date()),yesterday=()=>dstr(new Date(Date.now()-864e5));
 const dayNum=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);};
 const dayN=()=>S.days[today()]||0;
-const setNow=()=>{const free=SKEY.filter(k=>!lapDone(k)),e=epNext();return e&&e.set&&free.includes(e.set)?e.set:(free[0]||SKEY[0]);};
+const setNow=()=>{const free=SKEY.filter(k=>!lapDone(k)),e=epNext();return dayN()>=3&&e&&e.set&&free.includes(e.set)?e.set:(free[0]||SKEY[0]);};
+// 歩く画面は、その日の 1しゅう目（生物→地学→化学の 3回）を 終えてから
+const walkOK=()=>dayN()>=3;
 const areaNow=k=>{const c=cycS(k),as=AKEY.filter(a=>AREAS[a].f===k),st=(S.turn[k]||0)%3;for(let i=0;i<3;i++){const a=as[(st+i)%3];if(!c.includes(a))return a;}return as[st];};
 const areaOfQ=q=>AKEY.find(a=>AREAS[a].ids.test(q.id));
 const isDue=r=>!!r&&r.lastOk===false&&(r.due||0)<=dayNum();
@@ -631,7 +633,7 @@ function setHp(el,r){el.style.width=Math.max(0,r*100)+'%';el.style.background=r>
 
 // ---------- ホーム ----------
 let MENU=false;
-function goHome(){(S.walkOff||MENU)?menuHome():wResume();}
+function goHome(){(S.walkOff||MENU||!walkOK())?menuHome():wResume();}
 function menuHome(){MENU=true;HUB=null;mic.close();ensureDay();music.play('town');const st=stats(),L=lvInfo(S.exp),n=dayN(),k=setNow(),aid=nextAid(k),ar=AREAS[aid],w=waiting(),allDone=n>=LAPS*3,lap=Math.min(Math.floor(n/3),LAPS-1),inLap=allDone?3:n-lap*3;
   const maouOn=maouOpen(),clr=AKEY.filter(a=>S.area[a].boss).length,epD=epDue(k);
   const sync=G.url?(G.loading?'Google 読みこみ中…':G.status==='err'?'⚠ Googleに つながりません':'Google 接続中'):'Google 未接続（この端末だけに保存）';
@@ -645,7 +647,7 @@ function menuHome(){MENU=true;HUB=null;mic.close();ensureDay();music.play('town'
     <div class="small">${note}</div></div>
   ${allDone?`<button class="btn go dim" onclick="startSet()"><span>きょうは ここまで</span><span class="side">1日3しゅうまで。また あした！</span></button>`:`<button class="btn go" onclick="startSet()"><span>▶ ${lap&&!inLap?(lap+1)+'しゅう目に 出る':'ぼうけんに 出る'}</span><span class="side">${epD?'📖 ':''}${ar.name}〔${SETS[k].name}〕${S.area[aid].since>=NEED?' ボス！':''}</span></button>`}
   ${maouOn?`<button class="btn go alert" onclick="startSet(true)"><span>大魔王に いどむ</span><span class="side">${epRead()<EPN?'さいごの たたかい！':'3分野ミックス'}</span></button>`:''}
-  <button class="btn sub" onclick="sfx.sel();S.walkOff=false;MENU=false;save();wResume()">🚶 町へ もどって 歩く</button>
+  ${walkOK()?`<button class="btn sub" onclick="sfx.sel();S.walkOff=false;MENU=false;save();wResume()">🚶 町へ もどって 歩く</button>`:`<button class="btn sub dim" disabled style="opacity:.55">🔒 町を 歩く<span class="side" style="display:block;font-size:13px">きょうの 1しゅうを 終えると 歩けるよ（あと ${3-n}回）</span></button>`}
   <div class="tiles">
     ${tile('🧪','はかせの 研究所',ev?'<span class="lev">😈 あやつられ中 '+ev+'人</span>':'みんな ぶじ！','labHome()')}
     ${tile('📖','ものがたり・ちず',(epRead()>=EPN?'ぜんぶ 読んだ':'第'+epRead()+'話')+'　エリア '+clr+'/9',"hub('world')")}
@@ -897,6 +899,7 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
    <div class="small center" id="syncNote"></div>
    ${end1?`<button class="btn" onclick="sfx.sel();finale()">さいごの 話を 読む ▶</button>`:''}
    ${lapEnd?`<p class="big">${dn/3}しゅう目 クリア！${dn>=LAPS*3?'　きょうは ここまで':''}</p>`:''}${nxt?`<button class="btn ${lapEnd?'sub':''}" onclick="startSet()">${lapEnd?(dn/3+1)+'しゅう目を はじめる':'つぎへ すすむ'}（${nxt.name}〔${SETS[nxt.f].name}〕）</button>`:''}
+   ${!maou&&dn===3&&!S.walkOff&&MENU?`<p class="big">🚶 町を 歩けるように なった！</p><button class="btn" onclick="sfx.sel();MENU=false;wSet('town');save();wEnter('town','def')">▶ 町を 歩く</button>`:''}
    <button class="btn ${S.walkOff||MENU?'sub':''}" onclick="sfx.sel();goHome()">${S.walkOff||MENU?'もどる':'▶ もどって 歩く'}</button>`);}
 
 // ---------- ばいてん・そうび・なかま・ずかん ----------
@@ -966,7 +969,7 @@ function settings(){mixTmp=null;render(`<div class="top"><span class="hd">せっ
    <button class="btn sub" onclick="sfx.sel();exList()">一覧を 見る・もどす</button></div>
   <div class="win"><div>Google スプレッドシート</div><div class="small">${G.url?(G.status==='err'?'⚠ つながりません':'接続中')+'：社会と同じシートに 記録します（なまえ「'+USER.name+'」）':'未接続：この端末だけに 保存しています。社会のゲームで つないだ URLを はりつけると、同じシートに 記録されます。'}</div>
    <input type="text" id="gasurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(G.url)}"><button class="btn sub" onclick="gasConnect()">つなぐ</button><div class="small" id="gasmsg"></div></div>
-  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 3.0</div>${back}`);}
+  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 3.1</div>${back}`);}
 
 // ---------- はかせの研究所（単元ごとの とっくん。大魔王に あやつられた はかせを たすける） ----------
 // はかせの絵：dr_＜研究室＞＝いい はかせ、dre_＜研究室＞＝あやつられた はかせ（tools/doc.py で 作る）
@@ -1165,7 +1168,7 @@ function wSet(map,x,y){const w=wS();w.map=WD.maps[map]?map:'town';const m=WD.map
 function wResume(){const w=wS();wEnter(w.map,null,w.x,w.y);}
 function wSync(){if(!W.m)return;const w=wS();w.map=W.id;w.x=W.x;w.y=W.y;w.dir=W.dir;}
 function wStop(){if(W.on){wSync();W.on=false;}cancelAnimationFrame(W.raf);$app.classList.remove('wide');}
-function wEnter(id,spawn,x,y){if(!WD.maps[id])id='town';const m=WD.maps[id],w=wS();mic.close();ensureDay();window.__rare=null;HUB=null;
+function wEnter(id,spawn,x,y){if(!walkOK()){MENU=true;menuHome();return;}if(!WD.maps[id])id='town';const m=WD.maps[id],w=wS();mic.close();ensureDay();window.__rare=null;HUB=null;
   let p=(spawn&&m.spawn[spawn])||(x!=null?[x,y]:m.spawn.def);if(wSolid0(m,p[0],p[1]))p=m.spawn.def;
   render(`<div class="wtop"><span class="hd" id="wname">${esc(m.name)}</span><span class="today wday">${dayN()>=LAPS*3?'<span class="gold">3しゅう たっせい！</span>':'<span>きょう '+(Math.floor(dayN()/3)+1)+'しゅう目</span>'+SKEY.map(k=>`<span class="s ${lapDone(k)?'done':''}">${lapDone(k)?'✔':''}${SETS[k].name}</span>`).join('')}<span class="gold">${S.gold} G</span></span></div>
   <div class="wq" id="wq"></div>
