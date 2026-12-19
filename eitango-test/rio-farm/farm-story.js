@@ -7,7 +7,19 @@ const FarmStory = (() => {
     pico:  {name:'ピコ', sprite:null},
     mayor: {name:'モモばあさん', sprite:'npc_mayor'}, smith:{name:'ガンさん', sprite:'npc_smith'},
     zakka: {name:'リリさん', sprite:'npc_zakka'}, fisher:{name:'カイくん', sprite:'npc_fisher'},
+    book:{name:'モリじいさん', sprite:'npc_book'}, bake:{name:'ミミさん', sprite:'npc_bake'}, trav:{name:'ソラさん', sprite:'npc_trav'}, kid:{name:'ルカ', sprite:'npc_kid'},
     narr:  {name:'', sprite:null}
+  };
+  /* f11：なかよしイベント（♥5で 1回）。ごほうび 100コイン */
+  const HEART = {
+    book:[['book', 'リオ、いつも ありがとう。これは わしの たからものの しおり（{bookmark}）じゃ。'], ['book', '本は、とおくの せかいへ つれて いって くれる。リオと 本の 話が できて うれしいよ。']],
+    bake:[['bake', 'リオ、あたらしい パンを やいたの。いちばんに 食べて ほしくて。'], ['bake', 'おいしい（{delicious}）って 言って もらえると、また がんばれるわ。']],
+    trav:[['trav', 'リオ、たびの おみやげ（{souvenir}）を あげる。とおい 国の コインだよ。'], ['trav', 'ことばを おぼえたら、リオも いつか たびに 出られるね。']],
+    kid:[['kid', 'リオ！ ひみつきち（{secret base}）を 見せて あげる！ だれにも ないしょだよ。'], ['kid', 'リオは もう しんゆう（{best friend}）だからね！']],
+    mayor:[['mayor', 'リオ、わたしの わかい ころの しゃしん（{photo}）を 見せよう。ことばの木も まだ 小さかった。'], ['mayor', '木も 人も、ゆっくり そだつ。リオも 同じじゃよ。']],
+    zakka:[['zakka', 'リオ、この リボンは とくべつ。うりものじゃ なくて、あげたかったの。'], ['zakka', 'これからも なかよく してね（{friends forever}）。']],
+    smith:[['smith', 'リオ、これを やる。おれが はじめて 作った くぎ（{nail}）だ。まがってるだろ。'], ['smith', 'さいしょは だれでも へた。つづける やつが うまく なるんだ。']],
+    fisher:[['fisher', 'リオ、朝の うみ、見た こと ある？ 日の出（{sunrise}）が すごく きれいなんだ。'], ['fisher', 'こんど いっしょに つりを しよう。やくそく（{promise}）！']]
   };
   const OPENING = [
     ['narr', 'むらの はずれ、はなのおかに、大きな「ことばの木」が 立っています。'],
@@ -93,6 +105,6 @@ const FarmStory = (() => {
     f.story.ch++; f.story.st = cur(f) ? 'ask' : 'end'; f.story.base = known;
     return {reward:c.reward, ended:f.story.st === 'end', title:c.title, outro:c.outro};
   }
-  return {WHO, OPENING, CH, st, cur, treeStage, begin, accept, progress, complete};
+  return {WHO, OPENING, CH, HEART, st, cur, treeStage, begin, accept, progress, complete};
 })();
 if (typeof module !== 'undefined') module.exports = FarmStory;

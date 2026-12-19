@@ -1157,6 +1157,16 @@ SPR['i_leaf'] = grid([
     "....kiiigiGGk...", "....kiigiGGk....", "...kiigiGGGk....", "...kigiGGGk.....", "...kgiGGGk......", "..kkGGGkk.......",
     ".kBkkkk.........", ".kk.............", "................", "................"])
 
+# ------------------------------------------------------------ f11：ざっかやの プレゼント
+SPR['i_present'] = grid([
+    "................", "....kk....kk....", "...kppk..kppk...", "...kpPpkkpPpk...", "....kkpppkkk....", "..kkkkkpPkkkkk..",
+    "..k44444p4444k..", "..k44444p444zk..", "..kkkkkkpkkkkk..", "...k4444p444zk..", "...k4444p444zk..", "...k4444p444zk..",
+    "...k4444p44zzk..", "...kkkkkkkkkk...", "................", "................"])
+SPR['i_cookie'] = grid([
+    "................", "................", ".....kkkkkk.....", "...kkQQQQQQkk...", "..kQQQQQBQQQMk..", "..kQBQQQQQQQMk..",
+    ".kQQQQQQQQBQQMk.", ".kQQQQBQQQQQQMk.", ".kQQQQQQQQQQMMk.", ".kQQBQQQQBQQMMk.", "..kQQQQQQQQMMk..", "..kQQQBQQQMMMk..",
+    "...kkMMMMMMkk...", ".....kkkkkk.....", "................", "................"])
+
 # ------------------------------------------------------------ 書き出し
 def pack(sprites, width=256):
     names = sorted(sprites, key=lambda n: (-sprites[n].size[1], n))

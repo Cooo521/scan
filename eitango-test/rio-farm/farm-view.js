@@ -745,6 +745,8 @@ const FarmView = (() => {
     c.setTransform(1, 0, 0, 1, -cam.x, -cam.y);   /* ここから下は 場所の中の ざひょうで かく */
     if (!grounds[V.area]) grounds[V.area] = buildGround(A.map);
     c.drawImage(grounds[V.area][Math.floor(t / .7) % 2], 0, 0);
+    const env = (M.env && OUTDOOR[V.area]) ? M.env() : null;   /* f11：きせつと 天気（外だけ） */
+    if (env && env.season > 0) { c.fillStyle = ['', 'rgba(255,236,150,.10)', 'rgba(214,120,40,.17)', 'rgba(236,244,255,.48)'][env.season]; c.fillRect(cam.x, cam.y, W, H); }
     A.under(c, F, t);
     const ob = [];
     const put = (name, x, y, base, flip) => { const a = ATLAS[name]; if (a) ob.push({name, x, y, base:base == null ? y + a[3] : base, flip}); };
@@ -784,6 +786,7 @@ const FarmView = (() => {
       c.globalAlpha = 1;
     });
     c.setTransform(1, 0, 0, 1, 0, 0);
+    if (env && env.season >= 0) weatherDraw(c, t, env);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(buf, 0, 0, W * k, H * k);
     /* 文字は拡大したあとの画面に、なめらかに描く */
@@ -802,6 +805,21 @@ const FarmView = (() => {
     V.texts.forEach(f => { ctx.globalAlpha = f.age > f.dur - .3 ? Math.max(0, (f.dur - f.age) / .3) : 1; label(f.text, f.x, f.y - f.age * 12, f.px || 7, f.col || '#b7791f'); ctx.globalAlpha = 1; });
     if (V.title) { ctx.globalAlpha = V.title.age > 1.5 ? Math.max(0, (2 - V.title.age) / .5) : Math.min(1, V.title.age / .2); label(V.title.text, 72 + cam.x, 20 + cam.y, 9, '#4b1528'); ctx.globalAlpha = 1; }
     if (V.fade) { const f = V.fade, q = f.age / f.dur; ctx.fillStyle = `rgba(255,253,246,${Math.max(0, 1 - Math.abs(q - .5) * 2)})`; ctx.fillRect(0, 0, W * k, H * k); }
+  }
+
+  /* ---------- f11：きせつの ふるもの（はる 花びら／あき おちば／ふゆ 雪）と 雨 ---------- */
+  const OUTDOOR = {farm:1, village:1, hill:1, pasture:1, field:1, mountain:1, forest:1, beach:1, cape:1};
+  function weatherDraw(c, t, env){
+    const kind = env.weather === 'rain' ? 'rain' : env.weather === 'snow' ? 'snow' : ['petal', '', 'leaf', 'lite'][env.season];
+    if (kind === 'rain') { c.fillStyle = 'rgba(50,70,120,.16)'; c.fillRect(0, 0, W, H); }
+    if (!kind) return;
+    const n = kind === 'rain' ? 38 : kind === 'snow' ? 34 : 12;
+    for (let i = 0; i < n; i++) {
+      const sp = kind === 'rain' ? 170 + (i % 4) * 20 : 12 + (i % 5) * 4;
+      const y = ((i * 37) % H + t * sp) % H, x = (((i * 53 + 17) % W) + (kind === 'rain' ? -y * .22 : Math.sin(t * 1.2 + i) * 6) + W * 2) % W;
+      c.fillStyle = kind === 'rain' ? 'rgba(150,190,255,.8)' : kind === 'petal' ? '#ff9fc4' : kind === 'leaf' ? (i % 2 ? '#e07a2c' : '#d9a81c') : '#ffffff';
+      if (kind === 'rain') c.fillRect(x | 0, y | 0, 1, 4); else c.fillRect(x | 0, y | 0, 2, kind === 'leaf' ? 1 : 2);
+    }
   }
 
   /* ---------- f10：カメラ。画面より 広い場所（size:[よこマス, たてマス]）では リオを 追いかける ---------- */

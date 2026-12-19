@@ -498,4 +498,39 @@ t('f10 お話：さかな・なかよしの じょうけん、きせつの は�
   const old = L.fix({coins:1, plots:[], story:{ch:'x', st:'zzz'}}); assert.deepStrictEqual([old.story, old.unlock], [{ch:0, st:'new', base:0}, {}]);
   ST.CH.forEach(c => { assert.ok(ST.WHO[c.giver] && c.intro.length && c.outro.length && c.words > 0); Object.keys(c.items || {}).forEach(id => assert.ok(['stew', 'silver'].includes(id) || L.defOf(id), id)); });
 });
+t('f11 きせつ：お話の 前は ずっと はる。ひらくと 14日ごとに めぐり、タネは きせつで まける物が かわる', () => {
+  const f = L.newFarm(0); f.day = 40;
+  assert.deepStrictEqual([L.seasonOf(f), L.seasonLabel(f).season, L.seasonLabel(f).day, L.weatherOf(f)], [0, 'はる', 41, 'sun']);
+  assert.ok(L.inSeason(f, 'carrot'));
+  f.unlock.seasons = 1; f.seasonBase = 40;
+  assert.deepStrictEqual([L.seasonLabel(f).season, L.seasonLabel(f).day], ['はる', 1]);
+  f.day = 40 + 14; assert.deepStrictEqual([L.seasonLabel(f).season, L.seasonLabel(f).day], ['なつ', 1]);
+  f.day = 40 + 14 * 3 + 6; assert.deepStrictEqual([L.seasonLabel(f).season, L.seasonLabel(f).day], ['ふゆ', 7]);
+  f.day = 40 + 14 * 4; assert.strictEqual(L.seasonLabel(f).season, 'はる');
+  f.day = 40 + 14; f.seeds = {turnip:2, wheat:1, berry:1};
+  assert.deepStrictEqual(L.seedsNow(f), ['wheat', 'berry']); assert.deepStrictEqual(L.plant(f, 0, 'turnip'), {ok:false, why:'season'}); assert.ok(L.plant(f, 0, 'wheat').ok);
+  L.CROP_IDS.forEach(c => assert.ok(L.CROP_SEASON[c].length >= 2, c)); [0, 1, 2, 3].forEach(s => assert.ok(L.CROP_IDS.filter(c => L.CROP_SEASON[c].includes(s)).length >= 2, 'season ' + s));
+  const w = {}; for (let d = 40; d < 40 + 56; d++) { f.day = d; w[L.weatherOf(f)] = (w[L.weatherOf(f)] || 0) + 1; }
+  assert.ok(w.rain >= 4 && w.snow >= 1 && w.sun >= 36, JSON.stringify(w));
+});
+t('f11 プレゼント：1人 1日 1回。すきな物は ♥+2。♥5で なかよしイベント（1回）', () => {
+  const f = L.newFarm(0); f.bag = {mushroom:2, stone:1, present:1};
+  assert.deepStrictEqual(L.giveGift(f, 'book', 'mushroom', 'd1'), {ok:true, like:true, up:2, heart:2}); assert.strictEqual(f.bag.mushroom, 1);
+  assert.strictEqual(L.giveGift(f, 'book', 'mushroom', 'd1').why, 'today'); assert.strictEqual(L.giveGift(f, 'book', 'egg', 'd2').why, 'none');
+  assert.deepStrictEqual(L.giveGift(f, 'kid', 'stone', 'd1'), {ok:true, like:false, up:1, heart:1});
+  assert.ok(L.giveGift(f, 'smith', 'present', 'd1').like);
+  L.dayEnd(f, 'd1'); f.bag.mushroom = 5; assert.ok(L.giveGift(f, 'book', 'mushroom', 'd2').ok);
+  assert.ok(!L.heartEventReady(f, 'book')); f.gift = {}; L.giveGift(f, 'book', 'mushroom', 'd3'); assert.strictEqual(f.friends.book.heart, 6); assert.ok(L.heartEventReady(f, 'book'));
+  const c = f.coins; assert.deepStrictEqual(L.heartEventDone(f, 'book'), {coin:100}); assert.strictEqual(L.heartEventDone(f, 'book'), null); assert.strictEqual(f.coins, c + 100);
+  f.friends.book.heart = 10; f.gift = {}; assert.strictEqual(L.giveGift(f, 'book', 'mushroom', 'd4').up, 0);
+  Object.keys(L.LIKES).forEach(id => { assert.ok(T.PEOPLE[id], id); L.LIKES[id].forEach(it => assert.ok(L.defOf(it), it)); });
+});
+t('f11 おまつり：きせつの 7日め だけ。1きせつに 1回。ざっかやで プレゼントが かえる', () => {
+  const f = L.newFarm(0); f.unlock = {seasons:1}; f.seasonBase = 0; f.day = 6;
+  assert.ok(!L.festivalToday(f)); f.unlock.festival = 1; assert.ok(L.festivalOpen(f));
+  const c = f.coins; assert.deepStrictEqual([L.festivalDone(f, 5).coin, f.fest.cup, f.coins - c], [100, 1, 100]); assert.strictEqual(L.festivalDone(f, 5), null); assert.ok(!L.festivalOpen(f));
+  f.day = 7; assert.ok(!L.festivalToday(f)); f.day = 20; assert.ok(L.festivalOpen(f)); assert.deepStrictEqual(L.festivalDone(f, 2).season.id, 'summer'); assert.strictEqual(f.fest.cup, 1);
+  assert.ok(L.todoList(Object.assign(L.newFarm(0), {unlock:{seasons:1, festival:1}, day:6}), {studyDone:true, canFish:true}).some(t => t.id === 'festival'));
+  const g = L.newFarm(0); g.coins = 100; g.bag = {}; assert.ok(L.buyZakka(g, 'present').ok); assert.deepStrictEqual([g.coins, g.bag.present], [20, 1]); assert.deepStrictEqual(L.buyZakka(g, 'cookie'), {ok:false, why:'coins', need:20});
+});
 console.log(n + ' tests passed');

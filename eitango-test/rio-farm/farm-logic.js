@@ -23,7 +23,10 @@ const FarmLogic = (() => {
     mushroom: {ja:'きのこ',   en:'mushroom', sell:15},
     nut:      {ja:'どんぐり', en:'acorn',    sell:10},
     shell:    {ja:'かいがら', en:'shell',    sell:12},
-    starfish: {ja:'ひとで',   en:'starfish', sell:25}
+    starfish: {ja:'ひとで',   en:'starfish', sell:25},
+    /* f11：ざっかやの プレゼント（しゅっかも できるが、あげるための物） */
+    present:  {ja:'プレゼント', en:'present', sell:20},
+    cookie:   {ja:'クッキー',   en:'cookie',  sell:10}
   };
   /* じゃまもの（はたけに出る。道具で取る）。hp＝たたく回数、tool＝つかう道具、gives＝もらえる物 */
   const JUNK = {
@@ -99,14 +102,14 @@ const FarmLogic = (() => {
       plotN:6, plots:new Array(MAX_PLOTS).fill(null), seeds:{turnip:6}, bag:{}, nest:{},
       hens:[{name:HEN_NAMES[0], heart:0, age:CHICK_DAYS, pet:''}],
       pet:null, decor:{}, friends:{}, field:new Array(FIELD_PLOTS).fill(null), fieldN:0, bait:BAIT_PER_DAY, fishN:0, fishDex:{},
-      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0, story:{ch:0, st:'new', base:0}, unlock:{}};
+      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0, story:{ch:0, st:'new', base:0}, unlock:{}, seasonBase:0, gift:{}, hev:{}, fest:{key:'', n:0, cup:0}};
   }
   /* こわれた・古い保存を受け取っても動くように形をととのえる */
   function fix(f){
     const d = newFarm(0);
     if (!f || typeof f !== 'object') return d;
     Object.keys(d).forEach(k => { if (f[k] === undefined || f[k] === null && k !== 'pet') f[k] = d[k]; });
-    ['coins', 'day', 'fert', 'harvested', 'earned', 'savedAt', 'bait', 'fishN', 'bread', 'books', 'keyN', 'keyOk', 'seaN', 'stars'].forEach(k => { f[k] = Math.max(0, Math.floor(+f[k] || 0)); });
+    ['coins', 'day', 'fert', 'harvested', 'earned', 'savedAt', 'bait', 'fishN', 'bread', 'books', 'keyN', 'keyOk', 'seaN', 'stars', 'seasonBase'].forEach(k => { f[k] = Math.max(0, Math.floor(+f[k] || 0)); });
     f.bait = Math.min(BAIT_MAX, f.bait);
     f.fieldN = Math.min(FIELD_PLOTS, Math.max(0, Math.floor((+f.fieldN || 0) / FIELD_ROW) * FIELD_ROW));
     if (!Array.isArray(f.field)) f.field = [];
@@ -116,7 +119,7 @@ const FarmLogic = (() => {
     if (!Array.isArray(f.plots)) f.plots = [];
     f.plots = f.plots.slice(0, MAX_PLOTS).map(p => p && CROPS[p.c] ? {c:p.c, g:Math.max(0, Math.floor(+p.g || 0))} : null);
     while (f.plots.length < MAX_PLOTS) f.plots.push(null);
-    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master', 'story', 'unlock'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
+    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master', 'story', 'unlock', 'gift', 'hev', 'fest'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
     if (!Array.isArray(f.hens)) f.hens = d.hens;
     f.hens = f.hens.slice(0, MAX_HENS).map((h, i) => ({name:String((h && h.name) || HEN_NAMES[i] || 'コッコ').slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+(h && h.heart) || 0))), age:Math.max(0, Math.floor(+(h && h.age) || 0)), pet:String((h && h.pet) || '')}));
@@ -126,6 +129,7 @@ const FarmLogic = (() => {
     Object.keys(f.junk).forEach(k => { const j = f.junk[k], i = +k; if (!j || !JUNK[j.k] || !(i >= 0 && i < FIELD_BASE + FIELD_PLOTS)) delete f.junk[k]; else f.junk[k] = {k:j.k, hp:Math.min(JUNK[j.k].hp, Math.max(1, Math.floor(+j.hp || 1)))}; });
     f.weedCut = {date:String(f.weedCut.date || ''), n:Math.max(0, Math.floor(+f.weedCut.n || 0))};
     f.master = {key:String(f.master.key || ''), n:Math.max(0, Math.floor(+f.master.n || 0))};
+    f.fest = {key:String(f.fest.key || ''), n:Math.max(0, Math.floor(+f.fest.n || 0)), cup:Math.max(0, Math.floor(+f.fest.cup || 0))};
     f.story = {ch:Math.max(0, Math.floor(+f.story.ch || 0)), st:['new', 'ask', 'run', 'end'].includes(f.story.st) ? f.story.st : 'new', base:Math.max(0, Math.floor(+f.story.base || 0))};
     if (!Array.isArray(f.barn)) f.barn = [];
     f.barn = f.barn.filter(a => a && ANIMALS[a.kind]).slice(0, MAX_BARN).map(a => ({kind:a.kind, name:String(a.name || ANIMALS[a.kind].ja).slice(0, 8),
@@ -217,6 +221,7 @@ const FarmLogic = (() => {
     if (f.junk[i]) return {ok:false, why:'junk'};
     if (f.hard[i]) return {ok:false, why:'hard'};
     if (!CROPS[crop] || count(f.seeds, crop) < 1) return {ok:false, why:'noseed'};
+    if (!inSeason(f, crop)) return {ok:false, why:'season'};   /* f11：きせつの 合わない タネは まけない */
     add(f.seeds, crop, -1); setPlot(f, i, {c:crop, g:0}); f.lastSeed = crop;
     return {ok:true};
   }
@@ -436,7 +441,8 @@ const FarmLogic = (() => {
     });
     const junk = spawnJunk(f);
     f.picked = {};   /* もり・うみの ひろいものが また 出る */
-    const baitBefore = f.bait; f.bait = Math.min(BAIT_MAX, f.bait + BAIT_PER_DAY);
+    f.gift = {};     /* プレゼントは また あげられる */
+    const baitBefore = f.bait; f.bait = Math.min(BAIT_MAX, f.bait + BAIT_PER_DAY + (weatherOf(f) !== 'sun' ? 1 : 0));   /* f11：雨・雪の日は エサ +1 */
     let eggs = 0; const grownUp = [];
     f.hens.forEach((h, i) => {
       const was = isAdult(h);
@@ -500,7 +506,7 @@ const FarmLogic = (() => {
     const open = openPlots(f), find = fn => open.find(fn);
     const ripeI = find(i => stageOf(plotAt(f, i)) === 'ripe'), junkI = find(i => soilOf(f, i) === 'junk');
     const hardI = find(i => soilOf(f, i) === 'hard'), readyI = find(i => soilOf(f, i) === 'ready');
-    const seeds = CROP_IDS.some(id => count(f.seeds, id) > 0), cheapest = Math.min.apply(null, CROP_IDS.filter(id => isUnlocked(f, id)).map(id => CROPS[id].seed));
+    const seeds = seedsNow(f).length > 0, cheapest = Math.min.apply(null, CROP_IDS.filter(id => isUnlocked(f, id) && inSeason(f, id)).map(id => CROPS[id].seed));
     const after = !c.studyDone && !c.studyNone, list = [];
     const put = (id, text, todo, o) => list.push(Object.assign({id, text, todo:!!todo, wait:false}, o || {}));
     put('harvest', 'みのった さくもつを しゅうかく', ripeI !== undefined, {plot:ripeI, wait:after && ripeI === undefined && open.some(i => plotAt(f, i))});
@@ -513,6 +519,7 @@ const FarmLogic = (() => {
     if (f.hens.some(isAdult)) put('eggs', 'たまごを ひろう', nestCount(f) > 0, {area:'coop', wait:after && !nestCount(f)});
     if (f.barn.length) put('barn', 'ミルク・けを もらう', stallCount(f) > 0, {area:'barn', wait:after && !stallCount(f)});
     put('talk', '「！」の 人と はなす', c.npcNew > 0, {area:'village'});
+    if (festivalOpen(f)) put('festival', 'きせつの おまつり', !!c.canFish, {area:'village', npcId:'mayor'});   /* f11 */
     if (c.story) put('story', c.story.text, !!c.story.todo, {area:c.story.area, npcId:c.story.npcId});   /* f10：お話 */
     /* f9：ひらいた場所だけ ならびに出す。c.open＝{forest, beach, cape}、c.dayKey＝牧場の きょうの しるし */
     const op = c.open || {}, fa = ['forest', 'beach'].find(a => op[a] && forageLeft(f, a).length > 0);
@@ -534,10 +541,63 @@ const FarmLogic = (() => {
     if (!total || grad <= 0) return 0;
     return Math.max(1, Math.min(spots, Math.round(spots * Math.sqrt(Math.min(1, grad / total)))));
   }
-  function seasonLabel(f){ return {season:'はる', day:f.day + 1}; }
+  /* ---------- f11：四季・天気・プレゼント・おまつり・ざっかや ----------
+     きせつは お話3章の あと（unlock.seasons）から めぐる。1きせつ 14日（牧場の日）。その前は ずっと「はる」のまま（きせつが 来ない） */
+  const SEASONS = [{id:'spring', ja:'はる', en:'spring'}, {id:'summer', ja:'なつ', en:'summer'}, {id:'autumn', ja:'あき', en:'autumn'}, {id:'winter', ja:'ふゆ', en:'winter'}];
+  const SEASON_LEN = 14, FESTIVAL_DAY = 7;
+  const CROP_SEASON = {turnip:[0, 2], potato:[0, 3], cabbage:[0, 1], wheat:[1, 2], berry:[0, 1], carrot:[2, 3]};
+  const seasonOn = f => !!(f.unlock && f.unlock.seasons);
+  const seasonDays = f => Math.max(0, f.day - (f.seasonBase || 0));
+  const seasonOf = f => seasonOn(f) ? Math.floor(seasonDays(f) / SEASON_LEN) % 4 : 0;
+  const seasonDay = f => seasonOn(f) ? seasonDays(f) % SEASON_LEN + 1 : f.day + 1;
+  const inSeason = (f, crop) => !seasonOn(f) || (CROP_SEASON[crop] || [0, 1, 2, 3]).includes(seasonOf(f));
+  const seedsNow = f => CROP_IDS.filter(c => count(f.seeds, c) > 0 && inSeason(f, c));
+  function seasonLabel(f){ const s = SEASONS[seasonOf(f)]; return {season:s.ja, day:seasonDay(f), id:s.id, en:s.en}; }
+  /* 天気：牧場の日で きまる（5日に1回ほど 雨。ふゆは 雪）。雨・雪の日は エサが 1こ 多い */
+  function weatherOf(f){
+    if (!seasonOn(f)) return 'sun';
+    const h = (((f.day + 11) * 2654435761) >>> 0) % 5;
+    return h === 0 ? (seasonOf(f) === 3 ? 'snow' : 'rain') : 'sun';
+  }
+  /* プレゼント：1人に 牧場の1日 1回。すきな物は ♥+2、ほかは +1。物は なくなる */
+  const LIKES = {book:['mushroom', 'nut', 'present'], bake:['egg', 'milk', 'wheat'], trav:['shell', 'starfish'], kid:['berry', 'cookie'],
+    mayor:['turnip', 'cabbage', 'present'], zakka:['shell', 'berry'], smith:['stone', 'wood', 'potato'], fisher:['sardine', 'mackerel', 'bream', 'tuna', 'carp', 'trout']};
+  function giveGift(f, id, item, dayKey){
+    if (!LIKES[id]) return {ok:false, why:'who'};
+    if (count(f.bag, item) < 1 || !defOf(item)) return {ok:false, why:'none'};
+    if (f.gift[id] === dayKey) return {ok:false, why:'today'};
+    const fr = f.friends[id] || (f.friends[id] = {heart:0, last:''});
+    const like = LIKES[id].includes(item) || item === 'present', up = Math.min(HEART_MAX - fr.heart, like ? 2 : 1);
+    add(f.bag, item, -1); f.gift[id] = dayKey; fr.heart += up;
+    return {ok:true, like, up, heart:fr.heart};
+  }
+  /* なかよしイベント（♥5で 1回）：ごほうび 100コイン */
+  const HEART_EVENT = 5;
+  const heartEventReady = (f, id) => !!(f.friends[id] && f.friends[id].heart >= HEART_EVENT && !f.hev[id]);
+  function heartEventDone(f, id){ if (!heartEventReady(f, id)) return null; f.hev[id] = 1; earn(f, 100); return {coin:100}; }
+  /* きせつの おまつり（unlock.festival から）：きせつの 7日め。ことばの クイズ 5もん。1回で せいかい 1もん +10、ぜんぶで +50 と トロフィー */
+  const festivalToday = f => !!(f.unlock && f.unlock.festival) && seasonOn(f) && seasonDay(f) === FESTIVAL_DAY;
+  const festivalKey = f => Math.floor(seasonDays(f) / SEASON_LEN) + ':' + seasonOf(f);
+  const festivalOpen = f => festivalToday(f) && f.fest.key !== festivalKey(f);
+  function festivalDone(f, ok){
+    if (!festivalOpen(f)) return null;
+    ok = Math.max(0, Math.min(MASTER_N, Math.floor(+ok || 0)));
+    const perfect = ok === MASTER_N, coin = ok * 10 + (perfect ? 50 : 0);
+    f.fest = {key:festivalKey(f), n:f.fest.n + 1, cup:f.fest.cup + (perfect ? 1 : 0)}; earn(f, coin);
+    return {coin, perfect, ok, season:SEASONS[seasonOf(f)]};
+  }
+  /* ざっかや */
+  const ZAKKA = [{id:'present', cost:80}, {id:'cookie', cost:40}];
+  function buyZakka(f, id){
+    const z = ZAKKA.find(z => z.id === id); if (!z) return {ok:false, why:'none'};
+    if (f.coins < z.cost) return {ok:false, why:'coins', need:z.cost - f.coins};
+    f.coins -= z.cost; add(f.bag, id, 1); return {ok:true};
+  }
 
   return {ANIMALS, MAX_BARN, BREAD_COST, ORDERS, BOOK_COST, buyAnimal, petBarn, stallCount, collectStall, canMake, orderFor, orderReward, deliver, buyBread, treat, buyBook, markHeard,
     CROPS, CROP_IDS, GOODS, FISH, FISH_IDS, FISH_ORDER, BAIT_PER_DAY, BAIT_MAX, FIELD_PLOTS, FIELD_ROW, FIELD_BASE, FIELD_STEPS, defOf,
+    SEASONS, SEASON_LEN, FESTIVAL_DAY, CROP_SEASON, seasonOn, seasonOf, seasonDay, inSeason, seedsNow, weatherOf, LIKES, giveGift, HEART_EVENT, heartEventReady, heartEventDone,
+    festivalToday, festivalOpen, festivalDone, ZAKKA, buyZakka,
     todoList, todoDone, keyDone, GATES, gateOpen, FORAGE, forageItem, forageLeft, pickSpot, masterDone, MASTER_N, SEA_FISH, JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
     isOpen, plotAt, openPlots, nextFieldStep, buyField, rowPlots, rowOpen, harvestRow, plantRow, rowInfo, harvestList, plantList, listInfo, homePlots, useBait, catchFish,
     DECOR, PLOT_STEPS, MAX_PLOTS, MAX_HENS, CHICK_COST, CHICK_DAYS, HEART_MAX, BIG_EGG_HEART, COIN,

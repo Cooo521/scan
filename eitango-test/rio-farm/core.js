@@ -415,7 +415,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f10';
+const FARM_VER = 'f11';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
@@ -471,7 +471,7 @@ function stampCard(n, anim){
 /* ---------- screens ---------- */
 function render(html, bg, opt){
   stopRec();
-  FarmView.stop(); if (opt && opt.bgm) BGM.bgm('farm'); else BGM.stop(); /* 牧場 */
+  FarmView.stop(); if (opt && opt.bgm) BGM.bgm(window.FARM_SONG ? window.FARM_SONG() : 'farm'); else BGM.stop(); /* 牧場 */
   S.screen = S.nextScreen || ''; S.nextScreen = '';
   S.tok++;
   document.body.style.background = bg;
