@@ -3201,6 +3201,12 @@ const W_OBJ={
    if(o.mark)wPlate(c,o.mark,-122,12.5);},
  kofun(c){wEl(c,0,-20,80,30,'#74c2f0',WO);wEl(c,0,-20,72,24,'#63b060');wEl(c,22,-26,36,22,'#7cc86a',WO);wPoly(c,[-60,-10,-52,-38,4,-44,4,-6],'#7cc86a',WO);wEl(c,22,-30,22,12,'#93d880');wPoly(c,[-50,-15,-45,-33,-4,-37,-4,-12],'#93d880');
    for(const[x,y]of[[-30,-22],[-14,-26],[20,-28],[34,-24]]){wEl(c,x,y,4.5,4.5,'#3f9a52',WO,1.2);}},
+ pagoda(c){wShadow(c,22,8);wRR(c,-12,-18,24,18,1,'#d84a34',WO);for(let i=0;i<5;i++){const y=-18-i*19,w=26-i*3;wRR(c,-w*.52,y-13,w*1.04,13,1,'#fbf3dc',WO,1.6);wPoly(c,[-w-7,y+2,-w+3,y-7,w-3,y-7,w+7,y+2],'#4f5878',WO,1.8);wLine(c,[-w-7,y+2,-w-10,y-1],WO,1.8);wLine(c,[w+7,y+2,w+10,y-1],WO,1.8);}wLine(c,[0,-110,0,-128],'#c9972e',3);wEl(c,0,-130,3,3,'#ffd95a',WO,1.3);wRR(c,-5,-14,10,14,[4,4,0,0],'#5a3a2a',WO,1.5);},
+ biru(c,o,f){const w=62,col=o.col||'#8fa8c0';wShadow(c,w+4,9);wRR(c,-w,-128,w*2,128,3,col,WO);wRR(c,-w,-14,w*2,14,0,'rgba(0,0,0,.15)');for(let y=-116;y<-30;y+=22)for(let x=-48;x<=28;x+=25)wRR(c,x,y,18,13,2,((x+y+(o.x||0)*7)%3===0&&f%8<6)?'#ffe9a0':'#dff1ff',WO,1.4);
+   wRR(c,-14,-26,28,26,[3,3,0,0],'#3a4a5a',WO);wLine(c,[0,-26,0,0],WO,1.5);wRR(c,-w-3,-134,w*2+6,8,2,'#6a7f96',WO);if(o.mark)wPlate(c,o.mark,-44,13);},
+ tower(c,o,f){wShadow(c,20,7);wPoly(c,[-20,0,-5,-96,5,-96,20,0],'#f6efe0',WO);for(const[y,q]of[[-20,17],[-44,13],[-68,9]]){wLine(c,[-q,y,q,y],'#d8402c',3);wLine(c,[-q,y,q*.7,y-24],'#d8402c',1.6);wLine(c,[q,y,-q*.7,y-24],'#d8402c',1.6);}wPoly(c,[-20,0,-5,-96,5,-96,20,0],null,'#d8402c',2.6);wRR(c,-9,-58,18,9,2,'#fffdf4',WO,1.5);wLine(c,[0,-96,0,-132],'#d8402c',3);wEl(c,0,-134,2.6,2.6,f%4<2?'#ff5a4a':'#ffd0c8',WO,1.2);},
+ fountain(c,o,f){wShadow(c,22,8);wEl(c,0,-8,22,10,'#b9b6c4',WO);wEl(c,0,-10,17,7,'#74c2f0',WO,1.6);wRR(c,-3,-26,6,18,2,'#d6d3e0',WO,1.5);wEl(c,0,-27,8,3.4,'#d6d3e0',WO,1.5);const s=(f%4)*1.6;for(const dx of[-1,1]){c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(dx*(9+s),-48-s,dx*(13+s),-12);c.strokeStyle='#c9ecff';c.lineWidth=2.4;c.lineCap='round';c.stroke();}wEl(c,0,-34-s*.6,2.6,3,'#eafaff');},
+ flagpole(c,o,f){wShadow(c,8,3.5);wRR(c,-5,-5,10,5,1,'#8f8ca0',WO,1.4);wLine(c,[0,-4,0,-84],'#6a6f7c',3.4);wEl(c,0,-86,2.6,2.6,'#ffd95a',WO,1.2);const s=Math.sin(f*.8+(o.x||0))*2.5;wPoly(c,[1.5,-82,30,-80+s,30,-62+s,1.5,-64],'#fffdf4',WO,1.6);wEl(c,15,-72+s*.6,6,6,o.col||'#d8402c');},
  chest(c,o){wShadow(c,14,5);const op=o.open;wRR(c,-13,-16,26,16,2,'#c08a54',WO);wRR(c,-13,-11,26,4,0,'#ffd95a',WO,1.3);
    if(op){wPoly(c,[-13,-16,-10,-30,10,-30,13,-16],'#a56f3c',WO);wRR(c,-9,-17,18,4,1,'#3a2a20');}else{wRR(c,-14,-26,28,12,[7,7,1,1],'#d9a066',WO);wRR(c,-3,-17,6,8,2,'#ffd95a',WO,1.3);const tw=(o.f||0)%4;if(tw<2)wEl(c,11,-28,2,2,'#fff');}},
  takayuka(c){wShadow(c,44,8);for(const x of[-34,-12,12,34])wRR(c,x-3,-34,6,34,1,'#9a6a3e',WO,1.6);wRR(c,-42,-40,84,8,2,'#c08a54',WO);wRR(c,-36,-70,72,32,2,'#d9b27a',WO);for(let x=-28;x<36;x+=11)wLine(c,[x,-68,x,-42],'#b08850',1.4);
@@ -3243,7 +3249,7 @@ const W_OBJ={
    const s=(f%6)/6;for(let i=0;i<3;i++){const q=(s+i/3)%1;wEl(c,-62-q*26,-92-q*36,7+q*12,6+q*9,`rgba(245,245,245,${.85-q*.8})`);}wRR(c,-88,-56,116,6,2,'#ffd95a',WO,1.4);},
 };
 // たてものの 大きさ（タイル数）と 入口の 位置。footprint は 下のはしが y、まん中が x
-const W_SIZE={chest:[1,1],house:[3,2],dojo:[4,2],gym:[5,2],shop:[3,2],station:[6,2],castle:[4,2],renga:[4,2],kokkai:[7,2],gate:[3,1],torii:[3,0],kofun:[3,1],takayuka:[2,1],tateana:[2,1],tree:[1,1],pine:[1,1],ume:[1,1],bamboo:[1,1],rock:[1,1],sign:[1,1],lantern:[1,1],fenceH:[1,1],well:[1,1],haniwa:[1,1],train:[4,1]};
+const W_SIZE={pagoda:[1,1],biru:[3,2],tower:[1,1],fountain:[1,1],flagpole:[1,1],chest:[1,1],house:[3,2],dojo:[4,2],gym:[5,2],shop:[3,2],station:[6,2],castle:[4,2],renga:[4,2],kokkai:[7,2],gate:[3,1],torii:[3,0],kofun:[3,1],takayuka:[2,1],tateana:[2,1],tree:[1,1],pine:[1,1],ume:[1,1],bamboo:[1,1],rock:[1,1],sign:[1,1],lantern:[1,1],fenceH:[1,1],well:[1,1],haniwa:[1,1],train:[4,1]};
 // ---------- 人（ちびキャラ）。原点＝足もと。dir：0下 1左 2右 3上、fr：0〜3（1・3が 足を出した 絵） ----------
 function wChar(c,L,dir,fr,moving){
   const st=moving?(fr===1?1:fr===3?-1:0):0,bob=moving?((fr%2)?-1.5:0):(typeof W!=='undefined'&&W.t?Math.sin(W.t*2.4+(L.ph||0))*.55:0),skin=L.skin||'#ffe0c2',side=dir===1||dir===2,sx=dir===1?-1:1;
@@ -3318,14 +3324,14 @@ function wBuild(id){const d=WMAPS[id],rows=d.rows,h=rows.length,w=rows[0].length
   const lg=d.lg||{};
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=rows[y][x];let b=ch;
     if(W_CH[ch]){b=(x>0&&'p='.includes(rows[y][x-1]))?rows[y][x-1]:'.';m.objs.push({t:W_CH[ch],x,y,cx:(x+.5)*WT,by:(y+1)*WT-6});m.block[y][x]=true;}
-    else if(lg[ch]){const o=Object.assign({x,y},lg[ch]);b=o.base||'.';if(o.gym)o.t=W_GYMT[d.course];const f=wFoot(o.t,x,y);o.cx=f.cx;o.by=(y+1)*WT-4;
+    else if(lg[ch]){const o=Object.assign({x,y},lg[ch]);b=o.base||'.';if(o.gym)o.t=o.gt||W_GYMT[d.course];const f=wFoot(o.t,x,y);o.cx=f.cx;o.by=(y+1)*WT-4;
       f.tiles.forEach(([a,c])=>{if(c>=0&&a>=0&&a<w)m.block[c][a]=true;});if(o.t==='torii')o.by=(y+1)*WT-8;
       if(o.act||o.gym)f.doors.forEach(a=>{m.door[wKey(a,y)]=o;});if(o.t==='gate'||o.t==='torii'){/* まん中は 歩けない（とびらは ふれると うごく） */}
       if(o.t==='torii')m.block[y][x]=false;m.objs.push(o);}
     else if(ch==='c')b='c';
     m.base[y][x]=b;if(b===':')m.tall.push([x,y]);}
   (d.signs||[]).forEach(s=>{m.objs.push({t:'sign',x:s[0],y:s[1],cx:(s[0]+.5)*WT,by:(s[1]+1)*WT-6});m.block[s[1]][s[0]]=true;m.sign[wKey(s[0],s[1])]=s[2];});
-  (d.warps||[]).forEach(v=>{m.warp[wKey(v[0],v[1])]={to:v[2],x:v[3],y:v[4],d:v[5]};});
+  (d.warps||[]).forEach(v=>{m.warp[wKey(v[0],v[1])]={to:v[2],x:v[3],y:v[4],d:v[5],need:v[6]||0};});
   return m;}
 const wBase=(m,x,y)=>y<0||x<0||y>=m.h||x>=m.w?'x':m.base[y][x];
 const wWalkT=t=>W_WALK[t]||t==='c';
@@ -3339,6 +3345,7 @@ function wImg(id){let im=W.img[id];if(im)return im;im=new Image();im.ok=false;im
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSvg(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" '));W.img[id]=im;return im;}
 // ---------- 入る・出る ----------
 function wEnter(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
+  if(dayN()<seq().length){go();return;}   // 毎日、まず 1しゅう（地理・歴史3つ・公民）を してから そとへ
   music.init();S.w=S.w||{m:'town',x:5,y:11,d:0};if(!WMAPS[S.w.m])S.w={m:'town',x:5,y:11,d:0};W.on=true;wLoad(S.w.m,S.w.x,S.w.y,S.w.d);wShow();
   if(!S.w.intro){S.w.intro=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！']),500);}}
 function wShow(){W.ret=false;W.on=true;show('world');wResize();wHud();if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
@@ -3347,11 +3354,14 @@ function wLeave(fn){wPause();wSavePos();W.ret=true;fn();}          // ほかの�
 function wRoom(){wPause();wSavePos();W.on=false;W.ret=false;goHome();}
 function wSavePos(){const p=W.p;S.w=Object.assign(S.w||{},{m:W.id,x:p.x,y:p.y,d:p.dir});save();}
 function wLoad(id,x,y,d){const m=W.cur=W.maps[id]||(W.maps[id]=wBuild(id));W.id=id;W.p={x,y,fx:x,fy:y,dir:d||0,mv:null,fr:0,st:0};W.fo={x,y:y,fx:x,fy:y,dir:d||0,mv:null,show:false};
-  W.npcs=(m.def.npcs||[]).map(n=>({x:n[0],y:n[1],fx:n[0],fy:n[1],hx:n[0],hy:n[1],look:W_LOOK[n[2]],dir:n[3]||0,walk:n[4]||0,name:n[5],talk:n[6],mv:null,wait:1+Math.random()*3,fr:0}));
+  W.npcs=(m.def.npcs||[]).map(n=>Object.assign({x:n[0],y:n[1],fx:n[0],fy:n[1],hx:n[0],hy:n[1],look:W_LOOK[n[2]],dir:n[3]||0,d0:n[3]||0,walk:n[4]||0,name:n[5],talk:n[6],mv:null,wait:1+Math.random()*3,fr:0,bang:0},n[7]||{}));
   W.mons=[];W.parts=[];W.path=null;W.train=m.def.train?{x:-8,t:6+Math.random()*6,on:false}:null;wSpawn();wParts();}
 // ---------- モンスター（草むらを 歩いている） ----------
 const wSetCap=()=>dayN()>=LAPS*seq().length;
-function wSpawn(){const m=W.cur;if(!m.course||!m.tall.length)return;const sg=stage(m.course),n=Math.min(5,Math.max(3,Math.round(m.tall.length/22)));
+const wSec=()=>W.cur.def.sec||0;
+const wLive=()=>{const m=W.cur,gn=S.course[m.course].gym||0;return gn>=GYMN||wSec()===gn;};
+function wGymState(k,sec){const st=S.course[k],gn=st.gym||0;if(gn<GYMN)return sec<gn?'done':sec>gn?'lock':st.since>=NEED?'go':'wait';const z=remZ(k);if(z<0||z!==sec)return'done';return(st.since||0)>=REM?'go':'wait';}
+function wSpawn(){const m=W.cur;if(!m.course||!m.tall.length||!wLive())return;const sg=stage(m.course),n=Math.min(5,Math.max(3,Math.round(m.tall.length/22)));
   while(W.mons.length<n){const[x,y]=m.tall[(Math.random()*m.tall.length)|0];if(W.mons.some(o=>o.x===x&&o.y===y)||(Math.abs(x-W.p.x)+Math.abs(y-W.p.y)<3))continue;
     const id=wildPick(sg,false);W.mons.push({id,x,y,fx:x,fy:y,mv:null,wait:.5+Math.random()*2,rare:kindOf(id)==='r',flip:Math.random()<.5,ph:Math.random()*6});wImg(id);}}
 function wQueue(k){let Q=W.q[k];if(!Q||!Q.qs.length){const pk=pick2(S.mix,S.rec,null,k);Q=W.q[k]={qs:pk.qs.slice(),due:pk.due};W.setOk[k]=0;}return Q;}
@@ -3363,13 +3373,41 @@ async function wWild(mon){if(W.busy)return;if(G.loading){wToast(['Googleから �
   W.mons=W.mons.filter(o=>o!==mon);W.setOk[k]=(W.setOk[k]||0)+r.okN;if(last){S.day.best=Math.max(S.day.best,W.setOk[k]);save();}
   wShow();W.busy=false;setTimeout(wSpawn,2500);
   const msg=[];if(r.win)msg.push('✨ '+r.enm+'を つかまえた！');else msg.push('💨 '+r.enm+'は にげてしまった…');r.rw.forEach(t=>msg.push(t));if(last)msg.push('📘 '+SETS[k].name+'の 10問を クリア！');wToast(msg);wHud();}
-const wBossNext=k=>{const st=S.course[k];return(st.since>=NEED&&(st.gym||0)<GYMN)||remWait(k);};
-async function wGym(){const k=W.cur.course,st=S.course[k],gn=st.gym||0,gy=stage(k).gy;
+async function wGym(){const k=W.cur.course,sec=wSec(),st=S.course[k],gn=st.gym||0,gy=GYMS[k][sec],state=wGymState(k,sec);
   if(wSetCap()){await wSay(gy.ldn,['きょうは もう おそい。\nまた あした おいで！']);return;}
-  if(!wBossNext(k)){if(gn>=GYMN&&remZ(k)<0)await wSay(gy.ldn,['この道の ジムは、もう せいは ずみ！','いつでも 草むらで うでを みがいて いってね。']);
-    else await wSay(gy.ldn,['ここは '+gy.name+'。','いどむには、この道で あと '+Math.max(1,(gn>=GYMN?REM:NEED)-(st.since||0))+'回、\n10問を クリアして くること！','草むらの モンスターで しゅぎょうだ！']);return;}
+  if(state==='done'){await wSay(gy.ldn,gn>=GYMN&&remZ(k)<0?['この道の ジムは、もう せいは ずみ！','いつでも 草むらで うでを みがいて いってね。']:['きみには もう バッジを わたしたよ。','この先の 道へ すすんで、つぎの ジムを めざそう！']);return;}
+  if(state!=='go'||stage(k).z!==sec){await wSay(gy.ldn,['ここは '+gy.name+'。','いどむには、この道で あと '+Math.max(1,(gn>=GYMN?REM:NEED)-(st.since||0))+'回、\n10問を クリアして くること！','草むらの モンスターや、道の トレーナーで しゅぎょうだ！']);return;}
   if(!await wAsk(gy.ldn,gy.hi+'\n\nいどみますか？（10問）',['いどむ！','あとで']))return;
   W.busy=true;W.iris=.001;sfx.appear();await sleep(650);wPause();wSavePos();W.iris=0;W.ret=true;const r=await battle(k,stage(k),{power:useSel.power&&S.items.power>0,flute:false});useSel.power=false;W.busy=false;showResult([r]);W.ret=true;}
+// ---------- 道の トレーナー・ライバル ----------
+const wOpen=(x,y)=>{const m=W.cur;return x>=0&&y>=0&&x<m.w&&y<m.h&&wWalkT(m.base[y][x])&&!m.block[y][x];};
+function wSight(){const p=W.p;if(W.busy||W.dlg||!W.cur.course||wSetCap()||G.loading)return null;const f=(S.w||{}).tr||{};
+  for(const n of W.npcs){if(!n.tr||f[n.tr]===today()||n.mv)continue;const[dx,dy]=W_D[n.dir];for(let i=1;i<=3;i++){const x=n.x+dx*i,y=n.y+dy*i;if(x===p.x&&y===p.y)return n;if(!wOpen(x,y))break;}}return null;}
+async function wTrainer(n,talk){if(W.busy)return;W.busy=true;W.path=null;W.chase=null;const p=W.p,k=W.cur.course;
+  if(!talk){n.bang=.8;sfx.appear();await sleep(650);const[dx,dy]=W_D[n.dir];let g=0;while(!(n.x+dx===p.x&&n.y+dy===p.y)&&g++<4){n.mv={sx:n.x,sy:n.y,tx:n.x+dx,ty:n.y+dy,t:0,dur:.2};while(n.mv)await sleep(30);}p.dir=3-n.dir;}
+  await wSay(n.name,[n.pre||'目が あったら しょうぶ！\nいくよ！']);W.iris=.001;sfx.appear();await sleep(620);
+  const Q=wQueue(k),nq=Q.qs.length<=5?Q.qs.length:4,qs=Q.qs.splice(0,nq),last=!Q.qs.length,sg=stage(k),base=sg.rares[0]||sg.commons[0],eid=MON[base+'2']?base+'2':base;
+  wPause();wSavePos();W.iris=0;const r=await battle(k,sg,{power:useSel.power&&S.items.power>0,flute:false,w:{eid,qs,due:Q.due,last,tr:{name:n.name}}});useSel.power=false;
+  S.w.tr=S.w.tr||{};S.w.tr[n.tr]=today();W.setOk[k]=(W.setOk[k]||0)+r.okN;if(last)S.day.best=Math.max(S.day.best,W.setOk[k]);save();
+  n.x=n.hx;n.y=n.hy;n.fx=n.x;n.fy=n.y;n.dir=n.d0;wShow();const msg=r.rw.slice();if(last)msg.push('📘 '+SETS[k].name+'の 10問を クリア！');wToast(msg);wHud();
+  await wSay(n.name,[r.win?(n.win||'まいった！ つよいね！'):(n.lose||'やった！ また しょうぶ しよう！')]);W.busy=false;}
+async function wRival(n){const td=today();S.w.tr=S.w.tr||{};
+  if(S.w.tr.rival===td){await wSay(n.name,['きょうの しょうぶは おわり！','あしたは まけないからな！']);return;}
+  if(wSetCap()||G.loading){await wSay(n.name,['きょうは もう おそい。\nしょうぶは また あしただ！']);return;}
+  await wSay(n.name,['おれは カイ。きみの ライバルだ！','バッジは いま '+badgeGot()+'こ か。おれも まけないぞ！']);
+  if(!await wAsk(n.name,'しょうぶだ！\nきみの にがてな 問題を 5問 出すぞ。うける？',['うける！','あとで']))return;
+  let qs=QS.filter(q=>{const r=S.rec[q.id];return r&&(r.lastOk===false||(r.n>=2&&r.ok/r.n<.6));}).sort(()=>Math.random()-.5).slice(0,5);
+  if(qs.length<5){const ex=pick2(S.mix,S.rec,null,CKEY[(Math.random()*CKEY.length)|0]).qs.filter(q=>!qs.includes(q));qs=qs.concat(ex.slice(0,5-qs.length));}
+  const due=new Set(qs.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).map(q=>q.id)),A=[...ACES],b=A[badgeGot()%A.length],eid=MON[b+'2']?b+'2':b;
+  W.busy=true;W.iris=.001;sfx.appear();await sleep(650);wPause();wSavePos();W.iris=0;
+  const r=await battle('g',stage('g'),{power:false,flute:false,w:{eid,qs,due,last:false,free:true,tr:{name:'ライバルの カイ'}}});
+  S.w.tr.rival=td;let it='';if(r.win){it=Math.random()<.5?'power':'flute';S.items[it]++;}save();wShow();wHud();
+  await wSay(n.name,r.win?['くっ… つよいな！','これを やるよ。'+ITEM[it]+'だ！\nあしたも しょうぶだぞ！']:['へへっ、おれの かちだ！','にがてを へらして、また こいよ！']);W.busy=false;}
+async function wLeague(n){const got=badgeGot(),all=badgeAll();
+  if(got<all){await wSay(n.name,['わたしは チャンピオンリーグの 案内人。','バッジを '+all+'こ あつめたら、富士山の リーグへ 案内しますよ。\n（いま '+got+'こ）']);return;}
+  if(wSetCap()){await wSay(n.name,['きょうは もう おそい。\nリーグへは また あした。']);return;}
+  if(!await wAsk(n.name,'バッジが '+all+'こ そろっていますね！\n富士山の チャンピオンリーグへ 行きますか？',['行く！','あとで']))return;
+  wPause();wSavePos();W.ret=true;champRun();}
 // ---------- 当たり判定・歩く ----------
 const wNpcAt=(x,y)=>W.npcs.find(n=>(n.x===x&&n.y===y)||(n.mv&&n.mv.tx===x&&n.mv.ty===y));
 const wMonAt=(x,y)=>W.mons.find(n=>n.x===x&&n.y===y);
@@ -3380,11 +3418,13 @@ function wStep(dir,fromPath){const p=W.p;if(p.mv||W.busy)return false;p.dir=dir;
   const mon=wMonAt(tx,ty);if(mon){wWild(mon);return false;}
   if(!wFree(tx,ty,'p')){if(dir===3&&m.door[wKey(tx,ty)]&&!fromPath){wAct();}else if(!fromPath&&p.bump!==W.f){p.bump=W.f;tone(150,.05,'square',0,.04);}return false;}
   const run=W.keys.Shift||fromPath==='run',dur=run?.115:.17;W.fo.mv={sx:W.fo.x,sy:W.fo.y,tx:p.x,ty:p.y,t:0,dur};W.fo.dir=p.x>W.fo.x?2:p.x<W.fo.x?1:p.y<W.fo.y?3:p.y>W.fo.y?0:W.fo.dir;W.fo.show=true;
-  p.mv={sx:p.x,sy:p.y,tx,ty,t:0,dur};p.st++;return true;}
+  p.px=p.x;p.py=p.y;p.mv={sx:p.x,sy:p.y,tx,ty,t:0,dur};p.st++;return true;}
 function wArrive(){const p=W.p,m=W.cur,t=m.base[p.y][p.x];
   tone(t===':'?520+Math.random()*90:150+Math.random()*30,.035,t===':'?'sawtooth':'triangle',0,t===':'?.018:.035);
-  if(p.st%10===0)wSavePos();const v=m.warp[wKey(p.x,p.y)];if(v){wWarp(v.to,v.x,v.y,v.d);return;}
+  if(p.st%10===0)wSavePos();const v=m.warp[wKey(p.x,p.y)];
+  if(v){if(v.need&&(S.course[m.course].gym||0)<v.need){W.path=null;const g=GYMS[m.course][v.need-1];p.x=p.px;p.y=p.py;p.fx=p.x;p.fy=p.y;p.dir=3-p.dir;wSay('',['この先は、'+g.name+'の バッジが ないと 通れない。','リーダーの '+g.ldn+'に かって、バッジを もらおう！']);return;}wWarp(v.to,v.x,v.y,v.d);return;}
   const mon=wMonAt(p.x,p.y);if(mon){wWild(mon);return;}
+  const tn=wSight();if(tn){wTrainer(tn);return;}
   if(W.path){if(!W.path.length){const a=W.after,ch=W.chase;W.path=null;W.after=null;if(a){p.dir=a.dir;wAct();}else if(ch&&W.mons.includes(ch.mon)&&ch.n++<8)wClick(ch.mon.x,ch.mon.y,ch.run,true);}else{const n=W.path.shift(),d=n[0]>p.x?2:n[0]<p.x?1:n[1]<p.y?3:0;if(!wStep(d,W.path.run?'run':true)){W.path=null;const a=W.after;W.after=null;if(a&&!W.path){/* じゃまが 入った */}}}}}
 async function wWarp(to,x,y,d){W.busy=true;W.path=null;await wFade(1);wLoad(to,x,y,d);wHud();music.play(W.cur.def.town?'map':'walk');wSavePos();await wFade(0);W.busy=false;wBanner();}
 function wBanner(){const b=$('wBanner'),m=W.cur;b.innerHTML='<b>'+wPlace()+'</b>'+(m.course?'<small>'+COURSES[m.course].name+'（'+shortSet(m.course)+'）</small>':'<small>'+(m.def.sub||'')+'</small>');b.classList.remove('on');void b.offsetWidth;b.classList.add('on');}
@@ -3407,7 +3447,9 @@ function wClick(tx,ty,run,keep){if(W.busy||W.dlg||W.menuOn)return;const m=W.cur,
 function wArrive0(){if(!W.p.mv&&W.path&&W.path.length){const p=W.p,n=W.path.shift(),d=n[0]>p.x?2:n[0]<p.x?1:n[1]<p.y?3:0;if(!wStep(d,W.path&&W.path.run?'run':true))W.path=null;}}
 // ---------- 話す・しらべる ----------
 async function wAct(){if(W.busy||W.dlg)return;const p=W.p,m=W.cur,x=p.x+W_D[p.dir][0],y=p.y+W_D[p.dir][1],k=wKey(x,y);
-  const n=W.npcs.find(o=>o.x===x&&o.y===y&&!o.mv);if(n){n.dir=3-p.dir;const L=typeof n.talk==='function'?n.talk():n.talk;sfx.pico();await wSay(n.name,L);return;}
+  const n=W.npcs.find(o=>o.x===x&&o.y===y&&!o.mv);if(n){n.dir=3-p.dir;sfx.pico();if(n.rival)await wRival(n);else if(n.champ)await wLeague(n);
+    else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()&&!wSetCap()&&!G.loading){await wTrainer(n,true);return;}
+    else await wSay(n.name,n.tr?[n.after||'いい しょうぶ だったね。また あした！']:typeof n.talk==='function'?n.talk():n.talk);if(n.tr)n.dir=n.d0;return;}
   if(m.sign[k]){sfx.pico();await wSay('かんばん',[typeof m.sign[k]==='function'?m.sign[k]():m.sign[k]]);return;}
   const o=m.door[k];if(o&&(p.dir===3||o.any)){sfx.pico();if(o.gym)return wGym();return o.act(o);}
   const mon=wMonAt(x,y);if(mon)wWild(mon);}
@@ -3415,14 +3457,15 @@ function wSay(name,lines){return new Promise(res=>{const L=(Array.isArray(lines)
   const next=()=>{if(typing){typing=false;tx.textContent=full;$('wNext').style.visibility='visible';return;}if(i>=L.length){box.classList.remove('on');W.dlg=null;res();return;}
     full=L[i++];tx.textContent='';typing=true;$('wNext').style.visibility='hidden';let j=0;const tick=()=>{if(!typing||W.dlg!==dl)return;tx.textContent=full.slice(0,++j);if(j%3===0)tone(660,.015,'square',0,.02);if(j>=full.length){typing=false;$('wNext').style.visibility='visible';}else setTimeout(tick,22);};tick();};
   const dl=W.dlg={next};next();});}
-function wAsk(name,text,opts){return new Promise(res=>{const box=$('wDlg');$('wName').textContent=name||'';$('wName').style.display=name?'':'none';$('wText').textContent=text;$('wNext').style.visibility='hidden';box.classList.add('on');let sel=0;
+const wAsk=(name,text,opts)=>wAskN(name,text,opts).then(i=>i===0);
+function wAskN(name,text,opts){return new Promise(res=>{const box=$('wDlg');$('wName').textContent=name||'';$('wName').style.display=name?'':'none';$('wText').textContent=text;$('wNext').style.visibility='hidden';box.classList.add('on');let sel=0;
   const ch=$('wChoice'),draw=()=>{ch.innerHTML='';opts.forEach((t,i)=>{const b=document.createElement('button');b.className='wopt'+(i===sel?' on':'');b.textContent=(i===sel?'▶ ':'　')+t;b.onclick=()=>done(i);ch.appendChild(b);});},
-    done=i=>{box.classList.remove('on');ch.innerHTML='';W.dlg=null;sfx.pico();res(i===0);};
+    done=i=>{box.classList.remove('on');ch.innerHTML='';W.dlg=null;sfx.pico();res(i);};
   W.dlg={next:()=>done(sel),move:d=>{sel=(sel+d+opts.length)%opts.length;tone(700,.03);draw();}};draw();});}
 function wToast(lines){const t=$('wToast');lines.forEach((s,i)=>setTimeout(()=>{const d=document.createElement('div');d.textContent=s;t.appendChild(d);setTimeout(()=>d.classList.add('out'),3600);setTimeout(()=>d.remove(),4200);},i*650));}
-const wPlace=()=>{const m=W.cur;return m.course?stage(m.course).place:m.def.name;};
+const wPlace=()=>{const m=W.cur;return m.course?(wLive()?stage(m.course).place:m.def.name):m.def.name;};
 function wHud(){if(!W.cur)return;const m=W.cur,L=lvInfo(S.exp);$('wPlace').textContent=wPlace()+(m.course?'（'+shortSet(m.course)+'）':'');
-  let s='バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;if(m.course){const k=m.course,st=S.course[k],gn=st.gym||0;s=(wBossNext(k)?'🏟 リーダーが まっている！':gn>=GYMN&&remZ(k)<0?'ジム せいは':'ジムまで あと '+Math.max(0,(gn>=GYMN?REM:NEED)-(st.since||0))+'回')+'　'+s;}
+  let s='バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;if(m.course){const k=m.course,st=S.course[k],gn=st.gym||0,g=wGymState(k,wSec());s=(g==='go'?'🏟 リーダーが まっている！':g==='lock'?'':g==='done'?(wLive()?'✔ ジム せいは':'✔ この道は クリア！ 先へ すすもう →'):'ジムまで あと '+Math.max(0,(gn>=GYMN?REM:NEED)-(st.since||0))+'回')+'　'+s;}
   $('wInfo').textContent=s;}
 // ---------- メニュー ----------
 const W_MENU=[['📖','ずかん',()=>wLeave(()=>show('zukan'))],['🏅','バッジ',()=>openBadges()],['🗾','ジムマップ',()=>openMap()],['🥋','とっくん道場',()=>wLeave(openDojo)],['📜','ミッション',()=>wLeave(()=>show('mis'))],['🎒','どうぐ',()=>wItems()],['📊','きろく',()=>wLeave(()=>show('rec'))],['⚙️','せってい',()=>wLeave(()=>show('set'))],['🏠','自分の へやへ',()=>wRoom()],['✖','とじる',()=>{}]];
@@ -3447,7 +3490,7 @@ function wUpdate(dt){const p=W.p,m=W.cur;W.t+=dt;W.f=Math.floor(W.t*4);
   if(!p.mv&&!W.busy&&!W.dlg&&!W.menuOn){const K=W.keys,d=K.ArrowDown||K.s?0:K.ArrowLeft||K.a?1:K.ArrowRight||K.d?2:K.ArrowUp||K.w?3:-1;if(d>=0){W.path=null;W.after=null;W.chase=null;wStep(d);}}
   p.fr=p.mv?Math.floor(p.mv.t*2+p.st*2)%4:0;
   const idle=!W.busy&&!W.dlg;
-  for(const n of W.npcs){if(wMoveEnt(n,dt))n.wait=1.2+Math.random()*3.5;n.fr=n.mv?(Math.floor(n.mv.t*2)+1)%4:0;
+  for(const n of W.npcs){if(n.bang>0)n.bang-=dt;if(wMoveEnt(n,dt))n.wait=1.2+Math.random()*3.5;n.fr=n.mv?(Math.floor(n.mv.t*2)+1)%4:0;
     if(idle&&n.walk&&!n.mv){n.wait-=dt;if(n.wait<=0){const d=(Math.random()*4)|0,tx=n.x+W_D[d][0],ty=n.y+W_D[d][1];n.dir=d;if(Math.abs(tx-n.hx)<=n.walk&&Math.abs(ty-n.hy)<=n.walk&&wFree(tx,ty,'n')&&!wMonAt(tx,ty)&&m.base[ty][tx]!==':'&&!(W.fo.show&&W.fo.x===tx&&W.fo.y===ty))n.mv={sx:n.x,sy:n.y,tx,ty,t:0,dur:.34};else n.wait=.8+Math.random()*2;}}}
   for(const o of W.mons){o.ph+=dt*6;if(wMoveEnt(o,dt)){o.wait=.7+Math.random()*2.2;if(o.x===p.x&&o.y===p.y&&!p.mv&&idle){wWild(o);break;}}
     if(idle&&!o.mv){o.wait-=dt;if(o.wait<=0){const d=(Math.random()*4)|0,tx=o.x+W_D[d][0],ty=o.y+W_D[d][1];if(tx>=0&&ty>=0&&tx<m.w&&ty<m.h&&m.base[ty][tx]===':'&&!m.block[ty][tx]&&!wMonAt(tx,ty)&&!wNpcAt(tx,ty)&&!(p.mv&&p.mv.tx===tx&&p.mv.ty===ty)){o.mv={sx:o.x,sy:o.y,tx,ty,t:0,dur:.42};if(W_D[d][0])o.flip=W_D[d][0]>0;}else o.wait=.5+Math.random();}}}
@@ -3467,13 +3510,13 @@ function wDraw(){const cv=$('wcv'),c=cv.getContext('2d'),m=W.cur,p=W.p,Z=W.Z,dpr
   for(const n of W.npcs)E.push({y:(n.fy+1)*WT-7,n});for(const o of W.mons)E.push({y:(o.fy+1)*WT-7,mon:o});
   if(W.fo.show&&!(W.fo.fx===p.fx&&W.fo.fy===p.fy))E.push({y:(W.fo.fy+1)*WT-8,fo:1});E.push({y:(p.fy+1)*WT-6,pl:1});
   if(W.train&&W.train.on)E.push({y:(m.def.train+1)*WT-2,tr:1});
-  const gy=m.course?stage(m.course).gy:null;
+  const gy=m.course?GYMS[m.course][wSec()]:null,gst=m.course?wGymState(m.course,wSec()):'';
   E.sort((a,b)=>a.y-b.y);
   const tallOver=(fx,fy)=>{const tx=Math.round(fx),ty=Math.round(fy);if(wBase(m,tx,ty)===':'){c.save();c.translate(tx*WT,ty*WT);wTallFront(c,(W.f+((tx+ty)%2))%2,W_PAL.day);c.restore();}};
   for(const e of E){c.save();
     if(e.o){const o=e.o;c.translate(o.cx,o.by);if(o.t==='chest'){o.f=W.f;if(o.cid)o.open=((S.w||{}).ch||{})[o.cid]===today();}let oo=o;if(o.gym&&gy)oo=Object.assign({},o,{mark:gy.name,col:COURSES[m.course].col});(W_OBJ[o.t]||W_OBJ.rock)(c,oo,W.f);
-      if(o.gym&&gy&&wBossNext(m.course)){const im=wImg(gy.ld);if(im.ok){c.drawImage(im,34,-64+Math.sin(W.t*3)*2,62,62);}c.restore();c.save();c.translate(o.cx+66,o.by-78+Math.sin(W.t*5)*3);wBang(c);}}
-    else if(e.n){const n=e.n;c.translate((n.fx+.5)*WT,(n.fy+1)*WT-7);wChar(c,n.look,n.dir,n.fr,!!n.mv);c.restore();tallOver(n.fx,n.fy);continue;}
+      if(o.gym&&gy&&gst==='go'){const im=wImg(gy.ld);if(im.ok){c.drawImage(im,34,-64+Math.sin(W.t*3)*2,62,62);}c.restore();c.save();c.translate(o.cx+66,o.by-78+Math.sin(W.t*5)*3);wBang(c);}}
+    else if(e.n){const n=e.n;c.translate((n.fx+.5)*WT,(n.fy+1)*WT-7);wChar(c,n.look,n.dir,n.fr,!!n.mv);if(n.bang>0){c.translate(0,-62);wBang(c);}else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()){c.translate(0,-58+Math.sin(W.t*4)*1.5);wEl(c,0,0,5,5,'#ffd95a',WO,1.4);c.fillStyle=WO;c.font='700 8px sans-serif';c.textAlign='center';c.fillText('！',0,3);}c.restore();tallOver(n.fx,n.fy);continue;}
     else if(e.mon){const o=e.mon,im=wImg(o.id),hop=o.mv?-Math.abs(Math.sin(o.mv.t*Math.PI))*9:-Math.abs(Math.sin(o.ph*.5))*2.5;c.translate((o.fx+.5)*WT,(o.fy+1)*WT-7);wShadow(c,13,4.5);
       if(im.ok){c.save();if(o.flip)c.scale(-1,1);c.drawImage(im,-23,-44+hop,46,46);c.restore();}if(o.rare){for(let i=0;i<3;i++){const a=W.t*3+i*2.1;wEl(c,Math.cos(a)*19,-24+Math.sin(a)*14,2.2,2.2,i%2?'#fff':'#ffe04a');}}
       c.restore();tallOver(o.fx,o.fy);continue;}
@@ -3513,8 +3556,12 @@ function wBack(){if(W.on&&W.ret){wShow();return true;}return false;}
 // 地図は 文字で かく。 . 草  , 花  : 草むら  = 道  p 石だたみ  s すな  ~ 水  B はし  f 花だん  d 田んぼ  r 線路  c ふみきり
 //   # 木  T まつ  U うめ  b 竹  R 岩  F さく  L とうろう  H はにわ  W いど ／ 数字・英大文字は lg で きめる たてもの
 const wGate=(to,x,y,nm)=>async()=>{if(await wAsk('時代のとびら',nm+'\n行きますか？',['行く','やめる'])){[392,523,659,784].forEach((f,i)=>tone(f,.14,'triangle',i*.09,.08));wWarp(to,x,y,0);}};
+const wGate2=(k,a,ax,ay,b,bx,by,who)=>async()=>{const gn=S.course[k].gym||0,nm=COURSES[k].name+'（'+shortSet(k)+'）';let to=null;
+  if(gn<1){if(await wAsk(who||'時代のとびら',nm+'へ\n行きますか？',['行く','やめる']))to=[a,ax,ay];}
+  else{const i=await wAskN(who||'時代のとびら',nm+'\nどちらへ 行きますか？',['はじめの道（'+GYMS[k][0].short+'）','おくの道（'+GYMS[k][1].short+'）','やめる']);if(i===0)to=[a,ax,ay];else if(i===1)to=[b,bx,by];}
+  if(to){[392,523,659,784].forEach((f,i)=>tone(f,.14,'triangle',i*.09,.08));wWarp(to[0],to[1],to[2],to[0]===a?0:2);}};
 const wHome=(x,y)=>async()=>{if(await wAsk('時代のとびら','ハカタの町へ もどりますか？',['もどる','やめる']))wWarp('town',x,y,0);};
-const wGymSign=k=>()=>{const g=stage(k).gy;return '↑ '+g.name+'\nリーダー：'+g.ldn;};
+const wGymSign=(k,i)=>()=>{const g=GYMS[k][i||0];return '↑ '+g.name+'\nリーダー：'+g.ldn;};
 const WMAPS={
 town:{name:'ハカタの町',sub:'ふるさとの 町',town:1,fx:'petal',bfly:3,rows:[
  "##############################",
@@ -3539,14 +3586,14 @@ town:{name:'ハカタの町',sub:'ふるさとの 町',town:1,fx:'petal',bfly:3,
  "#.,..#......,.......#....,...#",
  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
  "##############################"],
- lg:{'1':{t:'gate',base:'p',col:'#3f9450',mark:'古代〜鎌倉',act:wGate('h1',2,8,'古代〜鎌倉の道（歴史）へ')},
-     '2':{t:'gate',base:'p',col:'#e0a52a',mark:'室町〜江戸',act:wGate('h2',2,8,'室町〜江戸の道（歴史）へ')},
-     '3':{t:'gate',base:'p',col:'#d8402c',mark:'近代・現代',act:wGate('h3',2,9,'近代・現代の道（歴史）へ')},
+ lg:{'1':{t:'gate',base:'p',col:'#3f9450',mark:'古代〜鎌倉',act:wGate2('h1','h1',2,8,'h1b',1,8)},
+     '2':{t:'gate',base:'p',col:'#e0a52a',mark:'室町〜江戸',act:wGate2('h2','h2',2,8,'h2b',1,8)},
+     '3':{t:'gate',base:'p',col:'#d8402c',mark:'近代・現代',act:wGate2('h3','h3',2,9,'h3b',1,9)},
      '4':{t:'torii',base:'='},
      '5':{t:'house',mark:'じぶんち',act:async()=>{if(await wAsk('','自分の へやに 入りますか？',['入る','やめる']))wRoom();}},
      '6':{t:'dojo',mark:'とっくん道場',act:()=>wLeave(openDojo)},
      '7':{t:'shop',mark:'ミッション',act:()=>wLeave(()=>show('mis'))},
-     '8':{t:'station',mark:'ハカタえき',act:async()=>{if(await wAsk('駅員さん','東京行きの 汽車が 出ます。\n国会への道（公民）へ 行きますか？',['のる','やめる'])){tone(880,.5,'square',0,.06);wWarp('p1',4,8,0);}}},
+     '8':{t:'station',mark:'ハカタえき',act:wGate2('p','p1',4,8,'p1b',1,8,'駅員さん')},
      '9':{t:'shop',mark:'ずかん館',act:()=>wLeave(()=>show('zukan'))}},
  signs:[[13,11,'↑ 時のやしろ\n3つの とびらが、むかしの 日本へ つながっている'],[28,11,'→ 日本列島の旅（地理の道）'],[13,19,'ハカタえき\n東京・国会への道（公民）'],[8,11,'ここは ハカタの町\nスペースキーで しらべる・話す。Esc で メニュー']],
  warps:[[29,12,'g1',1,8,2],[29,13,'g1',1,9,2]],
@@ -3556,9 +3603,10 @@ town:{name:'ハカタの町',sub:'ふるさとの 町',town:1,fx:'petal',bfly:3,
   [8,19,'obasan',0,1,'おばさん',['博多は むかしから、大陸との げんかん口でね。','鎌倉時代には、元の 大軍が ここへ せめてきたのよ。\n「元寇」って いうの。']],
   [11,19,'ekiin',0,0,'駅員さん',['まもなく 東京行きの 汽車が 出ます。','国会議事堂の ある 町では、公民の しゅぎょうが できますよ。']],
   [21,15,'girl',0,1,'女の子',['この池、コイが いるんだよ。','ジムの リーダーに かつと、バッジが もらえるんだって。\n10こ あつめると、チャンピオンに いどめるらしいよ！']],
-  [26,11,'boy',0,0,'カイ',()=>['おれは カイ。きみの ライバルだ！','バッジは いま '+badgeGot()+'こ か。\nおれも まけないぞ！','この先の 東の道は「日本列島の旅」。\n地理の モンスターが いるぜ。']],
+  [26,11,'boy',0,0,'カイ',[],{rival:1}],
+  [17,19,'shinshi',0,0,'リーグの案内人',[],{champ:1}],
   [24,11,'sensei',0,0,'師範',['とっくん道場へ ようこそ。','にがてな 分野を えらんで、10問の けいこが できますぞ。']]]},
-g1:{name:'日本列島の旅',course:'g',bfly:3,rows:[
+g1:{name:'日本列島の旅',course:'g',sec:0,bfly:3,rows:[
  "##############################",
  "#RRR..::::::...~~..::::......#",
  "#RR...::::::...~~..:::::...X.#",
@@ -3567,8 +3615,8 @@ g1:{name:'日本列島の旅',course:'g',bfly:3,rows:[
  "#..............~~............#",
  "#....T.........~~........G...#",
  "#..............~~........=...#",
- "===============BB============#",
- "===============BB============#",
+ "===============BB=============",
+ "===============BB=============",
  "#..:::::.......~~....:::::...#",
  "#..:::::..,....~~....:::::.#.#",
  "#ssssssssssssss~~ssssssssssss#",
@@ -3578,11 +3626,13 @@ g1:{name:'日本列島の旅',course:'g',bfly:3,rows:[
  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"],
  lg:{'G':{gym:1},'X':{t:'chest',any:1,cid:'g1',act:wChest('g1')}},
  signs:[[24,7,wGymSign('g')],[2,7,'← ハカタの町'],[12,7,'川は 山から 海へ ながれる\n上流・中流・下流で ようすが かわる']],
- warps:[[0,8,'town',28,12,1],[0,9,'town',28,13,1]],
+ warps:[[0,8,'town',28,12,1],[0,9,'town',28,13,1],[29,8,'g2',1,8,2,1],[29,9,'g2',1,9,2,1]],
  npcs:[[6,12,'ryoshi',0,1,'りょうし',['この海は 玄界灘。あたたかい 対馬海流が ながれているんだ。','日本の まわりの 海流は 4つ。\n黒潮・親潮・対馬海流・リマン海流だ！']],
   [19,7,'girl',0,0,'旅の人',['地図を 見るときは、まず 方位と しゅくしゃくを たしかめるの。','上が 北。地図記号も おぼえておくと べんりよ。']],
-  [10,6,'kid',0,2,'こども',['キラキラ 光ってるのは、めずらしい モンスターだよ！','どうぐの「ふえ」を ふくと、出てくるんだ。Esc の メニューから つかえるよ。']]]},
-h1:{name:'古代〜鎌倉の道',course:'h1',fx:'leaf',bfly:2,rows:[
+  [10,6,'kid',0,2,'こども',['キラキラ 光ってるのは、めずらしい モンスターだよ！','どうぐの「ふえ」を ふくと、出てくるんだ。Esc の メニューから つかえるよ。']],
+  [21,7,'boy',0,0,'たんけんか ユウ',[],{tr:'g1',pre:'地図を もって 日本一周の とちゅうさ。\nきみ、しょうぶ しよう！',win:'まいった！ 地理は きみの かちだ！',lose:'へへ、もっと 地図を 見てごらん！'}],
+  [28,7,'ekiin',1,0,'関所の番人',()=>(S.course.g.gym||0)>=1?['どうぞ お通りください。','この先は 日本アルプスと 西の海道です。']:['この先は、北の大地ジムの バッジが ないと 通れません。']]]},
+h1:{name:'古代の道',course:'h1',sec:0,fx:'leaf',bfly:2,rows:[
  "##############################",
  "#.#....::::::..#.............#",
  "#......::::::......K.........#",
@@ -3591,7 +3641,7 @@ h1:{name:'古代〜鎌倉の道',course:'h1',fx:'leaf',bfly:2,rows:[
  "#...t....................=...#",
  "#........................=...#",
  "#.2......................=...#",
- "#============================#",
+ "#=============================",
  "#...dddddd..::::::...dddddd..#",
  "#...dddddd..::::::...dddddd..#",
  "#...dddddd..::::::...dddddd..#",
@@ -3599,11 +3649,14 @@ h1:{name:'古代〜鎌倉の道',course:'h1',fx:'leaf',bfly:2,rows:[
  "#.#..,......::::::....,...#.X#",
  "##############################"],
  lg:{'2':{t:'gate',base:'.',col:'#3f9450',mark:'ハカタの町',act:wHome(8,3)},'K':{t:'kofun'},'t':{t:'tateana'},'Y':{t:'takayuka'},'G':{gym:1},'X':{t:'chest',any:1,cid:'h1',act:wChest('h1')}},
+ warps:[[29,8,'h1b',1,8,2,1]],
  signs:[[4,7,'時代のとびら：ハカタの町へ'],[24,5,wGymSign('h1')],[19,3,'古墳（こふん）\n王や 豪族の おはか。まわりに はにわを ならべた']],
  npcs:[[12,7,'yayoi',0,1,'弥生の人',['米づくりが はじまって、むらが 大きく なったんだ。','とれた 米は、高床倉庫に しまうよ。\nねずみがえしも ついてる！']],
   [6,6,'yayoi',0,1,'縄文の人',['どんぐりや 貝を あつめて くらしているよ。','食べた 貝がらを すてた ところが、貝塚だ。']],
+  [17,7,'yayoi',0,0,'むらの わかもの',[],{tr:'h1',pre:'むらで いちばんの ものしりは ぼくだ！\nしょうぶ！',win:'すごい…！ きみが むらいちばんだ！',lose:'まだまだ だね。また おいで！'}],
+  [28,7,'kizoku',1,0,'関所の番人',()=>(S.course.h1.gym||0)>=1?['通るが よい。','この先は 奈良の都、そして 鎌倉へ つづく。']:['この先は、飛鳥ジムの バッジが ないと 通れぬ。']],
   [20,5,'kizoku',0,0,'古墳の番人',['日本で いちばん 大きい 古墳は、大阪・堺市の 大仙古墳。','前が 四角で、うしろが 丸い。前方後円墳と いうのだ。']]]},
-h2:{name:'室町〜江戸の道',course:'h2',fx:'petal',rows:[
+h2:{name:'室町・戦国の道',course:'h2',sec:0,fx:'petal',rows:[
  "##############################",
  "#bb.:::::...........:::::.bb.#",
  "#b..:::::...........:::::..b.#",
@@ -3612,17 +3665,20 @@ h2:{name:'室町〜江戸の道',course:'h2',fx:'petal',rows:[
  "#.............==.............#",
  "#.....h.......==...h......h..#",
  "#.2...........==.............#",
- "#============================#",
+ "#=============================",
  "#...:::::..........:::::::...#",
  "#...:::::....W.....:::::::...#",
  "#.b.:::::.....X....:::::::.b.#",
  "##############################"],
  lg:{'2':{t:'gate',base:'.',col:'#e0a52a',mark:'ハカタの町',act:wHome(14,3)},'C':{gym:1},'h':{t:'house',col:'#4f5878',act:()=>wSay('',['るすの ようだ。'])},'X':{t:'chest',any:1,cid:'h2',act:wChest('h2')}},
+ warps:[[29,8,'h2b',1,8,2,1]],
  signs:[[13,5,wGymSign('h2')],[4,7,'時代のとびら：ハカタの町へ'],[12,10,'五街道の はじまりは 江戸の 日本橋']],
  npcs:[[11,7,'chonin',0,1,'町人',['江戸時代は 260年も つづいた、平和な 時代さ。','五街道は、東海道・中山道・甲州街道・日光街道・奥州街道だよ。']],
+  [9,7,'bushi',0,0,'ろうにん ゲン',[],{tr:'h2',pre:'そこの 者、うでだめしに\nいざ じんじょうに しょうぶ！',win:'みごと…！ せっしゃの まけで ござる。',lose:'しゅぎょうが たりぬな！'}],
+  [28,7,'bushi',1,0,'関所の番人',()=>(S.course.h2.gym||0)>=1?['通って よし！','この先は 江戸の町じゃ。']:['この先は、戦国ジムの バッジが ないと 通れぬ！']],
   [17,5,'bushi',0,0,'武士',['室町幕府を ひらいたのは 足利尊氏。','応仁の乱の あと、戦国時代が はじまったのだ。']],
   [21,7,'obasan',0,1,'町のおかみ',['「天下の台所」と よばれたのは 大阪よ。','全国の 米や 特産物が あつまったの。']]]},
-h3:{name:'近代・現代の道',course:'h3',train:6,rows:[
+h3:{name:'文明開化の道',course:'h3',sec:0,train:6,rows:[
  "##############################",
  "#.........................X..#",
  "#....:::::....M.....:::::....#",
@@ -3632,16 +3688,19 @@ h3:{name:'近代・現代の道',course:'h3',train:6,rows:[
  "rrrrrrrrrrrrrrccrrrrrrrrrrrrrr",
  "#.............==.............#",
  "#.2...........==.............#",
- "#============================#",
+ "#=============================",
  "#..:::::::..........::::::...#",
  "#..:::::::....,.....::::::...#",
  "##############################"],
  lg:{'2':{t:'gate',base:'.',col:'#d8402c',mark:'ハカタの町',act:wHome(20,3)},'M':{gym:1},'X':{t:'chest',any:1,cid:'h3',act:wChest('h3')}},
+ warps:[[29,9,'h3b',1,9,2,1]],
  signs:[[18,3,wGymSign('h3')],[4,8,'時代のとびら：ハカタの町へ'],[12,7,'ふみきり\n汽車が 通るときは わたれません']],
  npcs:[[18,5,'shinshi',0,0,'紳士',['1872年（明治5年）、新橋と 横浜の あいだに\n日本で はじめての 鉄道が 走ったのです。','文明開化で、ガス灯や レンガの 建物が ふえました。']],
   [10,7,'ekiin',0,0,'駅員さん',['汽車が 通るときは、ふみきりで まってくださいね。','北九州の 八幡製鉄所が できて、日本の 重工業が 発展しました。']],
+  [8,8,'shinshi',0,0,'しんぶん記者 トク',[],{tr:'h3',pre:'号外！ 号外！\nきみの 知識を しゅざい させてくれ！',win:'これは 大スクープだ！ きみの かち！',lose:'ざんねん。つぎの 号で また 会おう！'}],
+  [28,8,'ekiin',1,0,'関所の番人',()=>(S.course.h3.gym||0)>=1?['どうぞ。この先は 昭和・現代の 街です。']:['この先は、文明開化ジムの バッジが ないと 通れません。']],
   [21,8,'girl',0,1,'女学生',['大正時代には、ラジオ放送が はじまったの。','1925年には 普通選挙法。\n25才以上の 男子 ぜんいんに 選挙権が みとめられたわ。']]]},
-p1:{name:'国会への道',course:'p',bfly:2,rows:[
+p1:{name:'国会への道',course:'p',sec:0,bfly:2,rows:[
  "##############################",
  "#..X.........................#",
  "#.....:::::.......:::::......#",
@@ -3650,16 +3709,120 @@ p1:{name:'国会への道',course:'p',bfly:2,rows:[
  "#..........ppppppp...........#",
  "#..........ppppppp...........#",
  "#...S......ppppppp...........#",
- "#pppppppppppppppppppppppppppp#",
+ "#ppppppppppppppppppppppppppppp",
  "#pppppppppppppppppppppppppppp#",
  "#..:::::::....#.#....::::::..#",
  "#..:::::::...........::::::..#",
  "##############################"],
  lg:{'N':{gym:1},'X':{t:'chest',any:1,cid:'p1',act:wChest('p1')},'S':{t:'station',mark:'えき',act:async()=>{if(await wAsk('駅員さん','ハカタの町へ もどりますか？',['のる','やめる'])){tone(880,.5,'square',0,.06);wWarp('town',14,18,0);}}}},
+ warps:[[29,8,'p1b',1,8,2,1]],
  signs:[[19,5,wGymSign('p')],[8,7,'えき：ハカタの町へ'],[9,5,'国会議事堂\n国の きまり（法律）を つくる ところ']],
  npcs:[[10,6,'giin',0,0,'議員さん',['国会は、国の きまり＝法律を つくる ところです。','衆議院と 参議院の 二院制ですよ。']],
   [20,6,'shinshi',0,0,'記者',['三権分立とは、立法・行政・司法を 分けること。','国会が 立法、内閣が 行政、裁判所が 司法だ！']],
+  [24,7,'giin',0,0,'ひしょ ノリ',[],{tr:'p1',pre:'先生に 会う まえに、\nわたしと しょうぶ してください！',win:'おみそれ しました！',lose:'もっと 公民を べんきょう してきてください。'}],
+  [27,7,'giin',1,0,'関所の番人',()=>(S.course.p.gym||0)>=1?['どうぞ。この先は 三権の広場と 世界の広場です。']:['この先は、国会ジムの バッジが ないと 通れません。']],
   [22,9,'kid',0,2,'見学の子',['国会議事堂は、東京の 永田町に あるんだよ。','18才に なったら、選挙に 行けるんだ！']]]},
+g2:{name:'アルプスと 西の海道',course:'g',sec:1,bfly:2,rows:[
+ "##############################",
+ "#RRRR..:::::...RRR...:::::.RR#",
+ "#RR.T..:::::....R....:::::..R#",
+ "#T.....:::::.........:::::...#",
+ "#..........~~~~~.............#",
+ "#...T......~~~~~.........G...#",
+ "#..........~~~~~.........=...#",
+ "#........................=...#",
+ "=============================#",
+ "=============================#",
+ "#..:::::....T......:::::::...#",
+ "#..:::::...........:::::::.X.#",
+ "#T.:::::..,....T...:::::::..T#",
+ "##############################"],
+ lg:{'G':{gym:1},'X':{t:'chest',any:1,cid:'g2',act:wChest('g2')}},
+ signs:[[24,7,wGymSign('g',1)],[2,7,'← 日本列島の旅'],[10,7,'日本アルプス\n飛騨・木曽・赤石の 3つの 山脈']],
+ warps:[[0,8,'g1',28,8,1],[0,9,'g1',28,9,1]],
+ npcs:[[14,7,'ryoshi',0,0,'やまおとこ ゴウ',[],{tr:'g2',pre:'山は いいぞ〜！\nおれと 地理で しょうぶだ！',win:'ガハハ！ きみは 山より 高いな！',lose:'山を なめちゃ いかんぞ！'}],
+  [6,6,'girl',0,1,'旅の人',['日本アルプスは「日本の屋根」と よばれているの。','飛騨山脈・木曽山脈・赤石山脈の 3つよ。']],
+  [20,7,'obasan',0,1,'おばさん',['瀬戸内海は 波が しずかで、のりや かきの 養しょくが さかんよ。','雨が 少ないから、ため池も 多いの。']]]},
+h1b:{name:'都と 鎌倉の道',course:'h1',sec:1,fx:'petal',rows:[
+ "##############################",
+ "#U..:::::...........:::::..U.#",
+ "#...:::::.....G.....:::::....#",
+ "#...:::::....ppp....:::::....#",
+ "#..P.........ppp.........P...#",
+ "#............ppp.............#",
+ "#.....L......ppp......L......#",
+ "#............ppp.............#",
+ "=pppppppppppppppppppppppppppp#",
+ "#...:::::..........:::::::...#",
+ "#...:::::..........:::::::...#",
+ "#U..:::::.....X....:::::::.U.#",
+ "##############################"],
+ lg:{'G':{gym:1},'P':{t:'pagoda'},'X':{t:'chest',any:1,cid:'h1b',act:wChest('h1b')}},
+ signs:[[17,3,wGymSign('h1',1)],[2,7,'← 古代の道'],[10,7,'朱雀大路\n都の まん中を 南北に 通る 大きな道']],
+ warps:[[0,8,'h1',28,8,1]],
+ npcs:[[8,7,'kizoku',0,0,'きぞく マロ',[],{tr:'h1b',pre:'ほほほ。まろと 歌あわせ…\nいや、知恵くらべを いたそう。',win:'あなや！ まろの まけで おじゃる。',lose:'ほほほ。まだまだ で おじゃるな。'}],
+  [20,5,'kizoku',0,1,'役人',['710年、奈良に 平城京が つくられた。','794年には 京都の 平安京に 都が うつったのじゃ。']],
+  [22,7,'bushi',0,1,'御家人',['1185年、源頼朝は 守護と 地頭を おいた。','将軍と 御家人は、ご恩と 奉公で むすばれて おる。']]]},
+h2b:{name:'江戸の町',course:'h2',sec:1,rows:[
+ "##############################",
+ "#b.:::::......~~.............#",
+ "#..:::::......~~.............#",
+ "#..:::::......~~.....C.......#",
+ "#.............~~....L==L.....#",
+ "#...h.....h...~~.....==......#",
+ "#.............~~.....==......#",
+ "#.............~~.....==......#",
+ "==============BB=============#",
+ "#.............~~.............#",
+ "#..:::::..W...~~...:::::::...#",
+ "#b.:::::......~~...:::::::.Xb#",
+ "##############################"],
+ lg:{'C':{gym:1},'h':{t:'house',col:'#4f5878',act:()=>wSay('',['のれんが かかっている。おみせは じゅんび中の ようだ。'])},'X':{t:'chest',any:1,cid:'h2b',act:wChest('h2b')}},
+ signs:[[19,5,wGymSign('h2',1)],[2,7,'← 室町・戦国の道'],[16,7,'日本橋\n五街道の 出発点']],
+ warps:[[0,8,'h2',28,8,1]],
+ npcs:[[8,7,'chonin',0,0,'とびの かしら タツ',[],{tr:'h2b',pre:'てやんでい！ 江戸っ子は 気が みじかいんだ。\nさっさと しょうぶ！',win:'こいつぁ まいった！',lose:'べらぼうめ！ 出なおして きな！'}],
+  [18,9,'obasan',0,1,'町のおかみ',['参勤交代で、大名は 1年おきに 江戸と 領地を 行き来したのよ。','鎖国の あいだも、長崎の 出島では オランダと 貿易を していたの。']],
+  [25,6,'chonin',0,1,'かわらばん売り',['1853年、ペリーが 浦賀に 来たぞ！','よく年には 日米和親条約が むすばれたんだ。']]]},
+h3b:{name:'昭和・現代の街',course:'h3',sec:1,rows:[
+ "##############################",
+ "#............................#",
+ "#..:::::...D......O...:::::..#",
+ "#..:::::..............:::::..#",
+ "#..:::::.....G........:::::..#",
+ "#............pp..............#",
+ "#............pp..............#",
+ "#............pp..............#",
+ "#............pp..............#",
+ "=pppppppppppppppppppppppppppp#",
+ "#..:::::::..........::::::...#",
+ "#..:::::::....X.....::::::...#",
+ "##############################"],
+ lg:{'G':{gym:1,gt:'biru'},'D':{t:'biru',col:'#c9b8a0',act:()=>wSay('',['ビルの 中から、テレビの 音が 聞こえる。'])},'O':{t:'tower'},'X':{t:'chest',any:1,cid:'h3b',act:wChest('h3b')}},
+ signs:[[16,5,wGymSign('h3',1)],[2,8,'← 文明開化の道'],[19,3,'電波とう\n1958年に 東京タワーが できた']],
+ warps:[[0,9,'h3',28,9,1]],
+ npcs:[[20,8,'kid',0,0,'ゲームずき ソラ',[],{tr:'h3b',pre:'いま いいとこ なんだけど…\nしょうぶなら うけるよ！',win:'つよっ！ チートじゃ ないよね？',lose:'やったね。ぼくの かち〜！'}],
+  [8,8,'shinshi',0,1,'サラリーマン',['1964年、東京オリンピックに 合わせて 東海道新幹線が 開通しました。','高度経済成長で、くらしが 大きく かわったんです。']],
+  [24,6,'girl',0,1,'学生',['1945年、日本は ポツダム宣言を 受け入れたの。','1946年に 日本国憲法が 公布、よく年に 施行されたわ。']]]},
+p1b:{name:'三権と 世界の広場',course:'p',sec:1,bfly:2,rows:[
+ "##############################",
+ "#............................#",
+ "#..:::::......G......:::::...#",
+ "#..:::::...ppppppp...:::::...#",
+ "#..........ppppppp...........#",
+ "#....J.....pppQppp......J....#",
+ "#..........ppppppp...........#",
+ "#..........ppppppp...........#",
+ "=pppppppppppppppppppppppppppp#",
+ "#pppppppppppppppppppppppppppp#",
+ "#..:::::::...........::::::..#",
+ "#..:::::::.....X.....::::::..#",
+ "##############################"],
+ lg:{'G':{gym:1,gt:'gym'},'Q':{t:'fountain',base:'p'},'J':{t:'flagpole'},'X':{t:'chest',any:1,cid:'p1b',act:wChest('p1b')}},
+ signs:[[19,4,wGymSign('p',1)],[2,7,'← 国会への道'],[9,5,'三権分立\n立法（国会）・行政（内閣）・司法（裁判所）']],
+ warps:[[0,8,'p1',28,8,1]],
+ npcs:[[22,7,'giin',0,0,'べんごし ミカ',[],{tr:'p1b',pre:'異議あり！\nあなたの 知識を しょうめい してください。',win:'…みとめます。あなたの かちです。',lose:'しょうこ ふじゅうぶん ですね。'}],
+  [8,6,'shinshi',0,1,'外交官',['国際連合の 本部は、アメリカの ニューヨークに あります。','安全保障理事会の 常任理事国は 5か国ですよ。']],
+  [20,6,'girl',0,1,'ボランティア',['SDGsは、2030年までに 世界で めざす 17の 目標よ。','ユニセフは 世界の 子どもたちを まもる 活動を しているの。']]]},
 };
 // ---------- 時代とモンスター ----------
 const ERAS=[
@@ -4067,7 +4230,7 @@ document.addEventListener('pointerdown',()=>{music.init();if(AC&&AC.state==='sus
 function setBgm(v){S.bgm=v;save();const c=music.cur||'map';music.stop();if(v)music.play(c);}
 
 // ---------- 画面 ----------
-function show(n){$('app').classList.toggle('wide',(n==='world'||(n==='battle'&&W.on))&&innerWidth>=760);document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('s-'+n).classList.add('on');
+function show(n){$('app').classList.toggle('wide',(n==='world'||n==='battle')&&innerWidth>=760);document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('s-'+n).classList.add('on');
   if(n==='zukan')drawZukan();if(n==='rec')drawRec();if(n==='set')drawSet();if(n==='mis')drawMis();}
 const badgeSvg=(e,ch)=>`<svg viewBox="0 0 44 44"><path d="M14 2h16l-3 14h-10z" fill="${e.col}" stroke="#33231a" stroke-width="2"/><circle cx="22" cy="27" r="14" fill="#ffd95a" stroke="#33231a" stroke-width="2.5"/><circle cx="22" cy="27" r="10" fill="none" stroke="#c9972e" stroke-width="1.5"/><text x="22" y="32" font-size="13" font-weight="700" text-anchor="middle" fill="#7a2d12">${ch||e.name[0]}</text></svg>`;
 function slot(id,cls=''){const c=S.caught[id],s=S.seen[id];return `<div class="in ${c?'':'sil'} ${cls}">${c||s?artSvg(id):'<svg viewBox="0 0 120 120"><text x="60" y="78" font-size="50" text-anchor="middle" fill="#33231a" opacity=".3">？</text></svg>'}</div>`;}
@@ -4138,7 +4301,7 @@ function goHome(){mic.close();if(wBack())return;W.on=false;ensureDay();const L=l
    +hs('',34,15,32,20.3,'openMap()','まどの そと<small>ジムマップ</small>')
    +hs('',70,16.9,25,14,'openBadges()',`バッジ<small>${got}/${all}</small>`)
    +hs('',3.5,38.4,24,25.3,"show('zukan')",`ずかん<small>${zk}/${ALLMON.length}</small>`)
-   +hs('go',72,36.9,26.5,26.9,'wEnter()',`そとへ ▶<small>歩いて ぼうけん</small>`)
+   +(dayN()<seq().length?hs('go',72,36.9,26.5,26.9,'wEnter()',`${h.n?'つづき':'きょうの 1しゅう'} ▶<small>${shortSet(h.si)}${h.n?'':' から'}</small>`):hs('go',72,36.9,26.5,26.9,'wEnter()',`そとへ ▶<small>歩いて ぼうけん</small>`))
    +hs(h.dn.length?'rv':'',5,80.5,23,12,"show('rec')",`きろく<small>${h.dn.length?'×'+h.dn.length+'問':''}</small>`)
    +hs(useSel.power||useSel.flute?'rv':'',72,79.7,24,13,'openItems()',useSel.power||useSel.flute?'つかう ✔':`どうぐ<small>×${items}</small>`);
   const vis=ALLMON.filter(m=>S.caught[m]&&m!==S.partner&&!STARTERS.includes(m)).sort(()=>Math.random()-.5).slice(0,2);
@@ -4304,7 +4467,7 @@ async function battle(ck,sg,use){
   $('bg').innerHTML=bgSvg(boss?sg.gbg:sg.bg);$('btns').innerHTML='';$('msg').textContent='';$('qbox').style.display='none';$('mbox').style.display='flex';
   eSp.querySelector('.in').innerHTML=artSvg(eid);pSp.querySelector('.in').innerHTML=artSvg(pid);
   eSp.className='sprite enemy off'+(boss?' boss':'')+(champ?' gold':'');pSp.className='sprite player off';eSp.style.opacity=1;eSp.style.transform='';$('scroll').className='';$('combo').className='';
-  $('eName').textContent=boss?gy.ldn:enm;$('eType').textContent=boss?'':sg.type+'タイプ';$('eTag').textContent=champ?'チャンピオン':kind==='b'?'ジムリーダー':kind==='r'?'★レア':'';$('eTag').style.display=kind==='c'?'none':'';
+  $('eName').textContent=boss?gy.ldn:enm;$('eType').textContent=boss?'':sg.type+'タイプ';$('eTag').textContent=champ?'チャンピオン':kind==='b'?'ジムリーダー':kind==='r'?'★レア':'';$('eTag').style.display=kind==='c'?'none':'';if(wq&&wq.tr){$('eTag').textContent='トレーナー';$('eTag').style.display='';if(wq.free)$('eType').textContent='';}
   $('pName').textContent=monName(pid);$('pLv').textContent=L0.l;setHp($('eHp'),1);setHp($('pHp'),1);
   const eIn=eSp.querySelector('.in'),ldShow=()=>{$('eName').textContent=gy.ldn;eIn.innerHTML=artSvg(gy.ld);eSp.classList.remove('dizzy','gold');eSp.style.transform='';eSp.style.opacity=1;};
   if(!wq)await say(champ?CHAMP.name+'\n地理・歴史・公民\nぜんぶの 問題だ！':no+'セット目\n'+SETS[si].name+'の 問題だ！',500);
@@ -4313,6 +4476,7 @@ async function battle(ck,sg,use){
     await say(gy.ldn+'\n「'+gy.hi+'」',1100);
     eSp.classList.add('off');await sleep(380);eIn.innerHTML=artSvg(eid);$('eName').textContent=enm;if(champ)eSp.classList.add('gold');eSp.classList.remove('off');await sleep(450);
     await say(gy.ldn+'は '+enm+'を\nくりだした！');}
+  else if(wq&&wq.tr){await say(wq.tr.name+'が\nしょうぶを しかけてきた！',500);eSp.classList.remove('off');await sleep(450);await say(wq.tr.name+'は '+enm+'を\nくりだした！');}
   else{eSp.classList.remove('off');await sleep(450);if(kind==='r')sparks(72,26,18);
     await say(kind==='r'?'めずらしい '+enm+'が\nとびだしてきた！':'やせいの '+enm+'が\nとびだしてきた！');}
   pSp.classList.remove('off');await say('たのむぞ！ '+monName(pid)+'！'+(use.power?'\n'+ITEM.power+'が ひかった！':''),350);
@@ -4371,6 +4535,8 @@ async function battle(ck,sg,use){
         if(badgeGot()>=badgeAll()){rw.push('👑 バッジが 10こ そろった！ へやの まどの 地図から、チャンピオンリーグに いどめる');await say('バッジが 10こ そろった！\nチャンピオンリーグへの\n道が ひらいた！',900);}
         else await say(st.gym<GYMN?'つぎは\n'+GYMS[ck][st.gym].name+'を めざそう！':COURSES[ck].name+'の\nジムを せいは した！',700);}
       else{st.since=0;await say(gy.ldn+'に また かった！',600);}}}
+  else if(win&&wq&&wq.tr){S.day.wins++;eSp.style.transform='scale(0)';eSp.style.opacity=0;sparks(72,30,20);sfx.win();await say(enm+'は たおれた！\n'+wq.tr.name+'との しょうぶに かった！',700);
+    if(!wq.free){st.wins++;if(wq.last){if(gn<GYMN)st.since=Math.min(NEED,st.since+1);else if(remZ(ck)>=0)st.since=Math.min(REM,(st.since||0)+1);}}}
   else if(win){S.day.wins++;await say('いまだ！ まきものを なげた！',150);$('scroll').className='fly';await sleep(700);
     eSp.style.transform='scale(0)';eSp.style.opacity=0;$('scroll').className='wob';await sleep(1900);sparks(72,30,20);sfx.win();
     const first=!S.caught[eid];S.caught[eid]=(S.caught[eid]||0)+1;
@@ -4378,11 +4544,11 @@ async function battle(ck,sg,use){
     st.wins++;if(wq&&!wq.last){}else if(gn<GYMN){st.since=Math.min(NEED,st.since+1);if(st.since===NEED)rw.push('🏟 '+GYMS[ck][gn].name+'に いどめる！ つぎは リーダーの '+GYMS[ck][gn].ldn+'と しょうぶ');}
       else if(remZ(ck)>=0){st.since=Math.min(REM,(st.since||0)+1);if(st.since===REM)rw.push('🏟 つぎは '+GYMS[ck][remZ(ck)].name+'の '+GYMS[ck][remZ(ck)].ldn+'と さいせん！ かつと きりふだが しんか');}}
   else if(boss){sfx.lose();await say(enm+'は まだ たおせない…\n（のこりHP '+eHp+'）もっと速く！',700);eSp.classList.add('off');await sleep(380);ldShow();eSp.classList.remove('off');await sleep(400);await say(gy.ldn+'\n「'+gy.lose+'」',1000);}
-  else{sfx.lose();await say(enm+'は にげてしまった…\n（のこりHP '+eHp+'）'+(wq?'':'もっと速く！'),800);
-    if(wq&&wq.last){if(gn<GYMN)st.since=Math.min(NEED,st.since+1);else if(remZ(ck)>=0)st.since=Math.min(REM,(st.since||0)+1);}}
+  else{sfx.lose();await say(wq&&wq.tr?wq.tr.name+'に まけてしまった…\n（あいての のこりHP '+eHp+'）':enm+'は にげてしまった…\n（のこりHP '+eHp+'）'+(wq?'':'もっと速く！'),800);
+    if(wq&&wq.last&&!wq.free){if(gn<GYMN)st.since=Math.min(NEED,st.since+1);else if(remZ(ck)>=0)st.since=Math.min(REM,(st.since||0)+1);}}
   if(!boss&&(!wq||wq.last))st.rot=(st.rot||0)+1;
   // けいけんち
-  let gain=Math.round(total/10)+revOk*20+(win?30:0)+(boss&&win?100:0)+(champ&&win?200:0);
+  let gain=Math.round(total/10)+revOk*20+(win?30:0)+(boss&&win?100:0)+(champ&&win?200:0)+(wq&&wq.tr&&win?40:0);
   for(const m of todayMiss())if(!S.day.done.includes(m.id)&&S.day[m.id]>=m.n){S.day.done.push(m.id);const it=Math.random()<.5?'power':'flute';S.items[it]++;gain+=40;
     rw.push('📜 ミッションたっせい「'+m.t+'」 '+ITEM[it]+'を もらった');}
   if(streakMsg)rw.push(streakMsg);
@@ -4391,7 +4557,7 @@ async function battle(ck,sg,use){
   if(L1.l>L0.l){sfx.lvup();$('pLv').textContent=L1.l;await say(monName(pid)+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ レベル'+L1.l+'に あがった');}
   if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
   // つかまえた あいての しんか
-  if(win&&!champ&&!isEvo(eid)&&!S.caught[eid+'2']){const left=evoLeft(eid);
+  if(win&&!champ&&!(wq&&wq.tr)&&!isEvo(eid)&&!S.caught[eid+'2']){const left=evoLeft(eid);
     if(left<=0){await evolve(eid,eid+'2');rw.push('✨ '+monName(eid)+'が '+monName(eid+'2')+'に しんかした！ ずかんを 見てみよう');}
     else rw.push(boss?'🌱 '+monName(eid)+'：この道の ジムを 2つ クリアして、リーダーに もういちど かつと しんか':'🌱 '+monName(eid)+'：あと '+left+'回 つかまえると しんか');}
   pushSave();
