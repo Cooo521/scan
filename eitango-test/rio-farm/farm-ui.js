@@ -308,7 +308,7 @@ ${timeUp() ? `<div class="donep night">🌙 ${canSleep() ? 'そろそろ ねる 
 ${revBtn}
 <p class="note" style="font-size:11px;color:#5d7a45;">テスト版 ${FARM_VER} ／ ${gasLine()}</p>`, '#CFEFB4', {bgm:true});
     chips(); toolbar(); stripHtml = ''; todoCache = null; strip();
-    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => L.GATE_ORDER.map(a => isLocked(a) ? 1 : 0).join(''), masterNew, treeStage:() => FarmStory.treeStage(F), env:() => ({season:L.seasonOn(F) ? L.seasonOf(F) : -1, weather:L.weatherOf(F)}), night:isNight}, onTap, {reset:!!S.farmNews || !!S.welcome});
+    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => L.GATE_ORDER.map(a => isLocked(a) ? 1 : 0).join(''), masterNew, treeStage:() => FarmStory.treeStage(F), env:() => ({season:L.seasonOn(F) ? L.seasonOf(F) : -1, weather:L.weatherOf(F)}), night:isNight, travArea}, onTap, {reset:!!S.farmNews || !!S.welcome});
     if (S.farmNews) { const nw = S.farmNews; S.farmNews = null; const tk = S.tok; setTimeout(() => { if (tk === S.tok) celebrate(nw); }, 600); }
     else if (S.news13) { S.news13 = false; setMsg(`<b>あたらしく なったよ！</b><br>① 絵の 下の <b>どうぐばこ</b>で どうぐを えらぶ<br>② <b>じょうろ</b>で 水やり（えいたんごの ○で 水が ふえる）<br>③ おわったら <b>ベッド</b>で ねよう<br><small>くわしくは 上の「？」あそびかた</small>`); }
     else if (S.welcome) { S.welcome = false; setMsg(`ようこそ、${NAME}の ぼくじょうへ！<br>きいろい やじるしの はたけを タップして、かぶの タネを まいてみよう`); }
@@ -462,7 +462,7 @@ ${revBtn}
       });
     } else if (h.type === 'shop') FarmView.go(h, () => shop());
     else if (h.type === 'flowers') FarmView.go(h, () => flowers());
-    else if (h.type === 'npc') FarmView.go(h, () => { if (storyTalk(h.id) || heartEvent(h.id) || festivalTalk(h.id)) return; npcTalk(h); giftOffer(h.id); });
+    else if (h.type === 'npc') FarmView.go(h, () => { if (storyTalk(h.id) || heartEvent(h.id) || festivalTalk(h.id) || npcHint(h)) return; npcTalk(h); giftOffer(h.id); });
     else if (h.type === 'house2') FarmView.go(h, () => house2(h));
     else if (h.type === 'chest') {
       FarmView.go(h, () => {
@@ -933,6 +933,27 @@ ${rows}
   }
 
   /* ---------- 町の人と話す（日によって内容がちがう） ---------- */
+  /* ---------- f15：町の 人の ヒント（今の ようすに 合う ひとこと。そのあと「はなしを きく」で いつもの 話） ---------- */
+  function hintCtx(){
+    const {p, empty} = planInfo(), sp = storyProg();
+    return {dayKey:fday(), known:knownAll(), studyDone:!!p.finished, studyNone:empty && !p.finished, canFish:fishWords().length >= 3, open:openAreas(),
+      story:sp ? {items:sp.items, wordsLeft:sp.words.need - sp.words.have} : null};
+  }
+  function npcHint(h){
+    const P = FarmTalk.PEOPLE[h.id]; if (!P) return false;
+    const hint = L.hintFor(F, h.id, hintCtx()); if (!hint) return false;
+    L.markHint(F, h.id, hint.key, fday()); Farm.touch(true); S.npcH = h; sfx.good();
+    setMsg(`<b>${P.name}</b> <small>${P.job}</small><br><b class="nx hint">💡 ヒント</b> ${FarmTalk.html(hint.text)}`, spr(P.sprite + '0', 3));
+    if (hint.en) speakEn(hint.en);
+    setAct(`<button class="actb" data-a="npcmore">▶ はなしを きく</button>`);
+    return true;
+  }
+  /* たびびとの ソラさんは、あたらしい はなしが ない日は ひらいた フィールドに 出かける（牧場の日で かわる） */
+  function travArea(){
+    if (FarmTalk.isTurn('trav', today()) || L.heartEventReady(F, 'trav')) return 'village';
+    const o = ['orchard', 'deepwood', 'westtown'].filter(a => !isLocked(a)); if (!o.length) return 'village';
+    const i = F.day % (o.length + 1); return i < o.length ? o[i] : 'village';
+  }
   function npcTalk(h){
     const id = h.id, P = FarmTalk.PEOPLE[id]; if (!P) return;
     const t = today(), turn = FarmTalk.isTurn(id, t), who = spr(P.sprite + '0', 3);
@@ -1270,6 +1291,7 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     quiz(d){ quizAnswer(d); },
     rowharvest(d){ rowHarvest(d.r === 'home' ? 'home' : +d.r); }, rowplant(d){ rowPlant(d.r === 'home' ? 'home' : +d.r); },
     map(){ map(); }, goto(d){ go(d.k); }, rowtill(d){ rowTill(d.r === 'home' ? 'home' : +d.r); }, rowwater(d){ rowWater(d.r === 'home' ? 'home' : +d.r); },
+    npcmore(){ const h = S.npcH; S.npcH = null; if (h) { npcTalk(h); giftOffer(h.id); } },
     usetool(d){ pickTool(d.t); }, autotool(){ toggleAuto(); }, sleep(){ goSleep(); }, diary(){ diary(null); },
     buyfield(){ const r = L.buyField(F); if (!r.ok) { sfx.no(); return; } sfx.lvup(); Farm.touch(); coins(); setAct(''); setMsg(`はたけが <b>${r.n}マス</b>に ひろがったよ！<br><small>まん中の かんばんで、1れつ まとめて できるよ</small>`); },
     cast(d){ cast(!!(d && d.sea)); }, fishans(d){ fishAnswer(d); }, fishdex(){ fishdex(); },

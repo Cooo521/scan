@@ -621,4 +621,25 @@ t('f14 にんじん：つぎに ひらく 場所と あと何こ。たからば�
   assert.strictEqual(L.defOf('rasp').ja, 'きいちご'); assert.strictEqual(L.pickSpot(f, 'orchard', 'or4').item, 'rasp'); assert.strictEqual(f.bag.berry, undefined);
   assert.strictEqual(L.sellValue(Object.assign(L.newFarm(0), {bag:{apple:2, herb:1}})), 100);
 });
+t('f15 町の 人の ヒント：今の ようすに 合う ものを 1人 1日 1回', () => {
+  const f = L.newFarm(0); L.enableCan(f); f.seeds = {turnip:3}; f.bag = {}; f.junk = {}; f.hard = {}; f.opened = {forest:1, beach:1, cape:1}; f.twig = {tw0:1};
+  const c = {dayKey:'d1', known:354, studyDone:true, canFish:false, open:{forest:true, beach:true, cape:true}, story:null};
+  assert.ok(L.plant(f, 0, 'turnip').ok); delete f.plots[0].w; f.water = 0;
+  let h = L.hintFor(f, 'bake', c); assert.strictEqual(h.key, 'water_empty'); assert.strictEqual(h.en, 'watering can');
+  f.water = 5; h = L.hintFor(f, 'bake', c); assert.strictEqual(h.key, 'water_dry'); assert.ok(h.text.includes('1マス'));
+  L.markHint(f, 'bake', h.key, 'd1'); assert.strictEqual(L.hintFor(f, 'bake', c), null, '同じ人は 1日 1回'); assert.notStrictEqual(L.hintFor(f, 'mayor', c).key, 'water_dry', '同じ ヒントは その日 1回');
+  assert.strictEqual(L.hintFor(f, 'bake', Object.assign({}, c, {dayKey:'d2'})).key, 'water_dry', 'つぎの日は また 言う');
+  h = L.hintFor(f, 'trav', c); assert.strictEqual(h.key, 'gate_near'); assert.ok(h.text.includes('あと 6こ') && h.text.includes('かじゅえん'));
+  h = L.hintFor(f, 'trav', Object.assign({}, c, {known:360})); assert.strictEqual(h.key, 'gate_open'); assert.ok(h.text.includes('かじゅえん'));
+  f.opened.orchard = 1; h = L.hintFor(f, 'trav', Object.assign({}, c, {known:360, open:{orchard:true}})); assert.strictEqual(h.key, 'chest');
+  f.chest.ch_or = 1; f.picked = {or0:1, or1:1, or2:1, or3:1, or4:1, or5:1}; assert.strictEqual(L.hintFor(f, 'trav', Object.assign({}, c, {known:360, open:{orchard:true}})).key, 'gate_far');
+  h = L.hintFor(f, 'smith', Object.assign({}, c, {story:{items:[{id:'wood', have:1, need:3}], wordsLeft:4}})); assert.strictEqual(h.key, 'story_item'); assert.ok(h.text.includes('あと 2こ') && h.text.includes('おの')); assert.strictEqual(h.en, 'wood');
+  assert.strictEqual(L.hintFor(f, 'book', Object.assign({}, c, {story:{items:[], wordsLeft:4}})).key, 'story_words');
+  f.unlock.smith = 1; f.bag = {copper:3}; f.coins = 500; h = L.hintFor(f, 'smith', c); assert.strictEqual(h.key, 'tool_up'); assert.ok(h.text.includes('じょうろ'));
+  f.plots[0].w = 1; assert.strictEqual(L.hintFor(f, 'zakka', c).key, 'sow'); f.seeds = {}; assert.strictEqual(L.hintFor(f, 'zakka', c).key, 'sleep'); f.slept = 'd1'; assert.strictEqual(L.hintFor(f, 'zakka', c), null, '言う ことが なければ 言わない');
+  assert.strictEqual(L.hintFor(f, 'zakka', Object.assign({}, c, {studyDone:false})).key, 'study');
+  L.HINTS.forEach(x => { assert.ok(x.key && x.who.length && typeof x.when === 'function' && typeof x.text === 'function', x.key); x.who.forEach(w => assert.ok(['book', 'bake', 'trav', 'kid', 'mayor', 'zakka', 'smith', 'fisher'].includes(w))); });
+  assert.strictEqual(new Set(L.HINTS.map(x => x.key)).size, L.HINTS.length);
+  const g = L.fix({coins:1, hint:'x'}); assert.deepStrictEqual([g.hint, g.hintSaid], [{}, {}]);
+});
 console.log(n + ' tests passed');

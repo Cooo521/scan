@@ -139,9 +139,13 @@ const FarmView = (() => {
   /* f14：あたらしい フィールドの ひながた。o＝{title, walk, map, exits, labels, draw(put, F, t), things:[{id, r:[x0,y0,x1,y1], to, fx}]} */
   function wildArea(id, o){
     return {title:o.title, walk:o.walk, map:o.map, exits:o.exits, labels:o.labels || [], under(){},
-      objects(put, F, t){ o.draw(put, F, t); forageDraw(put, F, id); twigDraw(put, F, id); chestDraw(put, F, id); },
-      over(){},
+      objects(put, F, t, walk){
+        o.draw(put, F, t); forageDraw(put, F, id); twigDraw(put, F, id); chestDraw(put, F, id);
+        V.npcs.forEach(n => { d(bx, 'shadow12', n.x - 6, n.y - 3); put(FarmTalk.PEOPLE[n.id].sprite + (n.mv ? 1 + walk : 0), n.x - 8, n.y - 20, n.y); });   /* f15：出かけてきた 人 */
+      },
+      over(c, F, t, bob){ V.npcs.forEach(n => { if (M.npcNew && M.npcNew(n.id)) d(c, 'bubble_ex', n.x - 5, n.y - 32 + bob); }); },
       hit(x, y, F){
+        for (const n of V.npcs) if (Math.abs(x - n.x) < 10 && y > n.y - 22 && y < n.y + 4) return beside({type:'npc', id:n.id}, n, 20);
         const pet = petHit(x, y, F); if (pet) return pet;
         const fo = forageHit(x, y, F, id); if (fo) return fo;
         const tw = twigHit(x, y, F, id); if (tw) return tw;
@@ -659,6 +663,9 @@ const FarmView = (() => {
     smith:{x:222, y:152, x0:210, x1:230, y0:142, y1:160, sp:8},
     fisher:{area:'beach', x:116, y:98, x0:100, x1:130, y0:86, y1:104, sp:10}
   };
+  /* f15：たびびと（trav）は 日に よって あたらしい フィールドに 立つ（M.travArea が 場所を きめる） */
+  const TRAV_SPOT = {orchard:{x:226, y:122, x0:208, x1:246, y0:116, y1:126, sp:12}, deepwood:{x:176, y:118, x0:156, x1:200, y0:114, y1:124, sp:12}, westtown:{x:110, y:78, x0:92, x1:140, y0:70, y1:86, sp:12}};
+  const homeOf = id => { if (id === 'trav' && M && M.travArea) { const a = M.travArea(); if (TRAV_SPOT[a]) return Object.assign({area:a}, TRAV_SPOT[a]); } return NPC_HOME[id]; };
   function refresh(){
     if (!V) return;
     const F = M.farm(), fl = M.flowers();
@@ -681,7 +688,7 @@ const FarmView = (() => {
     const r = V.rio, wk = AREAS[V.area].walk;
     r.x = sp.x; r.y = sp.y; r.dir = sp.dir || 'f'; r.flip = !!sp.flip; r.mv = false; r.cb = null; V.q = [];
     V.pet.x = Math.max(wk.x0, Math.min(wk.x1, r.x + (r.x > 72 ? -14 : 14))); V.pet.y = Math.max(wk.y0 + 6, Math.min(wk.y1, r.y + 4)); V.pet.mv = false; V.pet.next = 2; V.pet.idle = 0;
-    V.npcs = Object.keys(NPC_HOME).filter(id => (NPC_HOME[id].area || 'village') === V.area).map((id, i) => ({id, x:NPC_HOME[id].x, y:NPC_HOME[id].y, tx:0, ty:0, mv:false, wait:1 + i, flip:false}));
+    V.npcs = Object.keys(NPC_HOME).filter(id => (homeOf(id).area || 'village') === V.area).map((id, i) => ({id, x:homeOf(id).x, y:homeOf(id).y, tx:0, ty:0, mv:false, wait:1 + i, flip:false}));
     V.ducks = V.area === 'pasture' ? [{x:40, y:124, tx:0, ty:0, mv:false, wait:1, flip:false}, {x:70, y:136, tx:0, ty:0, mv:false, wait:2.4, flip:true}] : [];
     V.bf = V.area === 'hill' ? [{a:0, r:26, cx:70, cy:92, sp:.8}, {a:2, r:18, cx:98, cy:128, sp:-1.1}, {a:4, r:14, cx:44, cy:140, sp:1.3}] : [];
     V.fx = []; V.texts = []; V.fishing = null; V.title = {text:AREAS[V.area].title, age:0};
@@ -768,7 +775,7 @@ const FarmView = (() => {
       if (h.peck > 0 && !h.mv) h.peck -= dt;
       if (wander(h, V.area === 'coop' ? YARD_IN : YARD, adult ? 13 : 22, dt, [.8, 3])) h.peck = adult && Math.random() < .6 ? 1 + Math.random() : 0;
     });
-    V.npcs.forEach(n => { const hm = NPC_HOME[n.id]; wander(n, hm, hm.sp, dt, n.id === 'kid' ? [.4, 1.2] : [2.5, 4]); });
+    V.npcs.forEach(n => { const hm = homeOf(n.id); wander(n, hm, hm.sp, dt, n.id === 'kid' ? [.4, 1.2] : [2.5, 4]); });
     V.ducks.forEach(u => wander(u, {x0:28, x1:86, y0:112, y1:146}, 9, dt, [1, 3]));
     V.barnA.forEach((a, i) => wander(a, BARN_BOX, F.barn[i] && F.barn[i].kind === 'cow' ? 9 : 12, dt, [2, 4]));
     V.bf.forEach(b => { b.a += dt * b.sp; });

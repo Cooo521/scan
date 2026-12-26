@@ -107,7 +107,7 @@ const FarmLogic = (() => {
       plotN:6, plots:new Array(MAX_PLOTS).fill(null), seeds:{turnip:6}, bag:{}, nest:{},
       hens:[{name:HEN_NAMES[0], heart:0, age:CHICK_DAYS, pet:''}],
       pet:null, decor:{}, friends:{}, field:new Array(FIELD_PLOTS).fill(null), fieldN:0, bait:BAIT_PER_DAY, fishN:0, fishDex:{},
-      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0, story:{ch:0, st:'new', base:0}, unlock:{}, seasonBase:0, gift:{}, hev:{}, fest:{key:'', n:0, cup:0}, tools:{}, house:1, mined:{}, mineHp:{}, cooked:0, hold:{}, canOn:0, water:0, twig:{}, slept:'', diary:[], chest:{}};
+      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0, story:{ch:0, st:'new', base:0}, unlock:{}, seasonBase:0, gift:{}, hev:{}, fest:{key:'', n:0, cup:0}, tools:{}, house:1, mined:{}, mineHp:{}, cooked:0, hold:{}, canOn:0, water:0, twig:{}, slept:'', diary:[], chest:{}, hint:{}, hintSaid:{}};
   }
   /* こわれた・古い保存を受け取っても動くように形をととのえる */
   function fix(f){
@@ -125,7 +125,7 @@ const FarmLogic = (() => {
     if (!Array.isArray(f.plots)) f.plots = [];
     f.plots = f.plots.slice(0, MAX_PLOTS).map(fixPlot);
     while (f.plots.length < MAX_PLOTS) f.plots.push(null);
-    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master', 'story', 'unlock', 'gift', 'hev', 'fest', 'tools', 'mined', 'mineHp', 'hold', 'twig', 'chest'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
+    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master', 'story', 'unlock', 'gift', 'hev', 'fest', 'tools', 'mined', 'mineHp', 'hold', 'twig', 'chest', 'hint', 'hintSaid'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
     if (!Array.isArray(f.hens)) f.hens = d.hens;
     f.hens = f.hens.slice(0, MAX_HENS).map((h, i) => ({name:String((h && h.name) || HEN_NAMES[i] || 'コッコ').slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+(h && h.heart) || 0))), age:Math.max(0, Math.floor(+(h && h.age) || 0)), pet:String((h && h.pet) || '')}));
@@ -742,6 +742,76 @@ const FarmLogic = (() => {
     const n = toolLv(f, 'axe'); f.twig[id] = 1; add(f.bag, 'wood', n);
     return {ok:true, got:{id:'wood', n}};
   }
+  /* ---------- f15：町の 人の ヒント ----------
+     今の ようすに 合う ヒントを、上から じゅんに さがす。who＝その ヒントを 言う 人。1人 牧場の1日に 1回、同じ ヒントは その日 1回だけ。
+     c＝{dayKey, known おぼえた数, studyDone, studyNone, canFish, open:{場所:ひらいたか}, story:{items:[{id, have, need}], wordsLeft}}。
+     文の 中の {…} は えいご（色が つく・読み上げる） */
+  const SRC = {
+    wood:'えだを おので きると 手に 入るよ。えだは ぼくじょうの さくの そばと もりに おちている', stone:'はたけや ぼくじょうの いしを、ハンマーで わると 手に 入るよ',
+    turnip:'かぶの タネを まいて、水を やって そだてよう', potato:'じゃがいもの タネを まいて そだてよう', carrot:'にんじんの タネを まいて そだてよう', cabbage:'キャベツの タネを まいて そだてよう',
+    egg:'とりごやの すを タップすると ひろえるよ', milk:'なやの うしから もらえるよ', mushroom:'もりで ひろえるよ', nut:'もりで ひろえるよ', shell:'うみの すなはまで ひろえるよ',
+    copper:'やまの どうくつの 岩を ハンマーで わると 出るよ', silver:'やまの どうくつの 岩から 出るよ。出る 物は 日に よって かわる', gold:'やまの どうくつの おくの 岩から 出るよ',
+    stew:'いえを 大きく すると、キッチンで 作れるよ（ミルク・じゃがいも・にんじん）', apple:'かじゅえんの りんごの 木を タップしよう', herb:'もりの おくで ひろえるよ'
+  };
+  const ALLP = ['book', 'bake', 'trav', 'kid', 'mayor', 'zakka', 'smith', 'fisher'];
+  const opened = c => a => !!(c.open || {})[a];
+  const HINTS = [
+    {key:'gate_open', who:['trav', 'mayor', 'kid'], when:(f, c) => { const n = newlyOpen(f, c.known || 0); return n.length ? n[n.length - 1] : null; },
+      text:a => `「${GATE_JA[a]}」への 道が ひらいたよ！ ちず（{map}）から 行ってごらん`},
+    {key:'water_empty', who:['bake', 'mayor', 'zakka', 'book'], when:f => !!f.canOn && needWater(f).length > 0 && f.water < 1,
+      text:() => 'じょうろ（{watering can}）が からっぽだね。えいたんごで ○を とると、○の数だけ 水が 入るよ'},
+    {key:'water_dry', who:['bake', 'mayor', 'kid', 'zakka'], when:f => (f.canOn && f.water > 0 && needWater(f).length) || null,
+      text:n => `はたけに、水（{water}）が まだの さくもつが ${n}マス あるね。どうぐばこで じょうろを えらんで、さくもつを タップしてごらん`},
+    {key:'story_item', who:['mayor', 'smith', 'fisher', 'book'], when:(f, c) => ((c.story && c.story.items) || []).find(i => i.have < i.need && SRC[i.id] && defOf(i.id)) || null,
+      text:i => `お話に いる「${defOf(i.id).ja}」（{${defOf(i.id).en}}）が、あと ${i.need - i.have}こ いるね。${SRC[i.id]}`},
+    {key:'story_words', who:['mayor', 'book'], when:(f, c) => (c.story && c.story.wordsLeft > 0 && c.story.wordsLeft) || null,
+      text:n => `お話を すすめるには、たんご（{word}）を あと ${n}こ おぼえよう。えいたんごで ○に すると ふえるよ`},
+    {key:'gate_near', who:['trav', 'kid', 'book'], when:(f, c) => { const g = nextGate(c.known || 0); return g && !g.soon && g.left <= 20 ? g : null; },
+      text:g => `あと ${g.left}こ おぼえたら、「${g.ja}」が ひらくよ。もう すこし！（{Almost there!}）`},
+    {key:'chest', who:['trav', 'kid', 'fisher'], when:(f, c) => GATE_ORDER.find(a => opened(c)(a) && chestsOf(a).some(x => !f.chest[x.id])) || null,
+      text:a => `「${GATE_JA[a]}」に、たからばこ（{treasure chest}）が あるらしいよ。えいごの クイズで あくんだって`},
+    {key:'tool_up', who:['smith'], when:f => (f.unlock.smith && Object.keys(TOOLS).find(t => { const s = toolNext(f, t); return s && count(f.bag, s.ore) >= s.n && f.coins >= s.coins && (!s.need || f.unlock[s.need]); })) || null,
+      text:t => `こうせきと コインが たまったな。かじやで ${TOOLS[t].ja}（{${TOOLS[t].en}}）を 強く できるぞ`},
+    {key:'can_small', who:['smith', 'bake'], when:f => !!f.canOn && toolLv(f, 'can') < 2 && openPlots(f).filter(i => plotAt(f, i)).length > canCap(f),
+      text:() => 'はたけが 広く なったね。かじやで じょうろ（{watering can}）を 強く すると、水が たくさん 入るよ'},
+    {key:'ore', who:['smith'], when:f => !!f.unlock.smith && mineLeft(f).length > 0 && !count(f.bag, 'copper') && !count(f.bag, 'silver') && !count(f.bag, 'gold'),
+      text:() => 'こうせき（{ore}）は、やまの どうくつで とれる。どうぐばこで ハンマーを えらんで、岩を わるんだ'},
+    {key:'junk', who:['kid', 'smith', 'mayor'], when:f => openPlots(f).some(i => soilOf(f, i) === 'junk'),
+      text:() => 'はたけの じゃまものは、どうぐばこで どうぐを えらんで とるんだよ。いしは ハンマー（{hammer}）、くさは かま、えだは おの'},
+    {key:'twig', who:['smith', 'kid', 'book'], when:f => twigLeft(f, 'farm').length > 0 && count(f.bag, 'wood') < 5,
+      text:() => 'えだ（{branch}）は、ぼくじょうの さくの そばと もりに おちているよ。おので きると「き」に なる'},
+    {key:'sow', who:['bake', 'zakka', 'mayor'], when:f => seedsNow(f).length > 0 && openPlots(f).some(i => soilOf(f, i) === 'ready'),
+      text:() => 'あいている はたけが あるね。どうぐばこで「て」を えらんで、タネ（{seed}）を まこう。まいた日は 水が いらないよ'},
+    {key:'ship', who:['zakka', 'bake', 'fisher'], when:f => (sellValue(f) >= 100 && sellValue(f)) || null,
+      text:v => `もちものを しゅっかばこに 入れると、${v}コイン（{coin}）に なるよ`},
+    {key:'house', who:['mayor'], when:f => f.house < 2 && f.coins >= HOUSE2.coins && count(f.bag, 'wood') >= HOUSE2.wood && count(f.bag, 'stone') >= HOUSE2.stone,
+      text:() => 'き・いし・コインが そろったね。やくばで いえ（{house}）を 大きく できるよ。キッチンが つくんじゃ'},
+    {key:'cook', who:['bake', 'zakka'], when:f => f.house >= 2 && Object.keys(RECIPES).some(k => Object.keys(RECIPES[k]).every(i => count(f.bag, i) >= RECIPES[k][i])),
+      text:() => 'ざいりょうが そろっているね。いえの キッチンで りょうり（{cooking}）が できるよ'},
+    {key:'fish', who:['fisher', 'trav'], when:(f, c) => (c.canFish && f.bait > 0 && f.bait) || null,
+      text:n => `エサ（{bait}）が ${n}こ あるね。やまの みずうみか うみを タップすると、つりが できるよ`},
+    {key:'forage', who:['trav', 'fisher', 'book'], when:(f, c) => GATE_ORDER.find(a => opened(c)(a) && forageLeft(f, a).length > 0) || null,
+      text:a => `「${GATE_JA[a]}」に、ひろえる ものが あるよ。まいにち また 出てくるんだ（{every day}）`},
+    {key:'sleep', who:['mayor', 'bake', 'book', 'zakka'], when:(f, c) => !!f.canOn && !!c.studyDone && f.slept !== c.dayKey,
+      text:() => 'えいたんごが おわったら、いえの ベッド（{bed}）で ねよう。きょうの ことが にっきに のこるよ'},
+    {key:'rain', who:ALLP, when:f => !!f.canOn && weatherOf(f) !== 'sun',
+      text:() => 'きょうは 雨や 雪の日（{rainy day}）。さくもつは かってに ぬれるから、水やりは いらないよ'},
+    {key:'gate_far', who:['trav'], when:(f, c) => { const g = nextGate(c.known || 0); return g && !g.soon ? g : null; },
+      text:g => `つぎは「${g.ja}」。たんごを あと ${g.left}こ おぼえると ひらくよ（{Good luck!}）`},
+    {key:'study', who:ALLP, when:(f, c) => !c.studyDone && !c.studyNone,
+      text:() => 'えいたんご（{English words}）を すると、じょうろに 水が 入って、ぼくじょうの 1日が すすむよ'}
+  ];
+  function hintFor(f, id, c){
+    c = c || {};
+    if (f.hint[id] === c.dayKey) return null;
+    for (const h of HINTS) {
+      if (!h.who.includes(id) || f.hintSaid[h.key] === c.dayKey) continue;
+      const v = h.when(f, c);
+      if (v) { const text = h.text(v, f, c), m = text.match(/\{([^}]+)\}/); return {key:h.key, text, en:m ? m[1] : ''}; }
+    }
+    return null;
+  }
+  function markHint(f, id, key, dayKey){ f.hint[id] = dayKey; f.hintSaid[key] = dayKey; }
   /* ざっかや */
   const ZAKKA = [{id:'present', cost:80}, {id:'cookie', cost:40}];
   function buyZakka(f, id){
@@ -756,7 +826,7 @@ const FarmLogic = (() => {
     festivalToday, festivalOpen, festivalDone, ZAKKA, buyZakka,
     CAN_CAP, canCap, enableCan, addWater, isWet, needWater, waterPlot, waterMany, sleep, SLEEP_COIN, DIARY_MAX, TWIGS, twigLeft, cutTwig,
     NO_SHIP, shipCount, TOOLS, TOOL_STEPS, toolLv, toolNext, upgradeTool, MINE, MINE_HP, mineLeft, mineOre, hitMine, RECIPES, canCook, cook, HOUSE2, upgradeHouse, brushBarn, BABY_HEART,
-    todoList, todoDone, keyDone, GATES, GATE_JA, GATE_ORDER, SOON, nextGate, newlyOpen, CHESTS, chestsOf, openChest, gateOpen, FORAGE, forageItem, forageLeft, pickSpot, masterDone, MASTER_N, SEA_FISH, JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
+    HINTS, hintFor, markHint, todoList, todoDone, keyDone, GATES, GATE_JA, GATE_ORDER, SOON, nextGate, newlyOpen, CHESTS, chestsOf, openChest, gateOpen, FORAGE, forageItem, forageLeft, pickSpot, masterDone, MASTER_N, SEA_FISH, JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
     isOpen, plotAt, openPlots, nextFieldStep, buyField, rowPlots, rowOpen, harvestRow, plantRow, rowInfo, harvestList, plantList, listInfo, homePlots, useBait, catchFish,
     DECOR, PLOT_STEPS, MAX_PLOTS, MAX_HENS, CHICK_COST, CHICK_DAYS, HEART_MAX, BIG_EGG_HEART, COIN,
     newFarm, fix, count, coinFor, earn, isUnlocked, stageOf, daysLeft, plant, harvest, useFert, sellValue, shipAll, buySeed,
