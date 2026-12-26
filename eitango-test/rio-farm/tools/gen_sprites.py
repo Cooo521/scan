@@ -1211,6 +1211,90 @@ for _k in ('cow', 'sheep'):
         _a = SPR['%s%d' % (_k, _f)]; SPR['%sb%d' % (_k, _f)] = _a.resize((max(1, _a.size[0] * 2 // 3), max(1, _a.size[1] * 2 // 3)), Image.NEAREST)
 
 # ------------------------------------------------------------ 書き出し
+# ------------------------------------------------------------ f14：あたらしい フィールド（かじゅえん・もりの おく・むらの 西）
+def swap(im, m):
+    im = im.copy(); px = im.load(); mm = {hx(a)[:3]: hx(b) for a, b in m.items()}
+    for y in range(im.height):
+        for x in range(im.width):
+            c = px[x, y]
+            if c[3] and c[:3] in mm: px[x, y] = mm[c[:3]]
+    return im
+def appletree():
+    im = tree().copy(); d = ImageDraw.Draw(im)
+    for (x, y) in ((9, 12), (19, 9), (25, 19), (13, 22), (20, 25), (6, 20)):
+        d.rectangle((x, y, x + 2, y + 2), fill=hx('#e8564e')); d.point((x, y), fill=hx('#ffb3c1')); d.point((x + 2, y + 2), fill=hx('#c73a3e'))
+    return im
+SPR['appletree'] = appletree()
+def bigtree():
+    im = canvas(48, 60); d = ImageDraw.Draw(im)
+    d.rectangle((20, 38, 28, 56), fill=hx('#9a6238')); d.rectangle((26, 38, 28, 56), fill=hx('#7a4826'))
+    d.polygon([(15, 58), (20, 50), (28, 50), (33, 58)], fill=hx('#9a6238'))
+    for (x, y, r) in ((24, 22, 20), (11, 28, 11), (37, 28, 11), (24, 36, 13)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=hx('#2f7636'))
+    for (x, y, r) in ((23, 19, 17), (11, 25, 8), (36, 25, 8), (23, 33, 10)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=hx('#3f9140'))
+    for (x, y, r) in ((18, 14, 10), (9, 22, 4), (32, 20, 6), (20, 28, 5)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=hx('#57ad48'))
+    px = im.load(); rnd = random.Random(14)
+    for _ in range(60):
+        x, y = rnd.randrange(5, 43), rnd.randrange(5, 46)
+        if px[x, y][3] and px[x, y][:3] not in (hx('#9a6238')[:3], hx('#7a4826')[:3]): px[x, y] = hx(rnd.choice(['#2f7636', '#7fcf5e']))
+    return outline(im)
+SPR['bigtree'] = bigtree()
+def item16(draw):
+    im = canvas(16, 16); draw(ImageDraw.Draw(im)); return outline(im)
+def _apple(d):
+    d.ellipse((3, 5, 12, 13), fill=hx('#e8564e')); d.ellipse((4, 6, 7, 9), fill=hx('#f9a8a8')); d.rectangle((7, 3, 8, 5), fill=hx('#7a4826')); d.rectangle((9, 3, 11, 4), fill=hx('#63b84a')); d.arc((6, 8, 12, 13), 0, 90, fill=hx('#c73a3e'))
+def _berry(d):
+    for (x, y) in ((3, 7), (8, 6), (6, 10)): d.ellipse((x, y, x + 4, y + 4), fill=hx('#d9667a')); d.point((x + 1, y + 1), fill=hx('#ffb3c1'))
+    d.rectangle((6, 3, 9, 4), fill=hx('#63b84a')); d.point((7, 5), fill=hx('#3f9140'))
+def _herb(d):
+    d.line((8, 13, 8, 5), fill=hx('#3f9140'))
+    for (x, y) in ((5, 4), (9, 3), (4, 8), (10, 7), (6, 11)): d.ellipse((x, y, x + 3, y + 2), fill=hx('#3f9140')); d.point((x + 1, y + 1), fill=hx('#b7f08a'))
+def _bouquet(d):
+    d.polygon([(5, 9), (10, 9), (8, 14), (7, 14)], fill=hx('#f6c8dc')); d.line((5, 9, 10, 9), fill=hx('#e2558a'))
+    for (x, y, c) in ((3, 4, '#e8564e'), (7, 2, '#ffd84a'), (10, 5, '#c79bff')): d.ellipse((x, y, x + 3, y + 3), fill=hx(c))
+    d.point((6, 8), fill=hx('#63b84a')); d.point((9, 8), fill=hx('#63b84a'))
+SPR['i_apple'] = item16(_apple); SPR['i_rasp'] = item16(_berry); SPR['i_herb'] = item16(_herb); SPR['i_tulipb'] = item16(_bouquet)
+def chest(open_):
+    im = canvas(16, 15); d = ImageDraw.Draw(im)
+    d.rectangle((1, 7, 14, 13), fill=hx('#a9763f')); d.rectangle((1, 11, 14, 13), fill=hx('#8a5a2c')); d.rectangle((7, 7, 8, 13), fill=hx('#f2c53a'))
+    if open_:
+        d.rectangle((1, 1, 14, 3), fill=hx('#8a5a2c')); d.rectangle((2, 4, 13, 6), fill=hx('#4a3222')); d.rectangle((4, 4, 6, 5), fill=hx('#ffe36e')); d.rectangle((9, 4, 11, 5), fill=hx('#ffe36e')); d.point((7, 3), fill=hx('#ffffff'))
+    else:
+        d.rectangle((1, 3, 14, 7), fill=hx('#d9a868')); d.rectangle((1, 3, 14, 4), fill=hx('#eeb169')); d.rectangle((7, 3, 8, 7), fill=hx('#f2c53a')); d.rectangle((6, 7, 9, 9), fill=hx('#ffe36e')); d.point((7, 8), fill=hx('#4a3222'))
+    return outline(im)
+SPR['chest0'] = chest(False); SPR['chest1'] = chest(True)
+SPR['owl'] = grid([
+    "..kk....kk..", ".kBBkkkkBBk.", ".kBbbbbbbBk.", "kbwwbbbbwwbk", "kbwekbbkewbk", "kbwwboobwwbk", "kbbbbobbbbbk", "kbQbQbQbQbbk", "kbbQbQbQbbbk", "kbQbQbQbQbbk", ".kbbbbbbbbk.", "..kokkkkok..", "...k....k..."])
+def swing():
+    im = canvas(26, 24); d = ImageDraw.Draw(im)
+    d.line((2, 22, 6, 2), fill=hx('#9a9fae'), width=2); d.line((23, 22, 19, 2), fill=hx('#9a9fae'), width=2); d.rectangle((5, 1, 20, 2), fill=hx('#c3c7d2'))
+    for x in (9, 16): d.line((x, 3, x, 15), fill=hx('#7a4826'))
+    d.rectangle((8, 15, 17, 17), fill=hx('#e8564e')); d.rectangle((8, 17, 17, 17), fill=hx('#c73a3e'))
+    return outline(im)
+SPR['swing'] = swing()
+def slide():
+    im = canvas(28, 22); d = ImageDraw.Draw(im)
+    d.rectangle((3, 3, 5, 20), fill=hx('#9a9fae')); d.rectangle((9, 3, 11, 20), fill=hx('#9a9fae'))
+    for y in (7, 11, 15): d.line((3, y, 11, y), fill=hx('#c3c7d2'))
+    d.rectangle((2, 2, 12, 4), fill=hx('#7db7ff'))
+    d.polygon([(11, 3), (25, 17), (25, 20), (22, 20), (11, 8)], fill=hx('#ffd84a')); d.line((11, 8, 22, 20), fill=hx('#e0a81c'))
+    return outline(im)
+SPR['slide'] = slide()
+SPR['mailbox'] = grid([
+    "..kkkkkk..", ".krrrrrrk.", "krrrrrrrrk", "krwwwwwrrk", "krrrrrrrrk", "kEEEEEEEEk", ".kkkkkkkk.", "....kk....", "....kM....", "....kM....", "....kM....", "....kM....", "...kkkk..."])
+def flowerbed():
+    im = canvas(34, 12); d = ImageDraw.Draw(im)
+    d.rectangle((1, 5, 32, 10), fill=hx('#8a5a2c')); d.rectangle((1, 5, 32, 6), fill=hx('#a9763f'))
+    cols = ['#ff8fb8', '#ffd84a', '#ffffff', '#c79bff', '#ffa860', '#e8564e']
+    for i in range(6):
+        x = 3 + i * 5; d.rectangle((x + 1, 4, x + 1, 6), fill=hx('#3f9140')); d.rectangle((x, 1, x + 2, 3), fill=hx(cols[i])); d.point((x + 1, 2), fill=hx('#f2c53a'))
+    return outline(im)
+SPR['flowerbed'] = flowerbed()
+SPR['house_b'] = swap(house(), {'#e8564e': '#4f86d9', '#c73a3e': '#3a66b0', '#f58a78': '#7db7ff', '#a82c34': '#2c4f8c'})
+SPR['house_g'] = swap(house(), {'#e8564e': '#63b84a', '#c73a3e': '#3f9140', '#f58a78': '#93da6c', '#a82c34': '#2f7636'})
+
 def pack(sprites, width=256):
     names = sorted(sprites, key=lambda n: (-sprites[n].size[1], n))
     x = y = rowh = 0; pos = {}

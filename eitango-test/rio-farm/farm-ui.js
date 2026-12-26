@@ -120,7 +120,18 @@ const FarmUI = (() => {
   let knownAt = 0, knownN = 0;
   const known = () => { const now = Date.now(); if (now - knownAt > 1000) { knownN = knownAll(); knownAt = now; } return knownN; };
   const isLocked = a => !L.gateOpen(known(), a);
-  const openAreas = () => ({forest:!isLocked('forest'), beach:!isLocked('beach'), cape:!isLocked('cape')});
+  const openAreas = () => { const o = {}; L.GATE_ORDER.forEach(a => { o[a] = !isLocked(a); }); return o; };
+  /* ---------- f14：にんじん（あと 何こで つぎの フィールド） ---------- */
+  let carrotBoth = false;   /* ちずでは 「ひらいた」と「あと 何こ」を 両方 出す */
+  function carrotHtml(big){
+    const n = knownAll(), fresh = L.newlyOpen(F, n), g = L.nextGate(n);
+    const open = fresh.length ? `<button class="carrot open" data-a="goto" data-k="${fresh[fresh.length - 1]}">🔑 <b>${L.GATE_JA[fresh[fresh.length - 1]]}</b>が ひらいた！ <u>行ってみよう →</u></button>` : '';
+    if (!g) return open || (big ? '' : `<div class="carrot done">🌟 おぼえた たんご <b>${n}こ</b>。つぎの フィールドを つくっているよ</div>`);
+    const bar = `<i class="cbar"><i style="width:${Math.max(4, g.pct)}%"></i></i>`;
+    const next = `<button class="carrot${big ? ' big' : ''}" data-a="${big ? 'home' : 'map'}">🥕 あと <b>${g.left}こ</b>で「<b>${g.ja}</b>」${g.soon ? '<small>（じゅんび中）</small>' : ''}${bar}<small class="cn">おぼえた ${n}／${g.need}</small></button>`;
+    return big === false && open && !carrotBoth ? open : open + next;
+  }
+  function carrot(){ const el = $('#carrot'); if (el) el.innerHTML = carrotHtml(false); }
   const masterNew = () => !isLocked('cape') && F.master.key !== fday() && fishWords().length >= 3;
   let todoCache = null, todoAt = 0;
   function todos(){
@@ -138,10 +149,10 @@ const FarmUI = (() => {
      矢印の絵（13×12、先の上）が ほかの タップできる物に かぶらない場所にする */
   function target(t){
     if (!t) return null;
-    if (t.plot !== undefined) { const p = FarmView.plotXY(t.plot); return {area:t.plot < L.FIELD_BASE ? 'farm' : 'field', x:p.x + 8, y:p.y + 6}; }
+    if (t.plot !== undefined) { const p = FarmView.plotXY(t.plot); return {area:'farm', x:p.x + 8, y:p.y + 6};   /* f14：ひろい はたけも ぼくじょうの 地図の 中 */ }
     if (t.shop) return {dom:'shop'};
     if (t.study) return {dom:'start'};
-    if (t.bin) { const a = FarmView.area(); return a === 'field' ? {area:'field', x:54, y:13} : a === 'shed' ? {area:'shed', x:72, y:30} : {area:'farm', x:94, y:103}; }
+    if (t.bin) { const a = FarmView.area(), low = a === 'farm' && FarmView.active() && FarmView.peek().rio.y >= 176; return a === 'shed' ? {area:'shed', x:72, y:30} : low ? {area:'farm', x:54, y:176 + 13} : {area:'farm', x:94, y:103}; }   /* f14：下の 画面に いるときは、はたけの しゅっかばこ */
     if (t.id === 'eggs') return {area:'coop', x:18, y:30};
     if (t.id === 'barn') return L.count(F.stall, 'milk') || !L.count(F.stall, 'wool') ? {area:'barn', x:38, y:19, dy:16} : {area:'barn', x:104, y:25, dy:14};
     if (t.id === 'talk') return {area:'village', npc:true};
@@ -237,7 +248,7 @@ const FarmUI = (() => {
     {t:'③ しゅうかくして しゅっか', pic:() => flow('turnip_ripe', '>', 'i_turnip', '>', 'bin', '>', 'i_coin'),
       lines:['みのった さくもつを タップ → <b>しゅうかく</b>', 'しゅっかばこを タップ → <b>コイン</b>に なる', 'たまごや ミルクも しゅっか できる'], foot:'コインで、タネや どうぶつ、かざりが かえるよ'},
     {t:'🔑 ことばの カギ', pic:() => flow('i_card', '>', 'bin', '>', 'i_coin'),
-      lines:['しゅっか・おかいもの・どうぐの まえに <b>えいごの クイズ</b>', 'えいごの いみを 3つから えらぶ', '1回で せいかい すると <b>コイン +5</b>', 'たんごを おぼえると、<b>もり・うみ・みさき</b>の とびらが ひらく'], foot:'まちがえても だいじょうぶ。もういちど えらべるよ'},
+      lines:['しゅっか・おかいもの・どうぐの まえに <b>えいごの クイズ</b>', 'えいごの いみを 3つから えらぶ', '1回で せいかい すると <b>コイン +5</b>', 'たんごを おぼえるほど、<b>あたらしい フィールド</b>が ひらく（上の 🥕 に「あと 何こ」）'], foot:'まちがえても だいじょうぶ。もういちど えらべるよ'},
     {t:'まよったら…', pic:() => `${spr('guide_s', 3)}<span class="hwtag">つぎは これ！</span>`,
       lines:['<b>きいろい やじるし</b>の ところを タップ', '「きょうの やること」に <b>✓</b>が ぜんぶ ついたら おわり', '下の「あそびかた」で、いつでも これを 見られる'], foot:'むらの 人との おはなしや つりは、おまけの おたのしみ♪'}
   ];
@@ -284,19 +295,20 @@ ${pg.lines.map(l => `<p class="howl">${l}</p>`).join('')}</div>
     const revBtn = extra > 0 ? `<button class="btn rev" data-a="review">🔁 ふくしゅうだけ やる（${Math.min(REV_PER_DAY, extra)}こ）${F.fertDate !== t ? '<small>ひりょうが 1こ もらえるよ</small>' : ''}</button>` : '';
     render(`
 <div class="fbar"><span class="pill fday">${{spring:'🌸', summer:'🌻', autumn:'🍁', winter:'⛄'}[sl.id]} ${sl.season} ${sl.day}日め${{sun:'', rain:' ☔', snow:' ❄️'}[L.weatherOf(F)]}</span><span class="pill lvp">Lv ${Lv.l}</span><span class="pill coinp" id="fcoin">${spr('coin_s', 2)} <b>${F.coins}</b></span><span class="fgap"></span><button class="fic" data-a="howto" data-i="0" aria-label="あそびかた">？</button><button class="fic" data-a="bgm" id="bgmb" aria-label="おんがく">${BGM.isOn() ? '♪' : '<s>♪</s>'}</button><button class="fic" data-a="select" aria-label="せってい">⚙</button></div>
+<div id="carrot">${carrotHtml(false)}</div>
 <div class="fwrap"><canvas id="farm"></canvas></div>
 <div class="tools" id="tools"></div>
-<button class="todo" id="todo" data-a="todo" aria-label="きょうの やること"></button>
 <div class="fmsg"><div id="fwho">${pico(p.finished ? 'h' : 'n', 54)}</div><div class="fbub" id="fbub">${defaultMsg()}</div></div>
 <div id="fact">${nextBtn()}</div>
 ${startBtn}
 ${timeUp() ? `<div class="donep night">🌙 ${canSleep() ? 'そろそろ ねる じかん。' : 'ぼくじょうは ここまで。'}${more || !p.finished ? 'つづきは つぎの えいたんごの あとで！' : 'つづきは あした！'}</div>${canSleep() ? '<button class="btn sleepb" data-a="sleep">🛏 ベッドで ねる<small>にっきが つくよ</small></button>' : ''}` : ''}
+<button class="todo" id="todo" data-a="todo" aria-label="きょうの やること"></button>
 <div class="fnav"><button class="navb" data-a="map">${spr('i_map', 2)}<span>ちず</span></button><button class="navb" data-a="shop">${spr('seed_turnip', 2)}<span>おみせ</span></button><button class="navb" data-a="flowers">${spr('fl_0', 3)}<span>はなばたけ</span></button><button class="navb" data-a="bag">${spr('i_turnip', 2)}<span>もちもの</span></button><button class="navb" data-a="howto" data-i="0">${spr('i_book', 2)}<span>あそびかた</span></button></div>
 <div class="chips" id="chips"></div>
 ${revBtn}
 <p class="note" style="font-size:11px;color:#5d7a45;">テスト版 ${FARM_VER} ／ ${gasLine()}</p>`, '#CFEFB4', {bgm:true});
     chips(); toolbar(); stripHtml = ''; todoCache = null; strip();
-    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => ['forest', 'beach', 'cape'].map(a => isLocked(a) ? 1 : 0).join(''), masterNew, treeStage:() => FarmStory.treeStage(F), env:() => ({season:L.seasonOn(F) ? L.seasonOf(F) : -1, weather:L.weatherOf(F)}), night:isNight}, onTap, {reset:!!S.farmNews || !!S.welcome});
+    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => L.GATE_ORDER.map(a => isLocked(a) ? 1 : 0).join(''), masterNew, treeStage:() => FarmStory.treeStage(F), env:() => ({season:L.seasonOn(F) ? L.seasonOf(F) : -1, weather:L.weatherOf(F)}), night:isNight}, onTap, {reset:!!S.farmNews || !!S.welcome});
     if (S.farmNews) { const nw = S.farmNews; S.farmNews = null; const tk = S.tok; setTimeout(() => { if (tk === S.tok) celebrate(nw); }, 600); }
     else if (S.news13) { S.news13 = false; setMsg(`<b>あたらしく なったよ！</b><br>① 絵の 下の <b>どうぐばこ</b>で どうぐを えらぶ<br>② <b>じょうろ</b>で 水やり（えいたんごの ○で 水が ふえる）<br>③ おわったら <b>ベッド</b>で ねよう<br><small>くわしくは 上の「？」あそびかた</small>`); }
     else if (S.welcome) { S.welcome = false; setMsg(`ようこそ、${NAME}の ぼくじょうへ！<br>きいろい やじるしの はたけを タップして、かぶの タネを まいてみよう`); }
@@ -452,6 +464,18 @@ ${revBtn}
     else if (h.type === 'flowers') FarmView.go(h, () => flowers());
     else if (h.type === 'npc') FarmView.go(h, () => { if (storyTalk(h.id) || heartEvent(h.id) || festivalTalk(h.id)) return; npcTalk(h); giftOffer(h.id); });
     else if (h.type === 'house2') FarmView.go(h, () => house2(h));
+    else if (h.type === 'chest') {
+      FarmView.go(h, () => {
+        if (F.chest[h.id]) { setMsg(`<span class="en">treasure chest</span>（たからばこ）。もう あけたよ`); speakEn('treasure chest'); return; }
+        wordKey('たからばこが あくよ', () => {
+          const r = L.openChest(F, h.area, h.id); if (!r.ok) return;
+          const p = FarmView.at(h), df = r.item ? L.defOf(r.item) : null; sfx.lvup(); Farm.touch(); coins(); FarmView.sparkle(p.x, p.y, 8); FarmView.text('+' + r.coins, p.x, p.y - 14, '#b7791f', 9); FarmView.refresh(); todoCache = null; strip();
+          if (df) FarmView.fx({name:'i_' + r.item, x:p.x, y:p.y, vy:-22, dur:1});
+          setMsg(`<b class="nx key">🎁 たからばこ（<span class="en">treasure chest</span>）</b><br>コイン <b>${r.coins}</b>${df ? ` と <b>${df.ja}</b>（<span class="en">${df.en}</span>）${r.n > 1 ? r.n + 'こ' : ''}` : ''}を みつけた！`);
+          speakEn('treasure chest');
+        });
+      });
+    }
     else if (h.type === 'twig') {
       if (!useTool('axe', 'えだ')) return;
       FarmView.go(h, () => {
@@ -524,7 +548,8 @@ ${revBtn}
     home:{ja:'リオの へや', icon:'backpack', at:[72, 150]}, coop:{ja:'とりごや', icon:'hen0', at:[72, 150]}, shed:{ja:'しゅっかごや', icon:'i_coin', at:[72, 150]},
     barn:{ja:'なや', icon:'i_milk', at:[72, 150]}, bakery:{ja:'パンや', icon:'i_bread', at:[72, 150]}, bookshop:{ja:'ほんや', icon:'i_book', at:[72, 150]},
     cave:{ja:'どうくつ', icon:'i_silver', at:[72, 150]},
-    forest:{ja:'もり', icon:'i_mushroom', at:[40, 110]}, beach:{ja:'うみ', icon:'i_shell', at:[72, 60]}, cape:{ja:'みさき', icon:'i_starfish', at:[60, 104]}
+    forest:{ja:'もり', icon:'i_mushroom', at:[40, 110]}, beach:{ja:'うみ', icon:'i_shell', at:[72, 60]}, cape:{ja:'みさき', icon:'i_starfish', at:[60, 104]},
+    orchard:{ja:'かじゅえん', icon:'i_apple', at:[266, 106]}, deepwood:{ja:'もりの おく', icon:'i_herb', at:[104, 150]}, westtown:{ja:'むらの 西', icon:'i_tulipb', at:[266, 58]}   /* f14 */
   };
   function todo(k){
     const t = today(), ripe = list => list.some(i => L.stageOf(L.plotAt(F, i)) === 'ripe');
@@ -536,7 +561,7 @@ ${revBtn}
     if (k === 'village') return Object.keys(FarmTalk.TURN).some(npcNew);
     if (k === 'bakery') { const o = F.order; return !(o && o.date === t && o.done) && L.ORDERS.some(x => L.canMake(F, x.id)); }
     if (k === 'mountain') return F.bait > 0;
-    if (k === 'forest' || k === 'beach') return !isLocked(k) && L.forageLeft(F, k).length > 0;
+    if (L.FORAGE[k]) return !isLocked(k) && (L.forageLeft(F, k).length > 0 || L.chestsOf(k).some(c => !F.chest[c.id]));
     if (k === 'cape') return masterNew();
     if (k === 'cave') return L.mineLeft(F).length > 0;
     return false;
@@ -549,7 +574,9 @@ ${revBtn}
 <div class="fbar"><button class="sbtn" data-a="home">← もどる</button><span class="fgap"></span><span class="pill coinp">${spr('coin_s', 2)} <b>${F.coins}</b></span></div>
 <p class="big-t" style="margin:10px 0 4px;">ちず</p>
 <p class="small">いきたい ところを タップしてね。「！」は、やることが ある ところ</p>
-<div class="mapg w5"><i></i><i></i>${cell('village')}<i></i><i></i>${cell('mountain')}${cell('pasture')}${cell('farm')}${cell('hill')}${cell('forest')}<i></i><i></i>${cell('field')}<i></i><i></i><i></i><i></i>${cell('beach')}${cell('cape')}<i></i></div>
+<div id="carrot">${(() => { carrotBoth = true; const h = carrotHtml(false); carrotBoth = false; return h; })()}</div>
+<div class="mapg w5"><i></i>${cell('westtown')}${cell('village')}<i></i>${cell('deepwood')}${cell('mountain')}${cell('pasture')}${cell('farm')}${cell('hill')}${cell('forest')}<i></i>${cell('orchard')}${cell('field')}<i></i><i></i><i></i><i></i>${cell('beach')}${cell('cape')}<i></i></div>
+${(() => { const g = L.nextGate(knownAll()); return g && g.soon ? `<p class="small">そのつぎは「${g.ja}」（${g.need}こ）。いま つくっているよ</p>` : ''; })()}
 <p class="lbl2">たてもの</p>
 <div class="mapg b">${cell('home')}${cell('coop')}${cell('shed')}${cell('barn')}${cell('bakery')}${cell('bookshop')}${cell('cave')}</div>
 <button class="btn mintb" data-a="home">もどる</button>`, '#CFEFB4', {bgm:true});
@@ -599,6 +626,9 @@ ${revBtn}
     forest: () => `もり（<span class="en">forest</span>）だよ。<br>きのこや どんぐりを タップして ひろおう`,
     beach: () => `うみ（<span class="en">sea</span>）だよ。<br>かいがらを ひろったり、うみを タップして つりが できるよ。<small>エサ のこり ${F.bait}こ</small>`,
     cape: () => `みさき（<span class="en">cape</span>）だよ。<br>とうだいの トトじいさんが、えいごの クイズを だして くれるよ`,
+    orchard: () => `かじゅえん（<span class="en">orchard</span>）だよ。<br>りんごの 木や きいちごを タップして ひろおう。まいにち また なるよ`,
+    deepwood: () => `もりの おく（<span class="en">deep forest</span>）だよ。<br>ハーブや きのこが あるよ。ふくろうにも 会えるかな`,
+    westtown: () => `むらの 西（<span class="en">west town</span>）だよ。<br>こうえんや 花だんが あるよ。たからばこも さがしてみよう`,
     mountain: () => `やま（<span class="en">mountain</span>）の つりばだよ。<br>みずうみを タップすると つりが できるよ。<small>エサ のこり ${F.bait}こ</small>`
   };
   function onArea(area){
@@ -941,7 +971,15 @@ ${rows}
     const en = (w, ja) => `<span class="en">${w}</span>（${ja}）`;
     const say = (html, word) => { setMsg(html); if (word) speakEn(word); };
     const id = h.id;
-    if (id === 'fountain') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); sfx.good(); say(`${en('fountain', 'ふんすい')}だよ。<br>みずが きらきら！`, 'fountain'); }
+    const WILD = {   /* f14：あたらしい フィールドの もの（えいご・にほんご・ひとこと） */
+      pond:['pond', 'いけ', 'はすの 葉が ういているね'], obench:['bench', 'ベンチ', 'りんごの 木を 見ながら ひとやすみ'],
+      owl:['owl', 'ふくろう', 'ホー、ホー。「もりの ことばは wood（き）、leaf（は）、root（ね）だよ」'], bigtree:['big tree', '大きな 木', 'もりで いちばん 大きいよ。なん年 ここに いるのかな'],
+      spring:['spring', 'いずみ', 'つめたくて きれいな 水が わいているよ'], swing:['swing', 'ぶらんこ', 'ゆーら、ゆーら。たのしいね！'], slide:['slide', 'すべりだい', 'シューッ！ もう 1回！'],
+      mailbox:['mailbox', 'ゆうびんうけ', 'だれかに てがみが きているよ'], windmill:['windmill', 'ふうしゃ', '風で くるくる まわるよ'], wwell:['well', 'いど', 'むらの 人が 水を くむ ところ'],
+      whouse:['house', 'いえ', 'むらの 人の いえだよ。「Hello!」']
+    };
+    if (WILD[id]) { const w = WILD[id], p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 3); if (id === 'swing' || id === 'slide') sfx.good(); say(`${en(w[0], w[1])}だよ。<br>${w[2]}`, w[0]); }
+    else if (id === 'fountain') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); sfx.good(); say(`${en('fountain', 'ふんすい')}だよ。<br>みずが きらきら！`, 'fountain'); }
     else if (id === 'lake') say(`${en('lake', 'みずうみ')}だよ。<br>あひるを タップして みよう`, 'lake');
     else if (id === 'window') say(`${en('window', 'まど')}の そとは、いい てんき！`, 'window');
     else if (id === 'table') say(`${en('table', 'テーブル')}に ${en('flower', '花')}を かざったよ`, 'table');
@@ -1279,5 +1317,5 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     home();
     pr.then(() => { if (S.screen === 'select') select(); else if (S.screen === 'home') home(); });
   }
-  return {boot, home, shop, flowers, bag, fishdex, books, notebook, map, changed, todos};
+  return {boot, home, shop, flowers, bag, fishdex, books, notebook, map, changed, todos, carrotHtml};
 })();

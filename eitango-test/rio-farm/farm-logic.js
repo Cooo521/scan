@@ -21,6 +21,8 @@ const FarmLogic = (() => {
     wood:   {ja:'き',               en:'wood',    sell:6},
     /* f9：もり・うみの ひろいもの */
     mushroom: {ja:'きのこ',   en:'mushroom', sell:15},
+    /* f14：あたらしい フィールドの ひろいもの */
+    apple: {ja:'りんご', en:'apple', sell:30}, rasp: {ja:'きいちご', en:'raspberry', sell:25}, herb: {ja:'ハーブ', en:'herb', sell:40}, tulipb: {ja:'花たば', en:'bouquet', sell:35},
     nut:      {ja:'どんぐり', en:'acorn',    sell:10},
     shell:    {ja:'かいがら', en:'shell',    sell:12},
     starfish: {ja:'ひとで',   en:'starfish', sell:25},
@@ -105,7 +107,7 @@ const FarmLogic = (() => {
       plotN:6, plots:new Array(MAX_PLOTS).fill(null), seeds:{turnip:6}, bag:{}, nest:{},
       hens:[{name:HEN_NAMES[0], heart:0, age:CHICK_DAYS, pet:''}],
       pet:null, decor:{}, friends:{}, field:new Array(FIELD_PLOTS).fill(null), fieldN:0, bait:BAIT_PER_DAY, fishN:0, fishDex:{},
-      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0, story:{ch:0, st:'new', base:0}, unlock:{}, seasonBase:0, gift:{}, hev:{}, fest:{key:'', n:0, cup:0}, tools:{}, house:1, mined:{}, mineHp:{}, cooked:0, hold:{}, canOn:0, water:0, twig:{}, slept:'', diary:[]};
+      barn:[], stall:{}, bread:0, order:null, books:0, heard:{}, shipped:{}, hard:{}, junk:{}, broken:{}, rockHp:{}, weedCut:{date:'', n:0}, fert:0, fertDate:'', harvested:0, earned:0, lastSeed:'turnip', howto:0, keyN:0, keyOk:0, picked:{}, opened:{}, seaN:0, master:{key:'', n:0}, stars:0, story:{ch:0, st:'new', base:0}, unlock:{}, seasonBase:0, gift:{}, hev:{}, fest:{key:'', n:0, cup:0}, tools:{}, house:1, mined:{}, mineHp:{}, cooked:0, hold:{}, canOn:0, water:0, twig:{}, slept:'', diary:[], chest:{}};
   }
   /* こわれた・古い保存を受け取っても動くように形をととのえる */
   function fix(f){
@@ -123,7 +125,7 @@ const FarmLogic = (() => {
     if (!Array.isArray(f.plots)) f.plots = [];
     f.plots = f.plots.slice(0, MAX_PLOTS).map(fixPlot);
     while (f.plots.length < MAX_PLOTS) f.plots.push(null);
-    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master', 'story', 'unlock', 'gift', 'hev', 'fest', 'tools', 'mined', 'mineHp', 'hold', 'twig'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
+    ['seeds', 'bag', 'nest', 'decor', 'friends', 'fishDex', 'stall', 'heard', 'shipped', 'hard', 'junk', 'broken', 'rockHp', 'weedCut', 'picked', 'opened', 'master', 'story', 'unlock', 'gift', 'hev', 'fest', 'tools', 'mined', 'mineHp', 'hold', 'twig', 'chest'].forEach(k => { if (!f[k] || typeof f[k] !== 'object' || Array.isArray(f[k])) f[k] = {}; });
     if (!Array.isArray(f.hens)) f.hens = d.hens;
     f.hens = f.hens.slice(0, MAX_HENS).map((h, i) => ({name:String((h && h.name) || HEN_NAMES[i] || 'コッコ').slice(0, 8),
       heart:Math.min(HEART_MAX, Math.max(0, Math.floor(+(h && h.heart) || 0))), age:Math.max(0, Math.floor(+(h && h.age) || 0)), pet:String((h && h.pet) || '')}));
@@ -481,14 +483,47 @@ const FarmLogic = (() => {
     return {grew, ripe, eggs, grownUp, bonus:COIN.daily, bait:f.bait - baitBefore, milk, wool, junk, born, dry};
   }
   /* ---------- f9：ことばの とびら（おぼえた単語の数で ひらく場所）・ひろいもの・とうだいの クイズ ---------- */
-  const GATES = {forest:170, beach:220, cape:280};
+  const GATES = {forest:170, beach:220, cape:280, orchard:360, deepwood:400, westtown:450};
+  /* f14：にんじん。おぼえた数で ひらく じゅんばん。SOON＝まだ 作っていない つぎの 場所（名前だけ 見せる） */
+  const GATE_JA = {forest:'もり', beach:'うみ', cape:'みさき', orchard:'かじゅえん', deepwood:'もりの おく', westtown:'むらの 西'};
+  const SOON = [{id:'lake', ja:'みずうみ', need:500}];
+  const GATE_ORDER = Object.keys(GATES).sort((a, b) => GATES[a] - GATES[b]);
+  /* つぎに ひらく 場所：{id, ja, need, left あと何こ, from 1つ前の 数, soon まだ 作っていない}。ぜんぶ ひらいたら null */
+  function nextGate(known){
+    known = Math.max(0, Math.floor(+known || 0));
+    const all = GATE_ORDER.map(id => ({id, ja:GATE_JA[id], need:GATES[id]})).concat(SOON.map(s => Object.assign({soon:true}, s)));
+    const i = all.findIndex(g => known < g.need); if (i < 0) return null;
+    const g = all[i], from = i ? all[i - 1].need : 0;
+    return Object.assign({}, g, {left:g.need - known, from, pct:Math.max(0, Math.min(100, Math.round((known - from) / (g.need - from) * 100)))});
+  }
+  /* ひらいたのに まだ 行っていない 場所（古い じゅん） */
+  const newlyOpen = (f, known) => GATE_ORDER.filter(id => known >= GATES[id] && !f.opened[id]);
   const gateOpen = (known, area) => !(area in GATES) || known >= GATES[area];
   /* ひろいものの場所（絵の中の位置）。出る物は 牧場の日によって かわる */
   const FORAGE = {
-    forest:[{id:'fo0', x:30, y:86, items:['mushroom', 'nut']}, {id:'fo1', x:110, y:72, items:['nut', 'mushroom']},
+    forest:[{id:'fo0', x:30, y:86, items:['mushroom', 'nut']}, {id:'fo1', x:130, y:80, items:['nut', 'mushroom']},
             {id:'fo2', x:62, y:142, items:['mushroom', 'mushroom', 'nut']}, {id:'fo3', x:122, y:134, items:['nut', 'nut', 'mushroom']}],
-    beach:[{id:'be0', x:24, y:72, items:['shell']}, {id:'be1', x:104, y:60, items:['shell', 'shell', 'starfish']}, {id:'be2', x:46, y:98, items:['shell', 'starfish']}]
+    beach:[{id:'be0', x:24, y:72, items:['shell']}, {id:'be1', x:104, y:60, items:['shell', 'shell', 'starfish']}, {id:'be2', x:46, y:98, items:['shell', 'starfish']}],
+    /* f14：かじゅえん（りんごの木の 上に なる）・もりの おく・むらの 西 */
+    orchard:[{id:'or0', x:40, y:62, items:['apple'], tree:1}, {id:'or1', x:104, y:62, items:['apple'], tree:1}, {id:'or2', x:168, y:62, items:['apple'], tree:1}, {id:'or3', x:232, y:62, items:['apple'], tree:1},
+             {id:'or4', x:70, y:150, items:['rasp']}, {id:'or5', x:214, y:150, items:['rasp', 'rasp', 'apple']}],
+    deepwood:[{id:'dw0', x:36, y:84, items:['mushroom', 'herb']}, {id:'dw1', x:90, y:150, items:['herb']}, {id:'dw2', x:180, y:90, items:['nut', 'mushroom']},
+              {id:'dw3', x:206, y:140, items:['herb', 'mushroom']}, {id:'dw4', x:262, y:86, items:['mushroom']}],
+    westtown:[{id:'wt0', x:60, y:150, items:['tulipb']}, {id:'wt1', x:120, y:150, items:['tulipb']}]
   };
+  /* f14：たからばこ（1回だけ）。ことばの カギで あける */
+  const CHESTS = {
+    orchard:[{id:'ch_or', x:262, y:150, coins:200, item:'apple', n:3}],
+    deepwood:[{id:'ch_dw', x:254, y:150, coins:300, item:'silver', n:1}],
+    westtown:[{id:'ch_wt', x:20, y:84, coins:400, item:'present', n:1}]
+  };
+  const chestsOf = area => CHESTS[area] || [];
+  function openChest(f, area, id){
+    const c = chestsOf(area).find(c => c.id === id);
+    if (!c || f.chest[id]) return {ok:false};
+    f.chest[id] = 1; earn(f, c.coins); if (c.item) add(f.bag, c.item, c.n || 1);
+    return {ok:true, coins:c.coins, item:c.item, n:c.n || 1};
+  }
   const forageItem = (f, s) => s.items[f.day % s.items.length];
   const forageLeft = (f, area) => (FORAGE[area] || []).filter(s => !f.picked[s.id]);
   function pickSpot(f, area, id){
@@ -547,8 +582,8 @@ const FarmLogic = (() => {
     if (festivalOpen(f)) put('festival', 'きせつの おまつり', !!c.canFish, {area:'village', npcId:'mayor'});   /* f11 */
     if (c.story) put('story', c.story.text, !!c.story.todo, {area:c.story.area, npcId:c.story.npcId});   /* f10：お話 */
     /* f9：ひらいた場所だけ ならびに出す。c.open＝{forest, beach, cape}、c.dayKey＝牧場の きょうの しるし */
-    const op = c.open || {}, fa = ['forest', 'beach'].find(a => op[a] && forageLeft(f, a).length > 0);
-    if (op.forest || op.beach) put('forage', 'もり・うみで ひろう', !!fa, {area:fa || (op.forest ? 'forest' : 'beach'), spot:fa ? forageLeft(f, fa)[0] : null});
+    const FA = ['forest', 'beach', 'orchard', 'deepwood', 'westtown'], op = c.open || {}, fa = FA.find(a => op[a] && forageLeft(f, a).length > 0), fo = FA.find(a => op[a]);   /* f14：あたらしい 場所も */
+    if (fo) put('forage', 'もり・うみなどで ひろう', !!fa, {area:fa || fo, spot:fa ? forageLeft(f, fa)[0] : null});
     if (op.cape) put('master', 'とうだいの クイズ', f.master.key !== c.dayKey && !!c.canFish, {area:'cape'});
     put('fish', 'つりを する', f.bait > 0 && !!c.canFish, {area:'mountain', wait:after && f.bait < 1});
     /* しゅっかは さいご（f8）：つった さかなも いっしょに 1回で 出せる。山と しゅっかばこを 行ったり来たり しない */
@@ -700,7 +735,7 @@ const FarmLogic = (() => {
     return e;
   }
   /* えだ（き）：ぼくじょうの 木の下に 1か所、もりに 2か所。牧場の1日ごとに おちる。おので きる */
-  const TWIGS = {farm:[{id:'tw0', x:106, y:80}], forest:[{id:'tw1', x:30, y:152}, {id:'tw2', x:100, y:112}]};   /* x,y＝絵の 左上（16×16） */
+  const TWIGS = {farm:[{id:'tw0', x:106, y:80}], forest:[{id:'tw1', x:30, y:152}, {id:'tw2', x:62, y:64}], deepwood:[{id:'tw3', x:60, y:112}, {id:'tw4', x:176, y:150}, {id:'tw5', x:244, y:38}], orchard:[{id:'tw6', x:182, y:122}]};   /* x,y＝絵の 左上（16×16） */
   const twigLeft = (f, area) => (TWIGS[area] || []).filter(t => !f.twig[t.id]);
   function cutTwig(f, area, id){
     if (!(TWIGS[area] || []).some(t => t.id === id) || f.twig[id]) return {ok:false};
@@ -721,7 +756,7 @@ const FarmLogic = (() => {
     festivalToday, festivalOpen, festivalDone, ZAKKA, buyZakka,
     CAN_CAP, canCap, enableCan, addWater, isWet, needWater, waterPlot, waterMany, sleep, SLEEP_COIN, DIARY_MAX, TWIGS, twigLeft, cutTwig,
     NO_SHIP, shipCount, TOOLS, TOOL_STEPS, toolLv, toolNext, upgradeTool, MINE, MINE_HP, mineLeft, mineOre, hitMine, RECIPES, canCook, cook, HOUSE2, upgradeHouse, brushBarn, BABY_HEART,
-    todoList, todoDone, keyDone, GATES, gateOpen, FORAGE, forageItem, forageLeft, pickSpot, masterDone, MASTER_N, SEA_FISH, JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
+    todoList, todoDone, keyDone, GATES, GATE_JA, GATE_ORDER, SOON, nextGate, newlyOpen, CHESTS, chestsOf, openChest, gateOpen, FORAGE, forageItem, forageLeft, pickSpot, masterDone, MASTER_N, SEA_FISH, JUNK, JUNK_PER_DAY, SCENE_ROCK_HP, soilOf, till, tillList, hitJunk, hitSceneRock, weedsLeft, cutWeed,
     isOpen, plotAt, openPlots, nextFieldStep, buyField, rowPlots, rowOpen, harvestRow, plantRow, rowInfo, harvestList, plantList, listInfo, homePlots, useBait, catchFish,
     DECOR, PLOT_STEPS, MAX_PLOTS, MAX_HENS, CHICK_COST, CHICK_DAYS, HEART_MAX, BIG_EGG_HEART, COIN,
     newFarm, fix, count, coinFor, earn, isUnlocked, stageOf, daysLeft, plant, harvest, useFert, sellValue, shipAll, buySeed,

@@ -415,7 +415,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f13';
+const FARM_VER = 'f14';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
@@ -766,6 +766,7 @@ ${stampNow ? `<div class="panel">${stampCard(S.stamps, S.stamps - 1)}<p class="p
 <div class="panel farmgain"><div class="fgrow">${spr('i_coin', 3)}<span>もらった コイン</span><b>+${g.coin}</b></div>
 ${farmDay ? `<p class="small">きょうの ぶん おわり ボーナス +${farmDay.bonus} も はいっているよ</p><p class="fgnews">🌱 ぼくじょうの さくもつが そだったよ！${farmDay.eggs ? ' 🥚 たまごも うまれたよ！' : ''}</p>` : ''}
 ${fertGot ? `<div class="fgrow">${spr('i_fert', 3)}<span>ふくしゅうの ごほうび</span><b>ひりょう 1こ</b></div>` : ''}</div>
+${typeof FarmUI !== 'undefined' && FarmUI.carrotHtml ? `<div class="panel carrotp">${FarmUI.carrotHtml(true)}</div>` : ''}
 <p class="small" id="savemsg" style="font-size:12px;color:#5F5E5A;"></p>
 <button class="btn pink" data-a="home">ぼくじょうへ →</button>`, '#FBEAF0');
   confetti();

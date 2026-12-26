@@ -440,7 +440,7 @@ t('牧場の1日は「回」ごと：同じ日でも しるしが ちがえば �
   assert.strictEqual(L.dayEnd(f, '2026-12-13#2'), null); assert.ok(L.dayEnd(f, '2026-12-13#3')); assert.strictEqual(f.day, 3);
 });
 t('f9 ことばの とびら：おぼえた単語の数で ひらく', () => {
-  assert.deepStrictEqual(L.GATES, {forest:170, beach:220, cape:280});
+  assert.deepStrictEqual([L.GATES.forest, L.GATES.beach, L.GATES.cape], [170, 220, 280]);
   assert.ok(!L.gateOpen(169, 'forest')); assert.ok(L.gateOpen(170, 'forest')); assert.ok(!L.gateOpen(219, 'beach')); assert.ok(L.gateOpen(280, 'cape')); assert.ok(L.gateOpen(0, 'farm'));
 });
 t('f9 ひろいもの：1か所1こ。牧場の1日が すすむと また出る。しゅっか できる', () => {
@@ -604,5 +604,21 @@ t('f13 雨の日は 水が いらない。ねると 日記に のこる。えだ
   assert.deepStrictEqual([L.twigLeft(g, 'farm').length, L.twigLeft(g, 'forest').length], [1, 2]); assert.deepStrictEqual(L.cutTwig(g, 'farm', 'tw0'), {ok:true, got:{id:'wood', n:1}}); assert.strictEqual(L.cutTwig(g, 'farm', 'tw0').ok, false);
   g.tools = {axe:2}; assert.strictEqual(L.cutTwig(g, 'forest', 'tw1').got.n, 2); L.dayEnd(g, 'x'); assert.strictEqual(L.twigLeft(g, 'farm').length, 1); assert.strictEqual(g.bag.wood, 3);
   const old = L.fix({coins:1, plots:[{c:'turnip', g:1, w:1}], diary:'x', canOn:5}); assert.deepStrictEqual([old.diary, old.canOn, old.water, old.slept, old.twig, old.plots[0].w], [[], 1, 0, '', {}, 1]);
+});
+t('f14 にんじん：つぎに ひらく 場所と あと何こ。たからばこは 1回だけ', () => {
+  assert.deepStrictEqual(L.GATE_ORDER, ['forest', 'beach', 'cape', 'orchard', 'deepwood', 'westtown']);
+  let g = L.nextGate(0); assert.deepStrictEqual([g.id, g.left, g.from, g.pct], ['forest', 170, 0, 0]);
+  g = L.nextGate(354); assert.deepStrictEqual([g.id, g.ja, g.need, g.left, g.from, g.pct], ['orchard', 'かじゅえん', 360, 6, 280, 93]);
+  g = L.nextGate(360); assert.deepStrictEqual([g.id, g.left], ['deepwood', 40]);
+  g = L.nextGate(470); assert.deepStrictEqual([g.id, g.soon, g.left], ['lake', true, 30]); assert.strictEqual(L.nextGate(500), null);
+  assert.ok(L.gateOpen(360, 'orchard')); assert.ok(!L.gateOpen(359, 'orchard')); assert.ok(L.gateOpen(0, 'farm'));
+  const f = L.newFarm(0); f.bag = {}; assert.deepStrictEqual(L.newlyOpen(f, 365), ['forest', 'beach', 'cape', 'orchard']); f.opened = {forest:1, beach:1, cape:1}; assert.deepStrictEqual(L.newlyOpen(f, 365), ['orchard']);
+  const c0 = f.coins, r = L.openChest(f, 'orchard', 'ch_or'); assert.deepStrictEqual([r.ok, r.coins, f.coins - c0, f.bag.apple], [true, 200, 200, 3]); assert.strictEqual(L.openChest(f, 'orchard', 'ch_or').ok, false); assert.strictEqual(L.openChest(f, 'forest', 'ch_or').ok, false);
+  assert.deepStrictEqual(L.pickSpot(f, 'orchard', 'or0'), {ok:true, item:'apple'}); assert.strictEqual(L.forageLeft(f, 'orchard').length, 5); L.dayEnd(f, 'z'); assert.strictEqual(L.forageLeft(f, 'orchard').length, 6); assert.strictEqual(f.chest.ch_or, 1, 'たからばこは もどらない');
+  const tl = L.todoList(f, {studyDone:true, dayKey:'z', open:{orchard:true}}).find(t => t.id === 'forage'); assert.deepStrictEqual([tl.todo, tl.area, tl.spot.id], [true, 'orchard', 'or0']);
+  Object.keys(L.FORAGE).forEach(a => L.FORAGE[a].forEach(s => s.items.forEach(i => assert.ok(L.defOf(i), i))));
+  ['apple', 'rasp', 'herb', 'tulipb'].forEach(i => { assert.ok(L.GOODS[i] && !L.CROPS[i] && !L.FISH[i], i + ' は さくもつ・さかなと 名前が かぶらない'); });
+  assert.strictEqual(L.defOf('rasp').ja, 'きいちご'); assert.strictEqual(L.pickSpot(f, 'orchard', 'or4').item, 'rasp'); assert.strictEqual(f.bag.berry, undefined);
+  assert.strictEqual(L.sellValue(Object.assign(L.newFarm(0), {bag:{apple:2, herb:1}})), 100);
 });
 console.log(n + ' tests passed');

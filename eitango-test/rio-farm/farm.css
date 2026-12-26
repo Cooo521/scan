@@ -103,7 +103,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ===================== ここから牧場（上は app.css v12 の写し） ===================== */
 #app{max-width:480px}
-.spr{display:inline-block;background-image:url(img/atlas.png?v=13);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
+.spr{display:inline-block;background-image:url(img/atlas.png?v=14);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle;flex-shrink:0}
 .spr.dim{filter:grayscale(1) brightness(1.15);opacity:.5}
 .en{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700;color:#0C447C}
 .coinp{background:#FFF1B8;color:#7A4E00;display:inline-flex;align-items:center;gap:4px}
@@ -262,10 +262,10 @@ button{font-family:inherit;cursor:pointer}
 .scntext .en{font-weight:700;color:#0C447C}
 
 /* ---------- f13：どうぐばこ・ねる・にっき ---------- */
-.tools{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 2px}
-.toolb{position:relative;border:2px solid #D9C9A3;background:#FFF9EA;border-radius:12px;padding:5px 0 3px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;color:#633806}
+.tools{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 0}
+.toolb{position:relative;border:2px solid #D9C9A3;background:#FFF9EA;border-radius:12px;padding:3px 0 2px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;color:#633806}
 .toolb span{font-size:10px;font-weight:700;line-height:12px;white-space:nowrap}
-.toolb .hand{font-style:normal;font-size:22px;line-height:28px}
+.toolb .hand{font-style:normal;font-size:20px;line-height:26px}
 .toolb.on{border-color:#D85A30;background:#FFE3C2;box-shadow:0 0 0 2px #FAC775 inset}
 .toolb.auto{border-style:dashed}
 .toolb.auto.on{border-color:#3B6D11;background:#E2F4CF;box-shadow:none}
@@ -277,3 +277,20 @@ button{font-family:inherit;cursor:pointer}
 .diary .dline{display:flex;flex-direction:column;gap:1px;text-align:left;padding:7px 4px;border-bottom:1px dashed #C9CEEA;font-size:13px;color:#3C3489}
 .diary .dline b{font-size:14px;color:#26215C}
 .diary .dline:last-child{border-bottom:0}
+
+/* ---------- f14：にんじん（あと 何こで つぎの フィールド） ---------- */
+#carrot{margin:5px 0 4px}
+.carrot{position:relative;display:block;width:100%;text-align:left;border:2px solid #F0B36A;background:#FFF4DF;color:#7A4310;border-radius:12px;padding:3px 10px 8px;font-size:13.5px;line-height:18px;font-weight:700}
+.carrot b{color:#D85A30;font-size:15px}
+.carrot small{font-weight:400;font-size:11px;margin-left:4px}
+.carrot .cn{position:absolute;right:9px;top:6px;color:#9A6A3A;margin:0}
+.carrot .cbar{position:absolute;left:8px;right:8px;bottom:3px;height:4px;border-radius:999px;background:#F3DDB8;overflow:hidden}
+.carrot .cbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F7A531,#E8564E)}
+.carrot.open{border-color:#63B84A;background:#E9F8DC;color:#27500A;padding-bottom:6px;padding-top:5px}
+.carrot.open + .carrot{margin-top:4px}
+.carrot.open b{color:#1F7A2E}
+.carrot.done{border-style:dashed;padding-bottom:5px;font-weight:400}
+.carrot.big{font-size:16px;line-height:24px;padding:10px 12px 14px;text-align:center}
+.carrot.big b{font-size:20px}
+.carrot.big .cn{position:static;display:block}
+.carrotp{padding:8px}
