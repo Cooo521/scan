@@ -287,7 +287,7 @@ let S={rec:{},log:[],days:{},caught:{dokidon:1},seen:{},partner:'dokidon',items:
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 normS();
 function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};S.ex=S.ex||{};exApply();
+function normS(){tNorm();if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};S.ex=S.ex||{};exApply();
   ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
   if(!S.mig2){S.mig2=1;if(S.course&&S.course.h2&&S.course.h2.nushi>=1){S.course.h2.nushi=0;S.course.h2.since=0;}}
   if(!S.course){S.course={};let n=0;while(n<ERAS.length&&S.era[ERAS[n].id].badge)n++;
@@ -627,12 +627,14 @@ async function battle(ck,sg,use){
   const eid=boss?sg.boss:wq?wq.eid:wildPick(sg,use.flute),kind=boss?'b':kindOf(eid);
   if(use.power)S.items.power--;if(use.flute)S.items.flute--;
   const lvl=Math.min(gn,GYMN),maxHp0=champ?640:(kind==='b'?600+20*sg.z:kind==='r'?560+20*lvl:450+25*lvl)+(isEvo(eid)?40:0),maxHp=wq?Math.round(maxHp0*wq.qs.length/10*.8):maxHp0;
-  const pid=S.partner,si=ck,no=champ?0:dayN()%seq().length+1;let qs,revSet;
+  tNorm();if(S.hpD!==today()){S.hp={};S.hpD=today();}
+  let cur=tLead(),pid=tId(cur),weak=!tAlive().length,swReq=false,itReq=false;const lv0={};S.team.forEach(x=>lv0[x]=tLv(x));
+  const si=ck,no=champ?0:dayN()%seq().length+1;let qs,revSet;
   if(champ){qs=[];revSet=new Set();for(const k of CKEY){const pk=pick2(S.mix,S.rec,null,k);pk.qs.slice(0,2).forEach(q=>{qs.push(q);if(pk.due.has(q.id))revSet.add(q.id);});}}
   else if(wq){qs=wq.qs;revSet=wq.due;}
   else{const pk=pick2(S.mix,S.rec,boss?sg.pref:null,si);qs=pk.qs;revSet=pk.due;}
   const enm=champ?CHAMP.mon:MON[eid][0],setNm=champ?CHAMP.name:SETS[si].name;
-  let eHp=maxHp,pHp=10,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
+  let eHp=maxHp,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
   if(!champ)S.seen[eid]=1;save();
   // 画面の準備
   show('battle');const app=$('app'),iv=document.createElement('div');iv.className='intro';app.appendChild(iv);setTimeout(()=>iv.remove(),950);sfx.appear();
@@ -642,7 +644,16 @@ async function battle(ck,sg,use){
   eSp.querySelector('.in').innerHTML=artSvg(eid);pSp.querySelector('.in').innerHTML=artSvg(pid);
   eSp.className='sprite enemy off'+(boss?' boss':'')+(champ?' gold':'');pSp.className='sprite player off';eSp.style.opacity=1;eSp.style.transform='';$('scroll').className='';$('combo').className='';
   $('eName').textContent=boss?gy.ldn:enm;$('eType').textContent=boss?'':sg.type+'タイプ';$('eTag').textContent=champ?'チャンピオン':kind==='b'?'ジムリーダー':kind==='r'?'★レア':'';$('eTag').style.display=kind==='c'?'none':'';if(wq&&wq.tr){$('eTag').textContent='トレーナー';$('eTag').style.display='';if(wq.free)$('eType').textContent='';}
-  $('pName').textContent=monName(pid);$('pLv').textContent=L0.l;setHp($('eHp'),1);setHp($('pHp'),1);
+  setHp($('eHp'),1);
+  const dots=()=>{$('pDots').innerHTML=S.team.length>1?S.team.map(x=>`<i class="${tHp(x)<=0?'d':x===cur?'c':''}"></i>`).join(''):'';},
+    showMine=()=>{pid=tId(cur);pSp.querySelector('.in').innerHTML=artSvg(pid);$('pName').textContent=monName(pid);$('pLv').textContent=tLv(cur);setHp($('pHp'),tHp(cur)/tMax(cur));dots();
+      $('swBtn').style.display=S.team.filter(x=>x!==cur&&tHp(x)>0).length?'':'none';$('itBtn').style.display=S.items.power>0&&!use.power?'':'none';},
+    good=()=>!champ&&tCourse(cur)===ck,
+    sendOut=async x=>{pSp.classList.add('off');await sleep(300);cur=x;showMine();pSp.classList.remove('off');cry(pid);await say('ゆけっ！ '+monName(pid)+'！'+(good()?'\nこの道が とくいだ！（ダメージ ×1.2）':''),350);},
+    switchMenu=async()=>{$('qbox').style.display='none';$('mbox').style.display='flex';$('msg').textContent='だれに いれかえる？';
+      const x=await choose(S.team.filter(y=>y!==cur&&tHp(y)>0).map(y=>[monName(tId(y))+' Lv'+tLv(y)+(tCourse(y)===ck?' ★':''),y,'small']).concat([['やめる',null,'small']]));
+      if(x){await say('もどれ！ '+monName(pid)+'！',200);await sendOut(x);}};
+  showMine();$('cmd').style.display='flex';$('swBtn').onclick=()=>{swReq=true;$('swBtn').classList.add('on');sfx.pico();};$('itBtn').onclick=()=>{itReq=true;$('itBtn').classList.add('on');sfx.pico();};
   const eIn=eSp.querySelector('.in'),ldShow=()=>{$('eName').textContent=gy.ldn;eIn.innerHTML=artSvg(gy.ld);eSp.classList.remove('dizzy','gold');eSp.style.transform='';eSp.style.opacity=1;};
   if(!wq)await say(champ?CHAMP.name+'\n地理・歴史・公民\nぜんぶの 問題だ！':no+'セット目\n'+SETS[si].name+'の 問題だ！',500);
   if(boss){eIn.innerHTML=artSvg(gy.ld);eSp.classList.remove('gold','off');await sleep(450);
@@ -653,19 +664,24 @@ async function battle(ck,sg,use){
   else if(wq&&wq.tr){await say(wq.tr.name+'が\nしょうぶを しかけてきた！',500);eSp.classList.remove('off');await sleep(450);await say(wq.tr.name+'は '+enm+'を\nくりだした！');}
   else{eSp.classList.remove('off');await sleep(450);if(kind==='r')sparks(72,26,18);
     await say(kind==='r'?'めずらしい '+enm+'が\nとびだしてきた！':'やせいの '+enm+'が\nとびだしてきた！');}
-  pSp.classList.remove('off');await say('たのむぞ！ '+monName(pid)+'！'+(use.power?'\n'+ITEM.power+'が ひかった！':''),350);
+  cry(eid,boss);pSp.classList.remove('off');cry(pid);await say('たのむぞ！ '+monName(pid)+'！'+(good()?'\nこの道が とくいだ！（ダメージ ×1.2）':'')+(use.power?'\n'+ITEM.power+'が ひかった！':''),350);
+  if(!good()&&!champ&&!S.tHint){const g=S.team.find(x=>x!==cur&&tHp(x)>0&&tCourse(x)===ck);if(g){S.tHint=1;await say(monName(tId(g))+'は この道が とくい！\n下の「いれかえ」で 交代できるよ',900);}}
   for(let i=0;i<qs.length;i++){
+    if(swReq){swReq=false;$('swBtn').classList.remove('on');await switchMenu();}
+    if(itReq){itReq=false;$('itBtn').classList.remove('on');if(S.items.power>0&&!use.power){S.items.power--;use.power=true;showMine();sparks(28,70,12);await say(ITEM.power+'を つかった！\nこの バトルの ダメージが ×1.2',500);}}
     const q=qs[i],isRev=revSet.has(q.id),lab=wq?'問 '+(i+1)+' / '+qs.length:undefined;let r=await ask(q,i+1,isRev,lab);
     if(!r.ok&&r.why==='time'&&r.heard&&!S.manual){const h1=r.heard;await say('うまく 聞きとれなかったかも。\nもういちど 言ってみよう！',250);r=await ask(q,i+1,isRev,'もういちど！');if(r.ok)r.t=LIMIT;else r.heard=h1+(r.heard?' ／ '+r.heard:'');}
     let ok=r.ok,t=r.t;
-    if(!ok){sfx.miss();await anim(eSp,'lunge-e',300);await anim(pSp,'shake');pHp--;setHp($('pHp'),pHp/10);
+    if(!ok){sfx.miss();await anim(eSp,'lunge-e',300);await anim(pSp,'shake');const h0=tHp(cur);S.hp[cur]=Math.max(0,h0-1);setHp($('pHp'),tHp(cur)/tMax(cur));
       $('qbox').style.display='none';$('mbox').style.display='flex';
       const mc=await missChoice(q,r,(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':''));
-      if(mc==='ok'){ok=true;t=3.5;pHp++;setHp($('pHp'),pHp/10);}
-      else if(mc==='ex'){pHp++;setHp($('pHp'),pHp/10);combo=0;$('combo').className='';rows.push({q,ok:false,t,ex:true});
-        queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:'（除外した）',sec:'',kind:'除外',heard:r.heard||''});await say('この問題は\nもう 出ないよ',300);continue;}}
+      if(mc==='ok'){ok=true;t=3.5;S.hp[cur]=h0;setHp($('pHp'),tHp(cur)/tMax(cur));}
+      else if(mc==='ex'){S.hp[cur]=h0;setHp($('pHp'),tHp(cur)/tMax(cur));combo=0;$('combo').className='';rows.push({q,ok:false,t,ex:true});
+        queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:'（除外した）',sec:'',kind:'除外',heard:r.heard||''});await say('この問題は\nもう 出ないよ',300);continue;}
+      if(!ok&&h0>0&&tHp(cur)<=0){dots();cry(pid,1);pSp.classList.add('off');await say(monName(pid)+'は たおれた！',500);const nx=tAlive()[0];
+        if(nx)await sendOut(nx);else{weak=true;pSp.classList.remove('off');await say('たたかえる モンスターが いない…\nでも '+monName(pid)+'は ふんばった！\n（町に もどると げんきに なる）',700);}}}
     if(ok){combo=t<=3.5?combo+1:0;maxCombo=Math.max(maxCombo,combo);
-      const mult=(combo>=5?1.5:combo>=3?1.2:1)*(use.power?1.2:1),d=Math.round(damage(t)*mult),crit=t<=2,was=eHp;
+      const mult=(combo>=5?1.5:combo>=3?1.2:1)*(use.power?1.2:1)*(.9+tLv(cur)/100)*(good()?1.2:1)*(weak?.7:1),d=Math.round(damage(t)*mult),crit=t<=2,was=eHp;tAddExp(cur,crit?15:10);
       total+=d;eHp=Math.max(0,eHp-d);if(isRev)revOk++;if(crit)S.day.crit++;
       await anim(pSp,'lunge-p',300);crit?sfx.crit():sfx.hit();
       anim($('burst'),'go',450);if(crit){anim($('flash'),'go',350);anim($('field'),'fshake',400);sparks(72,26,10);}
@@ -715,6 +731,7 @@ async function battle(ck,sg,use){
     eSp.style.transform='scale(0)';eSp.style.opacity=0;$('scroll').className='wob';await sleep(1900);sparks(72,30,20);sfx.win();
     const first=!S.caught[eid];S.caught[eid]=(S.caught[eid]||0)+1;
     await say('やった！ '+enm+'を\nまきものに ふうじこめた！'+(first?'\nずかんに とうろくされた！':''),800);
+    if(first&&S.team.length<6&&!S.team.includes(eid)){S.team.push(eid);dots();rw.push('🎒 '+enm+'が てもちに くわわった！');await say(enm+'が\nてもちに くわわった！',500);}
     st.wins++;if(wq&&!wq.last){}else if(gn<GYMN){st.since=Math.min(NEED,st.since+1);if(st.since===NEED)rw.push('🏟 '+GYMS[ck][gn].name+'に いどめる！ つぎは リーダーの '+GYMS[ck][gn].ldn+'と しょうぶ');}
       else if(remZ(ck)>=0){st.since=Math.min(REM,(st.since||0)+1);if(st.since===REM)rw.push('🏟 つぎは '+GYMS[ck][remZ(ck)].name+'の '+GYMS[ck][remZ(ck)].ldn+'と さいせん！ かつと きりふだが しんか');}}
   else if(boss){sfx.lose();await say(enm+'は まだ たおせない…\n（のこりHP '+eHp+'）もっと速く！',700);eSp.classList.add('off');await sleep(380);ldShow();eSp.classList.remove('off');await sleep(400);await say(gy.ldn+'\n「'+gy.lose+'」',1000);}
@@ -726,9 +743,10 @@ async function battle(ck,sg,use){
   for(const m of todayMiss())if(!S.day.done.includes(m.id)&&S.day[m.id]>=m.n){S.day.done.push(m.id);const it=Math.random()<.5?'power':'flute';S.items[it]++;gain+=40;
     rw.push('📜 ミッションたっせい「'+m.t+'」 '+ITEM[it]+'を もらった');}
   if(streakMsg)rw.push(streakMsg);
-  S.exp+=gain;save();const L1=lvInfo(S.exp);
-  await say(monName(pid)+'は けいけんちを\n'+gain+' もらった！',400);
-  if(L1.l>L0.l){sfx.lvup();$('pLv').textContent=L1.l;await say(monName(pid)+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ レベル'+L1.l+'に あがった');}
+  $('cmd').style.display='none';S.exp+=gain;save();const L1=lvInfo(S.exp),pn=monName(S.partner);
+  await say('けいけんちを\n'+gain+' もらった！',400);
+  if(L1.l>L0.l){sfx.lvup();if(cur===TP)$('pLv').textContent=L1.l;await say(pn+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ '+pn+'が レベル'+L1.l+'に あがった');}
+  for(const x of S.team)if(x!==TP&&tLv(x)>lv0[x]){sfx.lvup();if(x===cur)$('pLv').textContent=tLv(x);await say(monName(x)+'は\nレベル'+tLv(x)+'に あがった！',700);rw.push('⬆ '+monName(x)+'が レベル'+tLv(x)+'に あがった');}
   if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
   // つかまえた あいての しんか
   if(win&&!champ&&!(wq&&wq.tr)&&!isEvo(eid)&&!S.caught[eid+'2']){const left=evoLeft(eid);

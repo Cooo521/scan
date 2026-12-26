@@ -14,9 +14,14 @@ async def dlg_done(pg,pick=None):
             if pick==1: await pg.keyboard.press('ArrowDown')
             await pg.keyboard.press('Enter');await pg.wait_for_timeout(150);continue
         await pg.keyboard.press('Space');await pg.wait_for_timeout(120)
-async def battle_through(pg):
+async def battle_through(pg,sw=None):
     for i in range(3000):
         if await C(pg,"document.getElementById('s-world').classList.contains('on')||document.getElementById('s-result').classList.contains('on')"): return True
+        if sw:
+            y=pg.locator('#btns button.small:not(:has-text("やめる")):not(:has-text("いまのは")):not(:has-text("除外"))')
+            if await y.count() and await pg.evaluate("document.getElementById('msg').textContent.includes('いれかえる')"):
+                try: await y.first.click(timeout=200)
+                except Exception: pass
         x=pg.locator('#btns button:has-text("つぎへ")')
         if await x.count():
             try: await x.first.click(timeout=200)
@@ -68,6 +73,6 @@ async def main():
         # 8. メニュー・へやへ
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(300);await pg.screenshot(path='t_menu.png');print('8 メニュー',await C(pg,"W.menuOn"))
         await pg.keyboard.press('Enter');await pg.wait_for_timeout(400);print('  ずかん',await C(pg,"document.getElementById('s-zukan').classList.contains('on')"));await C(pg,"goHome()");await pg.wait_for_timeout(400)
-        await C(pg,"wMenu(true);wMenuGo(8)");await pg.wait_for_timeout(500);print('  へやへ',await C(pg,"[document.getElementById('s-home').classList.contains('on'),W.on,JSON.stringify(S.w)]"))
+        await C(pg,"wMenu(true);wMenuGo(9)");await pg.wait_for_timeout(500);print('  へやへ',await C(pg,"[document.getElementById('s-home').classList.contains('on'),W.on,JSON.stringify(S.w)]"))
         print('errors',errs);await b.close()
 if __name__=='__main__': asyncio.run(main())

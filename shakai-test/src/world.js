@@ -34,6 +34,7 @@ function wImg(id){let im=W.img[id];if(im)return im;im=new Image();im.ok=false;im
 // ---------- 入る・出る ----------
 function wEnter(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
   music.init();S.w=S.w||{m:'town',x:5,y:11,d:0};if(!WMAPS[S.w.m])S.w={m:'town',x:5,y:11,d:0};W.on=true;wLoad(S.w.m,S.w.x,S.w.y,S.w.d);wShow();
+  if(S.w.intro&&!S.tTold&&S.team.length<2&&ALLMON.some(id=>S.caught[id]&&!STARTERS.includes(id))){S.tTold=1;save();setTimeout(()=>wToast(['🎒 あたらしい きのう：てもち','メニュー（Esc）の「てもち」で、つかまえた モンスターを 6ぴきまで つれて行けるよ']),1800);}
   const LP=wLapS();if(S.w.intro&&!wTripDone()&&!LP.told){LP.told=1;save();setTimeout(()=>wSay('きょうの旅',['きょうの旅：'+CKEY.length+'つの道で 10問ずつ、モンスターや トレーナーと たたかおう。','おわった 道には、きょうは もう モンスターが 出ないよ。\nぜんぶ まわったら、あとは どこでも 自由！','左上の しるしで、のこりの 道が わかるよ。']),500);}
   if(!S.w.intro){S.w.intro=1;LP.told=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！','まずは「きょうの旅」。'+CKEY.length+'つの道で 10問ずつ たたかおう。\nおわったら、あとは 自由だよ。']),500);}}
 function wShow(){W.ret=false;W.on=true;$('wBanner').classList.remove('on');show('world');wResize();wHud();if(W.lapMsg&&W.lapMsg.length){wToast(W.lapMsg);if(W.cur.course&&!wOpenNow(W.cur.course))W.mons=[];}W.lapMsg=null;if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
@@ -43,6 +44,7 @@ function wRoom(){wPause();wSavePos();W.on=false;W.ret=false;goHome();}
 function wSavePos(){const p=W.p;S.w=Object.assign(S.w||{},{m:W.id,x:p.x,y:p.y,d:p.dir});save();}
 function wLoad(id,x,y,d){const m=W.cur=W.maps[id]||(W.maps[id]=wBuild(id));W.id=id;W.p={x,y,fx:x,fy:y,dir:d||0,mv:null,fr:0,st:0};W.fo={x,y:y,fx:x,fy:y,dir:d||0,mv:null,show:false};
   W.npcs=(m.def.npcs||[]).map(n=>Object.assign({x:n[0],y:n[1],fx:n[0],fy:n[1],hx:n[0],hy:n[1],look:W_LOOK[n[2]],dir:n[3]||0,d0:n[3]||0,walk:n[4]||0,name:n[5],talk:n[6],mv:null,wait:1+Math.random()*3,fr:0,bang:0},n[7]||{}));
+  if(m.def.town&&S.team&&tHeal())setTimeout(()=>{[659,784,988,1319].forEach((f,i)=>tone(f,.14,'triangle',i*.11,.08));wToast(['💖 町に もどって、みんな げんきに なった！']);},700);
   W.mons=[];W.parts=[];W.path=null;W.train=m.def.train?{x:-8,t:6+Math.random()*6,on:false}:null;wSpawn();wParts();}
 // ---------- モンスター（草むらを 歩いている） ----------
 const wSetCap=()=>dayN()>=LAPS*seq().length;
@@ -170,7 +172,7 @@ function wHud(){if(!W.cur)return;const m=W.cur,L=lvInfo(S.exp);$('wPlace').textC
   $('wInfo').textContent=s;const T=$('wTrip'),td=wTripDone();T.classList.toggle('done',td);
   T.innerHTML=td?'<b>きょうの旅 クリア！</b>':'<b>きょうの旅 '+wTripN()+'/'+CKEY.length+'</b>'+CKEY.map(k=>{const l=wLapLeft(k);return '<span class="'+(l<=0?'ok':k===m.course?'now':'')+'">'+(l<=0?'✔':'')+shortSet(k)+(l>0&&l<wNeed(k)?' あと'+l:'')+'</span>';}).join('');}
 // ---------- メニュー ----------
-const W_MENU=[['📖','ずかん',()=>wLeave(()=>show('zukan'))],['🏅','バッジ',()=>openBadges()],['🗾','ジムマップ',()=>openMap()],['🥋','とっくん道場',()=>wLeave(openDojo)],['📜','ミッション',()=>wLeave(()=>show('mis'))],['🎒','どうぐ',()=>wItems()],['📊','きろく',()=>wLeave(()=>show('rec'))],['⚙️','せってい',()=>wLeave(()=>show('set'))],['🏠','自分の へやへ',()=>wRoom()],['✖','とじる',()=>{}]];
+const W_MENU=[['🎒','てもち',()=>wLeave(teamOpen)],['📖','ずかん',()=>wLeave(()=>show('zukan'))],['🏅','バッジ',()=>openBadges()],['🗾','ジムマップ',()=>openMap()],['🥋','とっくん道場',()=>wLeave(openDojo)],['📜','ミッション',()=>wLeave(()=>show('mis'))],['🧪','どうぐ',()=>wItems()],['📊','きろく',()=>wLeave(()=>show('rec'))],['⚙️','せってい',()=>wLeave(()=>show('set'))],['🏠','自分の へやへ',()=>wRoom()],['✖','とじる',()=>{}]];
 function wMenu(on){if(W.busy||W.dlg)return;W.menuOn=on;W.msel=0;const m=$('wMenu');m.classList.toggle('on',on);if(!on)return;sfx.pico();wMenuDraw();}
 function wMenuDraw(){$('wMenuIn').innerHTML=W_MENU.map((x,i)=>`<button class="wmi${i===W.msel?' on':''}" onclick="wMenuGo(${i})"><span>${x[0]}</span>${x[1]}</button>`).join('');}
 function wMenuGo(i){W.menuOn=false;$('wMenu').classList.remove('on');sfx.pico();W_MENU[i][2]();}
@@ -222,7 +224,7 @@ function wDraw(){const cv=$('wcv'),c=cv.getContext('2d'),m=W.cur,p=W.p,Z=W.Z,dpr
     else if(e.mon){const o=e.mon,im=wImg(o.id),hop=o.mv?-Math.abs(Math.sin(o.mv.t*Math.PI))*9:-Math.abs(Math.sin(o.ph*.5))*2.5;c.translate((o.fx+.5)*WT,(o.fy+1)*WT-7);wShadow(c,13,4.5);
       if(im.ok){c.save();if(o.flip)c.scale(-1,1);c.drawImage(im,-23,-44+hop,46,46);c.restore();}if(o.rare){for(let i=0;i<3;i++){const a=W.t*3+i*2.1;wEl(c,Math.cos(a)*19,-24+Math.sin(a)*14,2.2,2.2,i%2?'#fff':'#ffe04a');}}
       c.restore();tallOver(o.fx,o.fy);continue;}
-    else if(e.fo){const f=W.fo,im=wImg(S.partner),hop=f.mv?-Math.abs(Math.sin(f.mv.t*Math.PI))*6:0;c.translate((f.fx+.5)*WT,(f.fy+1)*WT-8);wShadow(c,12,4.2);if(im.ok){c.save();if(f.dir===2)c.scale(-1,1);c.drawImage(im,-21,-40+hop,42,42);c.restore();}c.restore();tallOver(f.fx,f.fy);continue;}
+    else if(e.fo){const f=W.fo,im=wImg(tId(S.team[0])),hop=f.mv?-Math.abs(Math.sin(f.mv.t*Math.PI))*6:0;c.translate((f.fx+.5)*WT,(f.fy+1)*WT-8);wShadow(c,12,4.2);if(im.ok){c.save();if(f.dir===2)c.scale(-1,1);c.drawImage(im,-21,-40+hop,42,42);c.restore();}c.restore();tallOver(f.fx,f.fy);continue;}
     else if(e.pl){c.translate((p.fx+.5)*WT,(p.fy+1)*WT-6);wChar(c,W_LOOK.hero,p.dir,p.fr,!!p.mv);if(W.bang>0){c.translate(0,-62);wBang(c);}c.restore();tallOver(p.fx,p.fy);continue;}
     else if(e.tr){c.translate(W.train.x*WT,(m.def.train+1)*WT-4);c.scale(1.25,1.25);W_OBJ.train(c,{},Math.floor(W.t*10));}
     c.restore();}

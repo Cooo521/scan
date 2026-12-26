@@ -323,6 +323,24 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 #wTrip span.ok{background:#c8eeb8;color:#2f6a2a}#wTrip span.now{background:#ffe9a0;color:#2a2018}
 #wTrip.done b{background:#3f9450}
 #wToast{top:84px}
+/* 手持ち */
+#pDots{display:flex;gap:4px;margin-top:4px;min-height:0}#pDots i{width:10px;height:10px;border-radius:50%;background:#f0a23a;border:2px solid #33231a}#pDots i.c{background:#35c24b}#pDots i.d{background:#8a8794}
+#cmd{gap:8px;margin-top:8px}#cmd button{flex:1;font:inherit;font-size:13px;background:#39436a;color:#fff;border:2px solid #8f9ac4;border-radius:10px;padding:6px;cursor:pointer}#cmd button.on{background:#f0a23a;color:#2a2018;border-color:#33231a}
+#s-team{overflow-y:auto;padding:12px;background:#f6efe0}#s-team .top{display:flex;justify-content:space-between;align-items:center}#s-team h2{font-size:20px;margin:0}
+.tnote{font-size:12.5px;color:#7a6a58;margin:6px 0 10px;line-height:1.6;font-weight:400}
+#tList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.tcard{display:flex;align-items:center;gap:8px;background:#fffdf4;border:3px solid #33231a;border-radius:13px;padding:6px 8px;box-shadow:0 3px 0 #33231a}
+.tcard.lead{background:#fff3c4}.tcard.down{background:#e4e0ea}.tcard.down .tart{filter:grayscale(1);opacity:.6}
+.tcard.empty{justify-content:center;text-align:center;border-style:dashed;box-shadow:none;color:#7a6a58;min-height:76px;display:block;padding-top:16px}
+.tart{width:64px;height:64px;flex:none}.tart svg{width:100%;height:100%}
+.tinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tinfo b{font-size:16px}.tinfo small{font-size:11.5px;color:#7a6a58;font-weight:400}
+.tinfo .hp{display:flex;align-items:center;gap:5px;font-size:11px}.tinfo .hpbar{flex:1;height:8px;border:2px solid #33231a;border-radius:5px;background:#3a3340;overflow:hidden}.tinfo .hpbar i{display:block;height:100%}
+.tbtn{display:flex;flex-direction:column;gap:4px;flex:none}.tbtn .btn{margin:0;padding:5px 8px;font-size:12px;width:auto}.tlead{font-size:12px;background:#d8402c;color:#fff;border-radius:8px;padding:2px 8px;text-align:center}
+#tBoxT{margin:14px 0 6px;font-size:14px}
+#tBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.tbx{font:inherit;background:#fffdf4;border:2px solid #33231a;border-radius:11px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:#2a2018}
+.tbx span{width:56px;height:56px}.tbx span svg{width:100%;height:100%}.tbx b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tbx small{font-size:10.5px;color:#7a6a58;font-weight:400}
+#app.wide #s-team,#s-team{max-width:none}
 </style>
 </head>
 <body>
@@ -354,7 +372,7 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
     <div class="hpbox e"><span id="eTag" class="tag"></span><span id="eName"></span><small id="eType"></small><div class="hp">HP<div class="hpbar"><i id="eHp"></i></div></div></div>
     <div class="sprite enemy" id="eSp"><div class="in"></div></div>
     <div class="sprite player" id="pSp"><div class="flip"><div class="in"></div></div></div>
-    <div class="hpbox p"><span id="pName"></span><small>Lv<span id="pLv"></span></small><div class="hp">HP<div class="hpbar"><i id="pHp"></i></div></div></div>
+    <div class="hpbox p"><span id="pName"></span><small>Lv<span id="pLv"></span></small><div class="hp">HP<div class="hpbar"><i id="pHp"></i></div></div><div id="pDots"></div></div>
     <div id="burst"><svg viewBox="0 0 100 100"><path d="M50 2 L60 34 L92 20 L70 46 L98 62 L66 64 L72 96 L50 72 L28 96 L34 64 L2 62 L30 46 L8 20 L40 34Z" fill="#fff6a8" stroke="#f0751e" stroke-width="5" stroke-linejoin="round"/></svg></div>
     <div id="figbox"></div><div id="bang">！</div><div id="dmg"></div><div id="combo"></div><div id="flash"></div>
     <div id="scroll"><svg viewBox="0 0 44 44"><rect x="6" y="12" width="32" height="20" rx="3" fill="#f3e2b0" stroke="#33231a" stroke-width="3"/><rect x="2" y="9" width="7" height="26" rx="3" fill="#7a2d12" stroke="#33231a" stroke-width="2"/><rect x="35" y="9" width="7" height="26" rx="3" fill="#7a2d12" stroke="#33231a" stroke-width="2"/><path d="M14 22h16" stroke="#c21" stroke-width="3"/></svg></div>
@@ -367,7 +385,14 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
     </div>
     <div class="box" id="mbox"><div id="msg"></div></div>
     <div id="btns"></div>
+    <div id="cmd" style="display:none"><button id="swBtn">🔄 いれかえ</button><button id="itBtn">💪 どうぐ</button></div>
   </div>
+</div>
+
+<div class="screen" id="s-team">
+  <div class="top"><h2>てもち（6ぴきまで）</h2><button class="btn small" style="width:auto" onclick="goHome()">もどる</button></div>
+  <div class="tnote">せんとうの モンスターから たたかう。まちがえると HPが へり、0で 交代。町に もどると ぜんいん げんきに なる。<br>つかまえた 道（分野）では ダメージが 1.2ばい。こたえるほど レベルが 上がる。</div>
+  <div id="tList"></div><div id="tBoxT"></div><div id="tBox"></div>
 </div>
 
 <div class="screen" id="s-world">
@@ -3353,6 +3378,7 @@ function wImg(id){let im=W.img[id];if(im)return im;im=new Image();im.ok=false;im
 // ---------- 入る・出る ----------
 function wEnter(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
   music.init();S.w=S.w||{m:'town',x:5,y:11,d:0};if(!WMAPS[S.w.m])S.w={m:'town',x:5,y:11,d:0};W.on=true;wLoad(S.w.m,S.w.x,S.w.y,S.w.d);wShow();
+  if(S.w.intro&&!S.tTold&&S.team.length<2&&ALLMON.some(id=>S.caught[id]&&!STARTERS.includes(id))){S.tTold=1;save();setTimeout(()=>wToast(['🎒 あたらしい きのう：てもち','メニュー（Esc）の「てもち」で、つかまえた モンスターを 6ぴきまで つれて行けるよ']),1800);}
   const LP=wLapS();if(S.w.intro&&!wTripDone()&&!LP.told){LP.told=1;save();setTimeout(()=>wSay('きょうの旅',['きょうの旅：'+CKEY.length+'つの道で 10問ずつ、モンスターや トレーナーと たたかおう。','おわった 道には、きょうは もう モンスターが 出ないよ。\nぜんぶ まわったら、あとは どこでも 自由！','左上の しるしで、のこりの 道が わかるよ。']),500);}
   if(!S.w.intro){S.w.intro=1;LP.told=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！','まずは「きょうの旅」。'+CKEY.length+'つの道で 10問ずつ たたかおう。\nおわったら、あとは 自由だよ。']),500);}}
 function wShow(){W.ret=false;W.on=true;$('wBanner').classList.remove('on');show('world');wResize();wHud();if(W.lapMsg&&W.lapMsg.length){wToast(W.lapMsg);if(W.cur.course&&!wOpenNow(W.cur.course))W.mons=[];}W.lapMsg=null;if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
@@ -3362,6 +3388,7 @@ function wRoom(){wPause();wSavePos();W.on=false;W.ret=false;goHome();}
 function wSavePos(){const p=W.p;S.w=Object.assign(S.w||{},{m:W.id,x:p.x,y:p.y,d:p.dir});save();}
 function wLoad(id,x,y,d){const m=W.cur=W.maps[id]||(W.maps[id]=wBuild(id));W.id=id;W.p={x,y,fx:x,fy:y,dir:d||0,mv:null,fr:0,st:0};W.fo={x,y:y,fx:x,fy:y,dir:d||0,mv:null,show:false};
   W.npcs=(m.def.npcs||[]).map(n=>Object.assign({x:n[0],y:n[1],fx:n[0],fy:n[1],hx:n[0],hy:n[1],look:W_LOOK[n[2]],dir:n[3]||0,d0:n[3]||0,walk:n[4]||0,name:n[5],talk:n[6],mv:null,wait:1+Math.random()*3,fr:0,bang:0},n[7]||{}));
+  if(m.def.town&&S.team&&tHeal())setTimeout(()=>{[659,784,988,1319].forEach((f,i)=>tone(f,.14,'triangle',i*.11,.08));wToast(['💖 町に もどって、みんな げんきに なった！']);},700);
   W.mons=[];W.parts=[];W.path=null;W.train=m.def.train?{x:-8,t:6+Math.random()*6,on:false}:null;wSpawn();wParts();}
 // ---------- モンスター（草むらを 歩いている） ----------
 const wSetCap=()=>dayN()>=LAPS*seq().length;
@@ -3489,7 +3516,7 @@ function wHud(){if(!W.cur)return;const m=W.cur,L=lvInfo(S.exp);$('wPlace').textC
   $('wInfo').textContent=s;const T=$('wTrip'),td=wTripDone();T.classList.toggle('done',td);
   T.innerHTML=td?'<b>きょうの旅 クリア！</b>':'<b>きょうの旅 '+wTripN()+'/'+CKEY.length+'</b>'+CKEY.map(k=>{const l=wLapLeft(k);return '<span class="'+(l<=0?'ok':k===m.course?'now':'')+'">'+(l<=0?'✔':'')+shortSet(k)+(l>0&&l<wNeed(k)?' あと'+l:'')+'</span>';}).join('');}
 // ---------- メニュー ----------
-const W_MENU=[['📖','ずかん',()=>wLeave(()=>show('zukan'))],['🏅','バッジ',()=>openBadges()],['🗾','ジムマップ',()=>openMap()],['🥋','とっくん道場',()=>wLeave(openDojo)],['📜','ミッション',()=>wLeave(()=>show('mis'))],['🎒','どうぐ',()=>wItems()],['📊','きろく',()=>wLeave(()=>show('rec'))],['⚙️','せってい',()=>wLeave(()=>show('set'))],['🏠','自分の へやへ',()=>wRoom()],['✖','とじる',()=>{}]];
+const W_MENU=[['🎒','てもち',()=>wLeave(teamOpen)],['📖','ずかん',()=>wLeave(()=>show('zukan'))],['🏅','バッジ',()=>openBadges()],['🗾','ジムマップ',()=>openMap()],['🥋','とっくん道場',()=>wLeave(openDojo)],['📜','ミッション',()=>wLeave(()=>show('mis'))],['🧪','どうぐ',()=>wItems()],['📊','きろく',()=>wLeave(()=>show('rec'))],['⚙️','せってい',()=>wLeave(()=>show('set'))],['🏠','自分の へやへ',()=>wRoom()],['✖','とじる',()=>{}]];
 function wMenu(on){if(W.busy||W.dlg)return;W.menuOn=on;W.msel=0;const m=$('wMenu');m.classList.toggle('on',on);if(!on)return;sfx.pico();wMenuDraw();}
 function wMenuDraw(){$('wMenuIn').innerHTML=W_MENU.map((x,i)=>`<button class="wmi${i===W.msel?' on':''}" onclick="wMenuGo(${i})"><span>${x[0]}</span>${x[1]}</button>`).join('');}
 function wMenuGo(i){W.menuOn=false;$('wMenu').classList.remove('on');sfx.pico();W_MENU[i][2]();}
@@ -3541,7 +3568,7 @@ function wDraw(){const cv=$('wcv'),c=cv.getContext('2d'),m=W.cur,p=W.p,Z=W.Z,dpr
     else if(e.mon){const o=e.mon,im=wImg(o.id),hop=o.mv?-Math.abs(Math.sin(o.mv.t*Math.PI))*9:-Math.abs(Math.sin(o.ph*.5))*2.5;c.translate((o.fx+.5)*WT,(o.fy+1)*WT-7);wShadow(c,13,4.5);
       if(im.ok){c.save();if(o.flip)c.scale(-1,1);c.drawImage(im,-23,-44+hop,46,46);c.restore();}if(o.rare){for(let i=0;i<3;i++){const a=W.t*3+i*2.1;wEl(c,Math.cos(a)*19,-24+Math.sin(a)*14,2.2,2.2,i%2?'#fff':'#ffe04a');}}
       c.restore();tallOver(o.fx,o.fy);continue;}
-    else if(e.fo){const f=W.fo,im=wImg(S.partner),hop=f.mv?-Math.abs(Math.sin(f.mv.t*Math.PI))*6:0;c.translate((f.fx+.5)*WT,(f.fy+1)*WT-8);wShadow(c,12,4.2);if(im.ok){c.save();if(f.dir===2)c.scale(-1,1);c.drawImage(im,-21,-40+hop,42,42);c.restore();}c.restore();tallOver(f.fx,f.fy);continue;}
+    else if(e.fo){const f=W.fo,im=wImg(tId(S.team[0])),hop=f.mv?-Math.abs(Math.sin(f.mv.t*Math.PI))*6:0;c.translate((f.fx+.5)*WT,(f.fy+1)*WT-8);wShadow(c,12,4.2);if(im.ok){c.save();if(f.dir===2)c.scale(-1,1);c.drawImage(im,-21,-40+hop,42,42);c.restore();}c.restore();tallOver(f.fx,f.fy);continue;}
     else if(e.pl){c.translate((p.fx+.5)*WT,(p.fy+1)*WT-6);wChar(c,W_LOOK.hero,p.dir,p.fr,!!p.mv);if(W.bang>0){c.translate(0,-62);wBang(c);}c.restore();tallOver(p.fx,p.fy);continue;}
     else if(e.tr){c.translate(W.train.x*WT,(m.def.train+1)*WT-4);c.scale(1.25,1.25);W_OBJ.train(c,{},Math.floor(W.t*10));}
     c.restore();}
@@ -3847,6 +3874,39 @@ p1b:{name:'三権と 世界の広場',course:'p',sec:1,bfly:2,rows:[
 };
 // 聞きとりを 育てる：音声入力が 出しやすい「同じ読みの 言葉」と、記録から 拾った 聞こえ方（tools の mine.py → plan.py → gen_alias.py で 作る）
 const ALIAS={"k04-3":["単語集落"],"k06-2":["ねこく"],"k07-1":["氷見子"],"k07-2":["邪馬臺国"],"k09-4":["大黄","乃翁"],"k10-1":["下ら","百斉","百濟"],"k11-3":["セッション","接渉","接衝","説唱","雪松","攝政"],"k16-3":["朝安","趙安"],"k17-2":["國分寺"],"k17-4":["行気","行規","暁起","曉起","澆季","驍騎"],"k18-3":["松莚","松煙","小宴","小媛","小宛","小円","勝延","勝縁","鞘炎","祥衍","祥烟","祥煙","焼煙","招宴","消炎","硝煙"],"k19-1":["鑒眞","鑒真"],"k21-3":["ハムてんの"],"k23-1":["最強","採長","采苕","犀鳥","鰓腸"],"k25-5":["關白"],"k26-8":["心電づくり"],"k28-2":["印制","陰晴","陰生","陰世","陰栖","陰棲","隠棲","隠栖","寅成","殷盛","隕星"],"k32-3":["酒後"],"k32-4":["時祷","時禱","自党","自答","字統","児頭","寺塔","寺搭"],"k32-5":["歩行","法興","方広","方廣","鳳岡","宝孝","宝高","包交","豊鉱","奉馨","報効","報行","砲口","砲工","砲熕","放校","放光"],"k33-1":["質軒"],"k35-1":["減光","厳光","厳浩","厳行","弦高","源光","元顥","元洪","元亨","元冦","元弘","原鉱","幻光","玄孝","玄黄","彦高"],"k37-1":["法念","豊稔","崩年","彭年"],"k37-2":["親覧","進覧"],"k37-4":["一変","一篇","一編"],"k37-5":["叡齋","永栽","穎才","頴才","榮西"],"k37-6":["洞巌","洞源","道玄"],"k40-2":["巾幗","菌核"],"k40-4":["和孝","和寇"],"k42-1":["刺繍","雪洲","攝州"],"k42-3":["橋玄"],"k43-1":["焼酎のドイッチ"],"k43-5":["宗孫","臧孫"],"k44-1":["鐵炮"],"k52-9":["神判","新板","信販","信範","侵犯"],"k52-11":["郎従"],"k53-5":["出嶋"],"k56-3":["関西の改革"],"k58-1":["会坂","逢阪"],"k58-6":["仙波国旗","船舶機"],"k58-9":["打毀","打ち毀し"],"k61-6":["板行","反攻","反航","版行","半江","阪高","藩侯","藩公","頒行"],"k68-1":["学政","楽声","學政","學生","樂聲"],"k68-5":["諸国京平","富國強兵"],"k69-4":["横濱"],"k76-3":["北サボと芝三郎"],"k81-5":["國際聯盟"],"k84-2":["全国周平社"],"k86-3":["滿洲事變"],"k89-7":["広嶋","廣島","廣嶋"],"k89-8":["永崎"],"k96-4":["何か基本条約"],"aj1-3":["打席"],"aj1-4":["和製石器"],"aj2-6":["抜糸","抜刺"],"aj2-8":["非水","淝水"],"ay1-3":["道徳","同宅"],"ay1-4":["鉄軌","鉄騎","摘記","適帰","適期","銕軌","鐵軌"],"ak1-8":["換字","巻次","幹事","幹二","幹治","関治","完児","完爾","完二","完次","寒時","寛治","寛二","寛司","寛次","寛爾","寛至","侃二","侃兒"],"ak1-9":["儒経","呪経","需供","誦経"],"aa1-4":["陽台"],"aa1-12":["エスカデラ"],"aa2-13":["群司","郡治","軍二","軍司","軍次","軍治","軍持"],"aa2-15":["城陽","童謡","像容"],"ah2-5":["章子","明子","暁子","秋子","晃子","昭子","彬子","朗子","旭子","璋子","呆子","尭子","顕子","賛子","昶子","曉子","曄子"],"ah2-6":["貞子","定こ","禎子","佐多子"],"ah3-2":["側対"],"ah3-9":["厳親","源進","源心","現身","元稹","幻真","玄信","玄真"],"ah4-7":["瓶子","併施","併祀","兵士","閉止","幣贄","弊紙","弊誌","斃死"],"ah4-8":["減じ","言辞","源治","源二","源次","現字","現時","現示","限時","元治","原二","原字","原示","玄二","玄耳","玄字"],"ah5-6":["霜川","宗僉","宗泉","操船","奏薦","漕船"],"ah5-7":["復原","普久原"],"am1-5":["門柱所"],"am1-6":["呉音","五陰","語音"],"am3-1":["雲兄","雲渓","雲奎"],"am3-4":["次週","時習","時衆","自修","自宗","治修"],"bm1-2":["佳乃","佳野","美乃","芳乃","芳野","由乃","淑乃"],"bm1-5":["民撰","民選"],"bm1-7":["重選","張遷","腸線","腸腺","挑戦","聴泉","蜩蝉","貂蝉","貂蟬"],"bm4-2":["酒谷"],"bm4-7":["酒伊","酒井","酒居","左海","坂井","坂合","境井","幸井","阪井"],"bm4-8":["計た","図た","墓田","伯方","羽方","測た","圖た"],"bm5-8":["活花","挿花"],"bm5-9":["連火","蓮賀","煉瓦","楝瓦"],"bm5-10":["宗祗","宗羲","僧祇","喪儀","奏議","宋義","曹魏","葬儀"],"bs1-4":["城下街"],"bn1-7":["積書"],"bn2-1":["關白"],"bn2-2":["補助"],"bn2-3":["現地調","延長"],"bn2-4":["京升"],"be1-5":["幕僚","曝涼"],"be1-6":["幡本","畑本","畠本","播本"],"be1-7":["大朗","大楼","大牢"],"be2-1":["祥哉","翔也","翔矢"],"be3-4":["二本松"],"be4-2":["星加","星賀","乾鰯","欲か","慾しか"],"be4-3":["東美","東御"],"be4-10":["甲状腺腫工業","甲状腺手工業"],"be5-5":["運ね","函根","凾根"],"be5-12":["実戸","三斗"],"be7-11":["有半","有阪","夕飯"],"be8-4":["誹諧","徘徊","徘諧"],"be8-11":["川流","千流","千柳","仙竜","選流"],"be8-12":["杏果","杏花","鏡花","鏡窠","強化","教化","教科","教課","共火","京葭","京香","京花","橋下","橋架","恭香","莢果","凶華","狂花"],"be9-3":["國學","国楽"],"be9-9":["適熟"],"bb1-1":["霜田","志茂田"],"cm1-1":["東教","東境","東響","頭胸","桐郷","桐杏","董橋"],"cm1-3":["建礼"],"cm1-6":["氏族","枝族","支族"],"cm1-7":["下属"],"cm1-8":["治賢","治験","智健","智賢","地検","地圏","地建","地権","知見"],"cm5-4":["新民","親明","親民","信民","真民"],"cm6-4":["重選","張遷","腸線","腸腺","挑戦","聴泉","蜩蝉","貂蝉","貂蟬"],"cm6-5":["台灣"],"cm7-8":["アンジュンくん"],"cm8-8":["恒常法"],"cm8-9":["如皐","如行","如皋","女高","恕江","除光","徐行","徐晃","徐洪","徐皎","徐江","徐航"],"ct3-4":["鈴木三吉"],"cs2-7":["軟禁"],"cs4-10":["やりた階段"],"cg1-4":["所長","小腸","照澄","省庁","省長","商調","象徵","哨長","消長"],"cg3-1":["礼仙","礼銭","冷泉","玲川","令箭","霊泉","麗仙","醴泉"],"cg7-4":["教徒","兇徒","凶徒","龔都"],"g02-9":["竹嶌","竹嶋"],"g03-2":["北星","北征","北斉"],"g03-4":["耐風","颱風"],"g03-5":["山瀬","疾せ","疚せ"],"g04-1":["千住地"],"g04-5":["和十"],"g05-4":["安芸高田町"],"g05-11":["えのきを協同組合"],"g07-1":["超思考"],"g08-10":["水嶋","水嶌","水縞"],"g08-14":["ひとし"],"g10-9":["中國"],"g11-5":["上津","花蜜"],"g13-17":["志染","志深"],"g13-18":["保立"],"g13-24":["月忌","学期","学規"],"g13-31":["畠作"],"g13-34":["苹果"],"g13-62":["旧習","旧州","球周","吸収","吸集","急襲","急就","窮愁"],"p01-3":["所長","小腸","照澄","省庁","省長","商調","象徵","哨長","消長"],"p03-8":["環境研"],"p03-14":["子供の権利条約"],"p05-12":["国改","国界","黒海","黒灰","骨灰","告解"],"p05-13":["国改","国界","黒海","黒灰","骨灰","告解"],"p06-3":["角技","格技"],"p06-6":["議員内閣制"],"p06-8":["正例","正霊","正靈","聖隷","生霊","生嶺","生靈","青藜","青黎","成玲","精励","精霊","政冷","西苓","西嶺","制令"],"p06-9":["内角","内核","内殻","内廓"],"p06-10":["内角","内核","内殻","内廓"],"p08-3":["酵素","公訴","公租","江蘇","黄祖","香蘇","皇祖","皇疏","皇祚","高祖","光祖","貢租"],"p08-4":["上刻"],"p09-5":["輿論","余論","与論","與論","餘論"],"p10-9":["余党"],"p10-10":["夜灯","夜盗","野盗","矢藤","雇う","傭う"],"p10-12":["口約","口訳","絞扼","膏薬","衡軛"],"p11-4":["上例","条令","常例","浄霊"],"p12-9":["催乳","再入"],"p12-12":["國際","國債","告祭"],"p15-6":["中國"],"p15-8":["蒼海","僧階","創開","壮快","爽快","想海","掃海","走快","滄海"],"p16-16":["核防止重力"],"p19-4":["匡救","饗給"],"p19-5":["読仙","独擅","独仙","毒腺","獨占"],"p19-7":["株式會社"],"p21-1":["内角","内核","内殻","内廓"],"p21-4":["国改","国界","黒海","黒灰","骨灰","告解"],"gm-9":["淀河"],"gm-17":["冨士川"],"gm-21":["岩田浩子"],"gm-45":["遅刻三時"],"gm-75":["牧野原"],"gm-109":["津島","津嶋","對馬","都斯麻"],"gm-142":["ひとし"],"gk-1":["深沙"],"gk-2":["自院","字韻","璽印"],"gk-5":["病因"],"gk-7":["工番","降板","降番","紅板","鋼板","項番","硬盤"],"gk-13":["税務所"],"gk-17":["厚情","孔丞","江城","黄壌","甲状","香錠","興譲","口上","好常","広清","広城","広拯","皇上","荒城","項城","高情","光条"],"gk-19":["登第","唐代","燈台","当代"],"gk-21":["音線","音泉","溫泉"],"gk-22":["魚口","魚肴","漁綱","禦寇"],"gk-26":["茶畠"],"T-社-011":["國際聯盟"],"T-社-060":["幕僚","転寮"],"T-社-064":["打毀","打ち毀し"],"T-社T-040":["叡齋","永栽","英才","穎才","頴才","榮西"],"T-社-136":["レジリコ遺跡"],"T-社-155":["最強","最長","再調","採長","采苕","犀鳥","鰓腸"],"T-社-169":["減光","言行","厳光","厳浩","厳行","弦高","源光","現行","元顥","元洪","元亨","元冦","元弘","原稿","原鉱","幻光","玄孝","玄黄","彦高"],"T-社-197":["平気"],"T-社-235":["内角","内核","内殻","内廓"],"T-社-236":["国改","国界","黒海","黒灰","骨灰","告解"],"T-社-239":["地方公共"],"T-社-252":["可笑す"],"T-社T-058":["城陽","童謡","像容"],"T-社T-059":["門柱所"],"T-社T-065":["興富","教父","京麩","怯夫","驚怖","轎夫"],"T-社-255":["地方公共"],"T-社-256":["薦挙","船渠","占拠","占居"],"T-社-057":["特性一揆","北星駅","特性一致"],"T-社-084":["旧グリーン地点問題"],"T-社-088":["干菓子"],"T-社-091":["モルデワイデ図法"],"T-社-094":["御大","恩貸"],"T-社-097":["売れる山脈"],"T-社-100":["公衙","紅河","好鵞","高雅","光画","敖河","缸瓦","姮娥"],"T-社-105":["印度","陰土"],"T-社-107":["柬蒲寨"],"T-社-110":["新嘉坡"],"T-社-116":["やりた階段"],"T-社-123":["玖瑪"],"T-社-124":["核防止重力"],"T-社-127":["為楽","慰楽"],"T-社-128":["暗然","安禅"],"T-社-058":["焼酎のドイッチ"],"T-社-067":["先行業"],"T-社-073":["酒後","主語"],"T-社-074":["時祷","時禱","自党","自答","字統","児頭","寺塔","寺搭"],"T-社-081":["罫線","軽賤","恵泉","恵践","係船","桂泉","慧泉","敬泉","継戦","傾船","珪線","景宣","景茜","渓仙","系線","繋船","荊川","頸腺"],"T-社-082":["石幢","石洞","石道"],"T-社-083":["以仙","以浅","井泉","伊仙","移遷","夷船","異船","胃腺","医専"],"T-社-134":["打席"],"T-社-138":["和製石器"],"T-社-142":["邪馬臺国"],"T-社-143":["日美子","氷見子"],"T-社-148":["鑒眞","鑒真"],"T-社-150":["日本書記"],"T-社-152":["ハムてんの"],"T-社-165":["呉音","五陰","語音"],"T-社-166":["歩行","法興","方向","方広","方廣","鳳岡","宝孝","宝高","包交","豊鉱","奉馨","報効","報行","砲口","砲工","砲熕","芳香","放校","放光"],"T-社-213":["地名","使命","氏名","指命","市名","思明","紙名","子明","志明","四明","示命","司命","紫明","之命","師命","死命","誌名"],"T-社-214":["海産","開三","開傘","開山","開散"],"T-社-217":["地名","使命","氏名","指命","市名","思明","紙名","子明","志明","四明","示命","司命","紫明","之命","師命","死命","誌名"],"T-社-218":["薦挙","船渠","占拠","占居"],"T-社-219":["輿論","余論","与論","與論","餘論"],"T-社-224":["勇悦","雄悦"],"T-社-226":["議員内閣制"],"T-社-227":["獨立"],"T-社-001":["邪馬臺国"],"T-社-004":["萄萄牙","葡萄牙"],"T-社-005":["西牙","西班牙","西斑牙"],"T-社-027":["全国周平社"],"T-社T-017":["道徳","同宅"],"T-社T-021":["仙波国旗","船舶機"],"T-社T-023":["鈴木晴信"],"T-社T-024":["川流","千流","千柳","仙竜","選流"],"T-社T-032":["時祷","時禱","自党","自答","字統","児頭","寺塔","寺搭"],"T-社T-046":["心電づくり"],"T-社-248":["手拳","主權","主顕"],"T-社T-075":["エスカデラ"],"K-世界-05":["貫属","姦賊","奸賊"],"K-世界-13":["バングラディッシュ","バングラディシュ"],"K-世界-17":["烏克蘭"],"K-世界-21":["ヘルバ"],"K-世界-24":["ポリヌキ色"],"K-世界-32":["印度","陰土"],"K-世界-33":["奏だ","加奈陀","加奈太"],"K-世界-35":["台灣"],"K-世界-43":["何か基本条約"],"K-世界-49":["二本松"],"T-社-272":["外潤"],"T-社-288":["補助"],"T-社-297":["木棉"],"K-宗教-16":["仏経","佛教"],"K-宗教-20":["サリバンタリ"],"T-社T-082":["上例","条令","常例","浄霊"],"T-社T-088":["現地調","延長"],"T-社T-095":["埋立"],"T-社T-106":["質軒","失権"],"T-社T-123":["英九","営救","映丘","瑛九"],"T-社T-155":["霞ヶ関","霞ケ関"],"T-社T-156":["酵素","公訴","公租","江蘇","黄祖","香蘇","皇祖","皇疏","皇祚","高祖","光祖","貢租"],"T-社T-164":["華府","華盛頓","華聖頓"],"T-社T-173":["業苦"],"T-社T-177":["橋玄"],"T-社T-179":["面し"]};
+// ================= 手持ち（6ぴきまで）と 育成 =================
+// S.team＝手持ち（'P' は あいぼう＝S.partner）。S.mx[id].e＝モンスターごとの けいけんち。S.hp[id]＝のこりの たいりょく（まちがい 1回で 1へる）
+const TP='P';
+const tId=x=>x===TP?S.partner:x;
+function tNorm(){S.team=Array.isArray(S.team)?S.team.filter((x,i,a)=>(x===TP||(MON[x]&&S.caught[x]))&&a.indexOf(x)===i).slice(0,6):[TP];if(!S.team.includes(TP))S.team.length>=6?S.team[5]=TP:S.team.push(TP);S.mx=S.mx||{};S.hp=S.hp||{};}
+const tExp=x=>(S.mx[x]||{}).e||0;
+const tLv=x=>x===TP?lvInfo(S.exp).l:Math.min(50,1+Math.floor(Math.sqrt(tExp(x)/6)));
+const tNext=x=>{const l=tLv(x);return x===TP||l>=50?0:l*l*6-tExp(x);};
+const tMax=x=>3+Math.floor(tLv(x)/8);
+const tHp=x=>{const m=tMax(x),h=S.hp[x];return h==null?m:Math.max(0,Math.min(m,h));};
+const tCourse=x=>x===TP?'':CKEY.find(k=>courseMons(k).includes(baseOf(x)))||'';
+const tAlive=()=>S.team.filter(x=>tHp(x)>0);
+const tLead=()=>tAlive()[0]||S.team[0];
+function tHeal(){let n=0;for(const x of S.team)if(tHp(x)<tMax(x))n++;S.hp={};S.hpD=today();return n;}
+function tAddExp(x,n){if(x===TP)return;(S.mx[x]||(S.mx[x]={e:0})).e+=n;}
+// 鳴き声（名前から きまる 3〜4つの 音）
+function cry(id,low){let h=7;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;const base=(low?180:320)+h%420,n=3+h%2,ty=['square','triangle','sawtooth'][h%3];
+  for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;tone(base*[1,1.26,.84,1.5,.67][h%5],.07+(h%3)*.03,ty,i*.09,.07);}}
+// ---------- 手持ちの 画面 ----------
+let tSel=null;
+function teamOpen(){tNorm();tSel=null;show('team');tDraw();}
+function tCard(x,i){const id=tId(x),hp=tHp(x),mx=tMax(x),k=tCourse(x),nx=tNext(x);
+  return `<div class="tcard${i===0?' lead':''}${hp<=0?' down':''}"><div class="tart">${artSvg(id)}</div><div class="tinfo"><b>${monName(id)}</b><small>Lv ${tLv(x)}${x===TP?'　あいぼう':k?'　とくい：'+shortSet(k):''}</small>
+    <div class="hp">HP<div class="hpbar"><i style="width:${hp/mx*100}%;background:${hp/mx>.5?'#35c24b':hp/mx>.2?'#e8b923':'#e0452c'}"></i></div><small>${hp}/${mx}</small></div>
+    <small>${x===TP?'主人公と いっしょに 育つ':nx?'つぎの レベルまで あと '+nx:'さいこう レベル！'}</small></div>
+    <div class="tbtn">${i===0?'<span class="tlead">せんとう</span>':`<button class="btn small" onclick="tFront(${i})">せんとうに</button>`}${x===TP?'':`<button class="btn small" onclick="tDrop(${i})">はずす</button>`}</div></div>`;}
+function tDraw(){const box=ALLMON.filter(id=>S.caught[id]&&!STARTERS.includes(id)&&!S.team.includes(id));
+  $('tList').innerHTML=S.team.map(tCard).join('')+(S.team.length<6?`<div class="tcard empty">あと ${6-S.team.length}ひき 入れられる<br><small>下の ボックスから えらぼう</small></div>`:'');
+  $('tBoxT').textContent='ボックス（つかまえた モンスター '+box.length+'ひき）'+(S.team.length>=6?'　※てもちが いっぱい。だれかを はずすと 入れられる':'');
+  $('tBox').innerHTML=box.length?box.map(id=>`<button class="tbx" onclick="tAdd('${id}')"><span>${artSvg(id)}</span><b>${monName(id)}</b><small>Lv ${tLv(id)}　${shortSet(tCourse(id))}</small></button>`).join(''):'<div class="note">草むらで モンスターを つかまえると、ここに ならぶよ</div>';}
+function tFront(i){const x=S.team.splice(i,1)[0];S.team.unshift(x);sfx.pico();save();tDraw();}
+function tDrop(i){if(S.team.length<=1)return;S.team.splice(i,1);sfx.pico();save();tDraw();}
+function tAdd(id){if(S.team.length>=6){$('tBoxT').textContent='てもちが いっぱい！ さきに だれかを「はずす」で ボックスに もどそう';return;}S.team.push(id);cry(id);save();tDraw();}
 // ---------- 時代とモンスター ----------
 const ERAS=[
  {id:'jomon',name:'縄文',place:'縄文の森',ks:['k01','k02','k03'],mons:['kaizukai','yajirisu','kurinoo'],col:'#3f9450'},
@@ -4136,7 +4196,7 @@ let S={rec:{},log:[],days:{},caught:{dokidon:1},seen:{},partner:'dokidon',items:
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 normS();
 function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function normS(){if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};S.ex=S.ex||{};exApply();
+function normS(){tNorm();if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};S.ex=S.ex||{};exApply();
   ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
   if(!S.mig2){S.mig2=1;if(S.course&&S.course.h2&&S.course.h2.nushi>=1){S.course.h2.nushi=0;S.course.h2.since=0;}}
   if(!S.course){S.course={};let n=0;while(n<ERAS.length&&S.era[ERAS[n].id].badge)n++;
@@ -4476,12 +4536,14 @@ async function battle(ck,sg,use){
   const eid=boss?sg.boss:wq?wq.eid:wildPick(sg,use.flute),kind=boss?'b':kindOf(eid);
   if(use.power)S.items.power--;if(use.flute)S.items.flute--;
   const lvl=Math.min(gn,GYMN),maxHp0=champ?640:(kind==='b'?600+20*sg.z:kind==='r'?560+20*lvl:450+25*lvl)+(isEvo(eid)?40:0),maxHp=wq?Math.round(maxHp0*wq.qs.length/10*.8):maxHp0;
-  const pid=S.partner,si=ck,no=champ?0:dayN()%seq().length+1;let qs,revSet;
+  tNorm();if(S.hpD!==today()){S.hp={};S.hpD=today();}
+  let cur=tLead(),pid=tId(cur),weak=!tAlive().length,swReq=false,itReq=false;const lv0={};S.team.forEach(x=>lv0[x]=tLv(x));
+  const si=ck,no=champ?0:dayN()%seq().length+1;let qs,revSet;
   if(champ){qs=[];revSet=new Set();for(const k of CKEY){const pk=pick2(S.mix,S.rec,null,k);pk.qs.slice(0,2).forEach(q=>{qs.push(q);if(pk.due.has(q.id))revSet.add(q.id);});}}
   else if(wq){qs=wq.qs;revSet=wq.due;}
   else{const pk=pick2(S.mix,S.rec,boss?sg.pref:null,si);qs=pk.qs;revSet=pk.due;}
   const enm=champ?CHAMP.mon:MON[eid][0],setNm=champ?CHAMP.name:SETS[si].name;
-  let eHp=maxHp,pHp=10,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
+  let eHp=maxHp,total=0,combo=0,maxCombo=0,revOk=0;const rows=[],L0=lvInfo(S.exp);
   if(!champ)S.seen[eid]=1;save();
   // 画面の準備
   show('battle');const app=$('app'),iv=document.createElement('div');iv.className='intro';app.appendChild(iv);setTimeout(()=>iv.remove(),950);sfx.appear();
@@ -4491,7 +4553,16 @@ async function battle(ck,sg,use){
   eSp.querySelector('.in').innerHTML=artSvg(eid);pSp.querySelector('.in').innerHTML=artSvg(pid);
   eSp.className='sprite enemy off'+(boss?' boss':'')+(champ?' gold':'');pSp.className='sprite player off';eSp.style.opacity=1;eSp.style.transform='';$('scroll').className='';$('combo').className='';
   $('eName').textContent=boss?gy.ldn:enm;$('eType').textContent=boss?'':sg.type+'タイプ';$('eTag').textContent=champ?'チャンピオン':kind==='b'?'ジムリーダー':kind==='r'?'★レア':'';$('eTag').style.display=kind==='c'?'none':'';if(wq&&wq.tr){$('eTag').textContent='トレーナー';$('eTag').style.display='';if(wq.free)$('eType').textContent='';}
-  $('pName').textContent=monName(pid);$('pLv').textContent=L0.l;setHp($('eHp'),1);setHp($('pHp'),1);
+  setHp($('eHp'),1);
+  const dots=()=>{$('pDots').innerHTML=S.team.length>1?S.team.map(x=>`<i class="${tHp(x)<=0?'d':x===cur?'c':''}"></i>`).join(''):'';},
+    showMine=()=>{pid=tId(cur);pSp.querySelector('.in').innerHTML=artSvg(pid);$('pName').textContent=monName(pid);$('pLv').textContent=tLv(cur);setHp($('pHp'),tHp(cur)/tMax(cur));dots();
+      $('swBtn').style.display=S.team.filter(x=>x!==cur&&tHp(x)>0).length?'':'none';$('itBtn').style.display=S.items.power>0&&!use.power?'':'none';},
+    good=()=>!champ&&tCourse(cur)===ck,
+    sendOut=async x=>{pSp.classList.add('off');await sleep(300);cur=x;showMine();pSp.classList.remove('off');cry(pid);await say('ゆけっ！ '+monName(pid)+'！'+(good()?'\nこの道が とくいだ！（ダメージ ×1.2）':''),350);},
+    switchMenu=async()=>{$('qbox').style.display='none';$('mbox').style.display='flex';$('msg').textContent='だれに いれかえる？';
+      const x=await choose(S.team.filter(y=>y!==cur&&tHp(y)>0).map(y=>[monName(tId(y))+' Lv'+tLv(y)+(tCourse(y)===ck?' ★':''),y,'small']).concat([['やめる',null,'small']]));
+      if(x){await say('もどれ！ '+monName(pid)+'！',200);await sendOut(x);}};
+  showMine();$('cmd').style.display='flex';$('swBtn').onclick=()=>{swReq=true;$('swBtn').classList.add('on');sfx.pico();};$('itBtn').onclick=()=>{itReq=true;$('itBtn').classList.add('on');sfx.pico();};
   const eIn=eSp.querySelector('.in'),ldShow=()=>{$('eName').textContent=gy.ldn;eIn.innerHTML=artSvg(gy.ld);eSp.classList.remove('dizzy','gold');eSp.style.transform='';eSp.style.opacity=1;};
   if(!wq)await say(champ?CHAMP.name+'\n地理・歴史・公民\nぜんぶの 問題だ！':no+'セット目\n'+SETS[si].name+'の 問題だ！',500);
   if(boss){eIn.innerHTML=artSvg(gy.ld);eSp.classList.remove('gold','off');await sleep(450);
@@ -4502,19 +4573,24 @@ async function battle(ck,sg,use){
   else if(wq&&wq.tr){await say(wq.tr.name+'が\nしょうぶを しかけてきた！',500);eSp.classList.remove('off');await sleep(450);await say(wq.tr.name+'は '+enm+'を\nくりだした！');}
   else{eSp.classList.remove('off');await sleep(450);if(kind==='r')sparks(72,26,18);
     await say(kind==='r'?'めずらしい '+enm+'が\nとびだしてきた！':'やせいの '+enm+'が\nとびだしてきた！');}
-  pSp.classList.remove('off');await say('たのむぞ！ '+monName(pid)+'！'+(use.power?'\n'+ITEM.power+'が ひかった！':''),350);
+  cry(eid,boss);pSp.classList.remove('off');cry(pid);await say('たのむぞ！ '+monName(pid)+'！'+(good()?'\nこの道が とくいだ！（ダメージ ×1.2）':'')+(use.power?'\n'+ITEM.power+'が ひかった！':''),350);
+  if(!good()&&!champ&&!S.tHint){const g=S.team.find(x=>x!==cur&&tHp(x)>0&&tCourse(x)===ck);if(g){S.tHint=1;await say(monName(tId(g))+'は この道が とくい！\n下の「いれかえ」で 交代できるよ',900);}}
   for(let i=0;i<qs.length;i++){
+    if(swReq){swReq=false;$('swBtn').classList.remove('on');await switchMenu();}
+    if(itReq){itReq=false;$('itBtn').classList.remove('on');if(S.items.power>0&&!use.power){S.items.power--;use.power=true;showMine();sparks(28,70,12);await say(ITEM.power+'を つかった！\nこの バトルの ダメージが ×1.2',500);}}
     const q=qs[i],isRev=revSet.has(q.id),lab=wq?'問 '+(i+1)+' / '+qs.length:undefined;let r=await ask(q,i+1,isRev,lab);
     if(!r.ok&&r.why==='time'&&r.heard&&!S.manual){const h1=r.heard;await say('うまく 聞きとれなかったかも。\nもういちど 言ってみよう！',250);r=await ask(q,i+1,isRev,'もういちど！');if(r.ok)r.t=LIMIT;else r.heard=h1+(r.heard?' ／ '+r.heard:'');}
     let ok=r.ok,t=r.t;
-    if(!ok){sfx.miss();await anim(eSp,'lunge-e',300);await anim(pSp,'shake');pHp--;setHp($('pHp'),pHp/10);
+    if(!ok){sfx.miss();await anim(eSp,'lunge-e',300);await anim(pSp,'shake');const h0=tHp(cur);S.hp[cur]=Math.max(0,h0-1);setHp($('pHp'),tHp(cur)/tMax(cur));
       $('qbox').style.display='none';$('mbox').style.display='flex';
       const mc=await missChoice(q,r,(r.why==='time'?'時間切れ！':'ざんねん！')+'\nこたえ：'+q.a+(r.heard?'\n（きこえた：'+r.heard+'）':''));
-      if(mc==='ok'){ok=true;t=3.5;pHp++;setHp($('pHp'),pHp/10);}
-      else if(mc==='ex'){pHp++;setHp($('pHp'),pHp/10);combo=0;$('combo').className='';rows.push({q,ok:false,t,ex:true});
-        queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:'（除外した）',sec:'',kind:'除外',heard:r.heard||''});await say('この問題は\nもう 出ないよ',300);continue;}}
+      if(mc==='ok'){ok=true;t=3.5;S.hp[cur]=h0;setHp($('pHp'),tHp(cur)/tMax(cur));}
+      else if(mc==='ex'){S.hp[cur]=h0;setHp($('pHp'),tHp(cur)/tMax(cur));combo=0;$('combo').className='';rows.push({q,ok:false,t,ex:true});
+        queueLog({t:Date.now(),set:SETS[q.set].name,lv:q.lv,q:q.q,a:q.a,res:'（除外した）',sec:'',kind:'除外',heard:r.heard||''});await say('この問題は\nもう 出ないよ',300);continue;}
+      if(!ok&&h0>0&&tHp(cur)<=0){dots();cry(pid,1);pSp.classList.add('off');await say(monName(pid)+'は たおれた！',500);const nx=tAlive()[0];
+        if(nx)await sendOut(nx);else{weak=true;pSp.classList.remove('off');await say('たたかえる モンスターが いない…\nでも '+monName(pid)+'は ふんばった！\n（町に もどると げんきに なる）',700);}}}
     if(ok){combo=t<=3.5?combo+1:0;maxCombo=Math.max(maxCombo,combo);
-      const mult=(combo>=5?1.5:combo>=3?1.2:1)*(use.power?1.2:1),d=Math.round(damage(t)*mult),crit=t<=2,was=eHp;
+      const mult=(combo>=5?1.5:combo>=3?1.2:1)*(use.power?1.2:1)*(.9+tLv(cur)/100)*(good()?1.2:1)*(weak?.7:1),d=Math.round(damage(t)*mult),crit=t<=2,was=eHp;tAddExp(cur,crit?15:10);
       total+=d;eHp=Math.max(0,eHp-d);if(isRev)revOk++;if(crit)S.day.crit++;
       await anim(pSp,'lunge-p',300);crit?sfx.crit():sfx.hit();
       anim($('burst'),'go',450);if(crit){anim($('flash'),'go',350);anim($('field'),'fshake',400);sparks(72,26,10);}
@@ -4564,6 +4640,7 @@ async function battle(ck,sg,use){
     eSp.style.transform='scale(0)';eSp.style.opacity=0;$('scroll').className='wob';await sleep(1900);sparks(72,30,20);sfx.win();
     const first=!S.caught[eid];S.caught[eid]=(S.caught[eid]||0)+1;
     await say('やった！ '+enm+'を\nまきものに ふうじこめた！'+(first?'\nずかんに とうろくされた！':''),800);
+    if(first&&S.team.length<6&&!S.team.includes(eid)){S.team.push(eid);dots();rw.push('🎒 '+enm+'が てもちに くわわった！');await say(enm+'が\nてもちに くわわった！',500);}
     st.wins++;if(wq&&!wq.last){}else if(gn<GYMN){st.since=Math.min(NEED,st.since+1);if(st.since===NEED)rw.push('🏟 '+GYMS[ck][gn].name+'に いどめる！ つぎは リーダーの '+GYMS[ck][gn].ldn+'と しょうぶ');}
       else if(remZ(ck)>=0){st.since=Math.min(REM,(st.since||0)+1);if(st.since===REM)rw.push('🏟 つぎは '+GYMS[ck][remZ(ck)].name+'の '+GYMS[ck][remZ(ck)].ldn+'と さいせん！ かつと きりふだが しんか');}}
   else if(boss){sfx.lose();await say(enm+'は まだ たおせない…\n（のこりHP '+eHp+'）もっと速く！',700);eSp.classList.add('off');await sleep(380);ldShow();eSp.classList.remove('off');await sleep(400);await say(gy.ldn+'\n「'+gy.lose+'」',1000);}
@@ -4575,9 +4652,10 @@ async function battle(ck,sg,use){
   for(const m of todayMiss())if(!S.day.done.includes(m.id)&&S.day[m.id]>=m.n){S.day.done.push(m.id);const it=Math.random()<.5?'power':'flute';S.items[it]++;gain+=40;
     rw.push('📜 ミッションたっせい「'+m.t+'」 '+ITEM[it]+'を もらった');}
   if(streakMsg)rw.push(streakMsg);
-  S.exp+=gain;save();const L1=lvInfo(S.exp);
-  await say(monName(pid)+'は けいけんちを\n'+gain+' もらった！',400);
-  if(L1.l>L0.l){sfx.lvup();$('pLv').textContent=L1.l;await say(monName(pid)+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ レベル'+L1.l+'に あがった');}
+  $('cmd').style.display='none';S.exp+=gain;save();const L1=lvInfo(S.exp),pn=monName(S.partner);
+  await say('けいけんちを\n'+gain+' もらった！',400);
+  if(L1.l>L0.l){sfx.lvup();if(cur===TP)$('pLv').textContent=L1.l;await say(pn+'は\nレベル'+L1.l+'に あがった！',800);rw.push('⬆ '+pn+'が レベル'+L1.l+'に あがった');}
+  for(const x of S.team)if(x!==TP&&tLv(x)>lv0[x]){sfx.lvup();if(x===cur)$('pLv').textContent=tLv(x);await say(monName(x)+'は\nレベル'+tLv(x)+'に あがった！',700);rw.push('⬆ '+monName(x)+'が レベル'+tLv(x)+'に あがった');}
   if(formOf(L1.l)>formOf(L0.l)){for(let f=formOf(L0.l);f<formOf(L1.l);f++)await evolve(STARTERS[f],STARTERS[f+1]);rw.push('✨ '+monName(STARTERS[formOf(L1.l)])+'に しんかした！');}
   // つかまえた あいての しんか
   if(win&&!champ&&!(wq&&wq.tr)&&!isEvo(eid)&&!S.caught[eid+'2']){const left=evoLeft(eid);

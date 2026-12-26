@@ -323,6 +323,24 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 #wTrip span.ok{background:#c8eeb8;color:#2f6a2a}#wTrip span.now{background:#ffe9a0;color:#2a2018}
 #wTrip.done b{background:#3f9450}
 #wToast{top:84px}
+/* 手持ち */
+#pDots{display:flex;gap:4px;margin-top:4px;min-height:0}#pDots i{width:10px;height:10px;border-radius:50%;background:#f0a23a;border:2px solid #33231a}#pDots i.c{background:#35c24b}#pDots i.d{background:#8a8794}
+#cmd{gap:8px;margin-top:8px}#cmd button{flex:1;font:inherit;font-size:13px;background:#39436a;color:#fff;border:2px solid #8f9ac4;border-radius:10px;padding:6px;cursor:pointer}#cmd button.on{background:#f0a23a;color:#2a2018;border-color:#33231a}
+#s-team{overflow-y:auto;padding:12px;background:#f6efe0}#s-team .top{display:flex;justify-content:space-between;align-items:center}#s-team h2{font-size:20px;margin:0}
+.tnote{font-size:12.5px;color:#7a6a58;margin:6px 0 10px;line-height:1.6;font-weight:400}
+#tList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.tcard{display:flex;align-items:center;gap:8px;background:#fffdf4;border:3px solid #33231a;border-radius:13px;padding:6px 8px;box-shadow:0 3px 0 #33231a}
+.tcard.lead{background:#fff3c4}.tcard.down{background:#e4e0ea}.tcard.down .tart{filter:grayscale(1);opacity:.6}
+.tcard.empty{justify-content:center;text-align:center;border-style:dashed;box-shadow:none;color:#7a6a58;min-height:76px;display:block;padding-top:16px}
+.tart{width:64px;height:64px;flex:none}.tart svg{width:100%;height:100%}
+.tinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tinfo b{font-size:16px}.tinfo small{font-size:11.5px;color:#7a6a58;font-weight:400}
+.tinfo .hp{display:flex;align-items:center;gap:5px;font-size:11px}.tinfo .hpbar{flex:1;height:8px;border:2px solid #33231a;border-radius:5px;background:#3a3340;overflow:hidden}.tinfo .hpbar i{display:block;height:100%}
+.tbtn{display:flex;flex-direction:column;gap:4px;flex:none}.tbtn .btn{margin:0;padding:5px 8px;font-size:12px;width:auto}.tlead{font-size:12px;background:#d8402c;color:#fff;border-radius:8px;padding:2px 8px;text-align:center}
+#tBoxT{margin:14px 0 6px;font-size:14px}
+#tBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.tbx{font:inherit;background:#fffdf4;border:2px solid #33231a;border-radius:11px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;color:#2a2018}
+.tbx span{width:56px;height:56px}.tbx span svg{width:100%;height:100%}.tbx b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tbx small{font-size:10.5px;color:#7a6a58;font-weight:400}
+#app.wide #s-team,#s-team{max-width:none}
 </style>
 </head>
 <body>
@@ -354,7 +372,7 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
     <div class="hpbox e"><span id="eTag" class="tag"></span><span id="eName"></span><small id="eType"></small><div class="hp">HP<div class="hpbar"><i id="eHp"></i></div></div></div>
     <div class="sprite enemy" id="eSp"><div class="in"></div></div>
     <div class="sprite player" id="pSp"><div class="flip"><div class="in"></div></div></div>
-    <div class="hpbox p"><span id="pName"></span><small>Lv<span id="pLv"></span></small><div class="hp">HP<div class="hpbar"><i id="pHp"></i></div></div></div>
+    <div class="hpbox p"><span id="pName"></span><small>Lv<span id="pLv"></span></small><div class="hp">HP<div class="hpbar"><i id="pHp"></i></div></div><div id="pDots"></div></div>
     <div id="burst"><svg viewBox="0 0 100 100"><path d="M50 2 L60 34 L92 20 L70 46 L98 62 L66 64 L72 96 L50 72 L28 96 L34 64 L2 62 L30 46 L8 20 L40 34Z" fill="#fff6a8" stroke="#f0751e" stroke-width="5" stroke-linejoin="round"/></svg></div>
     <div id="figbox"></div><div id="bang">！</div><div id="dmg"></div><div id="combo"></div><div id="flash"></div>
     <div id="scroll"><svg viewBox="0 0 44 44"><rect x="6" y="12" width="32" height="20" rx="3" fill="#f3e2b0" stroke="#33231a" stroke-width="3"/><rect x="2" y="9" width="7" height="26" rx="3" fill="#7a2d12" stroke="#33231a" stroke-width="2"/><rect x="35" y="9" width="7" height="26" rx="3" fill="#7a2d12" stroke="#33231a" stroke-width="2"/><path d="M14 22h16" stroke="#c21" stroke-width="3"/></svg></div>
@@ -367,7 +385,14 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
     </div>
     <div class="box" id="mbox"><div id="msg"></div></div>
     <div id="btns"></div>
+    <div id="cmd" style="display:none"><button id="swBtn">🔄 いれかえ</button><button id="itBtn">💪 どうぐ</button></div>
   </div>
+</div>
+
+<div class="screen" id="s-team">
+  <div class="top"><h2>てもち（6ぴきまで）</h2><button class="btn small" style="width:auto" onclick="goHome()">もどる</button></div>
+  <div class="tnote">せんとうの モンスターから たたかう。まちがえると HPが へり、0で 交代。町に もどると ぜんいん げんきに なる。<br>つかまえた 道（分野）では ダメージが 1.2ばい。こたえるほど レベルが 上がる。</div>
+  <div id="tList"></div><div id="tBoxT"></div><div id="tBox"></div>
 </div>
 
 <div class="screen" id="s-world">
