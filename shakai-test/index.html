@@ -317,6 +317,12 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 #wBanner b{display:block;font-size:26px;letter-spacing:2px}#wBanner small{display:block;font-size:13px;color:#7a6a58;margin-top:2px}
 #wBanner.on{animation:wban 2.6s ease both}@keyframes wban{0%{opacity:0;transform:translate(-50%,-30px)}14%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
 #app.wide #sheet>*,#app.wide #zd>*{max-width:560px;margin-left:auto;margin-right:auto}
+#wTrip{position:absolute;left:10px;top:48px;z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:calc(100% - 20px);font-size:13px}
+#wTrip b{background:#33231a;color:#fff;border-radius:9px;padding:3px 10px;font-weight:400}
+#wTrip span{background:rgba(255,253,244,.92);border:2px solid #33231a;border-radius:9px;padding:1px 8px;color:#7a6a58}
+#wTrip span.ok{background:#c8eeb8;color:#2f6a2a}#wTrip span.now{background:#ffe9a0;color:#2a2018}
+#wTrip.done b{background:#3f9450}
+#wToast{top:84px}
 </style>
 </head>
 <body>
@@ -367,6 +373,7 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 <div class="screen" id="s-world">
   <canvas id="wcv" onclick="wPointer(event)"></canvas>
   <div id="wHudBar"><span id="wPlace"></span><span id="wInfo"></span></div>
+  <div id="wTrip"></div>
   <div id="wToast"></div>
   <div id="wBanner"></div>
   <div id="wHelp">矢印キー：歩く　スペース：話す・しらべる　Shift：走る　Esc：メニュー　／　マウス：クリックした ところへ</div>
@@ -3345,10 +3352,10 @@ function wImg(id){let im=W.img[id];if(im)return im;im=new Image();im.ok=false;im
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSvg(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" '));W.img[id]=im;return im;}
 // ---------- 入る・出る ----------
 function wEnter(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
-  if(dayN()<seq().length){go();return;}   // 毎日、まず 1しゅう（地理・歴史3つ・公民）を してから そとへ
   music.init();S.w=S.w||{m:'town',x:5,y:11,d:0};if(!WMAPS[S.w.m])S.w={m:'town',x:5,y:11,d:0};W.on=true;wLoad(S.w.m,S.w.x,S.w.y,S.w.d);wShow();
-  if(!S.w.intro){S.w.intro=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！']),500);}}
-function wShow(){W.ret=false;W.on=true;show('world');wResize();wHud();if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
+  const LP=wLapS();if(S.w.intro&&!wTripDone()&&!LP.told){LP.told=1;save();setTimeout(()=>wSay('きょうの旅',['きょうの旅：'+CKEY.length+'つの道で 10問ずつ、モンスターや トレーナーと たたかおう。','おわった 道には、きょうは もう モンスターが 出ないよ。\nぜんぶ まわったら、あとは どこでも 自由！','左上の しるしで、のこりの 道が わかるよ。']),500);}
+  if(!S.w.intro){S.w.intro=1;LP.told=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！','まずは「きょうの旅」。'+CKEY.length+'つの道で 10問ずつ たたかおう。\nおわったら、あとは 自由だよ。']),500);}}
+function wShow(){W.ret=false;W.on=true;$('wBanner').classList.remove('on');show('world');wResize();wHud();if(W.lapMsg&&W.lapMsg.length){wToast(W.lapMsg);if(W.cur.course&&!wOpenNow(W.cur.course))W.mons=[];}W.lapMsg=null;if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
 function wPause(){cancelAnimationFrame(W.raf);W.keys={};W.path=null;}
 function wLeave(fn){wPause();wSavePos();W.ret=true;fn();}          // ほかの画面へ（もどる で 世界に かえる）
 function wRoom(){wPause();wSavePos();W.on=false;W.ret=false;goHome();}
@@ -3358,38 +3365,49 @@ function wLoad(id,x,y,d){const m=W.cur=W.maps[id]||(W.maps[id]=wBuild(id));W.id=
   W.mons=[];W.parts=[];W.path=null;W.train=m.def.train?{x:-8,t:6+Math.random()*6,on:false}:null;wSpawn();wParts();}
 // ---------- モンスター（草むらを 歩いている） ----------
 const wSetCap=()=>dayN()>=LAPS*seq().length;
+// ---------- きょうの旅：毎日 まず、道ごとに 10問ずつ（1しゅう）。おわるまで、すんだ道には モンスターが 出ない ----------
+function wLapS(){S.w=S.w||{};let L=S.w.lap;if(!L||L.d!==today()){L=S.w.lap={d:today(),c:{},done:0};seq().slice(0,dayN()).forEach(k=>{L.c[k]=(L.c[k]||0)+10;});if(dayN()>=seq().length)L.done=1;}return L;}
+const wNeed=k=>seq().filter(x=>x===k).length*10;
+const wLapLeft=k=>Math.max(0,wNeed(k)-(wLapS().c[k]||0));
+const wTripDone=()=>CKEY.every(k=>wLapLeft(k)<=0);
+const wTripN=()=>CKEY.filter(k=>wLapLeft(k)<=0).length;
+const wOpenNow=k=>wTripDone()||wLapLeft(k)>0;
+function wLapAdd(k,n,msg){const L=wLapS(),was=wTripDone(),left0=wLapLeft(k);L.c[k]=(L.c[k]||0)+n;
+  if(!was&&left0>0&&wLapLeft(k)<=0){if(wTripDone()){L.done=1;const it=Math.random()<.5?'power':'flute';S.items[it]++;S.exp+=100;msg.push('🎉 きょうの旅 クリア！ ここからは どこでも 自由！');msg.push('🎁 ごほうび：けいけんち +100、'+ITEM[it]);[523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,'triangle',.3+i*.12,.1));}
+    else{const nx=CKEY.find(x=>wLapLeft(x)>0);msg.push('📘 きょうの '+shortSet(k)+'は クリア！ つぎは '+shortSet(nx)+'の道へ（'+wTripN()+'/'+CKEY.length+'）');W.mons=[];}}
+  save();}
 const wSec=()=>W.cur.def.sec||0;
 const wLive=()=>{const m=W.cur,gn=S.course[m.course].gym||0;return gn>=GYMN||wSec()===gn;};
 function wGymState(k,sec){const st=S.course[k],gn=st.gym||0;if(gn<GYMN)return sec<gn?'done':sec>gn?'lock':st.since>=NEED?'go':'wait';const z=remZ(k);if(z<0||z!==sec)return'done';return(st.since||0)>=REM?'go':'wait';}
-function wSpawn(){const m=W.cur;if(!m.course||!m.tall.length||!wLive())return;const sg=stage(m.course),n=Math.min(5,Math.max(3,Math.round(m.tall.length/22)));
+function wSpawn(){const m=W.cur;if(!m.course||!m.tall.length||!wLive()||!wOpenNow(m.course))return;const sg=stage(m.course),n=Math.min(5,Math.max(3,Math.round(m.tall.length/22)));
   while(W.mons.length<n){const[x,y]=m.tall[(Math.random()*m.tall.length)|0];if(W.mons.some(o=>o.x===x&&o.y===y)||(Math.abs(x-W.p.x)+Math.abs(y-W.p.y)<3))continue;
     const id=wildPick(sg,false);W.mons.push({id,x,y,fx:x,fy:y,mv:null,wait:.5+Math.random()*2,rare:kindOf(id)==='r',flip:Math.random()<.5,ph:Math.random()*6});wImg(id);}}
 function wQueue(k){let Q=W.q[k];if(!Q||!Q.qs.length){const pk=pick2(S.mix,S.rec,null,k);Q=W.q[k]={qs:pk.qs.slice(),due:pk.due};W.setOk[k]=0;}return Q;}
 async function wWild(mon){if(W.busy)return;if(G.loading){wToast(['Googleから 読みこみ中… 少し 待ってね']);mon.wait=3;return;}W.busy=true;W.path=null;const k=W.cur.course,p=W.p;
   if(wSetCap()){await wSay('',['きょうは もう たくさん がんばった！','つづきは また あした。モンスターも おやすみ中…']);mon.wait=4;W.busy=false;return;}
   W.bang=.6;sfx.appear();await sleep(520);W.iris=.001;await sleep(620);
-  const Q=wQueue(k),n=Q.qs.length<=4?Q.qs.length:3,qs=Q.qs.splice(0,n),last=!Q.qs.length,sg=stage(k),use={power:useSel.power&&S.items.power>0,flute:false,w:{eid:mon.id,qs,due:Q.due,last}};useSel.power=false;
+  const Q=wQueue(k),big=!wTripDone(),n=big?(Q.qs.length<=6?Q.qs.length:5):(Q.qs.length<=4?Q.qs.length:3),qs=Q.qs.splice(0,n),last=!Q.qs.length,sg=stage(k),use={power:useSel.power&&S.items.power>0,flute:false,w:{eid:mon.id,qs,due:Q.due,last}};useSel.power=false;
   wPause();wSavePos();W.iris=0;const r=await battle(k,sg,use);
   W.mons=W.mons.filter(o=>o!==mon);W.setOk[k]=(W.setOk[k]||0)+r.okN;if(last){S.day.best=Math.max(S.day.best,W.setOk[k]);save();}
   wShow();W.busy=false;setTimeout(wSpawn,2500);
-  const msg=[];if(r.win)msg.push('✨ '+r.enm+'を つかまえた！');else msg.push('💨 '+r.enm+'は にげてしまった…');r.rw.forEach(t=>msg.push(t));if(last)msg.push('📘 '+SETS[k].name+'の 10問を クリア！');wToast(msg);wHud();}
+  const msg=[];if(r.win)msg.push('✨ '+r.enm+'を つかまえた！');else msg.push('💨 '+r.enm+'は にげてしまった…');r.rw.forEach(t=>msg.push(t));wLapAdd(k,qs.length,msg);wToast(msg);wHud();}
 async function wGym(){const k=W.cur.course,sec=wSec(),st=S.course[k],gn=st.gym||0,gy=GYMS[k][sec],state=wGymState(k,sec);
   if(wSetCap()){await wSay(gy.ldn,['きょうは もう おそい。\nまた あした おいで！']);return;}
   if(state==='done'){await wSay(gy.ldn,gn>=GYMN&&remZ(k)<0?['この道の ジムは、もう せいは ずみ！','いつでも 草むらで うでを みがいて いってね。']:['きみには もう バッジを わたしたよ。','この先の 道へ すすんで、つぎの ジムを めざそう！']);return;}
   if(state!=='go'||stage(k).z!==sec){await wSay(gy.ldn,['ここは '+gy.name+'。','いどむには、この道で あと '+Math.max(1,(gn>=GYMN?REM:NEED)-(st.since||0))+'回、\n10問を クリアして くること！','草むらの モンスターや、道の トレーナーで しゅぎょうだ！']);return;}
   if(!await wAsk(gy.ldn,gy.hi+'\n\nいどみますか？（10問）',['いどむ！','あとで']))return;
-  W.busy=true;W.iris=.001;sfx.appear();await sleep(650);wPause();wSavePos();W.iris=0;W.ret=true;const r=await battle(k,stage(k),{power:useSel.power&&S.items.power>0,flute:false});useSel.power=false;W.busy=false;showResult([r]);W.ret=true;}
+  W.busy=true;W.iris=.001;sfx.appear();await sleep(650);wPause();wSavePos();W.iris=0;W.ret=true;const r=await battle(k,stage(k),{power:useSel.power&&S.items.power>0,flute:false});useSel.power=false;const lm=[];wLapAdd(k,10,lm);W.lapMsg=lm;W.busy=false;showResult([r]);W.ret=true;}
 // ---------- 道の トレーナー・ライバル ----------
 const wOpen=(x,y)=>{const m=W.cur;return x>=0&&y>=0&&x<m.w&&y<m.h&&wWalkT(m.base[y][x])&&!m.block[y][x];};
-function wSight(){const p=W.p;if(W.busy||W.dlg||!W.cur.course||wSetCap()||G.loading)return null;const f=(S.w||{}).tr||{};
+function wSight(){const p=W.p;if(W.busy||W.dlg||!W.cur.course||wSetCap()||G.loading||!wOpenNow(W.cur.course))return null;const f=(S.w||{}).tr||{};
   for(const n of W.npcs){if(!n.tr||f[n.tr]===today()||n.mv)continue;const[dx,dy]=W_D[n.dir];for(let i=1;i<=3;i++){const x=n.x+dx*i,y=n.y+dy*i;if(x===p.x&&y===p.y)return n;if(!wOpen(x,y))break;}}return null;}
 async function wTrainer(n,talk){if(W.busy)return;W.busy=true;W.path=null;W.chase=null;const p=W.p,k=W.cur.course;
   if(!talk){n.bang=.8;sfx.appear();await sleep(650);const[dx,dy]=W_D[n.dir];let g=0;while(!(n.x+dx===p.x&&n.y+dy===p.y)&&g++<4){n.mv={sx:n.x,sy:n.y,tx:n.x+dx,ty:n.y+dy,t:0,dur:.2};while(n.mv)await sleep(30);}p.dir=3-n.dir;}
   await wSay(n.name,[n.pre||'目が あったら しょうぶ！\nいくよ！']);W.iris=.001;sfx.appear();await sleep(620);
-  const Q=wQueue(k),nq=Q.qs.length<=5?Q.qs.length:4,qs=Q.qs.splice(0,nq),last=!Q.qs.length,sg=stage(k),base=sg.rares[0]||sg.commons[0],eid=MON[base+'2']?base+'2':base;
+  const Q=wQueue(k),nq=!wTripDone()?(Q.qs.length<=6?Q.qs.length:5):(Q.qs.length<=5?Q.qs.length:4),qs=Q.qs.splice(0,nq),last=!Q.qs.length,sg=stage(k),base=sg.rares[0]||sg.commons[0],eid=MON[base+'2']?base+'2':base;
   wPause();wSavePos();W.iris=0;const r=await battle(k,sg,{power:useSel.power&&S.items.power>0,flute:false,w:{eid,qs,due:Q.due,last,tr:{name:n.name}}});useSel.power=false;
   S.w.tr=S.w.tr||{};S.w.tr[n.tr]=today();W.setOk[k]=(W.setOk[k]||0)+r.okN;if(last)S.day.best=Math.max(S.day.best,W.setOk[k]);save();
-  n.x=n.hx;n.y=n.hy;n.fx=n.x;n.fy=n.y;n.dir=n.d0;wShow();const msg=r.rw.slice();if(last)msg.push('📘 '+SETS[k].name+'の 10問を クリア！');wToast(msg);wHud();
+  n.x=n.hx;n.y=n.hy;n.fx=n.x;n.fy=n.y;n.dir=n.d0;wShow();const msg=r.rw.slice();wLapAdd(k,qs.length,msg);wToast(msg);wHud();
   await wSay(n.name,[r.win?(n.win||'まいった！ つよいね！'):(n.lose||'やった！ また しょうぶ しよう！')]);W.busy=false;}
 async function wRival(n){const td=today();S.w.tr=S.w.tr||{};
   if(S.w.tr.rival===td){await wSay(n.name,['きょうの しょうぶは おわり！','あしたは まけないからな！']);return;}
@@ -3448,6 +3466,7 @@ function wArrive0(){if(!W.p.mv&&W.path&&W.path.length){const p=W.p,n=W.path.shif
 // ---------- 話す・しらべる ----------
 async function wAct(){if(W.busy||W.dlg)return;const p=W.p,m=W.cur,x=p.x+W_D[p.dir][0],y=p.y+W_D[p.dir][1],k=wKey(x,y);
   const n=W.npcs.find(o=>o.x===x&&o.y===y&&!o.mv);if(n){n.dir=3-p.dir;sfx.pico();if(n.rival)await wRival(n);else if(n.champ)await wLeague(n);
+    else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()&&!wOpenNow(W.cur.course)){await wSay(n.name,['きょうの この道は もう クリアしたんだね。','ほかの 道を まわって「きょうの旅」が おわったら、また しょうぶ しよう！']);}
     else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()&&!wSetCap()&&!G.loading){await wTrainer(n,true);return;}
     else await wSay(n.name,n.tr?[n.after||'いい しょうぶ だったね。また あした！']:typeof n.talk==='function'?n.talk():n.talk);if(n.tr)n.dir=n.d0;return;}
   if(m.sign[k]){sfx.pico();await wSay('かんばん',[typeof m.sign[k]==='function'?m.sign[k]():m.sign[k]]);return;}
@@ -3466,7 +3485,9 @@ function wToast(lines){const t=$('wToast');lines.forEach((s,i)=>setTimeout(()=>{
 const wPlace=()=>{const m=W.cur;return m.course?(wLive()?stage(m.course).place:m.def.name):m.def.name;};
 function wHud(){if(!W.cur)return;const m=W.cur,L=lvInfo(S.exp);$('wPlace').textContent=wPlace()+(m.course?'（'+shortSet(m.course)+'）':'');
   let s='バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;if(m.course){const k=m.course,st=S.course[k],gn=st.gym||0,g=wGymState(k,wSec());s=(g==='go'?'🏟 リーダーが まっている！':g==='lock'?'':g==='done'?(wLive()?'✔ ジム せいは':'✔ この道は クリア！ 先へ すすもう →'):'ジムまで あと '+Math.max(0,(gn>=GYMN?REM:NEED)-(st.since||0))+'回')+'　'+s;}
-  $('wInfo').textContent=s;}
+  if(m.course&&!wOpenNow(m.course))s='✔ きょうの この道は クリア！ ほかの道へ　バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;
+  $('wInfo').textContent=s;const T=$('wTrip'),td=wTripDone();T.classList.toggle('done',td);
+  T.innerHTML=td?'<b>きょうの旅 クリア！</b>':'<b>きょうの旅 '+wTripN()+'/'+CKEY.length+'</b>'+CKEY.map(k=>{const l=wLapLeft(k);return '<span class="'+(l<=0?'ok':k===m.course?'now':'')+'">'+(l<=0?'✔':'')+shortSet(k)+(l>0&&l<wNeed(k)?' あと'+l:'')+'</span>';}).join('');}
 // ---------- メニュー ----------
 const W_MENU=[['📖','ずかん',()=>wLeave(()=>show('zukan'))],['🏅','バッジ',()=>openBadges()],['🗾','ジムマップ',()=>openMap()],['🥋','とっくん道場',()=>wLeave(openDojo)],['📜','ミッション',()=>wLeave(()=>show('mis'))],['🎒','どうぐ',()=>wItems()],['📊','きろく',()=>wLeave(()=>show('rec'))],['⚙️','せってい',()=>wLeave(()=>show('set'))],['🏠','自分の へやへ',()=>wRoom()],['✖','とじる',()=>{}]];
 function wMenu(on){if(W.busy||W.dlg)return;W.menuOn=on;W.msel=0;const m=$('wMenu');m.classList.toggle('on',on);if(!on)return;sfx.pico();wMenuDraw();}
@@ -3516,7 +3537,7 @@ function wDraw(){const cv=$('wcv'),c=cv.getContext('2d'),m=W.cur,p=W.p,Z=W.Z,dpr
   for(const e of E){c.save();
     if(e.o){const o=e.o;c.translate(o.cx,o.by);if(o.t==='chest'){o.f=W.f;if(o.cid)o.open=((S.w||{}).ch||{})[o.cid]===today();}let oo=o;if(o.gym&&gy)oo=Object.assign({},o,{mark:gy.name,col:COURSES[m.course].col});(W_OBJ[o.t]||W_OBJ.rock)(c,oo,W.f);
       if(o.gym&&gy&&gst==='go'){const im=wImg(gy.ld);if(im.ok){c.drawImage(im,34,-64+Math.sin(W.t*3)*2,62,62);}c.restore();c.save();c.translate(o.cx+66,o.by-78+Math.sin(W.t*5)*3);wBang(c);}}
-    else if(e.n){const n=e.n;c.translate((n.fx+.5)*WT,(n.fy+1)*WT-7);wChar(c,n.look,n.dir,n.fr,!!n.mv);if(n.bang>0){c.translate(0,-62);wBang(c);}else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()){c.translate(0,-58+Math.sin(W.t*4)*1.5);wEl(c,0,0,5,5,'#ffd95a',WO,1.4);c.fillStyle=WO;c.font='700 8px sans-serif';c.textAlign='center';c.fillText('！',0,3);}c.restore();tallOver(n.fx,n.fy);continue;}
+    else if(e.n){const n=e.n;c.translate((n.fx+.5)*WT,(n.fy+1)*WT-7);wChar(c,n.look,n.dir,n.fr,!!n.mv);if(n.bang>0){c.translate(0,-62);wBang(c);}else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()&&wOpenNow(m.course)){c.translate(0,-58+Math.sin(W.t*4)*1.5);wEl(c,0,0,5,5,'#ffd95a',WO,1.4);c.fillStyle=WO;c.font='700 8px sans-serif';c.textAlign='center';c.fillText('！',0,3);}c.restore();tallOver(n.fx,n.fy);continue;}
     else if(e.mon){const o=e.mon,im=wImg(o.id),hop=o.mv?-Math.abs(Math.sin(o.mv.t*Math.PI))*9:-Math.abs(Math.sin(o.ph*.5))*2.5;c.translate((o.fx+.5)*WT,(o.fy+1)*WT-7);wShadow(c,13,4.5);
       if(im.ok){c.save();if(o.flip)c.scale(-1,1);c.drawImage(im,-23,-44+hop,46,46);c.restore();}if(o.rare){for(let i=0;i<3;i++){const a=W.t*3+i*2.1;wEl(c,Math.cos(a)*19,-24+Math.sin(a)*14,2.2,2.2,i%2?'#fff':'#ffe04a');}}
       c.restore();tallOver(o.fx,o.fy);continue;}
@@ -3824,6 +3845,8 @@ p1b:{name:'三権と 世界の広場',course:'p',sec:1,bfly:2,rows:[
   [8,6,'shinshi',0,1,'外交官',['国際連合の 本部は、アメリカの ニューヨークに あります。','安全保障理事会の 常任理事国は 5か国ですよ。']],
   [20,6,'girl',0,1,'ボランティア',['SDGsは、2030年までに 世界で めざす 17の 目標よ。','ユニセフは 世界の 子どもたちを まもる 活動を しているの。']]]},
 };
+// 聞きとりを 育てる：音声入力が 出しやすい「同じ読みの 言葉」と、記録から 拾った 聞こえ方（tools の mine.py → plan.py → gen_alias.py で 作る）
+const ALIAS={"k04-3":["単語集落"],"k06-2":["ねこく"],"k07-1":["氷見子"],"k07-2":["邪馬臺国"],"k09-4":["大黄","乃翁"],"k10-1":["下ら","百斉","百濟"],"k11-3":["セッション","接渉","接衝","説唱","雪松","攝政"],"k16-3":["朝安","趙安"],"k17-2":["國分寺"],"k17-4":["行気","行規","暁起","曉起","澆季","驍騎"],"k18-3":["松莚","松煙","小宴","小媛","小宛","小円","勝延","勝縁","鞘炎","祥衍","祥烟","祥煙","焼煙","招宴","消炎","硝煙"],"k19-1":["鑒眞","鑒真"],"k21-3":["ハムてんの"],"k23-1":["最強","採長","采苕","犀鳥","鰓腸"],"k25-5":["關白"],"k26-8":["心電づくり"],"k28-2":["印制","陰晴","陰生","陰世","陰栖","陰棲","隠棲","隠栖","寅成","殷盛","隕星"],"k32-3":["酒後"],"k32-4":["時祷","時禱","自党","自答","字統","児頭","寺塔","寺搭"],"k32-5":["歩行","法興","方広","方廣","鳳岡","宝孝","宝高","包交","豊鉱","奉馨","報効","報行","砲口","砲工","砲熕","放校","放光"],"k33-1":["質軒"],"k35-1":["減光","厳光","厳浩","厳行","弦高","源光","元顥","元洪","元亨","元冦","元弘","原鉱","幻光","玄孝","玄黄","彦高"],"k37-1":["法念","豊稔","崩年","彭年"],"k37-2":["親覧","進覧"],"k37-4":["一変","一篇","一編"],"k37-5":["叡齋","永栽","穎才","頴才","榮西"],"k37-6":["洞巌","洞源","道玄"],"k40-2":["巾幗","菌核"],"k40-4":["和孝","和寇"],"k42-1":["刺繍","雪洲","攝州"],"k42-3":["橋玄"],"k43-1":["焼酎のドイッチ"],"k43-5":["宗孫","臧孫"],"k44-1":["鐵炮"],"k52-9":["神判","新板","信販","信範","侵犯"],"k52-11":["郎従"],"k53-5":["出嶋"],"k56-3":["関西の改革"],"k58-1":["会坂","逢阪"],"k58-6":["仙波国旗","船舶機"],"k58-9":["打毀","打ち毀し"],"k61-6":["板行","反攻","反航","版行","半江","阪高","藩侯","藩公","頒行"],"k68-1":["学政","楽声","學政","學生","樂聲"],"k68-5":["諸国京平","富國強兵"],"k69-4":["横濱"],"k76-3":["北サボと芝三郎"],"k81-5":["國際聯盟"],"k84-2":["全国周平社"],"k86-3":["滿洲事變"],"k89-7":["広嶋","廣島","廣嶋"],"k89-8":["永崎"],"k96-4":["何か基本条約"],"aj1-3":["打席"],"aj1-4":["和製石器"],"aj2-6":["抜糸","抜刺"],"aj2-8":["非水","淝水"],"ay1-3":["道徳","同宅"],"ay1-4":["鉄軌","鉄騎","摘記","適帰","適期","銕軌","鐵軌"],"ak1-8":["換字","巻次","幹事","幹二","幹治","関治","完児","完爾","完二","完次","寒時","寛治","寛二","寛司","寛次","寛爾","寛至","侃二","侃兒"],"ak1-9":["儒経","呪経","需供","誦経"],"aa1-4":["陽台"],"aa1-12":["エスカデラ"],"aa2-13":["群司","郡治","軍二","軍司","軍次","軍治","軍持"],"aa2-15":["城陽","童謡","像容"],"ah2-5":["章子","明子","暁子","秋子","晃子","昭子","彬子","朗子","旭子","璋子","呆子","尭子","顕子","賛子","昶子","曉子","曄子"],"ah2-6":["貞子","定こ","禎子","佐多子"],"ah3-2":["側対"],"ah3-9":["厳親","源進","源心","現身","元稹","幻真","玄信","玄真"],"ah4-7":["瓶子","併施","併祀","兵士","閉止","幣贄","弊紙","弊誌","斃死"],"ah4-8":["減じ","言辞","源治","源二","源次","現字","現時","現示","限時","元治","原二","原字","原示","玄二","玄耳","玄字"],"ah5-6":["霜川","宗僉","宗泉","操船","奏薦","漕船"],"ah5-7":["復原","普久原"],"am1-5":["門柱所"],"am1-6":["呉音","五陰","語音"],"am3-1":["雲兄","雲渓","雲奎"],"am3-4":["次週","時習","時衆","自修","自宗","治修"],"bm1-2":["佳乃","佳野","美乃","芳乃","芳野","由乃","淑乃"],"bm1-5":["民撰","民選"],"bm1-7":["重選","張遷","腸線","腸腺","挑戦","聴泉","蜩蝉","貂蝉","貂蟬"],"bm4-2":["酒谷"],"bm4-7":["酒伊","酒井","酒居","左海","坂井","坂合","境井","幸井","阪井"],"bm4-8":["計た","図た","墓田","伯方","羽方","測た","圖た"],"bm5-8":["活花","挿花"],"bm5-9":["連火","蓮賀","煉瓦","楝瓦"],"bm5-10":["宗祗","宗羲","僧祇","喪儀","奏議","宋義","曹魏","葬儀"],"bs1-4":["城下街"],"bn1-7":["積書"],"bn2-1":["關白"],"bn2-2":["補助"],"bn2-3":["現地調","延長"],"bn2-4":["京升"],"be1-5":["幕僚","曝涼"],"be1-6":["幡本","畑本","畠本","播本"],"be1-7":["大朗","大楼","大牢"],"be2-1":["祥哉","翔也","翔矢"],"be3-4":["二本松"],"be4-2":["星加","星賀","乾鰯","欲か","慾しか"],"be4-3":["東美","東御"],"be4-10":["甲状腺腫工業","甲状腺手工業"],"be5-5":["運ね","函根","凾根"],"be5-12":["実戸","三斗"],"be7-11":["有半","有阪","夕飯"],"be8-4":["誹諧","徘徊","徘諧"],"be8-11":["川流","千流","千柳","仙竜","選流"],"be8-12":["杏果","杏花","鏡花","鏡窠","強化","教化","教科","教課","共火","京葭","京香","京花","橋下","橋架","恭香","莢果","凶華","狂花"],"be9-3":["國學","国楽"],"be9-9":["適熟"],"bb1-1":["霜田","志茂田"],"cm1-1":["東教","東境","東響","頭胸","桐郷","桐杏","董橋"],"cm1-3":["建礼"],"cm1-6":["氏族","枝族","支族"],"cm1-7":["下属"],"cm1-8":["治賢","治験","智健","智賢","地検","地圏","地建","地権","知見"],"cm5-4":["新民","親明","親民","信民","真民"],"cm6-4":["重選","張遷","腸線","腸腺","挑戦","聴泉","蜩蝉","貂蝉","貂蟬"],"cm6-5":["台灣"],"cm7-8":["アンジュンくん"],"cm8-8":["恒常法"],"cm8-9":["如皐","如行","如皋","女高","恕江","除光","徐行","徐晃","徐洪","徐皎","徐江","徐航"],"ct3-4":["鈴木三吉"],"cs2-7":["軟禁"],"cs4-10":["やりた階段"],"cg1-4":["所長","小腸","照澄","省庁","省長","商調","象徵","哨長","消長"],"cg3-1":["礼仙","礼銭","冷泉","玲川","令箭","霊泉","麗仙","醴泉"],"cg7-4":["教徒","兇徒","凶徒","龔都"],"g02-9":["竹嶌","竹嶋"],"g03-2":["北星","北征","北斉"],"g03-4":["耐風","颱風"],"g03-5":["山瀬","疾せ","疚せ"],"g04-1":["千住地"],"g04-5":["和十"],"g05-4":["安芸高田町"],"g05-11":["えのきを協同組合"],"g07-1":["超思考"],"g08-10":["水嶋","水嶌","水縞"],"g08-14":["ひとし"],"g10-9":["中國"],"g11-5":["上津","花蜜"],"g13-17":["志染","志深"],"g13-18":["保立"],"g13-24":["月忌","学期","学規"],"g13-31":["畠作"],"g13-34":["苹果"],"g13-62":["旧習","旧州","球周","吸収","吸集","急襲","急就","窮愁"],"p01-3":["所長","小腸","照澄","省庁","省長","商調","象徵","哨長","消長"],"p03-8":["環境研"],"p03-14":["子供の権利条約"],"p05-12":["国改","国界","黒海","黒灰","骨灰","告解"],"p05-13":["国改","国界","黒海","黒灰","骨灰","告解"],"p06-3":["角技","格技"],"p06-6":["議員内閣制"],"p06-8":["正例","正霊","正靈","聖隷","生霊","生嶺","生靈","青藜","青黎","成玲","精励","精霊","政冷","西苓","西嶺","制令"],"p06-9":["内角","内核","内殻","内廓"],"p06-10":["内角","内核","内殻","内廓"],"p08-3":["酵素","公訴","公租","江蘇","黄祖","香蘇","皇祖","皇疏","皇祚","高祖","光祖","貢租"],"p08-4":["上刻"],"p09-5":["輿論","余論","与論","與論","餘論"],"p10-9":["余党"],"p10-10":["夜灯","夜盗","野盗","矢藤","雇う","傭う"],"p10-12":["口約","口訳","絞扼","膏薬","衡軛"],"p11-4":["上例","条令","常例","浄霊"],"p12-9":["催乳","再入"],"p12-12":["國際","國債","告祭"],"p15-6":["中國"],"p15-8":["蒼海","僧階","創開","壮快","爽快","想海","掃海","走快","滄海"],"p16-16":["核防止重力"],"p19-4":["匡救","饗給"],"p19-5":["読仙","独擅","独仙","毒腺","獨占"],"p19-7":["株式會社"],"p21-1":["内角","内核","内殻","内廓"],"p21-4":["国改","国界","黒海","黒灰","骨灰","告解"],"gm-9":["淀河"],"gm-17":["冨士川"],"gm-21":["岩田浩子"],"gm-45":["遅刻三時"],"gm-75":["牧野原"],"gm-109":["津島","津嶋","對馬","都斯麻"],"gm-142":["ひとし"],"gk-1":["深沙"],"gk-2":["自院","字韻","璽印"],"gk-5":["病因"],"gk-7":["工番","降板","降番","紅板","鋼板","項番","硬盤"],"gk-13":["税務所"],"gk-17":["厚情","孔丞","江城","黄壌","甲状","香錠","興譲","口上","好常","広清","広城","広拯","皇上","荒城","項城","高情","光条"],"gk-19":["登第","唐代","燈台","当代"],"gk-21":["音線","音泉","溫泉"],"gk-22":["魚口","魚肴","漁綱","禦寇"],"gk-26":["茶畠"],"T-社-011":["國際聯盟"],"T-社-060":["幕僚","転寮"],"T-社-064":["打毀","打ち毀し"],"T-社T-040":["叡齋","永栽","英才","穎才","頴才","榮西"],"T-社-136":["レジリコ遺跡"],"T-社-155":["最強","最長","再調","採長","采苕","犀鳥","鰓腸"],"T-社-169":["減光","言行","厳光","厳浩","厳行","弦高","源光","現行","元顥","元洪","元亨","元冦","元弘","原稿","原鉱","幻光","玄孝","玄黄","彦高"],"T-社-197":["平気"],"T-社-235":["内角","内核","内殻","内廓"],"T-社-236":["国改","国界","黒海","黒灰","骨灰","告解"],"T-社-239":["地方公共"],"T-社-252":["可笑す"],"T-社T-058":["城陽","童謡","像容"],"T-社T-059":["門柱所"],"T-社T-065":["興富","教父","京麩","怯夫","驚怖","轎夫"],"T-社-255":["地方公共"],"T-社-256":["薦挙","船渠","占拠","占居"],"T-社-057":["特性一揆","北星駅","特性一致"],"T-社-084":["旧グリーン地点問題"],"T-社-088":["干菓子"],"T-社-091":["モルデワイデ図法"],"T-社-094":["御大","恩貸"],"T-社-097":["売れる山脈"],"T-社-100":["公衙","紅河","好鵞","高雅","光画","敖河","缸瓦","姮娥"],"T-社-105":["印度","陰土"],"T-社-107":["柬蒲寨"],"T-社-110":["新嘉坡"],"T-社-116":["やりた階段"],"T-社-123":["玖瑪"],"T-社-124":["核防止重力"],"T-社-127":["為楽","慰楽"],"T-社-128":["暗然","安禅"],"T-社-058":["焼酎のドイッチ"],"T-社-067":["先行業"],"T-社-073":["酒後","主語"],"T-社-074":["時祷","時禱","自党","自答","字統","児頭","寺塔","寺搭"],"T-社-081":["罫線","軽賤","恵泉","恵践","係船","桂泉","慧泉","敬泉","継戦","傾船","珪線","景宣","景茜","渓仙","系線","繋船","荊川","頸腺"],"T-社-082":["石幢","石洞","石道"],"T-社-083":["以仙","以浅","井泉","伊仙","移遷","夷船","異船","胃腺","医専"],"T-社-134":["打席"],"T-社-138":["和製石器"],"T-社-142":["邪馬臺国"],"T-社-143":["日美子","氷見子"],"T-社-148":["鑒眞","鑒真"],"T-社-150":["日本書記"],"T-社-152":["ハムてんの"],"T-社-165":["呉音","五陰","語音"],"T-社-166":["歩行","法興","方向","方広","方廣","鳳岡","宝孝","宝高","包交","豊鉱","奉馨","報効","報行","砲口","砲工","砲熕","芳香","放校","放光"],"T-社-213":["地名","使命","氏名","指命","市名","思明","紙名","子明","志明","四明","示命","司命","紫明","之命","師命","死命","誌名"],"T-社-214":["海産","開三","開傘","開山","開散"],"T-社-217":["地名","使命","氏名","指命","市名","思明","紙名","子明","志明","四明","示命","司命","紫明","之命","師命","死命","誌名"],"T-社-218":["薦挙","船渠","占拠","占居"],"T-社-219":["輿論","余論","与論","與論","餘論"],"T-社-224":["勇悦","雄悦"],"T-社-226":["議員内閣制"],"T-社-227":["獨立"],"T-社-001":["邪馬臺国"],"T-社-004":["萄萄牙","葡萄牙"],"T-社-005":["西牙","西班牙","西斑牙"],"T-社-027":["全国周平社"],"T-社T-017":["道徳","同宅"],"T-社T-021":["仙波国旗","船舶機"],"T-社T-023":["鈴木晴信"],"T-社T-024":["川流","千流","千柳","仙竜","選流"],"T-社T-032":["時祷","時禱","自党","自答","字統","児頭","寺塔","寺搭"],"T-社T-046":["心電づくり"],"T-社-248":["手拳","主權","主顕"],"T-社T-075":["エスカデラ"],"K-世界-05":["貫属","姦賊","奸賊"],"K-世界-13":["バングラディッシュ","バングラディシュ"],"K-世界-17":["烏克蘭"],"K-世界-21":["ヘルバ"],"K-世界-24":["ポリヌキ色"],"K-世界-32":["印度","陰土"],"K-世界-33":["奏だ","加奈陀","加奈太"],"K-世界-35":["台灣"],"K-世界-43":["何か基本条約"],"K-世界-49":["二本松"],"T-社-272":["外潤"],"T-社-288":["補助"],"T-社-297":["木棉"],"K-宗教-16":["仏経","佛教"],"K-宗教-20":["サリバンタリ"],"T-社T-082":["上例","条令","常例","浄霊"],"T-社T-088":["現地調","延長"],"T-社T-095":["埋立"],"T-社T-106":["質軒","失権"],"T-社T-123":["英九","営救","映丘","瑛九"],"T-社T-155":["霞ヶ関","霞ケ関"],"T-社T-156":["酵素","公訴","公租","江蘇","黄祖","香蘇","皇祖","皇疏","皇祚","高祖","光祖","貢租"],"T-社T-164":["華府","華盛頓","華聖頓"],"T-社T-173":["業苦"],"T-社T-177":["橋玄"],"T-社T-179":["面し"]};
 // ---------- 時代とモンスター ----------
 const ERAS=[
  {id:'jomon',name:'縄文',place:'縄文の森',ks:['k01','k02','k03'],mons:['kaizukai','yajirisu','kurinoo'],col:'#3f9450'},
@@ -4132,7 +4155,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},lsSe
 const setKey=x=>{x=String(x).trim();return x==='地理'?'g':x==='公民'?'p':/^[123]$/.test(x)?'h'+x:/^歴史\s*[123]$/.test(x)?'h'+x.slice(-1):'';};
 const sheetRows=v=>v.map((r,i)=>{const sp=x=>String(x||'').split(/[、,，]/).map(t=>t.trim()).filter(Boolean),q=String(r[4]).trim();
   let h=0;for(const c of q)h=(h*31+c.charCodeAt(0))>>>0;const id=String(r[0]).trim()||'n'+h.toString(36);
-  return{id,set:setKey(r[1]),k:String(r[2]).trim()||id,lv:parseInt(r[3])||1,q,a:String(r[5]).trim().replace(/%/g,'％'),acc:sp(r[6]),ng:sp(r[7])};});
+  return{id,set:setKey(r[1]),k:String(r[2]).trim()||id,lv:parseInt(r[3])||1,q,a:String(r[5]).trim().replace(/%/g,'％'),acc:sp(r[6]).concat(ALIAS[id]||[]),ng:sp(r[7])};});
 function useRows(v){try{const q=buildQS(sheetRows(v));if(q.length>=30){QSALL=q;exApply();return true;}}catch(e){}return false;}
 (()=>{try{const c=JSON.parse(lsGet(QCACHE)||'null');if(G.url&&c)useRows(c);}catch(e){}})();
 function gasGet(params){const q=Object.keys(params).map(k=>k+'='+encodeURIComponent(params[k])).join('&');
@@ -4301,7 +4324,7 @@ function goHome(){mic.close();if(wBack())return;W.on=false;ensureDay();const L=l
    +hs('',34,15,32,20.3,'openMap()','まどの そと<small>ジムマップ</small>')
    +hs('',70,16.9,25,14,'openBadges()',`バッジ<small>${got}/${all}</small>`)
    +hs('',3.5,38.4,24,25.3,"show('zukan')",`ずかん<small>${zk}/${ALLMON.length}</small>`)
-   +(dayN()<seq().length?hs('go',72,36.9,26.5,26.9,'wEnter()',`${h.n?'つづき':'きょうの 1しゅう'} ▶<small>${shortSet(h.si)}${h.n?'':' から'}</small>`):hs('go',72,36.9,26.5,26.9,'wEnter()',`そとへ ▶<small>歩いて ぼうけん</small>`))
+   +hs('go',72,36.9,26.5,26.9,'wEnter()',wTripDone()?`そとへ ▶<small>歩いて ぼうけん</small>`:`そとへ ▶<small>きょうの旅 ${wTripN()}/${CKEY.length}</small>`)
    +hs(h.dn.length?'rv':'',5,80.5,23,12,"show('rec')",`きろく<small>${h.dn.length?'×'+h.dn.length+'問':''}</small>`)
    +hs(useSel.power||useSel.flute?'rv':'',72,79.7,24,13,'openItems()',useSel.power||useSel.flute?'つかう ✔':`どうぐ<small>×${items}</small>`);
   const vis=ALLMON.filter(m=>S.caught[m]&&m!==S.partner&&!STARTERS.includes(m)).sort(()=>Math.random()-.5).slice(0,2);

@@ -33,10 +33,10 @@ function wImg(id){let im=W.img[id];if(im)return im;im=new Image();im.ok=false;im
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSvg(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" '));W.img[id]=im;return im;}
 // ---------- 入る・出る ----------
 function wEnter(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
-  if(dayN()<seq().length){go();return;}   // 毎日、まず 1しゅう（地理・歴史3つ・公民）を してから そとへ
   music.init();S.w=S.w||{m:'town',x:5,y:11,d:0};if(!WMAPS[S.w.m])S.w={m:'town',x:5,y:11,d:0};W.on=true;wLoad(S.w.m,S.w.x,S.w.y,S.w.d);wShow();
-  if(!S.w.intro){S.w.intro=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！']),500);}}
-function wShow(){W.ret=false;W.on=true;show('world');wResize();wHud();if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
+  const LP=wLapS();if(S.w.intro&&!wTripDone()&&!LP.told){LP.told=1;save();setTimeout(()=>wSay('きょうの旅',['きょうの旅：'+CKEY.length+'つの道で 10問ずつ、モンスターや トレーナーと たたかおう。','おわった 道には、きょうは もう モンスターが 出ないよ。\nぜんぶ まわったら、あとは どこでも 自由！','左上の しるしで、のこりの 道が わかるよ。']),500);}
+  if(!S.w.intro){S.w.intro=1;LP.told=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！','まずは「きょうの旅」。'+CKEY.length+'つの道で 10問ずつ たたかおう。\nおわったら、あとは 自由だよ。']),500);}}
+function wShow(){W.ret=false;W.on=true;$('wBanner').classList.remove('on');show('world');wResize();wHud();if(W.lapMsg&&W.lapMsg.length){wToast(W.lapMsg);if(W.cur.course&&!wOpenNow(W.cur.course))W.mons=[];}W.lapMsg=null;if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
 function wPause(){cancelAnimationFrame(W.raf);W.keys={};W.path=null;}
 function wLeave(fn){wPause();wSavePos();W.ret=true;fn();}          // ほかの画面へ（もどる で 世界に かえる）
 function wRoom(){wPause();wSavePos();W.on=false;W.ret=false;goHome();}
@@ -46,38 +46,49 @@ function wLoad(id,x,y,d){const m=W.cur=W.maps[id]||(W.maps[id]=wBuild(id));W.id=
   W.mons=[];W.parts=[];W.path=null;W.train=m.def.train?{x:-8,t:6+Math.random()*6,on:false}:null;wSpawn();wParts();}
 // ---------- モンスター（草むらを 歩いている） ----------
 const wSetCap=()=>dayN()>=LAPS*seq().length;
+// ---------- きょうの旅：毎日 まず、道ごとに 10問ずつ（1しゅう）。おわるまで、すんだ道には モンスターが 出ない ----------
+function wLapS(){S.w=S.w||{};let L=S.w.lap;if(!L||L.d!==today()){L=S.w.lap={d:today(),c:{},done:0};seq().slice(0,dayN()).forEach(k=>{L.c[k]=(L.c[k]||0)+10;});if(dayN()>=seq().length)L.done=1;}return L;}
+const wNeed=k=>seq().filter(x=>x===k).length*10;
+const wLapLeft=k=>Math.max(0,wNeed(k)-(wLapS().c[k]||0));
+const wTripDone=()=>CKEY.every(k=>wLapLeft(k)<=0);
+const wTripN=()=>CKEY.filter(k=>wLapLeft(k)<=0).length;
+const wOpenNow=k=>wTripDone()||wLapLeft(k)>0;
+function wLapAdd(k,n,msg){const L=wLapS(),was=wTripDone(),left0=wLapLeft(k);L.c[k]=(L.c[k]||0)+n;
+  if(!was&&left0>0&&wLapLeft(k)<=0){if(wTripDone()){L.done=1;const it=Math.random()<.5?'power':'flute';S.items[it]++;S.exp+=100;msg.push('🎉 きょうの旅 クリア！ ここからは どこでも 自由！');msg.push('🎁 ごほうび：けいけんち +100、'+ITEM[it]);[523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,'triangle',.3+i*.12,.1));}
+    else{const nx=CKEY.find(x=>wLapLeft(x)>0);msg.push('📘 きょうの '+shortSet(k)+'は クリア！ つぎは '+shortSet(nx)+'の道へ（'+wTripN()+'/'+CKEY.length+'）');W.mons=[];}}
+  save();}
 const wSec=()=>W.cur.def.sec||0;
 const wLive=()=>{const m=W.cur,gn=S.course[m.course].gym||0;return gn>=GYMN||wSec()===gn;};
 function wGymState(k,sec){const st=S.course[k],gn=st.gym||0;if(gn<GYMN)return sec<gn?'done':sec>gn?'lock':st.since>=NEED?'go':'wait';const z=remZ(k);if(z<0||z!==sec)return'done';return(st.since||0)>=REM?'go':'wait';}
-function wSpawn(){const m=W.cur;if(!m.course||!m.tall.length||!wLive())return;const sg=stage(m.course),n=Math.min(5,Math.max(3,Math.round(m.tall.length/22)));
+function wSpawn(){const m=W.cur;if(!m.course||!m.tall.length||!wLive()||!wOpenNow(m.course))return;const sg=stage(m.course),n=Math.min(5,Math.max(3,Math.round(m.tall.length/22)));
   while(W.mons.length<n){const[x,y]=m.tall[(Math.random()*m.tall.length)|0];if(W.mons.some(o=>o.x===x&&o.y===y)||(Math.abs(x-W.p.x)+Math.abs(y-W.p.y)<3))continue;
     const id=wildPick(sg,false);W.mons.push({id,x,y,fx:x,fy:y,mv:null,wait:.5+Math.random()*2,rare:kindOf(id)==='r',flip:Math.random()<.5,ph:Math.random()*6});wImg(id);}}
 function wQueue(k){let Q=W.q[k];if(!Q||!Q.qs.length){const pk=pick2(S.mix,S.rec,null,k);Q=W.q[k]={qs:pk.qs.slice(),due:pk.due};W.setOk[k]=0;}return Q;}
 async function wWild(mon){if(W.busy)return;if(G.loading){wToast(['Googleから 読みこみ中… 少し 待ってね']);mon.wait=3;return;}W.busy=true;W.path=null;const k=W.cur.course,p=W.p;
   if(wSetCap()){await wSay('',['きょうは もう たくさん がんばった！','つづきは また あした。モンスターも おやすみ中…']);mon.wait=4;W.busy=false;return;}
   W.bang=.6;sfx.appear();await sleep(520);W.iris=.001;await sleep(620);
-  const Q=wQueue(k),n=Q.qs.length<=4?Q.qs.length:3,qs=Q.qs.splice(0,n),last=!Q.qs.length,sg=stage(k),use={power:useSel.power&&S.items.power>0,flute:false,w:{eid:mon.id,qs,due:Q.due,last}};useSel.power=false;
+  const Q=wQueue(k),big=!wTripDone(),n=big?(Q.qs.length<=6?Q.qs.length:5):(Q.qs.length<=4?Q.qs.length:3),qs=Q.qs.splice(0,n),last=!Q.qs.length,sg=stage(k),use={power:useSel.power&&S.items.power>0,flute:false,w:{eid:mon.id,qs,due:Q.due,last}};useSel.power=false;
   wPause();wSavePos();W.iris=0;const r=await battle(k,sg,use);
   W.mons=W.mons.filter(o=>o!==mon);W.setOk[k]=(W.setOk[k]||0)+r.okN;if(last){S.day.best=Math.max(S.day.best,W.setOk[k]);save();}
   wShow();W.busy=false;setTimeout(wSpawn,2500);
-  const msg=[];if(r.win)msg.push('✨ '+r.enm+'を つかまえた！');else msg.push('💨 '+r.enm+'は にげてしまった…');r.rw.forEach(t=>msg.push(t));if(last)msg.push('📘 '+SETS[k].name+'の 10問を クリア！');wToast(msg);wHud();}
+  const msg=[];if(r.win)msg.push('✨ '+r.enm+'を つかまえた！');else msg.push('💨 '+r.enm+'は にげてしまった…');r.rw.forEach(t=>msg.push(t));wLapAdd(k,qs.length,msg);wToast(msg);wHud();}
 async function wGym(){const k=W.cur.course,sec=wSec(),st=S.course[k],gn=st.gym||0,gy=GYMS[k][sec],state=wGymState(k,sec);
   if(wSetCap()){await wSay(gy.ldn,['きょうは もう おそい。\nまた あした おいで！']);return;}
   if(state==='done'){await wSay(gy.ldn,gn>=GYMN&&remZ(k)<0?['この道の ジムは、もう せいは ずみ！','いつでも 草むらで うでを みがいて いってね。']:['きみには もう バッジを わたしたよ。','この先の 道へ すすんで、つぎの ジムを めざそう！']);return;}
   if(state!=='go'||stage(k).z!==sec){await wSay(gy.ldn,['ここは '+gy.name+'。','いどむには、この道で あと '+Math.max(1,(gn>=GYMN?REM:NEED)-(st.since||0))+'回、\n10問を クリアして くること！','草むらの モンスターや、道の トレーナーで しゅぎょうだ！']);return;}
   if(!await wAsk(gy.ldn,gy.hi+'\n\nいどみますか？（10問）',['いどむ！','あとで']))return;
-  W.busy=true;W.iris=.001;sfx.appear();await sleep(650);wPause();wSavePos();W.iris=0;W.ret=true;const r=await battle(k,stage(k),{power:useSel.power&&S.items.power>0,flute:false});useSel.power=false;W.busy=false;showResult([r]);W.ret=true;}
+  W.busy=true;W.iris=.001;sfx.appear();await sleep(650);wPause();wSavePos();W.iris=0;W.ret=true;const r=await battle(k,stage(k),{power:useSel.power&&S.items.power>0,flute:false});useSel.power=false;const lm=[];wLapAdd(k,10,lm);W.lapMsg=lm;W.busy=false;showResult([r]);W.ret=true;}
 // ---------- 道の トレーナー・ライバル ----------
 const wOpen=(x,y)=>{const m=W.cur;return x>=0&&y>=0&&x<m.w&&y<m.h&&wWalkT(m.base[y][x])&&!m.block[y][x];};
-function wSight(){const p=W.p;if(W.busy||W.dlg||!W.cur.course||wSetCap()||G.loading)return null;const f=(S.w||{}).tr||{};
+function wSight(){const p=W.p;if(W.busy||W.dlg||!W.cur.course||wSetCap()||G.loading||!wOpenNow(W.cur.course))return null;const f=(S.w||{}).tr||{};
   for(const n of W.npcs){if(!n.tr||f[n.tr]===today()||n.mv)continue;const[dx,dy]=W_D[n.dir];for(let i=1;i<=3;i++){const x=n.x+dx*i,y=n.y+dy*i;if(x===p.x&&y===p.y)return n;if(!wOpen(x,y))break;}}return null;}
 async function wTrainer(n,talk){if(W.busy)return;W.busy=true;W.path=null;W.chase=null;const p=W.p,k=W.cur.course;
   if(!talk){n.bang=.8;sfx.appear();await sleep(650);const[dx,dy]=W_D[n.dir];let g=0;while(!(n.x+dx===p.x&&n.y+dy===p.y)&&g++<4){n.mv={sx:n.x,sy:n.y,tx:n.x+dx,ty:n.y+dy,t:0,dur:.2};while(n.mv)await sleep(30);}p.dir=3-n.dir;}
   await wSay(n.name,[n.pre||'目が あったら しょうぶ！\nいくよ！']);W.iris=.001;sfx.appear();await sleep(620);
-  const Q=wQueue(k),nq=Q.qs.length<=5?Q.qs.length:4,qs=Q.qs.splice(0,nq),last=!Q.qs.length,sg=stage(k),base=sg.rares[0]||sg.commons[0],eid=MON[base+'2']?base+'2':base;
+  const Q=wQueue(k),nq=!wTripDone()?(Q.qs.length<=6?Q.qs.length:5):(Q.qs.length<=5?Q.qs.length:4),qs=Q.qs.splice(0,nq),last=!Q.qs.length,sg=stage(k),base=sg.rares[0]||sg.commons[0],eid=MON[base+'2']?base+'2':base;
   wPause();wSavePos();W.iris=0;const r=await battle(k,sg,{power:useSel.power&&S.items.power>0,flute:false,w:{eid,qs,due:Q.due,last,tr:{name:n.name}}});useSel.power=false;
   S.w.tr=S.w.tr||{};S.w.tr[n.tr]=today();W.setOk[k]=(W.setOk[k]||0)+r.okN;if(last)S.day.best=Math.max(S.day.best,W.setOk[k]);save();
-  n.x=n.hx;n.y=n.hy;n.fx=n.x;n.fy=n.y;n.dir=n.d0;wShow();const msg=r.rw.slice();if(last)msg.push('📘 '+SETS[k].name+'の 10問を クリア！');wToast(msg);wHud();
+  n.x=n.hx;n.y=n.hy;n.fx=n.x;n.fy=n.y;n.dir=n.d0;wShow();const msg=r.rw.slice();wLapAdd(k,qs.length,msg);wToast(msg);wHud();
   await wSay(n.name,[r.win?(n.win||'まいった！ つよいね！'):(n.lose||'やった！ また しょうぶ しよう！')]);W.busy=false;}
 async function wRival(n){const td=today();S.w.tr=S.w.tr||{};
   if(S.w.tr.rival===td){await wSay(n.name,['きょうの しょうぶは おわり！','あしたは まけないからな！']);return;}
@@ -136,6 +147,7 @@ function wArrive0(){if(!W.p.mv&&W.path&&W.path.length){const p=W.p,n=W.path.shif
 // ---------- 話す・しらべる ----------
 async function wAct(){if(W.busy||W.dlg)return;const p=W.p,m=W.cur,x=p.x+W_D[p.dir][0],y=p.y+W_D[p.dir][1],k=wKey(x,y);
   const n=W.npcs.find(o=>o.x===x&&o.y===y&&!o.mv);if(n){n.dir=3-p.dir;sfx.pico();if(n.rival)await wRival(n);else if(n.champ)await wLeague(n);
+    else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()&&!wOpenNow(W.cur.course)){await wSay(n.name,['きょうの この道は もう クリアしたんだね。','ほかの 道を まわって「きょうの旅」が おわったら、また しょうぶ しよう！']);}
     else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()&&!wSetCap()&&!G.loading){await wTrainer(n,true);return;}
     else await wSay(n.name,n.tr?[n.after||'いい しょうぶ だったね。また あした！']:typeof n.talk==='function'?n.talk():n.talk);if(n.tr)n.dir=n.d0;return;}
   if(m.sign[k]){sfx.pico();await wSay('かんばん',[typeof m.sign[k]==='function'?m.sign[k]():m.sign[k]]);return;}
@@ -154,7 +166,9 @@ function wToast(lines){const t=$('wToast');lines.forEach((s,i)=>setTimeout(()=>{
 const wPlace=()=>{const m=W.cur;return m.course?(wLive()?stage(m.course).place:m.def.name):m.def.name;};
 function wHud(){if(!W.cur)return;const m=W.cur,L=lvInfo(S.exp);$('wPlace').textContent=wPlace()+(m.course?'（'+shortSet(m.course)+'）':'');
   let s='バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;if(m.course){const k=m.course,st=S.course[k],gn=st.gym||0,g=wGymState(k,wSec());s=(g==='go'?'🏟 リーダーが まっている！':g==='lock'?'':g==='done'?(wLive()?'✔ ジム せいは':'✔ この道は クリア！ 先へ すすもう →'):'ジムまで あと '+Math.max(0,(gn>=GYMN?REM:NEED)-(st.since||0))+'回')+'　'+s;}
-  $('wInfo').textContent=s;}
+  if(m.course&&!wOpenNow(m.course))s='✔ きょうの この道は クリア！ ほかの道へ　バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;
+  $('wInfo').textContent=s;const T=$('wTrip'),td=wTripDone();T.classList.toggle('done',td);
+  T.innerHTML=td?'<b>きょうの旅 クリア！</b>':'<b>きょうの旅 '+wTripN()+'/'+CKEY.length+'</b>'+CKEY.map(k=>{const l=wLapLeft(k);return '<span class="'+(l<=0?'ok':k===m.course?'now':'')+'">'+(l<=0?'✔':'')+shortSet(k)+(l>0&&l<wNeed(k)?' あと'+l:'')+'</span>';}).join('');}
 // ---------- メニュー ----------
 const W_MENU=[['📖','ずかん',()=>wLeave(()=>show('zukan'))],['🏅','バッジ',()=>openBadges()],['🗾','ジムマップ',()=>openMap()],['🥋','とっくん道場',()=>wLeave(openDojo)],['📜','ミッション',()=>wLeave(()=>show('mis'))],['🎒','どうぐ',()=>wItems()],['📊','きろく',()=>wLeave(()=>show('rec'))],['⚙️','せってい',()=>wLeave(()=>show('set'))],['🏠','自分の へやへ',()=>wRoom()],['✖','とじる',()=>{}]];
 function wMenu(on){if(W.busy||W.dlg)return;W.menuOn=on;W.msel=0;const m=$('wMenu');m.classList.toggle('on',on);if(!on)return;sfx.pico();wMenuDraw();}
@@ -204,7 +218,7 @@ function wDraw(){const cv=$('wcv'),c=cv.getContext('2d'),m=W.cur,p=W.p,Z=W.Z,dpr
   for(const e of E){c.save();
     if(e.o){const o=e.o;c.translate(o.cx,o.by);if(o.t==='chest'){o.f=W.f;if(o.cid)o.open=((S.w||{}).ch||{})[o.cid]===today();}let oo=o;if(o.gym&&gy)oo=Object.assign({},o,{mark:gy.name,col:COURSES[m.course].col});(W_OBJ[o.t]||W_OBJ.rock)(c,oo,W.f);
       if(o.gym&&gy&&gst==='go'){const im=wImg(gy.ld);if(im.ok){c.drawImage(im,34,-64+Math.sin(W.t*3)*2,62,62);}c.restore();c.save();c.translate(o.cx+66,o.by-78+Math.sin(W.t*5)*3);wBang(c);}}
-    else if(e.n){const n=e.n;c.translate((n.fx+.5)*WT,(n.fy+1)*WT-7);wChar(c,n.look,n.dir,n.fr,!!n.mv);if(n.bang>0){c.translate(0,-62);wBang(c);}else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()){c.translate(0,-58+Math.sin(W.t*4)*1.5);wEl(c,0,0,5,5,'#ffd95a',WO,1.4);c.fillStyle=WO;c.font='700 8px sans-serif';c.textAlign='center';c.fillText('！',0,3);}c.restore();tallOver(n.fx,n.fy);continue;}
+    else if(e.n){const n=e.n;c.translate((n.fx+.5)*WT,(n.fy+1)*WT-7);wChar(c,n.look,n.dir,n.fr,!!n.mv);if(n.bang>0){c.translate(0,-62);wBang(c);}else if(n.tr&&((S.w||{}).tr||{})[n.tr]!==today()&&wOpenNow(m.course)){c.translate(0,-58+Math.sin(W.t*4)*1.5);wEl(c,0,0,5,5,'#ffd95a',WO,1.4);c.fillStyle=WO;c.font='700 8px sans-serif';c.textAlign='center';c.fillText('！',0,3);}c.restore();tallOver(n.fx,n.fy);continue;}
     else if(e.mon){const o=e.mon,im=wImg(o.id),hop=o.mv?-Math.abs(Math.sin(o.mv.t*Math.PI))*9:-Math.abs(Math.sin(o.ph*.5))*2.5;c.translate((o.fx+.5)*WT,(o.fy+1)*WT-7);wShadow(c,13,4.5);
       if(im.ok){c.save();if(o.flip)c.scale(-1,1);c.drawImage(im,-23,-44+hop,46,46);c.restore();}if(o.rare){for(let i=0;i<3;i++){const a=W.t*3+i*2.1;wEl(c,Math.cos(a)*19,-24+Math.sin(a)*14,2.2,2.2,i%2?'#fff':'#ffe04a');}}
       c.restore();tallOver(o.fx,o.fy);continue;}

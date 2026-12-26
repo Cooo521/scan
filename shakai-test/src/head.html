@@ -317,6 +317,12 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 #wBanner b{display:block;font-size:26px;letter-spacing:2px}#wBanner small{display:block;font-size:13px;color:#7a6a58;margin-top:2px}
 #wBanner.on{animation:wban 2.6s ease both}@keyframes wban{0%{opacity:0;transform:translate(-50%,-30px)}14%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
 #app.wide #sheet>*,#app.wide #zd>*{max-width:560px;margin-left:auto;margin-right:auto}
+#wTrip{position:absolute;left:10px;top:48px;z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:calc(100% - 20px);font-size:13px}
+#wTrip b{background:#33231a;color:#fff;border-radius:9px;padding:3px 10px;font-weight:400}
+#wTrip span{background:rgba(255,253,244,.92);border:2px solid #33231a;border-radius:9px;padding:1px 8px;color:#7a6a58}
+#wTrip span.ok{background:#c8eeb8;color:#2f6a2a}#wTrip span.now{background:#ffe9a0;color:#2a2018}
+#wTrip.done b{background:#3f9450}
+#wToast{top:84px}
 </style>
 </head>
 <body>
@@ -367,6 +373,7 @@ label.chip{display:flex;align-items:center;gap:6px;cursor:pointer}label.chip inp
 <div class="screen" id="s-world">
   <canvas id="wcv" onclick="wPointer(event)"></canvas>
   <div id="wHudBar"><span id="wPlace"></span><span id="wInfo"></span></div>
+  <div id="wTrip"></div>
   <div id="wToast"></div>
   <div id="wBanner"></div>
   <div id="wHelp">矢印キー：歩く　スペース：話す・しらべる　Shift：走る　Esc：メニュー　／　マウス：クリックした ところへ</div>

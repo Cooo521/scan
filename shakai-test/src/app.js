@@ -306,7 +306,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},lsSe
 const setKey=x=>{x=String(x).trim();return x==='地理'?'g':x==='公民'?'p':/^[123]$/.test(x)?'h'+x:/^歴史\s*[123]$/.test(x)?'h'+x.slice(-1):'';};
 const sheetRows=v=>v.map((r,i)=>{const sp=x=>String(x||'').split(/[、,，]/).map(t=>t.trim()).filter(Boolean),q=String(r[4]).trim();
   let h=0;for(const c of q)h=(h*31+c.charCodeAt(0))>>>0;const id=String(r[0]).trim()||'n'+h.toString(36);
-  return{id,set:setKey(r[1]),k:String(r[2]).trim()||id,lv:parseInt(r[3])||1,q,a:String(r[5]).trim().replace(/%/g,'％'),acc:sp(r[6]),ng:sp(r[7])};});
+  return{id,set:setKey(r[1]),k:String(r[2]).trim()||id,lv:parseInt(r[3])||1,q,a:String(r[5]).trim().replace(/%/g,'％'),acc:sp(r[6]).concat(ALIAS[id]||[]),ng:sp(r[7])};});
 function useRows(v){try{const q=buildQS(sheetRows(v));if(q.length>=30){QSALL=q;exApply();return true;}}catch(e){}return false;}
 (()=>{try{const c=JSON.parse(lsGet(QCACHE)||'null');if(G.url&&c)useRows(c);}catch(e){}})();
 function gasGet(params){const q=Object.keys(params).map(k=>k+'='+encodeURIComponent(params[k])).join('&');
@@ -475,7 +475,7 @@ function goHome(){mic.close();if(wBack())return;W.on=false;ensureDay();const L=l
    +hs('',34,15,32,20.3,'openMap()','まどの そと<small>ジムマップ</small>')
    +hs('',70,16.9,25,14,'openBadges()',`バッジ<small>${got}/${all}</small>`)
    +hs('',3.5,38.4,24,25.3,"show('zukan')",`ずかん<small>${zk}/${ALLMON.length}</small>`)
-   +(dayN()<seq().length?hs('go',72,36.9,26.5,26.9,'wEnter()',`${h.n?'つづき':'きょうの 1しゅう'} ▶<small>${shortSet(h.si)}${h.n?'':' から'}</small>`):hs('go',72,36.9,26.5,26.9,'wEnter()',`そとへ ▶<small>歩いて ぼうけん</small>`))
+   +hs('go',72,36.9,26.5,26.9,'wEnter()',wTripDone()?`そとへ ▶<small>歩いて ぼうけん</small>`:`そとへ ▶<small>きょうの旅 ${wTripN()}/${CKEY.length}</small>`)
    +hs(h.dn.length?'rv':'',5,80.5,23,12,"show('rec')",`きろく<small>${h.dn.length?'×'+h.dn.length+'問':''}</small>`)
    +hs(useSel.power||useSel.flute?'rv':'',72,79.7,24,13,'openItems()',useSel.power||useSel.flute?'つかう ✔':`どうぐ<small>×${items}</small>`);
   const vis=ALLMON.filter(m=>S.caught[m]&&m!==S.partner&&!STARTERS.includes(m)).sort(()=>Math.random()-.5).slice(0,2);

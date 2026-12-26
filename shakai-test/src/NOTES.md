@@ -74,3 +74,9 @@
 - wAskN（3つ以上の えらび）、wGate2（とびら・えき：バッジ後は おくの道も えらべる）。
 - バックアップ：*.bak14.*。テスト：/home/claude/wt/w6.py（1しゅうの決まり・関所・トレーナー・ライバル・えらび・案内人）。w1.py の page() は S.days を 5 に して 入る（window.__nolap で 止められる）。
 - 設計図：yuri_1219b.html。
+
+## ポケモン社会：きょうの旅・聞きとり（2026-12-26）
+- 元ファイルは Git の shakai-test/src に（/home/claude/v2/sync_src.sh で うつす。公開の index.html も ここで 置く）。子どもの記録・問題シートの写しは 入れない。
+- きょうの旅：wEnter() は いつも 世界へ（前の go() の 10問×5セットは 入口なし）。S.w.lap={d,c:{道:答えた数},done,told}。wNeed(k)=seq() に 出る回数×10。wOpenNow(k)＝旅の途中は すんだ道に モンスター・トレーナーが 出ない。旅の途中の バトルは 5問（おわると 3問／トレーナー4問）。wLapAdd(k,n,msg)：野生・トレーナー・ジム戦（+10）で 数える。クリアで exp+100 と どうぐ。
+- 聞きとり：alias.js の ALIAS[問題ID]=[言い方…]（sheetRows で acc に 足す）。作り方：src/tools の mine.py（記録から 拾う）→ plan.py（同じ読みを 足す）→ gen_alias.py（社会だけ・かぶりと めずらしい読みを 外す）。pykakasi を 使う。理科の行と 問題シートは さわっていない。
+- テスト：/home/claude/wt/w7.py（きょうの旅）、w8.py（聞きとり）。バックアップ *.bak15.*。
