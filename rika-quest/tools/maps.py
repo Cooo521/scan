@@ -256,7 +256,7 @@ def town():
     m.house(20, 13, 4, 3, 1, roof='#3f9a6a', sign='book', act='lib')
     m.prop(14, 10, 2, 2, p_fountain)
     m.prop(12, 7, 1, 1, p_board); m.ent('door', 12, 7, act='rec')
-    m.sign(16, 2, '北の門　↑　サイエンシアの ちず')
+    m.sign(16, 2, '北の門　↑　サイエンシアの フィールド')
     m.lamp(10, 9); m.lamp(19, 9); m.lamp(12, 16); m.lamp(17, 16)
     m.fence(8, 12, 13); m.keep(8, 14, 12, 16)
     for y in (14, 15, 16):
@@ -526,5 +526,7 @@ if __name__ == '__main__':
     out = {}
     for fn in (town, b1, b2, b3, e1, e2, e3, c1, c2, c3, maou):
         m = fn(); out[m.id] = m.finish(OUTD); print(m.id, m.c, m.r, len(m.ents), os.path.getsize(OUTD + 'wm_' + m.id + '.png'))
+    import world2      # ver 5.0：フィールド・新しい町・家の中・たからの島
+    world2.build(out, OUTD); MEMO.update(world2.MEMO)
     json.dump({'maps': out, 'memo': MEMO}, open(OUTD + 'world.json', 'w'), ensure_ascii=False)
     print('memo', len(MEMO))

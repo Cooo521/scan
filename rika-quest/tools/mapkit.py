@@ -203,6 +203,8 @@ class Map:
                 elif sign == 'coin': d.ellipse([sx - 4, sy, sx + 3, sy + 7], fill='#ffb81a', outline='#8a5a10'); d.line([sx - 1, sy + 2, sx - 1, sy + 5], fill='#8a5a10')
                 elif sign == 'book': d.rectangle([sx - 5, sy + 1, sx + 4, sy + 6], fill='#5fb84a', outline='#22324a'); d.line([sx - 1, sy + 1, sx - 1, sy + 6], fill='#ffffff')
                 elif sign == 'home': d.polygon([(sx - 5, sy + 4), (sx - 1, sy), (sx + 4, sy + 4)], fill='#e0452c'); d.rectangle([sx - 3, sy + 4, sx + 2, sy + 6], fill='#ffffff')
+                elif sign == 'bed': d.rectangle([sx - 6, sy + 2, sx + 5, sy + 6], fill='#e0452c', outline='#22324a'); d.rectangle([sx - 6, sy + 1, sx - 3, sy + 4], fill='#ffffff', outline='#22324a')
+                elif sign == 'gem': d.polygon([(sx - 1, sy), (sx + 4, sy + 3), (sx - 1, sy + 7), (sx - 6, sy + 3)], fill='#7ad0f0', outline='#22324a'); d.line([sx - 3, sy + 3, sx + 1, sy + 3], fill='#ffffff')
                 elif sign == 'star': d.polygon([(sx - 1, sy), (sx + 1, sy + 3), (sx + 4, sy + 3), (sx + 1, sy + 5), (sx + 2, sy + 7), (sx - 1, sy + 6), (sx - 4, sy + 7), (sx - 3, sy + 5), (sx - 6, sy + 3), (sx - 3, sy + 3)], fill='#ff8a2a')
         s.later(y0 + H, f); s.block(cx, cy, cx + w - 1, cy + h - 1)
         if style == 'tower': s.keep(cx, max(0, cy - 2), cx + w - 1, cy)
@@ -221,13 +223,13 @@ class Map:
         im.convert('RGB').save(outdir + 'full_' + s.id + '.png')
         # 行けるか たしかめる
         sp = s.spawn['def']; seen = {tuple(sp)}; st = [tuple(sp)]
-        dyn = {(e['x'], e['y']) for e in s.ents if e['t'] in ('npc', 'chest', 'sign', 'obs', 'boss', 'door', 'gate', 'sleep')}
+        dyn = {(e['x'], e['y']) for e in s.ents if e['t'] in ('npc', 'chest', 'sign', 'obs', 'boss', 'door', 'gate', 'sleep', 'srch', 'lock')}
         assert not s.solid[sp[1], sp[0]], (s.id, 'spawn solid', sp)
         while st:
             x, y = st.pop()
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 a, b = x + dx, y + dy
-                if 0 <= a < s.c and 0 <= b < s.r and (a, b) not in seen and not s.solid[b, a] and ((a, b) not in dyn or any(e['t'] == 'gate' and (e['x'], e['y']) == (a, b) for e in s.ents)): seen.add((a, b)); st.append((a, b))
+                if 0 <= a < s.c and 0 <= b < s.r and (a, b) not in seen and not s.solid[b, a] and ((a, b) not in dyn or any(e['t'] in ('gate', 'lock') and (e['x'], e['y']) == (a, b) for e in s.ents)): seen.add((a, b)); st.append((a, b))
         for e in s.ents:
             p = (e['x'], e['y'])
             ok = p in seen or any((p[0] + dx, p[1] + dy) in seen for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
