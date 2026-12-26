@@ -87,13 +87,19 @@ const FarmView = (() => {
     if (!pl && (j || F.hard[i])) {
       d(c, 'soil_hard', p.x, p.y);
       if (j) d(c, j.k === 'weed' ? 'weed' + (i % 2) : j.k === 'bigrock' ? 'junk_bigrock' + (j.hp < FarmLogic.JUNK.bigrock.hp ? 1 : 0) : 'junk_' + j.k, p.x, p.y - (j.k === 'weed' ? 2 : 0));
-    } else d(c, wet ? 'soil_wet' : 'soil', p.x, p.y);
+    } else d(c, (F.canOn ? (pl ? FarmLogic.isWet(F, i) : FarmLogic.weatherOf(F) !== 'sun') : wet) ? 'soil_wet' : 'soil', p.x, p.y);   /* f13：水を やった マスだけ ぬれる */
   }
   /* けしきの石（ハンマーで こわせる。こわしたものは 出さない） */
   const ROCKS = {
     farm:[{id:'farm1', x:112, y:112}], hill:[{id:'hill1', x:62, y:28}],
     pasture:[{id:'pasture1', x:100, y:150}, {id:'pasture2', x:40, y:166}], mountain:[{id:'mountain1', x:14, y:150}, {id:'mountain2', x:118, y:112}]
   };
+  /* f13：おちている えだ（おので きる） */
+  function twigDraw(put, F, area){ FarmLogic.twigLeft(F, area).forEach(t => put('junk_branch', t.x, t.y)); }
+  function twigHit(x, y, F, area){
+    for (const t of FarmLogic.twigLeft(F, area)) if (inR(x, y, t.x - 2, t.y - 2, t.x + 18, t.y + 16)) return {type:'twig', area, id:t.id, to:{x:t.x + 8, y:t.y + 19, face:'b'}, fx:{x:t.x + 8, y:t.y + 6}};
+    return null;
+  }
   function sceneRocks(put, F, area){ (ROCKS[area] || []).forEach(r => { if (!F.broken[r.id]) put('rock', r.x, r.y); }); }
   function rockHit(x, y, F){
     for (const r of (ROCKS[V.area] || [])) if (!F.broken[r.id] && inR(x, y, r.x - 3, r.y - 4, r.x + 15, r.y + 11)) return {type:'rock', id:r.id, to:{x:r.x + 6, y:r.y + 16, face:'b'}, fx:{x:r.x + 6, y:r.y + 3}};
@@ -139,7 +145,7 @@ const FarmView = (() => {
       objects(put, F, t, walk){
         put('house', 0, 0); put('coop', 96, 4); put('sign_shop', 48, 26); put('shed', 80, 19);
         for (let x = 96; x < 144; x += 16) put('fence_h', x, 69);
-        put('bush', 124, 134); put('bush', 100, 128); put('bush', 92, 92); put('sign_row', 71, 100); put('bin', 86, 112); sceneRocks(put, F, 'farm');
+        put('bush', 124, 134); put('bush', 100, 128); put('bush', 92, 92); put('sign_row', 71, 100); put('bin', 86, 112); sceneRocks(put, F, 'farm'); twigDraw(put, F, 'farm');
         if (F.decor.windmill) put('windmill' + (Math.floor(t / .35) % 2), 0, 124); else put('tree', 0, 132);
         if (F.decor.scarecrow) put('scarecrow', 70, 62);
         if (F.decor.bench) put('bench', 74, 146);
@@ -165,6 +171,7 @@ const FarmView = (() => {
         for (let i = 0; i < V.hens.length && !skipAnimals; i++) { const h = V.hens[i]; if (Math.abs(x - h.x) < 10 && y > h.y - 18 && y < h.y + 4) return beside({type:'hen', i}, h); }
         const pet = petHit(x, y, F); if (pet) return pet;
         { const rk = rockHit(x, y, F); if (rk) return rk; }
+        { const tw = twigHit(x, y, F, 'farm'); if (tw) return tw; }
         for (let i = 0; i < V.weeds; i++) { const w = WEEDS[i]; if (inR(x, y, w[0], w[1] + 2, w[0] + 16, w[1] + 16)) return {type:'weed', i, to:{x:w[0] + 8, y:w[1] + 20, face:'b'}}; }
         if (inR(x, y, 68, 96, 86, 116)) return {type:'row', r:'home', to:{x:77, y:122, face:'b'}};   /* まとめての かんばん */
         if (inR(x, y, 84, 108, 104, 128)) return {type:'box', to:{x:94, y:132, face:'b'}, fx:{x:94, y:116}};   /* そとの しゅっか箱 */
@@ -356,12 +363,13 @@ const FarmView = (() => {
       objects(put, F, t){
         [[0, 6], [22, 0], [46, 8], [70, 0], [96, 6], [120, 0], [0, 118], [124, 96]].forEach(p => put('pine', p[0], p[1]));
         put('tree', 104, 30); put('tree', 8, 40); put('bush', 54, 44); put('bush', 84, 160); put('stump', 76, 96);
-        forageDraw(put, F, 'forest');
+        forageDraw(put, F, 'forest'); twigDraw(put, F, 'forest');
       },
       over(){},
       hit(x, y, F){
         const pet = petHit(x, y, F); if (pet) return pet;
         const fo = forageHit(x, y, F, 'forest'); if (fo) return fo;
+        { const tw = twigHit(x, y, F, 'forest'); if (tw) return tw; }
         if (inR(x, y, 74, 92, 94, 110)) return {type:'thing', id:'stump', to:{x:84, y:116, face:'b'}, fx:{x:84, y:100}};
         return null;
       }
@@ -811,6 +819,7 @@ const FarmView = (() => {
     });
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (env && env.season >= 0) weatherDraw(c, t, env);
+    if (M.night && M.night()) { c.fillStyle = OUTDOOR[V.area] ? 'rgba(22,26,84,.42)' : 'rgba(22,26,84,.24)'; c.fillRect(0, 0, W, H); }   /* f13：ねた あとは よる */
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(buf, 0, 0, W * k, H * k);
     /* 文字は拡大したあとの画面に、なめらかに描く */
@@ -899,7 +908,7 @@ const FarmView = (() => {
   function sparkle(x, y, n){ for (let i = 0; i < (n || 3); i++) fx({anim:['spark0', 'spark1'], x:x + (Math.random() * 14 - 7), y:y + (Math.random() * 10 - 5), vy:-6, dur:.5 + Math.random() * .4, age:-i * .08}); }
   return {mount, stop, refresh, go, at, fx, text, sparkle, plotXY, travel,
     area:() => V ? V.area : (keep ? keep.area : 'farm'), forget(){ keep = null; }, active:() => !!V,
-    /* 道具を1回 ふる（'hoe' くわ／'hammer' ハンマー／'sickle' かま／'axe' おの） */
+    /* 道具を1回 ふる（'hoe' くわ／'hammer' ハンマー／'sickle' かま／'axe' おの／'can' じょうろ） */
     swing(name){ if (V) V.tool = {name, age:0, dur:.34}; },
     /* つりの ようす（'wait' まっている／'bite' かかった／null なし） */
     fishing(state){ if (V) V.fishing = state ? {state} : null; },

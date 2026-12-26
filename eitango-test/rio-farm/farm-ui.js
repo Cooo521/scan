@@ -32,7 +32,78 @@ const FarmUI = (() => {
   }
   const weedTotal = () => L.weedCount(dueList(S.level).length, REV_PER_DAY);
   const weeds = () => L.weedsLeft(F, weedTotal(), today());
-  const TOOL_JA = {hoe:'くわ', hammer:'ハンマー', sickle:'かま', axe:'おの'}, TOOL_EN = {hoe:'hoe', hammer:'hammer', sickle:'sickle', axe:'ax'};
+  const TOOL_JA = {hand:'て', can:'じょうろ', hoe:'くわ', hammer:'ハンマー', sickle:'かま', axe:'おの'}, TOOL_EN = {hand:'hand', can:'watering can', hoe:'hoe', hammer:'hammer', sickle:'sickle', axe:'ax'};
+
+  /* ---------- f13：どうぐばこ（どうぐを 自分で えらぶ。「おまかせ」は 自動で 持ちかえる） ---------- */
+  const TOOLBOX = ['hand', 'can', 'hoe', 'sickle', 'axe', 'hammer'], AUTO_KEY = 'eitango-farm-autotool:rio';
+  let autoTool = (() => { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch (e) { return false; } })();
+  const curTool = () => TOOLBOX.includes(S.tool) ? S.tool : 'hand';
+  function toolbar(shake){
+    const el = $('#tools'); if (!el) return;
+    const cur = curTool();
+    el.innerHTML = TOOLBOX.map(t => `<button class="toolb${cur === t ? ' on' : ''}${shake === t ? ' shake' : ''}" data-a="usetool" data-t="${t}" aria-label="${TOOL_JA[t]}">${t === 'hand' ? '<i class="hand">✋</i>' : spr('t_' + t + '0', 2)}<span>${TOOL_JA[t]}</span>${t === 'can' ? `<b class="canw${F.water ? '' : ' zero'}">💧${F.water}</b>` : ''}</button>`).join('')
+      + `<button class="toolb auto${autoTool ? ' on' : ''}" data-a="autotool" aria-label="おまかせ"><i class="hand">${autoTool ? '🤖' : '🙋'}</i><span>おまかせ</span><b class="canw">${autoTool ? 'ON' : 'OFF'}</b></button>`;
+  }
+  /* その しごとに 合う どうぐを 持っているか。ちがえば ピコが 教えて、その ボタンが ゆれる */
+  function useTool(need, what){
+    if (autoTool) { if (curTool() !== need) { S.tool = need; toolbar(); } return true; }
+    if (curTool() === need) return true;
+    sfx.no(); toolbar(need); setAct(''); speakEn(TOOL_EN[need]);
+    setMsg(`${what}は <b>${TOOL_JA[need]}</b>（<span class="en">${TOOL_EN[need]}</span>）を つかうよ。<br><small>下の どうぐばこで 「${TOOL_JA[need]}」を えらんでね</small>`);
+    return false;
+  }
+  function pickTool(t){
+    if (!TOOLBOX.includes(t)) return;
+    S.tool = t; sfx.tap(); toolbar(); speakEn(TOOL_EN[t]);
+    const tip = {hand:'タネを まく・しゅうかく・ひろう ときに', can:`さくもつに 水を やるよ。<small>のこり 💧${F.water}（えいたんごの ○で ふえる）</small>`, hoe:'かたい 土を たがやすよ', sickle:'くさを かるよ', axe:'えだを きるよ', hammer:'いしや 岩を わるよ'}[t];
+    setAct(''); setMsg(`<b>${TOOL_JA[t]}</b>（<span class="en">${TOOL_EN[t]}</span>）を もったよ。<br>${tip}`);
+  }
+  function toggleAuto(){
+    autoTool = !autoTool; try { localStorage.setItem(AUTO_KEY, autoTool ? '1' : '0'); } catch (e) {}
+    sfx.tap(); toolbar(); setAct('');
+    setMsg(autoTool ? '<b>おまかせ ON</b>：どうぐは ピコが えらぶよ。<br><small>タップするだけで OK</small>' : '<b>おまかせ OFF</b>：どうぐは 自分で えらぼう。<br><small>まちがえても ピコが 教えるよ</small>');
+  }
+  /* じょうろで 水やり（1マス） */
+  function waterAt(h){
+    const pl = L.plotAt(F, h.i); if (!pl) return;
+    const c = L.CROPS[pl.c];
+    if (L.isWet(F, h.i)) { FarmView.go(h); setMsg(L.weatherOf(F) !== 'sun' ? `きょうは ${L.weatherOf(F) === 'snow' ? '雪' : '雨'}。水やりは いらないよ` : `${c.ja}は もう 水を もらっているよ。<br><small>つぎの えいたんごの あとに そだつよ</small>`); return; }
+    if (F.water < 1) { sfx.no(); FarmView.go(h); setMsg(`じょうろ（<span class="en">watering can</span>）が からっぽ！<br><small>えいたんごで ○を とると、○の数だけ 水が 入るよ</small>`); return; }
+    FarmView.go(h, () => {
+      FarmView.swing('can');
+      setTimeout(() => {
+        const r = L.waterPlot(F, h.i); if (!r.ok) return;
+        sfx.till(); const p = FarmView.at(h); FarmView.fx({name:'drop', x:p.x, y:p.y - 10, vy:14, dur:.45}); FarmView.sparkle(p.x, p.y, 2); Farm.touch(true); toolbar(); todoCache = null; strip();
+        const left = L.needWater(F).length;
+        setMsg(`${c.ja}に 水を やったよ。<small>のこり 💧${r.left}</small>${left ? `<br><small>水が まだの さくもつ：あと ${left}マス</small>` : '<br><b>ぜんぶに 水を やれたね！</b>'}`);
+      }, 170);
+    });
+  }
+  function rowWater(r){
+    const done = L.waterMany(F, rowList(r)); if (!done.length) { sfx.no(); return; }
+    FarmView.swing('can'); sfx.till(); Farm.touch(true); toolbar(); todoCache = null; strip();
+    done.forEach(i => { const p = FarmView.plotXY(i); FarmView.fx({name:'drop', x:p.x + 8, y:p.y - 4, vy:14, dur:.45}); FarmView.sparkle(p.x + 8, p.y + 8, 2); });
+    rowMenu(r); setMsg(`じょうろで <b>${done.length}マス</b>に 水を やったよ。<small>のこり 💧${F.water}</small>`);
+  }
+
+  /* ---------- f13：ベッドで ねる → にっき ---------- */
+  function dayInfo(){ const p = planFor(S.level), res = Object.keys(p.first || {}).map(k => p.first[k]); return {n:res.length, ok:res.filter(x => x === 'o').length, known:flowerCounts().grad}; }
+  const canSleep = () => !!planFor(S.level).finished && F.slept !== fday();
+  const isNight = () => F.slept === fday();
+  const diaryLine = e => `<div class="dline"><b>${esc(String(e.season || ''))} ${+e.sday || 0}日め</b><span>えいたんご ${+e.n || 0}まい・○ ${+e.ok || 0}こ</span><span>おぼえた ${+e.known || 0}こ ／ コイン ${+e.coins || 0}</span></div>`;
+  function goSleep(){
+    if (!canSleep()) { sfx.no(); return; }
+    const e = L.sleep(F, fday(), dayInfo()); if (!e) return;
+    Farm.touch(); BGM.jingle('grow'); diary(e);
+  }
+  function diary(just){
+    S.nextScreen = 'home'; FarmView.stop();
+    const list = F.diary.slice().reverse();
+    render(`
+<div class="center" style="margin-top:14px;">${just ? `<div class="bub">おやすみ、${NAME}。<br>きょうも よく がんばったね！<br><small>にっきを つけて、コインを ${L.SLEEP_COIN} もらったよ</small></div>` : `<div class="bub">${NAME}の にっきだよ</div>`}${pico('h', 90)}</div>
+<div class="panel diary"><p class="lbl">📖 ${NAME}の にっき <small>（さいごの ${L.DIARY_MAX}日ぶん）</small></p>${list.length ? list.map(diaryLine).join('') : '<p class="note">まだ ないよ。えいたんごの あと、ベッドで ねると つくよ</p>'}</div>
+<button class="btn mintb" data-a="home">${just ? '🌙 ぼくじょうへ もどる' : 'もどる'}</button>`, just ? '#C9CEEA' : '#E6F1FB', {bgm:true});
+  }
 
   /* ---------- 牧場（ホーム） ---------- */
   function planInfo(){
@@ -78,6 +149,7 @@ const FarmUI = (() => {
     if (t.id === 'forage') return t.spot ? {area:t.area, x:t.spot.x, y:t.spot.y - 15, dy:9} : null;
     if (t.id === 'master') return {area:'cape', x:40, y:78, dy:24};
     if (t.id === 'fish') return {area:'mountain', x:72, y:96};
+    if (t.id === 'sleep') return {area:'home', x:18, y:26, dy:14};   /* f13：ベッド */
     return null;
   }
   const guideMark = () => { if (S.fishing) return null; const g = target(nextTodo()); return g && g.area ? g : null; };
@@ -85,9 +157,9 @@ const FarmUI = (() => {
     const {left} = planInfo();
     const m = {
       harvest:'みのった さくもつを タップして、しゅうかく しよう',
-      junk:'はたけの いしや くさを タップして、どうぐで とろう',
+      junk:autoTool ? 'はたけの いしや くさを タップして、どうぐで とろう' : 'いしは ハンマー、くさは かま、えだは おの。どうぐを えらんで タップ',
       sow:t.shop ? '下の「おみせ」で、タネを かおう' : t.text.includes('たがやす') ? 'かたい 土を タップして、くわで たがやそう' : 'あいている はたけを タップして、タネを まこう',
-      study:left ? 'えいたんごを しよう！<br><small>おわると 水やりに なって、さくもつが そだつよ</small>' : 'もう1回タイムの つづきを しよう！',
+      study:left ? 'えいたんごを しよう！<br><small>○の数だけ じょうろに 水が 入って、さくもつが そだつよ</small>' : 'もう1回タイムの つづきを しよう！',
       eggs:'とりごやで、すを タップして たまごを ひろおう',
       barn:'なやで、ミルクや けを もらおう',
       ship:'しゅっかばこを タップして、コインに かえよう',
@@ -96,7 +168,9 @@ const FarmUI = (() => {
       festival:'きょうは おまつり！ むらの モモばあさんに 話しかけよう',
       forage:t.area === 'beach' ? 'うみで かいがらを ひろおう' : 'もりで きのこや どんぐりを ひろおう',
       master:'みさきの とうだいで、クイズ 5もんに ちょうせん！',
-      fish:`やまの みずうみで つりを しよう <small>（エサ ${F.bait}こ）</small>`
+      fish:`やまの みずうみで つりを しよう <small>（エサ ${F.bait}こ）</small>`,
+      water:autoTool ? '水が まだの さくもつを タップして、水を やろう' : '下の どうぐばこで「じょうろ」を えらんで、さくもつを タップ',
+      sleep:'いえの ベッドで ねよう。きょうの にっきが つくよ'
     };
     return `<b class="nx">つぎは これ！</b> ${m[t.id] || t.text}`;
   }
@@ -105,7 +179,7 @@ const FarmUI = (() => {
     if (empty && !p.finished && G.status === 'wait') return 'たんごを よみこみ中… ちょっと まってね';
     const t = nextTodo();
     if (t) return guideText(t);
-    if (timeUp() && !L.todoDone(todos())) return `${NAME}、ぼくじょうは ここまでに しよう。<br>${laterMsg()} おつかれさま♪`;
+    if (timeUp() && !L.todoDone(todos())) return canSleep() ? `${NAME}、そろそろ ねる じかんだよ。<br>下の「ベッドで ねる」を おして、にっきを つけよう` : `${NAME}、ぼくじょうは ここまでに しよう。<br>${laterMsg()} おつかれさま♪`;
     if (canNextRound(S.level)) return `<b class="nx">ぜんぶ おわり！</b> ${NAME}、おつかれさま♪<br><small>もう1回 えいたんごを すると、ぼくじょうが また 1日 すすむよ</small>`;
     return `<b class="nx">きょうは ぜんぶ おわり！</b><br>${NAME}、おつかれさま。また あしたね♪`;
   }
@@ -155,11 +229,11 @@ const FarmUI = (() => {
   const flow = (...names) => names.map(n => n === '>' ? '<b class="hwa">→</b>' : spr(n, 3)).join('');
   const HOWTO = [
     {t:'まいにち やることは 3つ！', pic:() => flow('seed_turnip', '>', 'i_card', '>', 'turnip_ripe', '>', 'i_coin'),
-      lines:['<b>①</b> はたけに タネを まく', '<b>②</b> えいたんごを する（＝水やり）', '<b>③</b> みのったら しゅうかくして、しゅっか'], foot:'これを くりかえすと、ぼくじょうが どんどん 大きく なるよ'},
+      lines:['<b>①</b> はたけに タネを まく', '<b>②</b> えいたんごを して、じょうろで 水やり', '<b>③</b> みのったら しゅうかくして、しゅっか'], foot:'さいごに ベッドで ねると、にっきが つくよ'},
     {t:'① はたけの じゅんび', pic:() => flow('soil_hard', '>', 't_hoe0', '>', 'soil', '>', 'seed_turnip'),
-      lines:['かたい 土を タップ → くわで <b>たがやす</b>', 'もう1回 タップ → <b>タネを まく</b>', 'いしや くさは、タップすると どうぐで とれる'], foot:'タネが なくなったら、下の「おみせ」で かえるよ'},
-    {t:'② えいたんごで 水やり', pic:() => flow('i_card', '>', 'drop', '>', 'crop_sprout', '>', 'turnip_ripe'),
-      lines:['「えいたんごを はじめる」を おす', 'おわると 水が かかって、さくもつが <b>そだつ</b>', '○が おおいほど、コインも たくさん もらえる'], foot:'えいたんごは 1日 3回まで。1回 おわるごとに、ぼくじょうの 1日が すすむよ'},
+      lines:['絵の 下の <b>どうぐばこ</b>で、どうぐを えらぶ', 'かたい 土は <b>くわ</b>。タネまきと しゅうかくは <b>て</b>', 'いしは <b>ハンマー</b>、くさは <b>かま</b>、えだは <b>おの</b>'], foot:'まちがえても だいじょうぶ。ピコが 教えるよ。「おまかせ」を ONに すると、タップだけで OK'},
+    {t:'② えいたんごで 水やり', pic:() => flow('i_card', '>', 't_can0', '>', 'crop_sprout', '>', 'turnip_ripe'),
+      lines:['えいたんごで ○を とると、<b>○の数だけ</b> じょうろに 水が 入る', '<b>じょうろ</b>を えらんで、さくもつを タップ → 水やり', '水を やった さくもつが、つぎの 日に <b>そだつ</b>（雨の日は いらない）'], foot:'えいたんごは 1日 3回まで。1回 おわるごとに、ぼくじょうの 1日が すすむよ'},
     {t:'③ しゅうかくして しゅっか', pic:() => flow('turnip_ripe', '>', 'i_turnip', '>', 'bin', '>', 'i_coin'),
       lines:['みのった さくもつを タップ → <b>しゅうかく</b>', 'しゅっかばこを タップ → <b>コイン</b>に なる', 'たまごや ミルクも しゅっか できる'], foot:'コインで、タネや どうぶつ、かざりが かえるよ'},
     {t:'🔑 ことばの カギ', pic:() => flow('i_card', '>', 'bin', '>', 'i_coin'),
@@ -198,7 +272,8 @@ ${pg.lines.map(l => `<p class="howl">${l}</p>`).join('')}</div>
     if (FarmStory.st(F) === 'new') return scene(FarmStory.OPENING, () => { FarmStory.begin(F); Farm.touch(); home(); });   /* f10：お話の はじまり */
     const t = today(), {p, left, started, empty} = planInfo();
     /* 今の版（rio/）で きょうの分をおわらせていたときも、ここで牧場の1日を進める */
-    if (p.finished && F.grown !== roundKey(p)) { const nw = L.dayEnd(F, roundKey(p)); if (nw) { S.farmNews = nw; Farm.touch(); } }
+    if (!F.canOn) { L.enableCan(F); Farm.touch(true); S.news13 = F.day > 1; }   /* f13：水やりの きまりを はじめる（今の さくもつは 水つき・じょうろ まんたん） */
+    if (p.finished && F.grown !== roundKey(p)) { const nw = farmDayEnd(F, p, t); if (nw) { S.farmNews = nw; Farm.touch(); } }
     const rn = roundOf(p), more = canNextRound(S.level);
     const Lv = lvInfo(S.lvExp[S.level] || 0), sl = L.seasonLabel(F), extra = backlog(S.level).length;
     const startBtn = p.finished || empty
@@ -210,18 +285,20 @@ ${pg.lines.map(l => `<p class="howl">${l}</p>`).join('')}</div>
     render(`
 <div class="fbar"><span class="pill fday">${{spring:'🌸', summer:'🌻', autumn:'🍁', winter:'⛄'}[sl.id]} ${sl.season} ${sl.day}日め${{sun:'', rain:' ☔', snow:' ❄️'}[L.weatherOf(F)]}</span><span class="pill lvp">Lv ${Lv.l}</span><span class="pill coinp" id="fcoin">${spr('coin_s', 2)} <b>${F.coins}</b></span><span class="fgap"></span><button class="fic" data-a="howto" data-i="0" aria-label="あそびかた">？</button><button class="fic" data-a="bgm" id="bgmb" aria-label="おんがく">${BGM.isOn() ? '♪' : '<s>♪</s>'}</button><button class="fic" data-a="select" aria-label="せってい">⚙</button></div>
 <div class="fwrap"><canvas id="farm"></canvas></div>
+<div class="tools" id="tools"></div>
 <button class="todo" id="todo" data-a="todo" aria-label="きょうの やること"></button>
 <div class="fmsg"><div id="fwho">${pico(p.finished ? 'h' : 'n', 54)}</div><div class="fbub" id="fbub">${defaultMsg()}</div></div>
 <div id="fact">${nextBtn()}</div>
 ${startBtn}
-${timeUp() ? `<div class="donep night">🌙 ぼくじょうは ここまで。${more || !p.finished ? 'つづきは つぎの えいたんごの あとで！' : 'つづきは あした！'}</div>` : ''}
+${timeUp() ? `<div class="donep night">🌙 ${canSleep() ? 'そろそろ ねる じかん。' : 'ぼくじょうは ここまで。'}${more || !p.finished ? 'つづきは つぎの えいたんごの あとで！' : 'つづきは あした！'}</div>${canSleep() ? '<button class="btn sleepb" data-a="sleep">🛏 ベッドで ねる<small>にっきが つくよ</small></button>' : ''}` : ''}
 <div class="fnav"><button class="navb" data-a="map">${spr('i_map', 2)}<span>ちず</span></button><button class="navb" data-a="shop">${spr('seed_turnip', 2)}<span>おみせ</span></button><button class="navb" data-a="flowers">${spr('fl_0', 3)}<span>はなばたけ</span></button><button class="navb" data-a="bag">${spr('i_turnip', 2)}<span>もちもの</span></button><button class="navb" data-a="howto" data-i="0">${spr('i_book', 2)}<span>あそびかた</span></button></div>
 <div class="chips" id="chips"></div>
 ${revBtn}
 <p class="note" style="font-size:11px;color:#5d7a45;">テスト版 ${FARM_VER} ／ ${gasLine()}</p>`, '#CFEFB4', {bgm:true});
-    chips(); stripHtml = ''; todoCache = null; strip();
-    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => ['forest', 'beach', 'cape'].map(a => isLocked(a) ? 1 : 0).join(''), masterNew, treeStage:() => FarmStory.treeStage(F), env:() => ({season:L.seasonOn(F) ? L.seasonOf(F) : -1, weather:L.weatherOf(F)})}, onTap, {reset:!!S.farmNews || !!S.welcome});
+    chips(); toolbar(); stripHtml = ''; todoCache = null; strip();
+    FarmView.mount($('#farm'), {farm:() => F, today, fday, flowers:flowerCounts, weeds, onArea, npcNew, guide:guideMark, locked:isLocked, lockSig:() => ['forest', 'beach', 'cape'].map(a => isLocked(a) ? 1 : 0).join(''), masterNew, treeStage:() => FarmStory.treeStage(F), env:() => ({season:L.seasonOn(F) ? L.seasonOf(F) : -1, weather:L.weatherOf(F)}), night:isNight}, onTap, {reset:!!S.farmNews || !!S.welcome});
     if (S.farmNews) { const nw = S.farmNews; S.farmNews = null; const tk = S.tok; setTimeout(() => { if (tk === S.tok) celebrate(nw); }, 600); }
+    else if (S.news13) { S.news13 = false; setMsg(`<b>あたらしく なったよ！</b><br>① 絵の 下の <b>どうぐばこ</b>で どうぐを えらぶ<br>② <b>じょうろ</b>で 水やり（えいたんごの ○で 水が ふえる）<br>③ おわったら <b>ベッド</b>で ねよう<br><small>くわしくは 上の「？」あそびかた</small>`); }
     else if (S.welcome) { S.welcome = false; setMsg(`ようこそ、${NAME}の ぼくじょうへ！<br>きいろい やじるしの はたけを タップして、かぶの タネを まいてみよう`); }
   }
   function loading(){
@@ -235,11 +312,13 @@ ${revBtn}
     nw.grew.filter(i => i < L.FIELD_BASE).forEach((i, n) => { const p = FarmView.plotXY(i); FarmView.fx({name:'drop', x:p.x + 8, y:p.y - 4, vy:14, dur:.5, age:-n * .06}); setTimeout(() => FarmView.sparkle(p.x + 8, p.y + 6, 3), 350 + n * 60); });
     if (nw.eggs) FarmView.sparkle(120, 20, 4);
     FarmView.text('+' + nw.bonus, 72, 60, '#b7791f', 9);
-    const bits = ['みずやり かんりょう！'];
+    const bits = ['あたらしい 1日が はじまったよ！'];
+    if (nw.water) bits.push(`○が ${nw.ok}こ → じょうろに 水が <b>💧${nw.water}</b> 入ったよ`);
     if (nw.grew.length) bits.push(nw.ripe.length ? `さくもつが そだって、<b>${nw.ripe.length}こ</b> みのったよ` : 'さくもつが そだったよ');
     if (nw.eggs) bits.push('たまごも うまれたよ');
     if (nw.grownUp.length) bits.push('ひよこが おとなに なったよ');
     if (nw.milk || nw.wool) bits.push(`なやで ${nw.milk ? 'ミルク' : ''}${nw.milk && nw.wool ? 'と ' : ''}${nw.wool ? 'ひつじの け' : ''}が とれたよ`);
+    if (nw.dry) bits.push(`水が なかった さくもつ ${nw.dry}マスは、そだたなかったよ`);
     if (nw.junk && nw.junk.length) bits.push('あいている はたけに、いしや くさが でてきたよ');
     if (nw.bait) bits.push(`つりの エサを <b>${nw.bait}こ</b> もらったよ`);
     setMsg(bits.join('<br>'));
@@ -259,6 +338,7 @@ ${revBtn}
     if (h.type === 'plot') {
       const pl = L.plotAt(F, h.i), st = L.stageOf(pl), soil = L.soilOf(F, h.i);
       if (soil === 'junk') {
+        if (!useTool(L.JUNK[F.junk[h.i].k].tool, L.JUNK[F.junk[h.i].k].ja)) return;
         FarmView.go(h, () => {
           const jk = F.junk[h.i]; if (!jk) return;
           const d = L.JUNK[jk.k], p = FarmView.at(h);
@@ -274,6 +354,7 @@ ${revBtn}
           if (jk.hp >= d.hp) wordKey(`${TOOL_JA[d.tool]}が つかえるよ`, hit); else hit();
         });
       } else if (soil === 'hard') {
+        if (!useTool('hoe', 'かたい 土')) return;
         FarmView.go(h, () => {
           FarmView.swing('hoe');
           setTimeout(() => {
@@ -286,6 +367,7 @@ ${revBtn}
         const have = L.seedsNow(F);
         if (!have.length) { sfx.no(); setMsg(L.CROP_IDS.some(c => L.count(F.seeds, c) > 0) ? `いまの きせつ（${L.seasonLabel(F).season}）に まける タネが ないよ。<br>おみせで きせつの タネを かおう` : 'タネが ないよ。<br>おみせで かおう'); setAct('<button class="actb" data-a="shop">おみせへ いく</button>'); return; }
         const crop = have.includes(F.lastSeed) ? F.lastSeed : have[0];
+        if (!useTool('hand', 'タネまき')) return;
         FarmView.go(h, () => {
           if (!L.plant(F, h.i, crop).ok) return;
           sfx.plant(); const p = FarmView.at(h); FarmView.fx({name:'seed_' + crop, x:p.x, y:p.y - 12, vy:14, dur:.45}); FarmView.sparkle(p.x, p.y, 2); Farm.touch(); chips();
@@ -293,6 +375,7 @@ ${revBtn}
           setMsg(`${c.ja}の タネを まいたよ。<br><small>${c.days}日 れんしゅうすると しゅうかく できるよ</small>`);
         });
       } else if (st === 'ripe') {
+        if (!useTool('hand', 'しゅうかく')) return;
         FarmView.go(h, () => {
           const r = L.harvest(F, h.i); if (!r.ok) return;
           sfx.pick(); const p = FarmView.at(h); FarmView.fx({name:'i_' + r.crop, x:p.x, y:p.y, vy:-22, dur:.9}); FarmView.sparkle(p.x, p.y, 3); Farm.touch();
@@ -301,9 +384,12 @@ ${revBtn}
           else setMsg(`${c.ja}（<span class="en">${c.en}</span>）を しゅうかく！<br><small>しゅっかばこに いれると コインに なるよ</small>`);
         });
       } else {
-        const c = L.CROPS[pl.c];
+        const c = L.CROPS[pl.c], dry = !!F.canOn && !L.isWet(F, h.i);
+        if (curTool() === 'can' && !autoTool) return waterAt(h);
+        if (autoTool && dry && F.water > 0) { S.tool = 'can'; toolbar(); return waterAt(h); }
         FarmView.go(h);
-        setMsg(`${c.ja}（<span class="en">${c.en}</span>）<br>あと <b>${L.daysLeft(pl)}日</b> れんしゅうすると しゅうかく`);
+        setMsg(`${c.ja}（<span class="en">${c.en}</span>）<br>あと <b>${L.daysLeft(pl)}日</b> れんしゅうすると しゅうかく${dry ? `<br><small>💧 水が まだだよ。${F.water > 0 ? 'じょうろを えらんで タップ' : 'えいたんごで ○を とると 水が 入るよ'}</small>` : ''}`);
+        if (dry && F.water > 0) toolbar('can');
         if (F.fert > 0) setAct(`<button class="actb" data-a="fert" data-i="${h.i}">${spr('i_fert', 2)} ひりょうを つかう（のこり ${F.fert}）</button>`);
       }
     } else if (h.type === 'locked' && h.i >= L.FIELD_BASE) {
@@ -366,7 +452,20 @@ ${revBtn}
     else if (h.type === 'flowers') FarmView.go(h, () => flowers());
     else if (h.type === 'npc') FarmView.go(h, () => { if (storyTalk(h.id) || heartEvent(h.id) || festivalTalk(h.id)) return; npcTalk(h); giftOffer(h.id); });
     else if (h.type === 'house2') FarmView.go(h, () => house2(h));
+    else if (h.type === 'twig') {
+      if (!useTool('axe', 'えだ')) return;
+      FarmView.go(h, () => {
+        const p = FarmView.at(h);
+        const cut = () => { FarmView.swing('axe'); setTimeout(() => {
+          const r = L.cutTwig(F, h.area, h.id); if (!r.ok) return;
+          sfx.hit(); sfx.pick(); FarmView.sparkle(p.x, p.y, 4); FarmView.fx({name:'i_wood', x:p.x, y:p.y, vy:-22, dur:.9}); Farm.touch(); FarmView.refresh();
+          setMsg(`おの（<span class="en">ax</span>）で えだを きったよ！<br><b>き</b>（<span class="en">wood</span>）を ${r.got.n}こ もらった。<small>もってる：${L.count(F.bag, 'wood')}こ</small>`);
+        }, 170); };
+        wordKey('おのが つかえるよ', cut);
+      });
+    }
     else if (h.type === 'mine') {
+      if (!useTool('hammer', '岩')) return;
       FarmView.go(h, () => {
         const p = FarmView.at(h);
         const hit = () => { FarmView.swing('hammer'); setTimeout(() => {
@@ -383,6 +482,7 @@ ${revBtn}
     else if (h.type === 'thing') FarmView.go(h, () => thing(h));
     else if (h.type === 'leaving') { /* となりの場所へ歩いている */ }
     else if (h.type === 'rock') {
+      if (!useTool('hammer', 'いし')) return;
       FarmView.go(h, () => {
         const p = FarmView.at(h);
         const hit = () => { FarmView.swing('hammer');
@@ -397,6 +497,7 @@ ${revBtn}
       });
     }
     else if (h.type === 'weed') {
+      if (!useTool('sickle', 'くさ')) return;
       FarmView.go(h, () => {
         FarmView.swing('sickle'); const p = {x:h.to.x, y:h.to.y - 12};
         setTimeout(() => {
@@ -474,7 +575,8 @@ ${revBtn}
     let told = false;
     if (d.sec >= TIME_LIMIT && !d.told && S.screen === 'home' && !S.fishing && $('#fbub') && !($('#fact') && $('#fact').querySelector('.actb:not(.nxb)'))) {
       d.told = told = true; sfx.good(); setAct(''); todoCache = null;
-      setMsg(`${NAME}、ぼくじょうは ここまでに しよう。<br>${laterMsg()} おつかれさま♪`);
+      setMsg(canSleep() ? `${NAME}、そろそろ ねる じかんだよ。<br>ベッドで ねて、にっきを つけよう` : `${NAME}、ぼくじょうは ここまでに しよう。<br>${laterMsg()} おつかれさま♪`);
+      if (canSleep()) setAct('<button class="actb" data-a="sleep">🛏 ベッドで ねる</button>');
     }
     if (d.sec % 5 === 0 || told) lsSet(TIME_KEY, JSON.stringify(d));
   }
@@ -521,6 +623,7 @@ ${revBtn}
     if (info.ripe) b += `<button class="actb" data-a="rowharvest" data-r="${r}">まとめて しゅうかく（${info.ripe}こ）</button>`;
     if (info.empty && seed) b += `<button class="actb" data-a="rowplant" data-r="${r}">${spr('seed_' + seed, 2)} まとめて まく（${Math.min(info.empty, L.count(F.seeds, seed))}こ）</button>`;
     if (info.empty && !seed) b += '<button class="actb" data-a="shop">おみせで タネを かう</button>';
+    { const nw = L.needWater(F).filter(i => rowList(r).includes(i)).length; if (nw) b += F.water > 0 ? `<button class="actb" data-a="rowwater" data-r="${r}">💧 まとめて 水やり（${Math.min(nw, F.water)}マス）</button>` : '<button class="actb" disabled>💧 じょうろが からっぽ</button>'; }
     setAct(b);
   }
   function rowHarvest(r){
@@ -892,8 +995,11 @@ ${rows}
       setAct(stampCard(S.stamps, false));
     } else if (id === 'bed') {
       const p = planFor(S.level), res = Object.keys(p.first).map(k => p.first[k]), o = res.filter(x => x === 'o').length, c = flowerCounts();
-      say(res.length ? `${en('bed', 'ベッド')}で ひとやすみ。<br>きょうは <b>${res.length}まい</b> やって、○が <b>${o}こ</b>。<br>おぼえた たんごは ぜんぶで <b>${c.grad}こ</b>だよ`
-        : `${en('bed', 'ベッド')}だよ。<br>きょうの えいたんごが おわったら、また きてね`, 'bed');
+      say(canSleep() ? `${en('bed', 'ベッド')}だよ。<br>きょうは <b>${res.length}まい</b> やって、○が <b>${o}こ</b>。<br>ねると、きょうの ことが にっきに のこるよ`
+        : isNight() ? `${en('bed', 'ベッド')}。きょうは もう ねたよ。<br>つぎの えいたんごで 朝に なるよ`
+        : res.length ? `${en('bed', 'ベッド')}で ひとやすみ。<br>きょうは <b>${res.length}まい</b> やって、○が <b>${o}こ</b>。<br>おぼえた たんごは ぜんぶで <b>${c.grad}こ</b>だよ`
+        : `${en('bed', 'ベッド')}だよ。<br>きょうの えいたんごが おわったら、ここで ねよう`, 'bed');
+      setAct(`${canSleep() ? '<button class="actb" data-a="sleep">🛏 ねる（にっきを つける）</button>' : ''}<button class="actb" data-a="diary">📖 にっきを 見る</button>`);
     }
   }
 
@@ -1125,7 +1231,8 @@ ${c.grad ? `<div class="gift">${spr('fl_0', 4)}<span>おぼえた たんごの �
     fl(d, btn){ flowerTap(d, btn); },
     quiz(d){ quizAnswer(d); },
     rowharvest(d){ rowHarvest(d.r === 'home' ? 'home' : +d.r); }, rowplant(d){ rowPlant(d.r === 'home' ? 'home' : +d.r); },
-    map(){ map(); }, goto(d){ go(d.k); }, rowtill(d){ rowTill(d.r === 'home' ? 'home' : +d.r); },
+    map(){ map(); }, goto(d){ go(d.k); }, rowtill(d){ rowTill(d.r === 'home' ? 'home' : +d.r); }, rowwater(d){ rowWater(d.r === 'home' ? 'home' : +d.r); },
+    usetool(d){ pickTool(d.t); }, autotool(){ toggleAuto(); }, sleep(){ goSleep(); }, diary(){ diary(null); },
     buyfield(){ const r = L.buyField(F); if (!r.ok) { sfx.no(); return; } sfx.lvup(); Farm.touch(); coins(); setAct(''); setMsg(`はたけが <b>${r.n}マス</b>に ひろがったよ！<br><small>まん中の かんばんで、1れつ まとめて できるよ</small>`); },
     cast(d){ cast(!!(d && d.sea)); }, fishans(d){ fishAnswer(d); }, fishdex(){ fishdex(); },
     treat(d){

@@ -578,4 +578,31 @@ t('f12 しゅっか：プレゼント・こうせき・き・いし と、お話
   const r = L.shipAll(f); assert.strictEqual(r.coins, 90); assert.deepStrictEqual(f.bag, {turnip:3, stone:4, wood:2, present:1, silver:3});
   assert.strictEqual(L.sellValue(f), 0); assert.ok(ST.complete(f, 20)); assert.deepStrictEqual(f.hold, {}); assert.strictEqual(f.bag.turnip, undefined);
 });
+t('f13 水やり：水を やった さくもつだけ そだつ。まいた日は 水つき。○の数だけ 水が 入る', () => {
+  const f = L.newFarm(0); f.seeds = {turnip:5}; f.bag = {};
+  L.plant(f, 0, 'turnip'); assert.strictEqual(f.plots[0].w, undefined, '古い きまりでは 水の しるしは ない');
+  assert.ok(L.enableCan(f)); assert.ok(!L.enableCan(f)); assert.deepStrictEqual([f.canOn, f.water, f.plots[0].w], [1, 20, 1]);
+  L.plant(f, 1, 'turnip'); assert.strictEqual(f.plots[1].w, 1); assert.deepStrictEqual(L.needWater(f), []);
+  L.dayEnd(f, 'd1'); assert.deepStrictEqual([f.plots[0].g, f.plots[1].g, f.plots[0].w], [1, 1, undefined]); assert.deepStrictEqual(L.needWater(f), [0, 1]);
+  assert.deepStrictEqual(L.waterPlot(f, 0), {ok:true, left:19}); assert.strictEqual(L.waterPlot(f, 0).why, 'wet'); assert.strictEqual(L.waterPlot(f, 5).why, 'empty');
+  L.dayEnd(f, 'd2'); assert.deepStrictEqual([f.plots[0].g, f.plots[1].g], [2, 1], '水を やらなかった ほうは そだたない');
+  assert.strictEqual(L.stageOf(f.plots[0]), 'ripe'); assert.strictEqual(L.waterPlot(f, 0).why, 'ripe'); assert.deepStrictEqual(L.needWater(f), [1]);
+  f.water = 0; assert.strictEqual(L.waterPlot(f, 1).why, 'none'); assert.strictEqual(L.addWater(f, 15), 15); assert.strictEqual(L.addWater(f, 15), 5, 'じょうろの 上限 20');
+  f.tools = {can:2}; assert.strictEqual(L.canCap(f), 30); f.junk = {}; f.hard = {}; assert.ok(L.plant(f, 2, 'turnip').ok); delete f.plots[2].w; assert.deepStrictEqual(L.waterMany(f, [1, 2, 0, 9]), [1, 2]);
+  const tl = L.todoList(f, {studyDone:true, dayKey:'d2'}), t1 = tl.map(t => t.id); assert.strictEqual(tl.find(t => t.id === 'water').todo, false, 'ぜんぶ やれたら できた'); assert.strictEqual(t1[t1.length - 1], 'sleep');
+  L.dayEnd(f, 'd3'); assert.ok(L.todoList(f, {studyDone:true, dayKey:'d3'}).find(t => t.id === 'water').todo);
+  f.water = 0; assert.ok(!L.todoList(f, {studyDone:true, dayKey:'d3'}).some(t => t.id === 'water'), '水が ないときは 出さない');
+});
+t('f13 雨の日は 水が いらない。ねると 日記に のこる。えだは 木の下と もりに', () => {
+  const f = L.newFarm(0); f.unlock = {seasons:1}; f.seasonBase = 0; L.enableCan(f); f.seeds = {turnip:3, cabbage:3};
+  while (L.weatherOf(f) === 'sun') f.day++;
+  assert.ok(L.plant(f, 0, L.seedsNow(f)[0]).ok); delete f.plots[0].w; assert.ok(L.isWet(f, 0)); assert.deepStrictEqual(L.needWater(f), []); assert.strictEqual(L.waterPlot(f, 0).why, 'wet');
+  L.dayEnd(f, 'r1'); assert.strictEqual(f.plots[0].g, 1, '雨で そだつ');
+  const c = f.coins, e = L.sleep(f, 'r1', {n:20, ok:15, known:300}); assert.deepStrictEqual([e.n, e.ok, e.known, e.day, f.coins - c], [20, 15, 300, f.day, 10]); assert.strictEqual(L.sleep(f, 'r1', {}), null);
+  for (let i = 0; i < 20; i++) L.sleep(f, 'k' + i, {n:i}); assert.strictEqual(f.diary.length, 14); assert.strictEqual(f.diary[13].n, 19);
+  const g = L.newFarm(0); g.bag = {};
+  assert.deepStrictEqual([L.twigLeft(g, 'farm').length, L.twigLeft(g, 'forest').length], [1, 2]); assert.deepStrictEqual(L.cutTwig(g, 'farm', 'tw0'), {ok:true, got:{id:'wood', n:1}}); assert.strictEqual(L.cutTwig(g, 'farm', 'tw0').ok, false);
+  g.tools = {axe:2}; assert.strictEqual(L.cutTwig(g, 'forest', 'tw1').got.n, 2); L.dayEnd(g, 'x'); assert.strictEqual(L.twigLeft(g, 'farm').length, 1); assert.strictEqual(g.bag.wood, 3);
+  const old = L.fix({coins:1, plots:[{c:'turnip', g:1, w:1}], diary:'x', canOn:5}); assert.deepStrictEqual([old.diary, old.canOn, old.water, old.slept, old.twig, old.plots[0].w], [[], 1, 0, '', {}, 1]);
+});
 console.log(n + ' tests passed');

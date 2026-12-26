@@ -415,7 +415,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f12';
+const FARM_VER = 'f13';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
@@ -718,6 +718,13 @@ ${R.round >= 3 ? '<p class="small">こんどは ヒントの え が はじめ�
   sfx.good();
 }
 
+/* f13：牧場の1日を すすめる。その回の ○の数だけ、じょうろに 水が 入る */
+function farmDayEnd(farm, p, t){
+  if (!farm.canOn) FarmLogic.enableCan(farm);
+  const nw = FarmLogic.dayEnd(farm, p ? roundKey(p) : t);
+  if (nw) { const ok = p ? Object.keys(p.first || {}).filter(k => p.first[k] === 'o').length : 0; nw.ok = ok; nw.water = FarmLogic.addWater(farm, ok); }
+  return nw;
+}
 function finish(){
   const R = S.run, t = today();
   const stampNow = R.mode === 'daily' && S.stampDate !== t;
@@ -731,7 +738,7 @@ function finish(){
   }
   /* 牧場: きょうの分がおわったら牧場の1日が進む（1日1回）。ふくしゅうだけ のときは ひりょう1こ（1日1回） */
   const farm = Farm.ensure(); let farmDay = null, fertGot = false;
-  if (R.mode === 'daily') { farmDay = FarmLogic.dayEnd(farm, S.plans[S.level] ? roundKey(S.plans[S.level]) : t); if (farmDay) { S.farmNews = farmDay; R.gains.coin += farmDay.bonus; } }
+  if (R.mode === 'daily') { farmDay = farmDayEnd(farm, S.plans[S.level], t); if (farmDay) { S.farmNews = farmDay; R.gains.coin += farmDay.bonus; } }
   if (R.mode === 'review') fertGot = FarmLogic.reviewBonus(farm, t);
   Farm.touch(true);
   queueLog(R.log); R.log = [];
