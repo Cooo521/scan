@@ -65,7 +65,7 @@ td.dr img {{ width: 9mm; image-rendering: pixelated; vertical-align: middle; }}
 </style></head><body>
 <div class="page">
 <h1>理科クエスト 設計図</h1>
-<p class="lead">{DAY} 時点（ver 5.1）。佑莉の、声で答える 一問一答ゲーム（生物・地学・化学）の 中身を まとめたもの。問題が 台帳や塾プリントから ゲームへ 入ってくる流れは「佑莉の復習 設計図」の「データの流れ5」を 見る。<span class="new">赤字＝12/26 に 変えた・足した ところ（ver 4.0＝ドラクエ式の たたかい・しょくぎょう・じゅもん・曲、ver 5.0＝歩ける フィールド・新しい 町・カギ・船）。</span></p>
+<p class="lead">{DAY} 時点（ver 5.2）。佑莉の、声で答える 一問一答ゲーム（生物・地学・化学）の 中身を まとめたもの。問題が 台帳や塾プリントから ゲームへ 入ってくる流れは「佑莉の復習 設計図」の「データの流れ5」を 見る。<span class="new">赤字＝12/26 に 変えた・足した ところ（ver 4.0＝ドラクエ式の たたかい・しょくぎょう・じゅもん・曲、ver 5.0＝歩ける フィールド・新しい 町・カギ・船）。</span></p>
 <h2>1. 置き場所</h2>
 <table><tr><th style="width:30mm">もの</th><th>場所</th></tr>
 <tr><td>ゲーム本体</td><td>GitHub の scan の中の <b>rika-quest/index.html</b>（この 1ファイルだけ。絵・音・地図・内蔵の問題も 中に 入っている。<span class="new">約1.25MB</span>）。開く場所：<a href="https://cooo521.github.io/scan/rika-quest/">https://cooo521.github.io/scan/rika-quest/</a></td></tr>
@@ -87,7 +87,12 @@ td.dr img {{ width: 9mm; image-rendering: pixelated; vertical-align: middle; }}
 <tr><td>③</td><td><b>ふつうの問題</b>：のこり。レベル1・2・3を 5・4・1（せっていで 変えられる）。たたかう エリアの単元で、まだ 出ていない問題が 先</td></tr></table>
 <p class="small">プログラムでは：<code>lapS()</code>＝きょうの しゅうで 終わった分野（保存データの <code>lapd</code>）、<code>cycS(k)</code>＝分野ごとの 回った エリア（<code>cyc</code>）、<code>awake(エリア)</code>＝まものが 起きているか、<code>markSet()</code>＝たたかいの あとに 記録、<code>walkOK()</code>＝きょう 3回 たたかったか（歩いて よいか）。</p>
 </div></div>
-<h2 class="new">2-2. たたかい（12/26 に ドラクエ式に 作りかえた）</h2>
+<h2 class="new">2-2. たたかいの 形は 2つ（標準は 前の 形）と、マイク</h2>
+<table class="new"><tr><th style="width:27mm">こと</th><th>きまり</th></tr>
+<tr><td><b>前の 形</b>（標準）</td><td>ver 3.1 と 同じ たたかい：正解すると すぐ こうげき、まちがえると まものの こうげき、HPは 0に ならない。<b>まものが 出てから 1問目まで 6.6秒、問題の 間は 平均 3.2秒で、前の 版と 同じ</b>（はかって たしかめた）。プログラムは <code>battleOld()</code></td></tr>
+<tr><td>ドラクエ式</td><td>「せってい」の「たたかいの 形」で えらんだ ときだけ（下の 表）。プログラムは <code>battleDQ()</code>。保存データの <code>bstyle</code> が <code>dq</code> の とき</td></tr>
+<tr><td><b>マイク</b></td><td>問題の 画面に いまの ようすを 出す：「🎤 じゅんび中…」「🎤 きいています…」「🎤 エラー：◯◯」「✋ ＋ マイクを 使わない わけ」。最初の 画面にも「🎤 声で こたえる／✋ 自分で ○×：わけ」と 版が 出る。<b>マイクが 使えなかったとき</b>：その 問題を ×に せず、自分で ○×で 出しなおす。せってい（<code>manual</code>）は 書きかえないので、ページを 開きなおすと また マイクを ためす（前は 1回の エラーで ずっと「自分で ○×」に なっていた）。前に 自動で 切りかわっていた 端末は、1回だけ 声に もどす。エラーの 中身は れんしゅう記録の「きこえた言葉」にも「［マイク：◯◯］」と のこる</td></tr></table>
+<h2 class="new">2-2b. ドラクエ式の たたかい（せっていで えらんだ とき）</h2>
 <div class="flow"><div><b>まものが あらわれる</b>上に ステータスの まど（HP・MP）</div><span>→</span><div><b>10問</b>正解＝みかたの ばん、まちがい＝てきの ばん</div><span>→</span><div><b>やりなおしタイム → けっか</b>今までと 同じ</div></div>
 <table class="new brk"><tr><th style="width:27mm">こと</th><th>きまり</th></tr>
 <tr><td>変えていない もの</td><td><b>5秒・1回10問・問題の えらび方・○×の 判定・記録・やりなおしタイム・1日3しゅう・1しゅうしてから 歩く</b>。じゅもんは 自動で 出るので、答える 流れは 止まらない。<b>まものが 出てから 1問目までと、問題と 問題の 間の 時間は 前の 版（ver 3.1）と 同じ</b>（はかって たしかめた：1問目まで 6.6秒、間は 平均 3.3秒／前は 3.2秒）。さくせんは 画面 右上の ボタンを おすたびに 切りかわる（おさなくても 進む）</td></tr>
@@ -218,7 +223,8 @@ td.dr img {{ width: 9mm; image-rendering: pixelated; vertical-align: middle; }}
 <tr class="new"><td>たたかいの 画面</td><td>上から：しゅう回と 分野／ステータスの まど（主人公と なかまの HP・MP・レベル）／ひっさつゲージと さくせんの ボタン／まものの 絵（じゅもんの えんしゅつは ここに 出る）／まものの 名前と HP／メッセージ または 問題／ボタン</td></tr>
 <tr><td>もどる</td><td>1つ前の 画面へ。<span>歩く画面から 入った ときは、歩いていた 場所へ もどる</span></td></tr></table>
 <h2>10. 保存する中身と 変更の記録</h2>
-<ul><li>進みぐあいは 端末の中と Google（「データ」シート）に まるごと 保存。<span>12/19 に <code>walk</code>（いる 地図と 位置、あけた 宝箱 <code>chest</code>、見つけた 理科メモ <code>memo</code>）、<code>lapd</code>（きょうの しゅうで 終わった 分野）、<code>cyc</code>（分野ごとの 回った エリア）、<code>walkOff</code>（歩く画面を 使わない）を 足した。古い記録は そのまま 読める。</span><span class="new">12/26 に <code>job</code>（いまの しょくぎょう <code>cur</code> と、分野ごとの 正解数 <code>xp</code>）、<code>tac</code>（さくせん）、<code>mp</code>（きょうの のこり MP と ベッドを 使ったか）、<code>news4</code>（おしらせを 見たか）を 足した。ver 5.0 で <code>walk</code> の 中に <code>seen</code>（行った 場所）・<code>keys</code>（カギ）・<code>open</code>（あけた とびら）・<code>ship</code>（船の 場所）・<code>sail</code>（のっているか）、<code>equip.x</code>（アクセサリー）、<code>news5</code> を 足した。12/20 までの 記録は そのまま 読める（しょくぎょうは 3つとも Lv1 から）。</span></li>
+<ul><li>進みぐあいは 端末の中と Google（「データ」シート）に まるごと 保存。<span>12/19 に <code>walk</code>（いる 地図と 位置、あけた 宝箱 <code>chest</code>、見つけた 理科メモ <code>memo</code>）、<code>lapd</code>（きょうの しゅうで 終わった 分野）、<code>cyc</code>（分野ごとの 回った エリア）、<code>walkOff</code>（歩く画面を 使わない）を 足した。古い記録は そのまま 読める。</span><span class="new">12/26 に <code>job</code>（いまの しょくぎょう <code>cur</code> と、分野ごとの 正解数 <code>xp</code>）、<code>tac</code>（さくせん）、<code>mp</code>（きょうの のこり MP と ベッドを 使ったか）、<code>news4</code>（おしらせを 見たか）、<code>bstyle</code>（たたかいの 形）を 足した。ver 5.0 で <code>walk</code> の 中に <code>seen</code>（行った 場所）・<code>keys</code>（カギ）・<code>open</code>（あけた とびら）・<code>ship</code>（船の 場所）・<code>sail</code>（のっているか）、<code>equip.x</code>（アクセサリー）、<code>news5</code> を 足した。12/20 までの 記録は そのまま 読める（しょくぎょうは 3つとも Lv1 から）。</span></li>
+<li class="new">2026-12-26（ver 5.2）：たたかいの 標準を 前の 形（ver 3.1 と 同じ）に もどし、ドラクエ式は「せってい」で えらぶ 形に した。マイクが 使えないときに ずっと「自分で ○×」に なるのを やめ、ようすを 画面に 出すように した。最初の 画面に 版を 出した。</li>
 <li class="new">2026-12-26（ver 5.1）：たたかいの 前に「たたかう／さくせん／にげる」で 止まるのを やめた（声だけで 進む、前の 流れに もどした）。メッセージを 速くして、問題の 間の 時間を 前と 同じに した。さくせんは 右上の ボタンに。</li>
 <li class="new">2026-12-26（ver 5.0）：歩ける フィールド、新しい 町 3つ（やどや・その町だけの 店・入れる 家）、アクセサリー 12こ、つぼ・タンス・本だな、カギ 3しゅるいと カギの とびら 6つ、船、たからの島、理科メモ 51→61、ものがたりを 場所の 出来事に。ちずは 行ったことの ある 場所だけに。地図は 11 → 19まい。Apps Script の 貼りかえ なし。</li>
 <li class="new">2026-12-26（ver 4.0）：たたかいを ドラクエ式に（ステータスの まど、じゅもんと MP、さくせん、なかまが 1ぴきずつ こうどう、てきの ぜんたいこうげき、ぜんめつ）。しょくぎょう 4つ、じゅもん 20こ、なかまの やくわり 4つ、アイテム 2つ、曲 5→12、ファンファーレ。まものに こうげきされた あと 画面が 一瞬 暗くなるのを 直した。勉強の きまりは 変えていない。Apps Script の 貼りかえ なし。</li>
