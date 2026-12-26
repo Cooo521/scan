@@ -481,7 +481,7 @@ function goHome(){mic.close();if(wBack())return;W.on=false;ensureDay();const L=l
    +hs('',34,15,32,20.3,'openMap()','まどの そと<small>ジムマップ</small>')
    +hs('',70,16.9,25,14,'openBadges()',`バッジ<small>${got}/${all}</small>`)
    +hs('',3.5,38.4,24,25.3,"show('zukan')",`ずかん<small>${zk}/${ALLMON.length}</small>`)
-   +hs('go',72,36.9,26.5,26.9,'wEnter()',wTripDone()?`そとへ ▶<small>歩いて ぼうけん</small>`:`そとへ ▶<small>きょうの旅 ${wTripN()}/${CKEY.length}</small>`)
+   +hs('go',72,36.9,26.5,26.9,'wEnter()',wFirstDone()?`そとへ ▶<small>歩いて ぼうけん</small>`:`はじめる ▶<small>きょう ${dayN()}/${seq().length}</small>`)
    +hs(h.dn.length?'rv':'',5,80.5,23,12,"show('rec')",`きろく<small>${h.dn.length?'×'+h.dn.length+'問':''}</small>`)
    +hs(useSel.power||useSel.flute?'rv':'',72,79.7,24,13,'openItems()',useSel.power||useSel.flute?'つかう ✔':`どうぐ<small>×${items}</small>`);
   const vis=ALLMON.filter(m=>S.caught[m]&&m!==S.partner&&!STARTERS.includes(m)).sort(()=>Math.random()-.5).slice(0,2);

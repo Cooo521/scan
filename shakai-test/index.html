@@ -3418,11 +3418,12 @@ function wImg(id){let im=W.img[id];if(im)return im;im=new Image();im.ok=false;im
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSvg(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" '));W.img[id]=im;return im;}
 // ---------- 入る・出る ----------
 function wEnter(){if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}
+  if(!wFirstDone()){W.on=false;W.ret=false;go();return;}
   music.init();S.w=S.w||{m:'town',x:5,y:11,d:0};if(!WMAPS[S.w.m])S.w={m:'town',x:5,y:11,d:0};W.on=true;wLoad(S.w.m,S.w.x,S.w.y,S.w.d);wShow();
   if(S.w.intro&&!S.tTold&&S.team.length<2&&ALLMON.some(id=>S.caught[id]&&!STARTERS.includes(id))){S.tTold=1;save();setTimeout(()=>wToast(['🎒 あたらしい きのう：てもち','メニュー（Esc）の「てもち」で、つかまえた モンスターを 6ぴきまで つれて行けるよ']),1800);}
   const LP=wLapS();if(S.w.intro&&!wTripDone()&&!LP.told){LP.told=1;save();setTimeout(()=>wSay('きょうの旅',['きょうの旅：'+CKEY.length+'つの道で 10問ずつ、モンスターや トレーナーと たたかおう。','おわった 道には、きょうは もう モンスターが 出ないよ。\nぜんぶ まわったら、あとは どこでも 自由！','左上の しるしで、のこりの 道が わかるよ。']),500);}
   wStoryHint();
-  if(!S.w.intro){S.w.intro=1;LP.told=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！','まずは「きょうの旅」。'+CKEY.length+'つの道で 10問ずつ たたかおう。\nおわったら、あとは 自由だよ。']),500);}}
+  if(!S.w.intro){S.w.intro=1;LP.told=1;save();setTimeout(()=>wSay('おかあさん',['いってらっしゃい！','この町から、地理・歴史・公民の 世界へ 行けるよ。','矢印キーで 歩く。スペースで 話す・しらべる。\nマウスで クリックした ところへも 歩けるよ。','草むらの モンスターに ふれると、クイズバトル！','きょうの '+seq().length+'セットは もう おわったね。\nあとは 自由に ぼうけん しよう！']),500);}}
 function wShow(){W.ret=false;W.on=true;$('wBanner').classList.remove('on');show('world');wResize();wHud();if(W.lapMsg&&W.lapMsg.length){wToast(W.lapMsg);if(W.cur.course&&!wOpenNow(W.cur.course))W.mons=[];}W.lapMsg=null;if(!W.shown){W.shown=1;setTimeout(wBanner,300);}music.play(W.cur.def.town?'map':'walk');W.keys={};W.last=0;cancelAnimationFrame(W.raf);W.raf=requestAnimationFrame(wLoop);}
 function wPause(){cancelAnimationFrame(W.raf);W.keys={};W.path=null;}
 function wLeave(fn){wPause();wSavePos();W.ret=true;fn();}          // ほかの画面へ（もどる で 世界に かえる）
@@ -3438,7 +3439,9 @@ const wSetCap=()=>dayN()>=LAPS*seq().length;
 function wLapS(){S.w=S.w||{};let L=S.w.lap;if(!L||L.d!==today()){L=S.w.lap={d:today(),c:{},done:0};seq().slice(0,dayN()).forEach(k=>{L.c[k]=(L.c[k]||0)+10;});if(dayN()>=seq().length)L.done=1;}return L;}
 const wNeed=k=>seq().filter(x=>x===k).length*10;
 const wLapLeft=k=>Math.max(0,wNeed(k)-(wLapS().c[k]||0));
-const wTripDone=()=>CKEY.every(k=>wLapLeft(k)<=0);
+// 毎日 まず、歩かない 10問バトルで 1しゅう（5セット）。それが おわってから 世界へ 出られる
+const wFirstDone=()=>dayN()>=seq().length;
+const wTripDone=()=>wFirstDone()||CKEY.every(k=>wLapLeft(k)<=0);
 const wTripN=()=>CKEY.filter(k=>wLapLeft(k)<=0).length;
 const wOpenNow=k=>wTripDone()||wLapLeft(k)>0;
 function wLapAdd(k,n,msg){const L=wLapS(),was=wTripDone(),left0=wLapLeft(k);L.c[k]=(L.c[k]||0)+n;
@@ -3559,7 +3562,7 @@ function wHud(){if(!W.cur)return;const m=W.cur,L=lvInfo(S.exp);$('wPlace').textC
   let s='バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;if(m.course){const k=m.course,st=S.course[k],gn=st.gym||0,g=wGymState(k,wSec());s=(g==='go'?'🏟 リーダーが まっている！':g==='lock'?'':g==='done'?(wLive()?'✔ ジム せいは':'✔ この道は クリア！ 先へ すすもう →'):'ジムまで あと '+Math.max(0,(gn>=GYMN?REM:NEED)-(st.since||0))+'回')+'　'+s;}
   if(m.course&&!wOpenNow(m.course))s='✔ きょうの この道は クリア！ ほかの道へ　バッジ '+badgeGot()+'/'+badgeAll()+'　Lv '+L.l;
   s+='　💰'+yen(S.yen);
-  $('wInfo').textContent=s;const T=$('wTrip'),td=wTripDone();T.classList.toggle('done',td);
+  $('wInfo').textContent=s;const T=$('wTrip'),td=wTripDone();T.style.display=wFirstDone()?'none':'';T.classList.toggle('done',td);
   T.innerHTML=td?'<b>きょうの旅 クリア！</b>':'<b>きょうの旅 '+wTripN()+'/'+CKEY.length+'</b>'+CKEY.map(k=>{const l=wLapLeft(k);return '<span class="'+(l<=0?'ok':k===m.course?'now':'')+'">'+(l<=0?'✔':'')+shortSet(k)+(l>0&&l<wNeed(k)?' あと'+l:'')+'</span>';}).join('');}
 // ---------- たてものの 中・お金・お店 ----------
 const wInto=(to,slot,x,y)=>()=>{const p=W.p;S.w.back={m:W.id,x:p.x,y:p.y,slot:slot||''};tone(330,.08,'square',0,.05);tone(262,.1,'square',.08,.05);wWarp(to,x||5,y||5,3);};
@@ -3607,6 +3610,7 @@ function wParts(){const d=W.cur.def;W.parts=[];if(d.fx)for(let i=0;i<26;i++)W.pa
   for(let i=0;i<(d.bfly||0);i++)W.parts.push({x:Math.random()*W.cur.w*WT,y:Math.random()*W.cur.h*WT,k:'b',a:Math.random()*6,tx:0,ty:0,c:['#fff6a8','#ffb7cf','#bfe6ff'][i%3]});}
 function wMoveEnt(e,dt){if(!e.mv)return false;e.mv.t+=dt/e.mv.dur;const q=Math.min(1,e.mv.t);e.fx=e.mv.sx+(e.mv.tx-e.mv.sx)*q;e.fy=e.mv.sy+(e.mv.ty-e.mv.sy)*q;if(q>=1){e.x=e.mv.tx;e.y=e.mv.ty;e.fx=e.x;e.fy=e.y;e.mv=null;return true;}return false;}
 function wUpdate(dt){const p=W.p,m=W.cur;W.t+=dt;W.f=Math.floor(W.t*4);
+  if(W.f!==W.gf){W.gf=W.f;if(!W.busy&&!W.dlg&&!W.menuOn&&!p.mv&&!W.gate&&!wFirstDone()){W.gate=1;W.path=null;W.keys={};wSay('',['あたらしい 1日が はじまった！','まずは へやに もどって、きょうの '+seq().length+'セットを やろう。']).then(()=>{W.gate=0;wRoom();});return;}}
   if(W.bang>0)W.bang-=dt;if(W.iris>0)W.iris=Math.min(1,W.iris+dt*1.7);if(W.mark&&W.mark.t>0)W.mark.t-=dt*1.4;
   if(wMoveEnt(W.fo,dt)){}
   if(wMoveEnt(p,dt))wArrive();
@@ -4609,7 +4613,7 @@ function goHome(){mic.close();if(wBack())return;W.on=false;ensureDay();const L=l
    +hs('',34,15,32,20.3,'openMap()','まどの そと<small>ジムマップ</small>')
    +hs('',70,16.9,25,14,'openBadges()',`バッジ<small>${got}/${all}</small>`)
    +hs('',3.5,38.4,24,25.3,"show('zukan')",`ずかん<small>${zk}/${ALLMON.length}</small>`)
-   +hs('go',72,36.9,26.5,26.9,'wEnter()',wTripDone()?`そとへ ▶<small>歩いて ぼうけん</small>`:`そとへ ▶<small>きょうの旅 ${wTripN()}/${CKEY.length}</small>`)
+   +hs('go',72,36.9,26.5,26.9,'wEnter()',wFirstDone()?`そとへ ▶<small>歩いて ぼうけん</small>`:`はじめる ▶<small>きょう ${dayN()}/${seq().length}</small>`)
    +hs(h.dn.length?'rv':'',5,80.5,23,12,"show('rec')",`きろく<small>${h.dn.length?'×'+h.dn.length+'問':''}</small>`)
    +hs(useSel.power||useSel.flute?'rv':'',72,79.7,24,13,'openItems()',useSel.power||useSel.flute?'つかう ✔':`どうぐ<small>×${items}</small>`);
   const vis=ALLMON.filter(m=>S.caught[m]&&m!==S.partner&&!STARTERS.includes(m)).sort(()=>Math.random()-.5).slice(0,2);
