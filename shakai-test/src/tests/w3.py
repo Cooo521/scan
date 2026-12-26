@@ -11,7 +11,7 @@ async def main():
         print('たからばこ',it0,'→',await C(pg,"S.items.power+S.items.flute"),await C(pg,"JSON.stringify(S.w.ch)"))
         await pg.keyboard.press('Space');await pg.wait_for_timeout(400);print('  2回目',await C(pg,"document.getElementById('wText').textContent.replace(/\\n/g,' ')"));await dlg_done(pg)
         # ふえ
-        await C(pg,"S.items.flute=2;wMenu(true);wMenuGo(5)");await pg.wait_for_timeout(400);print('ふえ',await C(pg,"document.getElementById('wText').textContent.replace(/\\n/g,' ')"));n0=await C(pg,"W.mons.filter(m=>m.rare).length");await pg.keyboard.press('Enter');await pg.wait_for_timeout(600);print('  めずらしい',n0,'→',await C(pg,"W.mons.filter(m=>m.rare).length"),await C(pg,"S.items.flute"))
+        await C(pg,"S.items.flute=2;wMenu(true);wMenuGo(6)");await pg.wait_for_timeout(400);print('ふえ',await C(pg,"document.getElementById('wText').textContent.replace(/\\n/g,' ')"));n0=await C(pg,"W.mons.filter(m=>m.rare).length");await pg.keyboard.press('Enter');await pg.wait_for_timeout(600);print('  めずらしい',n0,'→',await C(pg,"W.mons.filter(m=>m.rare).length"),await C(pg,"S.items.flute"))
         # 速さ
         t=await C(pg,"(()=>{let a=performance.now();for(let i=0;i<120;i++){wUpdate(.016);wDraw();}return (performance.now()-a)/120;})()");print('1コマの時間 %.2f ms'%t)
         for mid,x,y in [('town',6,12),('h1',18,6),('h3',14,8),('p1',14,6),('g1',10,11)]:

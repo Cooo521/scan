@@ -11,6 +11,9 @@ const ERAS=[
 const kr=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push('k'+i);return o;};
 const STARTERS=['dokidon','homuradoki','kaenou'];
 const MON={
+ moyamon:['モヤモン','ワスレ団が つかう、きりの モンスター。ふれると、おぼえたことが ぼんやりする。'],
+ wasureo:['ワスレオウ','わすれの きりの 王。くりかえし 思い出す 人には、かなわない。'],
+ omoikane:['オモイカネ','知恵の 神さまの 名を もつ、でんせつの モンスター。思い出そうと する 人の みかた。'],
  dokidon:['ドキドン','縄文土器のモンスター。頭のほのおは、やる気のしるし。'],
  homuradoki:['ホムラドキ','ドキドンが進化したすがた。もようが深くなり、ほのおも大きい。'],
  kaenou:['カエンオウ','火焔型土器の王。縄文時代の中ごろの土器がモデル。'],
@@ -203,7 +206,10 @@ const moveOf=(id,t)=>{const m=MOVES[id]||['たいあたり',monName(id)+'アタ�
 const monCourse=id=>CKEY.find(k=>courseMons(k).includes(baseOf(id)));
 const kindOf=id0=>{const id=baseOf(id0),e=monStage(id);if(!e)return 's';if(ACES.has(id))return 'b';const i=e.mons.indexOf(id),n=e.mons.length;return i>=n-2?'r':'c';};
 const typeOf=id=>{const e=monStage(id);return e?e.name:'';};
-const ALLMON=[...STARTERS,...CKEY.flatMap(courseMons),...CKEY.flatMap(k=>courseMons(k).map(m=>m+'2'))];
+const LEGEND=['omoikane'];
+const SHINY='hue-rotate(150deg) saturate(1.35)';
+const shinyOn=id=>!!(S.shiny&&S.shiny[id]&&S.shOn&&S.shOn[id]);
+const ALLMON=[...STARTERS,...CKEY.flatMap(courseMons),...CKEY.flatMap(k=>courseMons(k).map(m=>m+'2')),...LEGEND];
 const evoLeft=id=>Math.max(0,EVO_NEED[kindOf(id)]-(S.caught[id]||0));
 // さいせん：ジムを2つクリアした道では、きりふだが まだ進化していないジムのリーダーと、REM回かつごとに もういちど たたかう
 const remZ=k=>GYMS[k].findIndex((g,i)=>!S.caught[aceOf(k,i)+'2']);
@@ -287,7 +293,7 @@ let S={rec:{},log:[],days:{},caught:{dokidon:1},seen:{},partner:'dokidon',items:
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 normS();
 function save(){S.savedAt=Date.now();if(S.log.length>3000)S.log=S.log.slice(-3000);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function normS(){tNorm();if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};S.ex=S.ex||{};exApply();
+function normS(){tNorm();if(S.yen==null)S.yen=500;S.shiny=S.shiny||{};S.shOn=S.shOn||{};S.own=S.own||{};S.wear=S.wear||{};S.st=S.st||{};S.st.g=S.st.g||{};if(S.exp==null)S.exp=(S.wins||0)*100;S.items=S.items||{power:0,flute:0};S.seen=S.seen||{};S.day=S.day||{};S.streak=S.streak||{d:'',n:0};S.era=S.era||{};S.rec=S.rec||{};S.log=S.log||[];S.days=S.days||{};S.caught=S.caught||{dokidon:1};S.dojo=S.dojo||{};S.ex=S.ex||{};exApply();
   ERAS.forEach(e=>{S.era[e.id]=S.era[e.id]||{wins:0,badge:false};});
   if(!S.mig2){S.mig2=1;if(S.course&&S.course.h2&&S.course.h2.nushi>=1){S.course.h2.nushi=0;S.course.h2.since=0;}}
   if(!S.course){S.course={};let n=0;while(n<ERAS.length&&S.era[ERAS[n].id].badge)n++;
@@ -363,7 +369,7 @@ const MISS=[
 ];
 function todayMiss(){let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;const a=MISS.slice(),o=[];
   while(o.length<3){h=(h*1103515245+12345)>>>0;o.push(a.splice(h%a.length,1)[0]);}return o;}
-const ITEM={power:'ちからのまが玉',flute:'レアよびのふえ'};
+const ITEM={power:'ちからのまが玉',flute:'レアよびのふえ',heal:'げんきの おにぎり'};
 
 // ---------- 音 ----------
 let AC=null;
@@ -641,13 +647,13 @@ async function battle(ck,sg,use){
   SONGS.battle.tr={g:0,h1:-2,h2:2,h3:-4,p:3}[ck]||0;music.play(boss?'boss':'battle');
   const eSp=$('eSp'),pSp=$('pSp');
   $('bg').innerHTML=bgSvg(boss?sg.gbg:sg.bg);$('btns').innerHTML='';$('msg').textContent='';$('qbox').style.display='none';$('mbox').style.display='flex';
-  eSp.querySelector('.in').innerHTML=artSvg(eid);pSp.querySelector('.in').innerHTML=artSvg(pid);
+  eSp.querySelector('.in').innerHTML=artSvg(eid);eSp.querySelector('.in').style.filter=wq&&wq.shiny?SHINY:'';pSp.querySelector('.in').innerHTML=artSvg(pid);
   eSp.className='sprite enemy off'+(boss?' boss':'')+(champ?' gold':'');pSp.className='sprite player off';eSp.style.opacity=1;eSp.style.transform='';$('scroll').className='';$('combo').className='';
   $('eName').textContent=boss?gy.ldn:enm;$('eType').textContent=boss?'':sg.type+'タイプ';$('eTag').textContent=champ?'チャンピオン':kind==='b'?'ジムリーダー':kind==='r'?'★レア':'';$('eTag').style.display=kind==='c'?'none':'';if(wq&&wq.tr){$('eTag').textContent='トレーナー';$('eTag').style.display='';if(wq.free)$('eType').textContent='';}
   setHp($('eHp'),1);
   const dots=()=>{$('pDots').innerHTML=S.team.length>1?S.team.map(x=>`<i class="${tHp(x)<=0?'d':x===cur?'c':''}"></i>`).join(''):'';},
-    showMine=()=>{pid=tId(cur);pSp.querySelector('.in').innerHTML=artSvg(pid);$('pName').textContent=monName(pid);$('pLv').textContent=tLv(cur);setHp($('pHp'),tHp(cur)/tMax(cur));dots();
-      $('swBtn').style.display=S.team.filter(x=>x!==cur&&tHp(x)>0).length?'':'none';$('itBtn').style.display=S.items.power>0&&!use.power?'':'none';},
+    showMine=()=>{pid=tId(cur);pSp.querySelector('.in').innerHTML=artSvg(pid);pSp.querySelector('.in').style.filter=shinyOn(pid)?SHINY:'';$('pName').textContent=monName(pid);$('pLv').textContent=tLv(cur);setHp($('pHp'),tHp(cur)/tMax(cur));dots();
+      $('swBtn').style.display=S.team.filter(x=>x!==cur&&tHp(x)>0).length?'':'none';$('itBtn').style.display=(S.items.power>0&&!use.power)||(S.items.heal||0)>0?'':'none';},
     good=()=>!champ&&tCourse(cur)===ck,
     sendOut=async x=>{pSp.classList.add('off');await sleep(300);cur=x;showMine();pSp.classList.remove('off');cry(pid);await say('ゆけっ！ '+monName(pid)+'！'+(good()?'\nこの道が とくいだ！（ダメージ ×1.2）':''),350);},
     switchMenu=async()=>{$('qbox').style.display='none';$('mbox').style.display='flex';$('msg').textContent='だれに いれかえる？';
@@ -668,7 +674,10 @@ async function battle(ck,sg,use){
   if(!good()&&!champ&&!S.tHint){const g=S.team.find(x=>x!==cur&&tHp(x)>0&&tCourse(x)===ck);if(g){S.tHint=1;await say(monName(tId(g))+'は この道が とくい！\n下の「いれかえ」で 交代できるよ',900);}}
   for(let i=0;i<qs.length;i++){
     if(swReq){swReq=false;$('swBtn').classList.remove('on');await switchMenu();}
-    if(itReq){itReq=false;$('itBtn').classList.remove('on');if(S.items.power>0&&!use.power){S.items.power--;use.power=true;showMine();sparks(28,70,12);await say(ITEM.power+'を つかった！\nこの バトルの ダメージが ×1.2',500);}}
+    if(itReq){itReq=false;$('itBtn').classList.remove('on');$('qbox').style.display='none';$('mbox').style.display='flex';$('msg').textContent='どの どうぐを つかう？';const io=[];
+      if(S.items.power>0&&!use.power)io.push([ITEM.power+' ×'+S.items.power,'power','small']);if((S.items.heal||0)>0)io.push([ITEM.heal+' ×'+S.items.heal,'heal','small']);io.push(['やめる',null,'small']);const it=await choose(io);
+      if(it==='power'){S.items.power--;use.power=true;showMine();sparks(28,70,12);await say(ITEM.power+'を つかった！\nこの バトルの ダメージが ×1.2',500);}
+      else if(it==='heal'){S.items.heal--;S.hp={};weak=false;showMine();sparks(28,70,12);await say(ITEM.heal+'を たべた！\nみんなの HPが かいふくした！',500);}}
     const q=qs[i],isRev=revSet.has(q.id),lab=wq?'問 '+(i+1)+' / '+qs.length:undefined;let r=await ask(q,i+1,isRev,lab);
     if(!r.ok&&r.why==='time'&&r.heard&&!S.manual){const h1=r.heard;await say('うまく 聞きとれなかったかも。\nもういちど 言ってみよう！',250);r=await ask(q,i+1,isRev,'もういちど！');if(r.ok)r.t=LIMIT;else r.heard=h1+(r.heard?' ／ '+r.heard:'');}
     let ok=r.ok,t=r.t;
@@ -731,6 +740,7 @@ async function battle(ck,sg,use){
     eSp.style.transform='scale(0)';eSp.style.opacity=0;$('scroll').className='wob';await sleep(1900);sparks(72,30,20);sfx.win();
     const first=!S.caught[eid];S.caught[eid]=(S.caught[eid]||0)+1;
     await say('やった！ '+enm+'を\nまきものに ふうじこめた！'+(first?'\nずかんに とうろくされた！':''),800);
+    if(wq&&wq.shiny){const f1=!S.shiny[eid];S.shiny[eid]=(S.shiny[eid]||0)+1;if(f1)S.shOn[eid]=1;S.yen=(S.yen||0)+300;rw.push('🌈 色ちがいの '+enm+'を つかまえた！（+300円）');await say('🌈 色ちがいの '+enm+'だ！\nずかんに しるしが ついた！',700);}
     if(first&&S.team.length<6&&!S.team.includes(eid)){S.team.push(eid);dots();rw.push('🎒 '+enm+'が てもちに くわわった！');await say(enm+'が\nてもちに くわわった！',500);}
     st.wins++;if(wq&&!wq.last){}else if(gn<GYMN){st.since=Math.min(NEED,st.since+1);if(st.since===NEED)rw.push('🏟 '+GYMS[ck][gn].name+'に いどめる！ つぎは リーダーの '+GYMS[ck][gn].ldn+'と しょうぶ');}
       else if(remZ(ck)>=0){st.since=Math.min(REM,(st.since||0)+1);if(st.since===REM)rw.push('🏟 つぎは '+GYMS[ck][remZ(ck)].name+'の '+GYMS[ck][remZ(ck)].ldn+'と さいせん！ かつと きりふだが しんか');}}
@@ -738,6 +748,8 @@ async function battle(ck,sg,use){
   else{sfx.lose();await say(wq&&wq.tr?wq.tr.name+'に まけてしまった…\n（あいての のこりHP '+eHp+'）':enm+'は にげてしまった…\n（のこりHP '+eHp+'）'+(wq?'':'もっと速く！'),800);
     if(wq&&wq.last&&!wq.free){if(gn<GYMN)st.since=Math.min(NEED,st.since+1);else if(remZ(ck)>=0)st.since=Math.min(REM,(st.since||0)+1);}}
   if(!boss&&(!wq||wq.last))st.rot=(st.rot||0)+1;
+  // お金
+  if(!champ){const y=win?(boss?500:wq&&wq.tr?200:30+okN*10):okN*5;if(y){S.yen=(S.yen||0)+y;rw.push('💰 '+y+'円 もらった');}}
   // けいけんち
   let gain=Math.round(total/10)+revOk*20+(win?30:0)+(boss&&win?100:0)+(champ&&win?200:0)+(wq&&wq.tr&&win?40:0);
   for(const m of todayMiss())if(!S.day.done.includes(m.id)&&S.day[m.id]>=m.n){S.day.done.push(m.id);const it=Math.random()<.5?'power':'flute';S.items[it]++;gain+=40;
@@ -770,14 +782,15 @@ function showResult(res){mic.close();if(!res.length){goHome();return;}
 // ---------- ずかん・ミッション・きろく・せってい ----------
 function drawZukan(){const cell=id=>{const c=S.caught[id],s=S.seen[id];
     const b=baseOf(id),hint=!c&&b!==id&&S.caught[b]?`<div class="note" style="font-size:10px;margin:0">${kindOf(b)==='b'?'さいせんで かつ':evoLeft(b)?'あと '+evoLeft(b)+'回':'つぎで しんか'}</div>`:'';
-    return `<div class="card ${S.partner===id?'sel':''}" ${c?`onclick="zDetail('${id}')"`:''}>${slot(id)}<div>${c?monName(id):s?'？？？':'？'}</div>${hint}</div>`;};
+    return `<div class="card ${S.partner===id?'sel':''}" ${c?`onclick="zDetail('${id}')"`:''}>${slot(id)}<div>${c?monName(id)+(S.shiny[id]?' 🌈':''):s?'？？？':'？'}</div>${hint}</div>`;};
   $('zkN').textContent='（'+ALLMON.filter(m=>S.caught[m]).length+' / '+ALLMON.length+'）';
-  $('zk').innerHTML=`<div class="zh">あいぼう</div><div class="zk">${STARTERS.map(cell).join('')}</div>`
+  $('zk').innerHTML=`<div class="zh">あいぼう</div><div class="zk">${STARTERS.map(cell).join('')}</div><div class="zh">でんせつ</div><div class="zk">${LEGEND.map(cell).join('')}</div>`
     +CKEY.map(k=>`<div class="zh">${COURSES[k].name}</div>`+STG(k).map(e=>`<div class="note" style="margin:4px 2px 0">${e.place}</div><div class="zk">${e.mons.map(cell).join('')}</div><div class="note" style="margin:3px 2px 0;font-size:11px">▼ しんかした すがた</div><div class="zk">${e.mons.map(m=>cell(m+'2')).join('')}</div>`).join('')).join('');}
 function zDetail(id){const e=monCourse(id),kd={c:'ふつう',r:'★レア',b:'ジムの きりふだ'}[kindOf(id)];$('zdIn').innerHTML=`<div class="in" style="width:190px;height:190px;margin:0 auto">${artSvg(id)}</div>
-  <h1 style="padding:4px">${monName(id)}</h1><div class="note" style="text-align:center">${e?typeOf(id)+'タイプ ／ '+kd:'あいぼう'}${S.caught[id]>1?' ／ '+S.caught[id]+'回ゲット':''}</div>
+  <h1 style="padding:4px">${monName(id)}</h1><div class="note" style="text-align:center">${e?typeOf(id)+'タイプ ／ '+kd:LEGEND.includes(id)?'でんせつの モンスター':'あいぼう'}${S.caught[id]>1?' ／ '+S.caught[id]+'回ゲット':''}</div>
   ${e?`<div class="note" style="text-align:center">${isEvo(id)?monName(baseOf(id))+'が しんかした すがた':S.caught[id+'2']?'✨ '+monName(id+'2')+'に しんかした':kindOf(id)==='b'?'🌱 ジムリーダーに もういちど かつと しんか':evoLeft(id)?'🌱 あと '+evoLeft(id)+'回 つかまえると しんか':'🌱 つぎに つかまえると しんか'}</div>`:''}
   <div class="card" style="font-size:15px;line-height:1.7">${MON[id][1]}</div>
+  ${S.shiny[id]?`<div class="card" style="display:flex;align-items:center;gap:10px"><div class="in" style="width:74px;height:74px;flex:none;filter:${SHINY}">${artSvg(id)}</div><div style="flex:1;font-size:14px">🌈 色ちがい（${S.shiny[id]}回ゲット）<br><button class="btn small" style="margin-top:6px" onclick="S.shOn['${id}']=S.shOn['${id}']?0:1;save();zDetail('${id}')">${S.shOn[id]?'✔ 色ちがいの すがたで つれて行く':'ふつうの すがたで つれて行く'}</button></div></div>`:''}
   ${S.partner===id?'<div class="note" style="text-align:center">いまの あいぼう</div>':`<button class="btn main" onclick="S.partner='${id}';save();$('zd').classList.remove('on');drawZukan()">あいぼうにする</button>`}
   <button class="btn small" onclick="$('zd').classList.remove('on')">とじる</button>`;$('zd').classList.add('on');}
 function drawMis(){ensureDay();$('misList').innerHTML=todayMiss().map(m=>{const v=Math.min(S.day[m.id]||0,m.n),d=S.day.done.includes(m.id);

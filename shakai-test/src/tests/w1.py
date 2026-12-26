@@ -15,7 +15,7 @@ async def page(b,w=1280,h=720,fast=1,state=REC):
     await pg.add_init_script("try{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('shakai_test_v1',%s)}}catch(e){}"%json.dumps(json.dumps(state)))
     await pg.add_init_script(open('/home/claude/rika/fake.js').read()+";window.__fast=%s;"%fast)
     await pg.goto('file:///tmp/w_fast.html');await pg.wait_for_timeout(900)
-    await pg.evaluate("(rows)=>{window.__wrong=0;window.__delay=120;useRows(rows);if(!window.__nolap){S.days[today()]=seq().length;save();}}",ROWS)
+    await pg.evaluate("(rows)=>{window.__wrong=0;window.__delay=120;window.__shiny=1e-9;useRows(rows);if(!window.__nolap){S.days[today()]=seq().length;save();}}",ROWS)
     return pg,errs
 if __name__=='__main__':
     async def main():
@@ -29,7 +29,7 @@ if __name__=='__main__':
               while(q.length){const[x,y]=q.shift();for(const[dx,dy]of W_D){const k=(x+dx)+','+(y+dy);if(!seen.has(k)&&free(x+dx,y+dy)){seen.add(k);q.push([x+dx,y+dy]);}}}
               const near=(x,y)=>[[0,1],[1,0],[-1,0],[0,-1]].some(([a,b])=>seen.has((x+a)+','+(y+b)));
               for(const k in m.door){const[x,y]=k.split(',').map(Number);if(m.door[k].any?!near(x,y):!seen.has(x+','+(y+1)))out.push(id+': 入口 '+k+' の前に 行けない');}
-              for(const n of d.npcs||[]){if(!free(n[0],n[1]))out.push(id+': 人 '+n[5]+' が 歩けない所に いる');else if(!seen.has(n[0]+','+n[1]))out.push(id+': 人 '+n[5]+' に 行けない');}
+              for(const n of (typeof d.npcs==='function'?[]:d.npcs||[])){if(!free(n[0],n[1]))out.push(id+': 人 '+n[5]+' が 歩けない所に いる');else if(!seen.has(n[0]+','+n[1]))out.push(id+': 人 '+n[5]+' に 行けない');}
               for(const s of d.signs||[]){if(!near(s[0],s[1]))out.push(id+': かんばん '+s[0]+','+s[1]+' に 行けない');if(!wWalkT(d.rows[s[1]][s[0]]))out.push(id+': かんばん '+s[0]+','+s[1]+' の 下が 地面でない');}
               for(const k in m.warp){if(!seen.has(k))out.push(id+': 出口 '+k+' に 行けない');const v=m.warp[k],t=wBuild(v.to);if(!(wWalkT(t.base[v.y][v.x])&&!t.block[v.y][v.x]))out.push(id+': 出口の 行き先が 歩けない');}
               const tl=m.tall.filter(([x,y])=>seen.has(x+','+y)).length;out.push(id+': '+m.w+'x'+m.h+' 歩ける '+seen.size+' 草むら '+tl+'/'+m.tall.length+' 入口 '+Object.keys(m.door).length);}

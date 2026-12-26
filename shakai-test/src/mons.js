@@ -38,6 +38,25 @@ function gojuto(){
 }
 
 const ART={
+moyamon:()=>rg('a','#a99ad6','#4a3d78')+shadow
+ +`<path d="M28 84 Q10 78 18 58 Q12 34 38 34 Q46 14 68 24 Q92 18 94 42 Q110 54 98 74 Q102 92 80 92 H44 Q28 94 28 84Z" fill="${U('a')}" ${SK}/>`
+ +`<path d="M24 60 Q14 62 12 54 M100 60 Q110 62 112 52" fill="none" ${SK}/>`+shine(44,44,11,5)
+ +eye(47,60,7,'#5a3a8a')+eye(75,60,7,'#5a3a8a')+brow(38,49,54,53)+brow(84,49,68,53)+cheek(36,70)+cheek(86,70)
+ +`<path d="M53 78 q8 -6 16 0" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><text x="61" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" opacity=".9">？</text>`,
+wasureo:()=>rg('a','#7d6bb8','#2a2148')+rg('c','#ffe680','#e0a020')+shadow
+ +`<path d="M18 90 Q2 80 12 58 Q4 28 34 30 Q40 8 64 18 Q92 8 98 36 Q118 48 106 74 Q112 98 86 98 H38 Q18 100 18 90Z" fill="${U('a')}" ${SK}/>`
+ +`<path d="M38 24 L42 6 L52 18 L61 2 L70 18 L80 6 L84 24Z" fill="${U('c')}" ${SK}/><circle cx="61" cy="14" r="3" fill="#d8402c" stroke="${OL}" stroke-width="1.4"/>`
+ +`<path d="M14 62 Q2 66 0 54 M108 62 Q118 66 120 54" fill="none" ${SK}/>`+shine(40,42,13,6)
+ +eye(45,58,8.5,'#8a2a4a')+eye(77,58,8.5,'#8a2a4a')+brow(33,44,54,50)+brow(89,44,68,50)
+ +`<path d="M46 80 Q61 70 76 80 Q61 86 46 80Z" fill="#40222e" ${SK}/><text x="36" y="86" font-size="11" font-weight="900" fill="#fff" opacity=".7">？</text><text x="82" y="34" font-size="11" font-weight="900" fill="#fff" opacity=".7">？</text>`,
+omoikane:()=>rg('a','#ffffff','#e9e2c8')+rg('c','#fff3a8','#f0b830')+rg('m','#e8fbff','#8fd0f0')+shadow
+ +`<circle cx="60" cy="56" r="50" fill="#fff6c0" opacity=".45"/>`
+ +`<path d="M22 60 Q8 44 14 24 Q26 36 34 40 M98 60 Q112 44 106 24 Q94 36 86 40" fill="${U('c')}" ${SK}/>`
+ +`<path d="M26 70 Q22 34 60 30 Q98 34 94 70 Q94 104 60 104 Q26 104 26 70Z" fill="${U('a')}" ${SK}/>`
+ +`<path d="M40 34 L46 14 L54 28 L60 8 L66 28 L74 14 L80 34Z" fill="${U('c')}" ${SK}/>`
+ +`<circle cx="60" cy="84" r="13" fill="${U('m')}" ${SK}/><circle cx="60" cy="84" r="8" fill="#fff" opacity=".6"/>`+shine(54,79,4,2)
+ +eye(46,58,7.5,'#3a6ab8')+eye(74,58,7.5,'#3a6ab8')+cheek(35,67)+cheek(85,67)
+ +`<path d="M56 66 L60 71 L64 66Z" fill="#f0a030" ${SK}/><path d="M30 78 Q20 84 24 96 M90 78 Q100 84 96 96" fill="none" ${SK}/>`,
 dokidon:()=>starter(0),homuradoki:()=>starter(1),kaenou:()=>starter(2),
 kaizukai:()=>rg('b','#fff6e2','#d79f72')+shadow
  +`<path d="M20 80 Q60 116 100 80 Q60 96 20 80Z" fill="#e7b98c" ${SK}/><path d="M22 82 Q60 98 98 82 L96 72 Q60 60 24 72Z" fill="#40222e"/>`
