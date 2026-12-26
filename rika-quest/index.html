@@ -216,7 +216,7 @@ input[type=text]{width:100%;background:#111;border:2px solid #f4f4ff;border-radi
 .dqst .pc.hit{animation:pcHit .4s steps(4)}@keyframes pcHit{25%{background:#a01818;transform:translateY(3px)}75%{background:#a01818;transform:translateY(-2px)}}
 .dqst .pc.healed{animation:pcHeal .45s steps(4)}@keyframes pcHeal{50%{background:#1c6b34}}
 .dqst .pc.act{animation:pcAct .34s steps(3)}@keyframes pcAct{50%{transform:translateY(-4px)}}
-.dqfoot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9ad1ff;padding:0 4px;min-height:16px}
+.dqfoot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9ad1ff;padding:0 4px;min-height:16px}.tacb{font-size:12px;padding:1px 8px;border-width:1px;color:#9ad1ff}
 .fxc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:4}
 .field.downed .bgimg{filter:grayscale(1) brightness(.22)}
 .dqc{padding:6px 10px}.dqc .ct{font-size:13px;color:#cfcfe6;padding:2px 4px}
@@ -669,7 +669,7 @@ function jobs(msg){mic.close();const cur=jobNow();
 function setTac(t){S.tac=t;sfx.sel();save();keepY(spells);}
 function spells(){mic.close();const st=stats(),mp=mpS(),kn=spList(),nx=SPELLS.filter(s=>!spKnown(s)).slice().sort((a,b)=>(Array.isArray(a.need)?a.need[1]*6:a.need)-(Array.isArray(b.need)?b.need[1]*6:b.need)).slice(0,5);
   render(`<div class="top"><span class="hd">じゅもん・さくせん</span><span class="small">MP ${mp.v} / ${st.mp}</span></div>
-   <div class="win list"><div class="small">さくせん（じゅもんは さくせんに そって 自動で 出る。たたかいの 前にも かえられる）</div>${TACS.map(t=>`<button class="it ${S.tac===t[0]||(!TACS.some(x=>x[0]===S.tac)&&t[0]==='b')?'eq':''}" onclick="setTac('${t[0]}')"><span class="n">${t[1]}<br><span class="small">${t[2]}</span></span></button>`).join('')}</div>
+   <div class="win list"><div class="small">さくせん（じゅもんは さくせんに そって 自動で 出る。たたかいの 画面の 右上でも かえられる）</div>${TACS.map(t=>`<button class="it ${S.tac===t[0]||(!TACS.some(x=>x[0]===S.tac)&&t[0]==='b')?'eq':''}" onclick="setTac('${t[0]}')"><span class="n">${t[1]}<br><span class="small">${t[2]}</span></span></button>`).join('')}</div>
    <div class="win list"><div class="small">おぼえた じゅもん（${kn.length} / ${SPELLS.length}）</div>${kn.length?kn.map(s=>`<div class="it"><span class="n">${s.nm}<br><span class="small">${s.d}</span></span><span class="v">${SPKIND[s.k]}</span><span class="p">MP ${s.mp}</span></div>`).join(''):'<div class="small" style="padding:6px 2px">まだ ない。レベル2で さいしょの じゅもんを おぼえる。</div>'}</div>
    ${nx.length?`<div class="win list"><div class="small">これから おぼえる じゅもん</div>${nx.map(s=>`<div class="it own"><span class="n">？？？<br><span class="small">${spNeed(s)}で おぼえる</span></span><span class="v">${SPKIND[s.k]}</span></div>`).join('')}</div>`:''}
    <div class="small">MPは 1日の はじめに 満タン。たたかうたびに 少し もどる。レベルアップ・家の ベッド・まほうの 水でも 満タンに なる。</div>
@@ -792,13 +792,14 @@ const $=id=>document.getElementById(id),$app=$('app');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.__fast||1)));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=(id,cls='')=>`<img class="pix ${cls}" src="${SPR[id]}" alt="">`;
-function render(html){if(W.on)wStop();else{cancelAnimationFrame(W.raf);$app.classList.remove('wide');}$app.innerHTML='<div class="scr">'+html+'</div>';window.scrollTo(0,0);}
+let SAYMS=18;
+function render(html){SAYMS=18;if(W.on)wStop();else{cancelAnimationFrame(W.raf);$app.classList.remove('wide');}$app.innerHTML='<div class="scr">'+html+'</div>';window.scrollTo(0,0);}
 const musBtn=()=>`<button class="sbtn" onclick="setBgm(!S.bgm);this.textContent=S.bgm?'♪ オン':'♪ オフ'">${S.bgm?'♪ オン':'♪ オフ'}</button>`;
 function setBgm(v){S.bgm=v;save();music.stop();if(v){music.init();music.play(music.cur||'town');}}
 const back=`<button class="btn sub" onclick="sfx.sel();goBack()">もどる</button>`;
 let HUB=null;function goBack(){HUB?hub(HUB):goHome();}
 async function say(t,wait=650){$('qbox').style.display='none';$('mbox').style.display='block';const m=$('msg');m.textContent='';
-  let tn=0;for(const c of t){m.textContent+=c;if(c!=='\n'&&c!==' '){if(tn++%3===0)sfx.txt();await sleep(18);}}await sleep(wait);}
+  let tn=0;for(const c of t){m.textContent+=c;if(c!=='\n'&&c!==' '){if(tn++%3===0)sfx.txt();await sleep(SAYMS);}}await sleep(wait);}
 function choose(list){return new Promise(res=>{const b=$('btns');b.innerHTML='';list.forEach(([label,val,cls])=>{
   const x=document.createElement('button');x.className='btn '+(cls||'');x.textContent=label;x.onclick=()=>{sfx.sel();b.innerHTML='';res(val);};b.appendChild(x);});});}
 function anim(el,c,ms=400){if(!el)return sleep(0);el.classList.remove(c);void el.offsetWidth;el.classList.add(c);return sleep(ms).then(()=>el.classList.remove(c));}
@@ -815,7 +816,7 @@ function menuHome(){MENU=true;HUB=null;SHOPAT=null;mic.close();ensureDay();music
   const tile=(ic,nm,side,fn,cls='')=>`<button class="tile ${cls}" onclick="sfx.sel();${fn}"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="side">${side}</span></button>`;
   const ev=labEvilN(),note=[tLeft()?'<span class="gold">じゅくリベンジ あと'+tLeft()+'問</span>':'',kLeft()?'<span class="gold">じゅくテキスト あと'+kLeft()+'問</span>':'',w?'リベンジ待ち '+w+'問':'リベンジ待ち なし',S.streak.n>1?'🔥'+S.streak.n+'日':''].filter(Boolean).join('　');
   render(`<div class="top"><div class="logo"><h1>理科クエスト</h1></div>${musBtn()}</div>
-  ${S.news5?'':`<div class="win"><p class="big">🆕 ${S.news4?'世界が 広がった！':'大きく パワーアップ！'}</p><p style="font-size:14px;line-height:1.7">${S.news4?'':`・正解すると <span class="gold">じゅもん</span>が 自動で 出る。<span class="gold">なかま</span>も 自分の ばんで たたかう<br>・たたかう 前に <span class="gold">さくせん</span>、育てる <span class="gold">しょくぎょう</span>が 3つ<br>・HPが 0に なると <span style="color:#ff7a7a">ぜんめつ</span>…。ボスは 手ごわいぞ！<br>`}・町の 北の 門から <span class="gold">フィールド</span>を 歩いて、町や エリアへ 行ける<br>・新しい 町が 3つ。<span class="gold">やどや</span>と、そこだけの <span class="gold">アクセサリーの 店</span><br>・つぼ・タンス・本だなを しらべよう。<span class="gold">カギ</span>と <span class="gold">船</span>も 手に入る</p><button class="btn sub" onclick="sfx.sel();S.news4=1;S.news5=1;save();menuHome()">わかった！</button></div>`}
+  ${S.news5?'':`<div class="win"><p class="big">🆕 ${S.news4?'世界が 広がった！':'大きく パワーアップ！'}</p><p style="font-size:14px;line-height:1.7">${S.news4?'':`・正解すると <span class="gold">じゅもん</span>が 自動で 出る。<span class="gold">なかま</span>も 自分の ばんで たたかう<br>・<span class="gold">さくせん</span>は たたかいの 画面の 右上で かえられる。育てる <span class="gold">しょくぎょう</span>が 3つ<br>・HPが 0に なると <span style="color:#ff7a7a">ぜんめつ</span>…。ボスは 手ごわいぞ！<br>`}・町の 北の 門から <span class="gold">フィールド</span>を 歩いて、町や エリアへ 行ける<br>・新しい 町が 3つ。<span class="gold">やどや</span>と、そこだけの <span class="gold">アクセサリーの 店</span><br>・つぼ・タンス・本だなを しらべよう。<span class="gold">カギ</span>と <span class="gold">船</span>も 手に入る</p><button class="btn sub" onclick="sfx.sel();S.news4=1;S.news5=1;save();menuHome()">わかった！</button></div>`}
   <div class="scene home"><img class="bgimg" src="${SPR.bg_h}"><div class="ppl">${hero('big idle')}${S.party.map(id=>cimg(id,'c idle')).join('')}</div></div>
   <div class="win stat hstat"><div class="nm"><span>${HERO}　Lv ${st.l}　<span class="ttl">${titleOf(st.l)}</span></span><span class="gold hg">${S.gold} G</span></div>
     <div class="xbar"><i style="width:${Math.round(L.cur/L.need*100)}%"></i></div><div class="small">Lvアップまで あと${L.need-L.cur}　<span style="color:#ffd84a">${nextTitle(st.l).replace('つぎの しょうごう：','つぎ：')}</span></div>
@@ -997,19 +998,22 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
   S.party.forEach(id=>{cl0[id]=compLv(id);});group.forEach(m=>{S.seen[m.id]=1;});save();
   render(`<div class="top"><span class="tag">${maou?'大魔王':(Math.floor(dayN()/3)+1)+'しゅう目　'+SETS[ck].name+' '+(dayN()%3+1)+'/3'}</span><span class="small" id="cmb"></span><button class="sbtn" id="quit">やめる</button></div>
    <div class="win dqst" id="dqst" style="grid-template-columns:repeat(${comps.length+1},1fr)"></div>
-   <div class="dqfoot"><span class="gg" id="gg"></span><span id="tacN"></span></div>
+   <div class="dqfoot"><span class="gg" id="gg"></span><button class="sbtn tacb" id="tacN"></button></div>
    <div class="field ${maou?'dark':''}" id="field"><img class="bgimg" src="${SPR[ar.bg]}"><div class="mons" id="mons"></div></div>
    <div class="ebar"><span id="eName"></span><span class="hpbar"><i id="eHp"></i></span></div>
    <div class="win" id="mbox"><p class="msg" id="msg"></p></div>
    <div class="win" id="qbox" style="display:none"><div class="qno" id="qno"></div><div id="figbox"></div><p id="qtext"></p><div class="gauge"><i id="gauge"></i></div><div class="qfoot"><span id="heard"></span><span id="sec"></span></div></div>
    <div id="btns"></div>`);
+  SAYMS=11;   // たたかいの メッセージは 少し 速く
   let quit=false;const quitNow=()=>{quit=true;busy=false;mic.close();music.duck(false);try{window.__q=null;}catch(e){}save();goHome();};
   $('quit').onclick=()=>{if(confirm('ぼうけんを やめて もどりますか？（答えた問題の記録は のこります）'))quitNow();};
   const alive=()=>!quit&&!!$('mons');
+  // さくせんは 右上の ボタンで いつでも かえられる（おすたびに つぎの さくせん）。たたかいは 止めない
+  $('tacN').onclick=()=>{S.tac=TACS[(TACS.indexOf(tacOf())+1)%TACS.length][0];sfx.sel();save();drawSt();};
   // ---- ステータスの まど ----
   const pcell=(i,ic,nm,hp,max,mpv,foot)=>`<div class="pc ${hp<=0?'dead':hp<=max*.3?'low':''}" id="pc${i}"><div class="pn">${ic}<b>${nm}</b></div><span>H<i>${hp}</i></span><span>${mpv==null?'&nbsp;':'M<i>'+mpv+'</i>'}</span><span class="ft">${foot}</span></div>`;
   const drawSt=()=>{if(!alive())return;$('dqst').innerHTML=pcell(0,hero(),HERO,pHp,st.hp,mp.v,JOBS[jobNow()].ic+' Lv'+st.l)+comps.map((c,i)=>pcell(i+1,cimg(c.id),cname(c.id),c.hp,c.max,null,CRNM[croleOf(c.id)][0]+' Lv'+compLv(c.id))).join('');
-    $('tacN').textContent='さくせん：'+tacOf()[1];};
+    $('tacN').textContent='さくせん：'+tacOf()[1]+' ⟳';};
   const pfx=(i,cls)=>{const e=$('pc'+i);if(e)anim(e,cls,420);};
   const draw=()=>{if(!alive()||wiped)return;$('mons').innerHTML=group.map((m,i)=>m.hp>0?`<div class="mon ${isBoss(m.id)?'boss':''} ${rage&&isBoss(m.id)?'rage':''} ${m.rare?'rare':''} ${i===cur?'cur':'wait'}" id="m${i}">${img(m.id,'idle')}</div>`:'').join('');bar();};
   const bar=()=>{if(!alive())return;drawSt();$('gg').innerHTML=gauge>=5?'<b>ひっさつ OK！</b>':'ひっさつ '+'■'.repeat(gauge)+'□'.repeat(5-gauge);if(wiped)return;
@@ -1032,7 +1036,7 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
     else draw();};
   // ---- なかまの こうどう（やくわりで かわる） ----
   const compAct=async(c,quick)=>{const id=c.id,role=croleOf(id),lv=compLv(id),nm=cname(id),mv=MON[id][2],m=group[cur];if(!alive()||!m||m.rare||c.hp<=0)return;
-    const pw=compPow(id)*(jobHas('b')?1.25:1)*(.9+Math.random()*.2),w=quick?180:330,ci=comps.indexOf(c)+1;pfx(ci,'act');
+    const pw=compPow(id)*(jobHas('b')?1.25:1)*(.9+Math.random()*.2),w=quick?90:170,ci=comps.indexOf(c)+1;pfx(ci,'act');
     if(role==='h'&&!quick){const low=members().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
       if(low.hp/low.max<.7){const got=healM(low.i,Math.round(12+compAtk(id)*3));sfx.heal();drawSt();pfx(low.i,'healed');await say(`${nm}の いやしの 力！\n${tgtName(low.i)}の HPが ${got} かいふくした！`,w);return;}}
     if(role==='s'&&!quick&&guard<=0){guard=lv>=5?3:2;sfx.guard();await say(`${nm}は みんなを かばった！\nしばらく うける ダメージが へる！`,w);return;}
@@ -1054,14 +1058,14 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
     const c=kn.filter(s=>s.mp<=cap&&mp.v-s.mp>=keep).map(s=>[s,est(s)]).filter(x=>x[1]>=need&&x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].mp-b[0].mp)[0];
     return c?{sp:c[0]}:null;};
   const cast=async(act,r,crit)=>{const s=act.sp,m=group[cur],me=$('m'+cur),mag=magOf(r,crit)*(.95+Math.random()*.1);mp.v-=s.mp;casts++;drawSt();pfx(0,'act');sfx.cast();
-    await say(`${HERO}は ${s.nm}を となえた！`,140);if(!alive())return;
-    if(s.k==='one'){const d=Math.round(mag*s.pow);sfx.spell(s.fx);if(crit)flash();await spellFx(s.fx);if(!alive())return;hitMon(cur,d);popDmg(d,crit);anim(me,'hurt',380);bar();await say(`${mn(m.id)}に ${d}の ダメージ！`,380);}
-    else if(s.k==='all'){const d=Math.round(mag*s.pow);sfx.spell(s.fx);if(crit)flash();await spellFx(s.fx,720);if(!alive())return;anim($app,'shake',400);group.forEach((x,j)=>{if(hitMon(j,d))anim($('m'+j),'hurt',380);});popDmg(d,crit);bar();await say(`てき ぜんたいに ${d}の ダメージ！`,380);}
-    else if(s.k==='heal'){const got=healM(act.to,Math.round(st.hp*s.pow)+6);sfx.heal();await spellFx('heal',480);if(!alive())return;drawSt();pfx(act.to,'healed');await say(`${tgtName(act.to)}の HPが ${got} かいふくした！`,380);}
-    else if(s.k==='healall'){const ms=members();ms.forEach(x=>healM(x.i,Math.round(x.max*s.pow)+6));sfx.heal();await spellFx('heal',560);if(!alive())return;drawSt();ms.forEach(x=>pfx(x.i,'healed'));await say(ms.length>1?'みんなの HPが かいふくした！':`${HERO}の HPが かいふくした！`,380);}
-    else if(s.k==='rally'){sfx.spell(s.fx);await spellFx(s.fx,480);for(const c of comps){if(!alive()||wave||!group[cur])break;if(c.hp>0)await compAct(c,true);}return;}
-    else if(s.k==='guard'){guard=s.pow;sfx.guard();await spellFx(s.fx);if(!alive())return;await say('みんなは 月の 光に つつまれた！\nしばらく うける ダメージが 半分に なる！',380);return;}
-    else if(s.k==='weak'){weak=true;sfx.spell(s.fx);await spellFx(s.fx);if(!alive())return;await say('てきの 力が ちゅうわされた！\nてきの こうげきが よわまった！',380);return;}
+    await say(`${HERO}は ${s.nm}を となえた！`,40);if(!alive())return;
+    if(s.k==='one'){const d=Math.round(mag*s.pow);sfx.spell(s.fx);if(crit)flash();await spellFx(s.fx,380);if(!alive())return;hitMon(cur,d);popDmg(d,crit);anim(me,'hurt',380);bar();await say(`${mn(m.id)}に ${d}の ダメージ！`,240);}
+    else if(s.k==='all'){const d=Math.round(mag*s.pow);sfx.spell(s.fx);if(crit)flash();await spellFx(s.fx,460);if(!alive())return;anim($app,'shake',400);group.forEach((x,j)=>{if(hitMon(j,d))anim($('m'+j),'hurt',380);});popDmg(d,crit);bar();await say(`てき ぜんたいに ${d}の ダメージ！`,240);}
+    else if(s.k==='heal'){const got=healM(act.to,Math.round(st.hp*s.pow)+6);sfx.heal();await spellFx('heal',340);if(!alive())return;drawSt();pfx(act.to,'healed');await say(`${tgtName(act.to)}の HPが ${got} かいふくした！`,380);}
+    else if(s.k==='healall'){const ms=members();ms.forEach(x=>healM(x.i,Math.round(x.max*s.pow)+6));sfx.heal();await spellFx('heal',380);if(!alive())return;drawSt();ms.forEach(x=>pfx(x.i,'healed'));await say(ms.length>1?'みんなの HPが かいふくした！':`${HERO}の HPが かいふくした！`,380);}
+    else if(s.k==='rally'){sfx.spell(s.fx);await spellFx(s.fx,340);for(const c of comps){if(!alive()||wave||!group[cur])break;if(c.hp>0)await compAct(c,true);}return;}
+    else if(s.k==='guard'){guard=s.pow;sfx.guard();await spellFx(s.fx,380);if(!alive())return;await say('みんなは 月の 光に つつまれた！\nしばらく うける ダメージが 半分に なる！',380);return;}
+    else if(s.k==='weak'){weak=true;sfx.spell(s.fx);await spellFx(s.fx,380);if(!alive())return;await say('てきの 力が ちゅうわされた！\nてきの こうげきが よわまった！',380);return;}
     await settle();};
   // ---- 主人公の こうどう（正解したとき） ----
   const heroAct=async(r,crit)=>{const m=group[cur],me=$('m'+cur),sp=gauge>=5,base=crit?120:r.t<=3.5?80:50;
@@ -1094,12 +1098,8 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
   music.play((!maou&&WBGM[aid])||'field');$('mons').innerHTML=`<div class="walker">${hero('big')}</div>`;$('eName').textContent=ar.name;drawSt();$('gg').textContent='';
   await say(ar.walk,900);if(!alive())return;
   flash();sfx.appear();music.play(maou?'maou':boss?'boss':'battle',maou?0:{b:0,e:3,c:-2}[ck]);draw();document.querySelectorAll('.mon').forEach(e=>anim(e,'appear',450));
-  await say(group[0].rare?`レアまもの ${mn(group[0].id)}が あらわれた！\n2秒以内に 答えると つかまえられる！`:boss?`${mn(group[0].id)}が あらわれた！`:`${mn(group[0].id)}たちが あらわれた！`,500);
+  await say(group[0].rare?`レアまもの ${mn(group[0].id)}が あらわれた！\n2秒以内に 答えると つかまえられる！`:boss?`${mn(group[0].id)}が あらわれた！`:`${mn(group[0].id)}たちが あらわれた！`,700);
   if(boss&&alive()&&BOSSLINE[ar.boss])await say(`${mn(ar.boss)}\n「${BOSSLINE[ar.boss]}」`,800);
-  // ---- コマンド（たたかう／さくせん／にげる） ----
-  for(;;){if(!alive())return;const v=await cmdSel([['たたかう','go'],['さくせん','tac','いま：'+tacOf()[1]],['にげる','run']]);if(!alive())return;
-    if(v==='go')break;if(v==='run'){if(confirm('ぼうけんを やめて もどりますか？')){quitNow();return;}continue;}
-    const t=await cmdSel(TACS.map(t=>[t[1]+(tacOf()[0]===t[0]?'　◀ いま':''),t[0],t[2]]),'さくせんを えらぶ',TACS.indexOf(tacOf()));if(!alive())return;if(t){S.tac=t;save();drawSt();}}
   const usedC=CITEMS.filter(c=>U[c.id]&&c.id!=='c8');
   if(usedC.length&&alive()){sfx.pico();bar();await say(usedC.map(c=>c.ic+' '+c.name).join('\n')+'\nを つかった！',700);}
   if(U.c2&&alive()){const bd=120+st.l*6;sfx.crit();flash();anim($app,'shake',400);group.forEach((x,j)=>{if(!x.rare&&x.hp>0){x.hp=Math.max(1,x.hp-bd);fxOn($('m'+j),'💥',true);anim($('m'+j),'hurt',380);}});bar();
@@ -1110,7 +1110,7 @@ async function battle(ck,fa){busy=true;music.init();ensureDay();
     mark(q,r,rev?'リベンジ':'本番');res.push({q,ok:r.ok,t:r.t,self:r.self});
     const m=group[cur],me=$('m'+cur),crit=r.ok&&r.t<=2&&!r.self;
     if(r.ok){combo++;maxCombo=Math.max(maxCombo,combo);if(!wiped)gauge=Math.min(5,gauge+(crit?2:1));$('cmb').textContent=combo>1?combo+'れんぞく！':'';
-      showMsg('せいかい！　'+(r.self?'（自分で○）':r.t.toFixed(1)+'秒')+'\n<span class="ans">'+esc(q.a)+'</span>');bar();await sleep(750);}
+      showMsg('せいかい！　'+(r.self?'（自分で○）':r.t.toFixed(1)+'秒')+'\n<span class="ans">'+esc(q.a)+'</span>');bar();await sleep(wiped?750:600);}
     else{combo=0;$('cmb').textContent='';if(!r.shown){sfx.miss();showMsg((r.why==='time'?'じかんぎれ！':'ざんねん…')+'　こたえは\n<span class="ans">'+esc(q.a)+'</span>');await sleep(1500);}}
     if(!alive())return;
     if(wiped||!m)continue;                                 // ぜんめつの あとは、問題だけ さいごまで 答える
@@ -1253,7 +1253,7 @@ function settings(){mixTmp=null;render(`<div class="top"><span class="hd">せっ
    <button class="btn sub" onclick="sfx.sel();exList()">一覧を 見る・もどす</button></div>
   <div class="win"><div>Google スプレッドシート</div><div class="small">${G.url?(G.status==='err'?'⚠ つながりません':'接続中')+'：社会と同じシートに 記録します（なまえ「'+USER.name+'」）':'未接続：この端末だけに 保存しています。社会のゲームで つないだ URLを はりつけると、同じシートに 記録されます。'}</div>
    <input type="text" id="gasurl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(G.url)}"><button class="btn sub" onclick="gasConnect()">つなぐ</button><div class="small" id="gasmsg"></div></div>
-  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 5.0</div>${back}`);}
+  <div class="small">音楽・絵・問題は すべて このゲームの オリジナルです。　ver 5.1</div>${back}`);}
 
 // ---------- はかせの研究所（単元ごとの とっくん。大魔王に あやつられた はかせを たすける） ----------
 // はかせの絵：dr_＜研究室＞＝いい はかせ、dre_＜研究室＞＝あやつられた はかせ（tools/doc.py で 作る）
