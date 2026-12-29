@@ -93,7 +93,7 @@ const FarmView = (() => {
   /* けしきの石（ハンマーで こわせる。こわしたものは 出さない） */
   const ROCKS = {
     farm:[{id:'farm1', x:112, y:112}], hill:[{id:'hill1', x:62, y:28}],
-    pasture:[{id:'pasture1', x:100, y:150}, {id:'pasture2', x:40, y:166}], mountain:[{id:'mountain1', x:14, y:150}, {id:'mountain2', x:118, y:112}]
+    pasture:[{id:'pasture1', x:84, y:152}, {id:'pasture2', x:40, y:166}], mountain:[{id:'mountain1', x:14, y:150}, {id:'mountain2', x:118, y:112}]
   };
   /* ---------- f14：ひろい はたけ（ぼくじょうの 地図の 下の 画面。たての 位置は FOFF から） ---------- */
   function fieldUnder(c, F, wet){
@@ -143,7 +143,10 @@ const FarmView = (() => {
         o.draw(put, F, t); forageDraw(put, F, id); twigDraw(put, F, id); chestDraw(put, F, id);
         V.npcs.forEach(n => { d(bx, 'shadow12', n.x - 6, n.y - 3); put(FarmTalk.PEOPLE[n.id].sprite + (n.mv ? 1 + walk : 0), n.x - 8, n.y - 20, n.y); });   /* f15：出かけてきた 人 */
       },
-      over(c, F, t, bob){ V.npcs.forEach(n => { if (M.npcNew && M.npcNew(n.id)) d(c, 'bubble_ex', n.x - 5, n.y - 32 + bob); }); },
+      over(c, F, t, bob){
+        if (o.fish) fishingDraw(c, t, bob, V.fishX || V.rio.x, o.fish.bob);   /* f16：つりの うき */
+        V.npcs.forEach(n => { if (M.npcNew && M.npcNew(n.id)) d(c, 'bubble_ex', n.x - 5, n.y - 32 + bob); });
+      },
       hit(x, y, F){
         for (const n of V.npcs) if (Math.abs(x - n.x) < 10 && y > n.y - 22 && y < n.y + 4) return beside({type:'npc', id:n.id}, n, 20);
         const pet = petHit(x, y, F); if (pet) return pet;
@@ -151,6 +154,10 @@ const FarmView = (() => {
         const tw = twigHit(x, y, F, id); if (tw) return tw;
         const ch = chestHit(x, y, F, id); if (ch) return ch;
         for (const g of (o.things || [])) if (inR(x, y, g.r[0], g.r[1], g.r[2], g.r[3])) return {type:'thing', id:g.id, to:g.to, fx:g.fx || {x:(g.r[0] + g.r[2]) / 2, y:(g.r[1] + g.r[3]) / 2}};
+        if (o.fish && inR(x, y, o.fish.r[0], o.fish.r[1], o.fish.r[2], o.fish.r[3])) {   /* f16：水を タップ → きしに 立って つり（川・みずうみの さかな） */
+          const fx = Math.max(o.fish.x0, Math.min(o.fish.x1, x)); V.fishX = fx;
+          return {type:'fish', to:{x:fx, y:o.fish.stand, face:o.fish.face}, fx:{x:fx, y:o.fish.bob}};
+        }
         return null;
       }};
   }
@@ -298,8 +305,9 @@ const FarmView = (() => {
       /* f10：横2画面（東に ことばの木） */
       map:['..................', '..................', '..................', '..................', '..................', '..................', 'pppppppppppppppppp', '..................', '...........www....', '...........www....', '..................'],
       exits:[{to:'farm', rect:[0, 92, 12, 118], at:{x:2, y:106}, spawn:{x:134, y:108, dir:'s', flip:true}, arrow:['w', 1, 100]},
-        {to:'forest', rect:[275, 92, 288, 118], at:{x:286, y:106}, spawn:{x:8, y:106, dir:'s', flip:false}, arrow:['e', 277, 100], lock:'forest', gate:[266, 96]}],
-      labels:[['ぼくじょう', 19, 122, 4.2, '#7a4826'], ['もり', 272, 122, 4.2, '#7a4826'], ['ことばの木', 216, 88, 4.8, '#27500a']],
+        {to:'forest', rect:[275, 92, 288, 118], at:{x:286, y:106}, spawn:{x:8, y:106, dir:'s', flip:false}, arrow:['e', 277, 100], lock:'forest', gate:[266, 96]},
+        {to:'flower', rect:[136, 0, 160, 40], at:{x:148, y:3}, spawn:{x:152, y:160, dir:'b'}, arrow:['n', 143, 22], lock:'flower', gate:[137, 24]}],   /* f16 */
+      labels:[['ぼくじょう', 19, 122, 4.2, '#7a4826'], ['もり', 272, 122, 4.2, '#7a4826'], ['ことばの木', 216, 88, 4.8, '#27500a'], ['花ばたけ', 148, 48, 4.2, '#993556']],
       under(c, F, t){
         V.fl.forEach(f => d(c, f.kind, f.x - 4, f.y - 4 + (Math.sin(t * 1.6 + f.n) > .92 ? -1 : 0)));
       },
@@ -326,11 +334,12 @@ const FarmView = (() => {
       map:['.........', '.........', '.........', '.....pppp', '.........', '.........', '.wwwww...', '.wwwww...', '.wwwww...', '..www....', '.........'],
       exits:[{to:'farm', rect:[131, 48, 144, 68], at:{x:142, y:59}, spawn:{x:8, y:59, dir:'s', flip:false}, arrow:['e', 133, 52]},
         {to:'mountain', rect:[0, 62, 13, 92], at:{x:2, y:80}, spawn:{x:136, y:160, dir:'s', flip:true}, arrow:['w', 1, 72]},
-        {to:'barn', rect:[2, 0, 50, 50], at:{x:26, y:54, face:'b'}, spawn:{x:72, y:158, dir:'b'}}],
-      labels:[['なや', 26, 60, 4.6, '#791f1f'], ['ぼくじょう', 124, 72, 4.2, '#7a4826'], ['やま', 20, 80, 4.6, '#3c3489']],
+        {to:'barn', rect:[2, 0, 50, 50], at:{x:26, y:54, face:'b'}, spawn:{x:72, y:158, dir:'b'}},
+        {to:'ranch', rect:[100, 164, 136, 176], at:{x:118, y:175}, spawn:{x:276, y:58, dir:'f'}, arrow:['s', 113, 165], lock:'ranch', gate:[107, 156]}],   /* f16 */
+      labels:[['なや', 26, 60, 4.6, '#791f1f'], ['ぼくじょう', 124, 72, 4.2, '#7a4826'], ['やま', 20, 80, 4.6, '#3c3489'], ['まきばの おく', 104, 160, 4, '#27500a']],
       under(c){ d(c, 'lily', 34, 118); d(c, 'lily', 70, 140); },
       objects(put, F, t){
-        put('barn', 2, 0); put('tree', 62, 2); put('tree', 108, 90); put('bush', 100, 30); sceneRocks(put, F, 'pasture'); put('bush', 120, 152);
+        put('barn', 2, 0); put('tree', 62, 2); put('tree', 108, 90); put('bush', 100, 30); sceneRocks(put, F, 'pasture'); put('bush', 124, 126);
         put('reed', 14, 92, 106); put('reed', 92, 104, 118); put('reed', 28, 152, 166);
         for (let x = 96; x < 144; x += 16) put('fence_h', x, 36);
         V.ducks.forEach((u, i) => put('duck' + (Math.floor(t / .5 + i) % 2), u.x - 8, u.y - 8, u.y, u.flip));
@@ -382,14 +391,15 @@ const FarmView = (() => {
     /* ---------- f9：もり・うみ・みさき（おぼえた単語の数で とびらが ひらく） ---------- */
     forest: {
       title:'もり', walk:{x0:6, x1:138, y0:52, y1:172},
-      map:['......p..', '......p..', '......p..', '......p..', '......p..', '......p..', 'ppppp.p..', '....p.p..', '....ppp..', '.........', '.........'],   /* f14：北へ のびる道（もりの おくへ） */
+      map:['......p..', '......p..', '......p..', '......p..', '......p..', '......p..', 'ppppp.p..', '....p.p..', '....ppp..', '....p....', '....p....'],   /* f14：北へ のびる道（もりの おくへ）／f16：南へ（川へ） */
       exits:[{to:'hill', rect:[0, 92, 12, 118], at:{x:2, y:106}, spawn:{x:278, y:106, dir:'s', flip:true}, arrow:['w', 1, 100]},
-        {to:'deepwood', rect:[92, 0, 116, 50], at:{x:104, y:3}, spawn:{x:104, y:160, dir:'b'}, arrow:['n', 99, 30], lock:'deepwood', gate:[93, 36]}],
-      labels:[['はなのおか', 20, 122, 4.2, '#7a4826'], ['もりの おく', 104, 26, 4.2, '#27500a']],
+        {to:'deepwood', rect:[92, 0, 116, 50], at:{x:104, y:3}, spawn:{x:104, y:160, dir:'b'}, arrow:['n', 99, 30], lock:'deepwood', gate:[93, 36]},
+        {to:'river', rect:[58, 164, 90, 176], at:{x:72, y:175}, spawn:{x:72, y:58, dir:'f'}, arrow:['s', 67, 165], lock:'river', gate:[61, 156]}],   /* f16 */
+      labels:[['はなのおか', 20, 122, 4.2, '#7a4826'], ['もりの おく', 104, 26, 4.2, '#27500a'], ['川', 100, 172, 4.4, '#0c447c']],
       under(){},
       objects(put, F, t){
         [[0, 6], [22, 0], [46, 8], [68, -2], [120, 0], [0, 118], [124, 96]].forEach(p => put('pine', p[0], p[1]));
-        put('tree', 114, 34); put('tree', 8, 40); put('bush', 54, 44); put('bush', 84, 160); put('stump', 76, 96);
+        put('tree', 114, 34); put('tree', 8, 40); put('bush', 54, 44); put('bush', 104, 158); put('stump', 76, 96);
         forageDraw(put, F, 'forest'); twigDraw(put, F, 'forest');
       },
       over(){},
@@ -419,11 +429,12 @@ const FarmView = (() => {
     }),
     deepwood: wildArea('deepwood', {
       title:'もりの おく', walk:{x0:6, x1:282, y0:44, y1:172},
-      map:['..................', '..................', '..................', '............www...', '............www...', '..................', '......pppppppppp..', '......p...........', '......p...........', '......p...........', '......p...........'],
-      exits:[{to:'forest', rect:[92, 164, 116, 176], at:{x:104, y:175}, spawn:{x:104, y:60, dir:'f'}, arrow:['s', 99, 165]}],
-      labels:[['もり', 126, 172, 4.2, '#7a4826']],
+      map:['...............p..', '...............p..', '...............p..', '............wwwp..', '............wwwp..', '...............p..', '......pppppppppp..', '......p...........', '......p...........', '......p...........', '......p...........'],
+      exits:[{to:'forest', rect:[92, 164, 116, 176], at:{x:104, y:175}, spawn:{x:104, y:60, dir:'f'}, arrow:['s', 99, 165]},
+        {to:'lake', rect:[236, 0, 260, 50], at:{x:248, y:3}, spawn:{x:248, y:160, dir:'b'}, arrow:['n', 243, 30], lock:'lake', gate:[237, 36]}],   /* f16 */
+      labels:[['もり', 126, 172, 4.2, '#7a4826'], ['みずうみ', 248, 26, 4.2, '#0c447c']],
       draw(put, F, t){
-        [[0, 0], [24, -6], [50, 2], [78, -4], [176, -8], [246, -6], [268, 16], [0, 56], [264, 104], [0, 128], [150, 124]].forEach(p => put('pine', p[0], p[1]));
+        [[0, 0], [24, -6], [50, 2], [78, -4], [176, -8], [268, 16], [0, 56], [264, 104], [0, 128], [150, 124]].forEach(p => put('pine', p[0], p[1]));
         put('bigtree', 112, 18); put('tree', 36, 26); put('tree', 214, 100); put('bush', 124, 150); put('bush', 20, 100);
         put('stump', 24, 124); put('owl', 26, 113 + (Math.sin(t * 2) > .9 ? -1 : 0), 137);
         put('lily', 200, 56); put('fl_2', 70, 86); put('fl_9', 190, 124); put('fl_4', 236, 148);
@@ -444,6 +455,70 @@ const FarmView = (() => {
       },
       things:[{id:'swing', r:[150, 98, 176, 124], to:{x:163, y:130, face:'b'}}, {id:'slide', r:[198, 102, 226, 126], to:{x:212, y:132, face:'b'}}, {id:'mailbox', r:[54, 32, 68, 50], to:{x:61, y:56, face:'b'}},
         {id:'windmill', r:[236, 0, 270, 48], to:{x:253, y:56, face:'b'}}, {id:'wwell', r:[124, 18, 146, 46], to:{x:135, y:54, face:'b'}}, {id:'whouse', r:[6, 0, 110, 46], to:{x:40, y:54, face:'b'}}]
+    }),
+    /* ---------- f16：みずうみ・まきばの おく・花ばたけ・川と はし（どれも よこ 2画面。水の 上は 歩かない） ---------- */
+    lake: wildArea('lake', {
+      title:'みずうみ', walk:{x0:6, x1:282, y0:104, y1:172},
+      map:['wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'aaaaaaaaaaaaaaaaaa', '..................', '..pppppppppppppp..', '...............p..', '...............p..'],
+      exits:[{to:'deepwood', rect:[236, 164, 260, 176], at:{x:248, y:175}, spawn:{x:248, y:60, dir:'f'}, arrow:['s', 243, 165]}],
+      labels:[['もりの おく', 222, 172, 4.2, '#27500a'], ['さんばし', 146, 98, 3.8, '#7a4826']],
+      fish:{r:[0, 0, 288, 96], x0:14, x1:274, stand:106, bob:82, face:'b'},
+      draw(put, F, t){
+        put('pier', 112, 58, 60); put('boat', 36 + Math.round(Math.sin(t * .6) * 3), 40, 50);
+        [[190, 28], [232, 54], [70, 70]].forEach((u, i) => put('duck' + (Math.floor(t / .5 + i) % 2), u[0] + Math.round(Math.sin(t * .4 + i * 2) * 5), u[1], u[1] + 8, i === 1));
+        [[20, 20], [84, 14], [150, 44], [206, 12], [262, 34], [168, 74], [250, 78], [30, 66]].forEach(l => put('lily', l[0], l[1], 2));
+        [[8, 90], [58, 92], [98, 90], [140, 92], [204, 90], [240, 92], [276, 90]].forEach(r => put('reed', r[0], r[1], 104));
+        put('tree', 0, 112); put('tree', 196, 132); put('bush', 52, 150); put('bench', 150, 150); put('pine', 266, 80); put('stump', 226, 112);
+        put('fl_3', 76, 118); put('fl_5', 120, 160); put('fl_0', 176, 122); put('fl_8', 236, 152); put('fl_1', 30, 126);
+      },
+      things:[{id:'pier', r:[108, 56, 134, 104], to:{x:121, y:106, face:'b'}}, {id:'boat', r:[30, 34, 72, 58], to:{x:52, y:106, face:'b'}}, {id:'lbench', r:[148, 146, 168, 162], to:{x:158, y:168, face:'b'}}]
+    }),
+    ranch: wildArea('ranch', {
+      title:'まきばの おく', walk:{x0:6, x1:282, y0:44, y1:172},
+      map:['.................p', '.................p', '.................p', '..pppppppppppppppp', '..................', '..................', '..................', '..................', '..www.............', '..www.............', '..................'],
+      exits:[{to:'pasture', rect:[262, 0, 288, 46], at:{x:278, y:3}, spawn:{x:118, y:158, dir:'b'}, arrow:['n', 273, 24]}],
+      labels:[['まきば', 252, 30, 4.2, '#7a4826']],
+      draw(put, F, t){
+        for (let x = 0; x < 256; x += 16) put('fence_h', x, 8, 20);
+        put('windmill' + (Math.floor(t / .35) % 2), 4, -6); put('tree', 84, 6); put('tree', 200, 8); put('bush', 150, 30); put('scarecrow', 230, 56);
+        [[40, 76], [62, 80], [150, 116], [236, 136], [256, 140]].forEach(h => put('hay', h[0], h[1]));
+        [[104, 96, 0], [196, 88, 1]].forEach((a, i) => put('cow' + (Math.floor(t / .9 + i) % 2), a[0], a[1], a[1] + 16, !!a[2]));
+        [[104, 130, 0], [168, 148, 1], [226, 98, 0]].forEach((a, i) => put('sheep' + (Math.floor(t / .7 + i) % 2), a[0], a[1], a[1] + 13, !!a[2]));
+        put('lily', 40, 136); put('reed', 28, 124, 136); put('fl_4', 110, 70); put('fl_6', 180, 124); put('fl_2', 270, 110); put('fl_9', 20, 166); put('fl_7', 140, 160);
+      },
+      things:[{id:'cow', r:[102, 92, 130, 114], to:{x:116, y:120, face:'b'}}, {id:'cow', r:[194, 84, 222, 106], to:{x:208, y:112, face:'b'}}, {id:'sheep', r:[102, 126, 126, 146], to:{x:114, y:152, face:'b'}},
+        {id:'sheep', r:[166, 144, 190, 164], to:{x:178, y:168, face:'b'}}, {id:'sheep', r:[224, 94, 248, 114], to:{x:236, y:120, face:'b'}}, {id:'hay', r:[38, 72, 84, 98], to:{x:60, y:104, face:'b'}},
+        {id:'windmill', r:[4, 0, 38, 44], to:{x:21, y:52, face:'b'}}, {id:'pond', r:[32, 128, 80, 160], to:{x:56, y:124, face:'f'}}]
+    }),
+    flower: wildArea('flower', {
+      title:'花ばたけ', walk:{x0:6, x1:282, y0:44, y1:172},
+      map:['..................', '..................', '..................', '.......sssss......', '.......sssss......', '.......sssss......', '.........p........', '.........p........', '.........p........', '.........p........', '.........p........'],
+      exits:[{to:'hill', rect:[140, 164, 164, 176], at:{x:152, y:175}, spawn:{x:148, y:52, dir:'f'}, arrow:['s', 147, 165]}],
+      labels:[['はなのおか', 190, 172, 4.2, '#7a4826']],
+      draw(put, F, t){
+        put('fountain' + (Math.floor(t / .4) % 2), 136, 50); put('tree', 4, 2); put('tree', 250, 2); put('hive', 40, 30, 54); put('hive', 232, 30, 54); put('bench', 96, 60); put('bench', 190, 60);
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { put('flowerbed', 8 + k * 38, 84 + r * 22, 84 + r * 22 + 6); put('flowerbed', 172 + k * 38, 84 + r * 22, 84 + r * 22 + 6); }
+        [[70, 40, 0], [210, 44, 2], [100, 130, 4], [200, 110, 1]].forEach(b => put('bfly' + (Math.floor(t / .18) % 2), b[0] + Math.round(Math.cos(t * .9 + b[2]) * 10), b[1] + Math.round(Math.sin(t * 1.5 + b[2]) * 6), 400));
+        put('fl_0', 128, 30); put('fl_6', 172, 30); put('fl_3', 150, 96);
+      },
+      things:[{id:'fountain', r:[136, 50, 168, 80], to:{x:152, y:88, face:'b'}}, {id:'fbench', r:[94, 58, 114, 74], to:{x:104, y:80, face:'b'}}, {id:'fbed', r:[8, 84, 118, 162], to:{x:124, y:120, face:'s'}}, {id:'fbed', r:[172, 84, 282, 162], to:{x:166, y:120, face:'s'}}]
+    }),
+    river: wildArea('river', {
+      title:'川と はし', walk:{x0:6, x1:282, y0:44, y1:108},
+      map:['....p.............', '....p.............', '....p.............', '....pppppppppppppp', '..................', '..................', '..................', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwww'],
+      exits:[{to:'forest', rect:[58, 0, 90, 46], at:{x:72, y:3}, spawn:{x:72, y:158, dir:'b'}, arrow:['n', 67, 24]}],
+      labels:[['もり', 96, 30, 4.2, '#7a4826'], ['はし', 240, 100, 4.4, '#7a4826']],
+      fish:{r:[0, 114, 288, 176], x0:14, x1:216, stand:106, bob:130, face:'f'},
+      draw(put, F, t){
+        put('bridge', 226, 104, 112);
+        [[0, -4], [24, 2], [104, -6], [132, 0], [160, -4], [196, 2], [264, -6]].forEach(p => put('pine', p[0], p[1]));
+        put('bush', 30, 60); put('stump', 190, 60); put('bucket', 128, 96); put('bush', 250, 70);
+        [[14, 104], [66, 106], [102, 104], [146, 106], [196, 104], [262, 106]].forEach(r => put('reed', r[0], r[1], 112));
+        [[50, 136], [120, 156], [180, 132], [20, 160]].forEach(k => put('rock', k[0], k[1], 114));
+        put('lily', 90, 142); put('lily', 204, 158);
+        put('fl_2', 60, 84); put('fl_5', 150, 76); put('fl_8', 210, 90); put('fl_1', 14, 80);
+      },
+      things:[{id:'bridge', r:[222, 100, 260, 176], to:{x:241, y:104, face:'f'}}, {id:'bucket', r:[124, 92, 142, 108], to:{x:133, y:108, face:'b'}}]
     }),
     beach: {
       title:'うみ', walk:{x0:6, x1:138, y0:24, y1:108},
@@ -664,7 +739,8 @@ const FarmView = (() => {
     fisher:{area:'beach', x:116, y:98, x0:100, x1:130, y0:86, y1:104, sp:10}
   };
   /* f15：たびびと（trav）は 日に よって あたらしい フィールドに 立つ（M.travArea が 場所を きめる） */
-  const TRAV_SPOT = {orchard:{x:226, y:122, x0:208, x1:246, y0:116, y1:126, sp:12}, deepwood:{x:176, y:118, x0:156, x1:200, y0:114, y1:124, sp:12}, westtown:{x:110, y:78, x0:92, x1:140, y0:70, y1:86, sp:12}};
+  const TRAV_SPOT = {orchard:{x:226, y:122, x0:208, x1:246, y0:116, y1:126, sp:12}, deepwood:{x:176, y:118, x0:156, x1:200, y0:114, y1:124, sp:12}, westtown:{x:110, y:78, x0:92, x1:140, y0:70, y1:86, sp:12},
+    lake:{x:200, y:118, x0:180, x1:226, y0:112, y1:124, sp:12}, ranch:{x:150, y:74, x0:130, x1:180, y0:66, y1:82, sp:12}, flower:{x:152, y:106, x0:146, x1:160, y0:96, y1:120, sp:10}, river:{x:160, y:76, x0:140, x1:184, y0:68, y1:86, sp:12}};
   const homeOf = id => { if (id === 'trav' && M && M.travArea) { const a = M.travArea(); if (TRAV_SPOT[a]) return Object.assign({area:a}, TRAV_SPOT[a]); } return NPC_HOME[id]; };
   function refresh(){
     if (!V) return;
@@ -919,7 +995,7 @@ const FarmView = (() => {
   }
 
   /* ---------- f11：きせつの ふるもの（はる 花びら／あき おちば／ふゆ 雪）と 雨 ---------- */
-  const OUTDOOR = {farm:1, village:1, hill:1, pasture:1, field:1, mountain:1, forest:1, beach:1, cape:1, orchard:1, deepwood:1, westtown:1};
+  const OUTDOOR = {farm:1, village:1, hill:1, pasture:1, field:1, mountain:1, forest:1, beach:1, cape:1, orchard:1, deepwood:1, westtown:1, lake:1, ranch:1, flower:1, river:1};
   function weatherDraw(c, t, env){
     const kind = env.weather === 'rain' ? 'rain' : env.weather === 'snow' ? 'snow' : ['petal', '', 'leaf', 'lite'][env.season];
     if (kind === 'rain') { c.fillStyle = 'rgba(50,70,120,.16)'; c.fillRect(0, 0, W, H); }

@@ -1295,6 +1295,51 @@ SPR['flowerbed'] = flowerbed()
 SPR['house_b'] = swap(house(), {'#e8564e': '#4f86d9', '#c73a3e': '#3a66b0', '#f58a78': '#7db7ff', '#a82c34': '#2c4f8c'})
 SPR['house_g'] = swap(house(), {'#e8564e': '#63b84a', '#c73a3e': '#3f9140', '#f58a78': '#93da6c', '#a82c34': '#2f7636'})
 
+# ------------------------------------------------------------ f16：みずうみ・まきばの おく・花ばたけ・川と はし
+def pier():
+    im = canvas(18, 46); d = ImageDraw.Draw(im)
+    d.rectangle((1, 0, 16, 45), fill=hx('#c08a52'))
+    for y in range(0, 46, 5): d.line((1, y, 16, y), fill=hx('#8a5a2c'))
+    d.line((1, 0, 1, 45), fill=hx('#a9763f')); d.line((16, 0, 16, 45), fill=hx('#a9763f'))
+    for y in (2, 22, 42): d.rectangle((0, y, 2, y + 2), fill=hx('#7a4826')); d.rectangle((15, y, 17, y + 2), fill=hx('#7a4826'))
+    return outline(im)
+SPR['pier'] = pier()
+def boat():
+    im = canvas(30, 14); d = ImageDraw.Draw(im)
+    d.polygon([(1, 4), (28, 4), (24, 12), (5, 12)], fill=hx('#b06a3c')); d.polygon([(4, 5), (25, 5), (22, 9), (7, 9)], fill=hx('#f1dfc0'))
+    d.line((1, 4, 28, 4), fill=hx('#7a4826')); d.rectangle((13, 5, 15, 9), fill=hx('#c08a52')); d.line((8, 2, 20, 10), fill=hx('#8a5a2c'))
+    return outline(im)
+SPR['boat'] = boat()
+def hive():
+    im = canvas(16, 22); d = ImageDraw.Draw(im)
+    d.rectangle((6, 14, 9, 21), fill=hx('#8a5a2c')); d.rectangle((2, 13, 13, 15), fill=hx('#a9763f'))
+    for i, (x0, x1) in enumerate(((5, 10), (3, 12), (2, 13), (2, 13), (3, 12))):
+        y = 2 + i * 2; d.rectangle((x0, y, x1, y + 1), fill=hx('#f2c53a' if i % 2 == 0 else '#e0a81c'))
+    d.rectangle((7, 9, 8, 11), fill=hx('#4a3222')); d.point((6, 1), fill=hx('#f2c53a')); d.point((9, 1), fill=hx('#f2c53a'))
+    return outline(im)
+SPR['hive'] = hive()
+def bridge():
+    im = canvas(30, 72); d = ImageDraw.Draw(im)
+    d.rectangle((3, 0, 26, 71), fill=hx('#c08a52'))
+    for y in range(0, 72, 6): d.line((3, y, 26, y), fill=hx('#8a5a2c'))
+    for x in (0, 27): d.rectangle((x, 0, x + 2, 71), fill=hx('#7a4826')); d.line((x + 1, 0, x + 1, 71), fill=hx('#a9763f'))
+    for y in (0, 22, 46, 68): d.rectangle((0, y, 3, y + 3), fill=hx('#5c3a1e')); d.rectangle((26, y, 29, y + 3), fill=hx('#5c3a1e'))
+    return outline(im)
+SPR['bridge'] = bridge()
+def _honey(d):
+    d.rectangle((4, 6, 11, 13), fill=hx('#f2c53a')); d.rectangle((4, 11, 11, 13), fill=hx('#e0a81c')); d.rectangle((3, 4, 12, 5), fill=hx('#c73a3e')); d.rectangle((5, 7, 6, 10), fill=hx('#fff1a8')); d.rectangle((5, 2, 10, 3), fill=hx('#e8564e'))
+def _lotus(d):
+    d.ellipse((2, 9, 13, 14), fill=hx('#3f9140')); d.line((7, 11, 13, 9), fill=hx('#2f7636'))
+    for (x0, y0, x1, y1) in ((6, 3, 9, 10), (3, 5, 7, 10), (8, 5, 12, 10)): d.ellipse((x0, y0, x1, y1), fill=hx('#ff8fb8'))
+    d.ellipse((6, 6, 9, 9), fill=hx('#ffd84a')); d.point((7, 3), fill=hx('#ffffff'))
+def _clover(d):
+    d.line((8, 9, 9, 14), fill=hx('#2f7636'))
+    for (x, y) in ((4, 2), (8, 2), (4, 6), (8, 6)): d.ellipse((x, y, x + 4, y + 4), fill=hx('#57ad48')); d.point((x + 1, y + 1), fill=hx('#b7f08a'))
+    d.point((8, 6), fill=hx('#2f7636'))
+def _pebble(d):
+    d.ellipse((2, 5, 13, 13), fill=hx('#7db7ff')); d.ellipse((3, 6, 8, 9), fill=hx('#d6ebff')); d.arc((2, 5, 13, 13), 20, 120, fill=hx('#4f86d9')); d.point((11, 4), fill=hx('#ffffff')); d.point((12, 3), fill=hx('#ffffff')); d.point((13, 4), fill=hx('#ffffff')); d.point((12, 5), fill=hx('#ffffff'))
+SPR['i_honey'] = item16(_honey); SPR['i_lotus'] = item16(_lotus); SPR['i_clover'] = item16(_clover); SPR['i_pebble'] = item16(_pebble)
+
 def pack(sprites, width=256):
     names = sorted(sprites, key=lambda n: (-sprites[n].size[1], n))
     x = y = rowh = 0; pos = {}

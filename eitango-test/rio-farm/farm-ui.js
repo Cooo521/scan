@@ -128,7 +128,7 @@ const FarmUI = (() => {
     const open = fresh.length ? `<button class="carrot open" data-a="goto" data-k="${fresh[fresh.length - 1]}">🔑 <b>${L.GATE_JA[fresh[fresh.length - 1]]}</b>が ひらいた！ <u>行ってみよう →</u></button>` : '';
     if (!g) return open || (big ? '' : `<div class="carrot done">🌟 おぼえた たんご <b>${n}こ</b>。つぎの フィールドを つくっているよ</div>`);
     const bar = `<i class="cbar"><i style="width:${Math.max(4, g.pct)}%"></i></i>`;
-    const next = `<button class="carrot${big ? ' big' : ''}" data-a="${big ? 'home' : 'map'}">🥕 あと <b>${g.left}こ</b>で「<b>${g.ja}</b>」${g.soon ? '<small>（じゅんび中）</small>' : ''}${bar}<small class="cn">おぼえた ${n}／${g.need}</small></button>`;
+    const next = `<button class="carrot${big ? ' big' : ''}" data-a="${big ? 'home' : 'map'}">🥕 あと <b>${g.left}こ</b>で「<b>${g.ja}</b>」${bar}<small class="cn">${g.soon ? 'じゅんび中・' : 'おぼえた '}${n}／${g.need}</small></button>`;
     return big === false && open && !carrotBoth ? open : open + next;
   }
   function carrot(){ const el = $('#carrot'); if (el) el.innerHTML = carrotHtml(false); }
@@ -549,7 +549,8 @@ ${revBtn}
     barn:{ja:'なや', icon:'i_milk', at:[72, 150]}, bakery:{ja:'パンや', icon:'i_bread', at:[72, 150]}, bookshop:{ja:'ほんや', icon:'i_book', at:[72, 150]},
     cave:{ja:'どうくつ', icon:'i_silver', at:[72, 150]},
     forest:{ja:'もり', icon:'i_mushroom', at:[40, 110]}, beach:{ja:'うみ', icon:'i_shell', at:[72, 60]}, cape:{ja:'みさき', icon:'i_starfish', at:[60, 104]},
-    orchard:{ja:'かじゅえん', icon:'i_apple', at:[266, 106]}, deepwood:{ja:'もりの おく', icon:'i_herb', at:[104, 150]}, westtown:{ja:'むらの 西', icon:'i_tulipb', at:[266, 58]}   /* f14 */
+    orchard:{ja:'かじゅえん', icon:'i_apple', at:[266, 106]}, deepwood:{ja:'もりの おく', icon:'i_herb', at:[104, 150]}, westtown:{ja:'むらの 西', icon:'i_tulipb', at:[266, 58]},   /* f14 */
+    lake:{ja:'みずうみ', icon:'i_lotus', at:[248, 150]}, ranch:{ja:'まきばの おく', icon:'i_clover', at:[270, 60]}, flower:{ja:'花ばたけ', icon:'i_honey', at:[152, 150]}, river:{ja:'川と はし', icon:'i_pebble', at:[72, 60]}   /* f16 */
   };
   function todo(k){
     const t = today(), ripe = list => list.some(i => L.stageOf(L.plotAt(F, i)) === 'ripe');
@@ -569,13 +570,14 @@ ${revBtn}
   function map(){
     S.nextScreen = 'map';
     const here = FarmView.area();
+    const soon = id => { const g = L.SOON.find(x => x.id === id); return g ? `<span class="mapb soon"><b>？</b><span>${g.ja}<br><small>${g.need}こで</small></span></span>` : '<i></i>'; };   /* f16：まだ 作っていない 場所（名前と 数だけ） */
     const cell = k => { const p = PLACES[k], lk = isLocked(k); return `<button class="mapb ${k === here ? 'here' : ''} ${lk ? 'lock' : ''}" data-a="goto" data-k="${k}">${todo(k) ? '<i class="mapx">！</i>' : ''}${spr(p.icon, p.k || 2, lk ? 'dim' : '')}<span>${lk ? `🔑 あと ${L.GATES[k] - known()}語` : p.ja}</span></button>`; };
     render(`
 <div class="fbar"><button class="sbtn" data-a="home">← もどる</button><span class="fgap"></span><span class="pill coinp">${spr('coin_s', 2)} <b>${F.coins}</b></span></div>
 <p class="big-t" style="margin:10px 0 4px;">ちず</p>
 <p class="small">いきたい ところを タップしてね。「！」は、やることが ある ところ</p>
 <div id="carrot">${(() => { carrotBoth = true; const h = carrotHtml(false); carrotBoth = false; return h; })()}</div>
-<div class="mapg w5"><i></i>${cell('westtown')}${cell('village')}<i></i>${cell('deepwood')}${cell('mountain')}${cell('pasture')}${cell('farm')}${cell('hill')}${cell('forest')}<i></i>${cell('orchard')}${cell('field')}<i></i><i></i><i></i><i></i>${cell('beach')}${cell('cape')}<i></i></div>
+<div class="mapg w5">${soon('snow')}<i></i><i></i>${soon('treehill')}${cell('lake')}${soon('peak')}${cell('westtown')}${cell('village')}${cell('flower')}${cell('deepwood')}${cell('mountain')}${cell('pasture')}${cell('farm')}${cell('hill')}${cell('forest')}${cell('ranch')}${cell('orchard')}${cell('field')}${soon('beyond')}${cell('river')}<i></i><i></i>${cell('beach')}${cell('cape')}${soon('eastsea')}</div>
 ${(() => { const g = L.nextGate(knownAll()); return g && g.soon ? `<p class="small">そのつぎは「${g.ja}」（${g.need}こ）。いま つくっているよ</p>` : ''; })()}
 <p class="lbl2">たてもの</p>
 <div class="mapg b">${cell('home')}${cell('coop')}${cell('shed')}${cell('barn')}${cell('bakery')}${cell('bookshop')}${cell('cave')}</div>
@@ -628,6 +630,10 @@ ${(() => { const g = L.nextGate(knownAll()); return g && g.soon ? `<p class="sma
     cape: () => `みさき（<span class="en">cape</span>）だよ。<br>とうだいの トトじいさんが、えいごの クイズを だして くれるよ`,
     orchard: () => `かじゅえん（<span class="en">orchard</span>）だよ。<br>りんごの 木や きいちごを タップして ひろおう。まいにち また なるよ`,
     deepwood: () => `もりの おく（<span class="en">deep forest</span>）だよ。<br>ハーブや きのこが あるよ。ふくろうにも 会えるかな`,
+    lake: () => `みずうみ（<span class="en">lake</span>）だよ。<br>水を タップすると つりが できるよ。はすの 花も さいているね`,
+    ranch: () => `まきばの おく（<span class="en">ranch</span>）だよ。<br>うしや ひつじが のんびり しているね。よつばの クローバーを さがそう`,
+    flower: () => `花ばたけ（<span class="en">flower field</span>）だよ。<br>はちの すから はちみつ（<span class="en">honey</span>）が とれるよ`,
+    river: () => `川（<span class="en">river</span>）と はし（<span class="en">bridge</span>）だよ。<br>川を タップすると つりが できるよ。きれいな 石も おちているね`,
     westtown: () => `むらの 西（<span class="en">west town</span>）だよ。<br>こうえんや 花だんが あるよ。たからばこも さがしてみよう`,
     mountain: () => `やま（<span class="en">mountain</span>）の つりばだよ。<br>みずうみを タップすると つりが できるよ。<small>エサ のこり ${F.bait}こ</small>`
   };
@@ -951,7 +957,7 @@ ${rows}
   /* たびびとの ソラさんは、あたらしい はなしが ない日は ひらいた フィールドに 出かける（牧場の日で かわる） */
   function travArea(){
     if (FarmTalk.isTurn('trav', today()) || L.heartEventReady(F, 'trav')) return 'village';
-    const o = ['orchard', 'deepwood', 'westtown'].filter(a => !isLocked(a)); if (!o.length) return 'village';
+    const o = ['orchard', 'deepwood', 'westtown', 'lake', 'ranch', 'flower', 'river'].filter(a => !isLocked(a)); if (!o.length) return 'village';
     const i = F.day % (o.length + 1); return i < o.length ? o[i] : 'village';
   }
   function npcTalk(h){
@@ -997,8 +1003,13 @@ ${rows}
       owl:['owl', 'ふくろう', 'ホー、ホー。「もりの ことばは wood（き）、leaf（は）、root（ね）だよ」'], bigtree:['big tree', '大きな 木', 'もりで いちばん 大きいよ。なん年 ここに いるのかな'],
       spring:['spring', 'いずみ', 'つめたくて きれいな 水が わいているよ'], swing:['swing', 'ぶらんこ', 'ゆーら、ゆーら。たのしいね！'], slide:['slide', 'すべりだい', 'シューッ！ もう 1回！'],
       mailbox:['mailbox', 'ゆうびんうけ', 'だれかに てがみが きているよ'], windmill:['windmill', 'ふうしゃ', '風で くるくる まわるよ'], wwell:['well', 'いど', 'むらの 人が 水を くむ ところ'],
-      whouse:['house', 'いえ', 'むらの 人の いえだよ。「Hello!」']
+      whouse:['house', 'いえ', 'むらの 人の いえだよ。「Hello!」'],
+      /* f16 */
+      pier:['pier', 'さんばし', 'ここから 水を タップすると、つりが できるよ'], boat:['boat', 'ボート', 'ゆら ゆら ゆれているね。だれの ボートかな'], lbench:['bench', 'ベンチ', 'みずうみを 見ながら ひとやすみ'],
+      cow:['cow', 'うし', 'モー。のんびり 草を 食べているよ'], sheep:['sheep', 'ひつじ', 'メェー。ふわふわだね'], hay:['hay', 'ほし草', 'うしや ひつじの ごはんだよ'],
+      fbench:['bench', 'ベンチ', '花の いい におい！'], fbed:['flower bed', '花だん', 'いろんな 色の 花が さいているね。red, yellow, pink, purple…'], bucket:['bucket', 'バケツ', 'つった さかなを 入れる バケツだよ']
     };
+    if (id === 'bridge') { const g = L.nextGate(knownAll()), p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 3); say(`${en('bridge', 'はし')}だよ。<br>はしの むこうは、いま つくっているよ。${g && g.soon ? `<br><small>つぎは「${g.ja}」（おぼえた たんご ${g.need}こ）</small>` : ''}`, 'bridge'); return; }
     if (WILD[id]) { const w = WILD[id], p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 3); if (id === 'swing' || id === 'slide') sfx.good(); say(`${en(w[0], w[1])}だよ。<br>${w[2]}`, w[0]); }
     else if (id === 'fountain') { const p = FarmView.at(h); FarmView.sparkle(p.x, p.y, 5); sfx.good(); say(`${en('fountain', 'ふんすい')}だよ。<br>みずが きらきら！`, 'fountain'); }
     else if (id === 'lake') say(`${en('lake', 'みずうみ')}だよ。<br>あひるを タップして みよう`, 'lake');

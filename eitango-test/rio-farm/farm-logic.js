@@ -22,6 +22,7 @@ const FarmLogic = (() => {
     /* f9：もり・うみの ひろいもの */
     mushroom: {ja:'きのこ',   en:'mushroom', sell:15},
     /* f14：あたらしい フィールドの ひろいもの */
+    honey: {ja:'はちみつ', en:'honey', sell:50}, lotus: {ja:'はすの 花', en:'lotus', sell:35}, clover: {ja:'よつばの クローバー', en:'clover', sell:40}, pebble: {ja:'きれいな 石', en:'pebble', sell:30},   /* f16 */
     apple: {ja:'りんご', en:'apple', sell:30}, rasp: {ja:'きいちご', en:'raspberry', sell:25}, herb: {ja:'ハーブ', en:'herb', sell:40}, tulipb: {ja:'花たば', en:'bouquet', sell:35},
     nut:      {ja:'どんぐり', en:'acorn',    sell:10},
     shell:    {ja:'かいがら', en:'shell',    sell:12},
@@ -483,10 +484,10 @@ const FarmLogic = (() => {
     return {grew, ripe, eggs, grownUp, bonus:COIN.daily, bait:f.bait - baitBefore, milk, wool, junk, born, dry};
   }
   /* ---------- f9：ことばの とびら（おぼえた単語の数で ひらく場所）・ひろいもの・とうだいの クイズ ---------- */
-  const GATES = {forest:170, beach:220, cape:280, orchard:360, deepwood:400, westtown:450};
+  const GATES = {forest:170, beach:220, cape:280, orchard:360, deepwood:400, westtown:450, lake:500, ranch:560, flower:620, river:700};   /* f16：みずうみ〜川と はし */
   /* f14：にんじん。おぼえた数で ひらく じゅんばん。SOON＝まだ 作っていない つぎの 場所（名前だけ 見せる） */
-  const GATE_JA = {forest:'もり', beach:'うみ', cape:'みさき', orchard:'かじゅえん', deepwood:'もりの おく', westtown:'むらの 西'};
-  const SOON = [{id:'lake', ja:'みずうみ', need:500}];
+  const GATE_JA = {forest:'もり', beach:'うみ', cape:'みさき', orchard:'かじゅえん', deepwood:'もりの おく', westtown:'むらの 西', lake:'みずうみ', ranch:'まきばの おく', flower:'花ばたけ', river:'川と はし'};
+  const SOON = [{id:'peak', ja:'やまの 上', need:780}, {id:'eastsea', ja:'うみの 東', need:860}, {id:'snow', ja:'雪の 山', need:950}, {id:'beyond', ja:'おかの むこう', need:1050}, {id:'deepcave', ja:'どうくつの おく', need:1150}, {id:'treehill', ja:'ことばの木の 丘', need:1292}];
   const GATE_ORDER = Object.keys(GATES).sort((a, b) => GATES[a] - GATES[b]);
   /* つぎに ひらく 場所：{id, ja, need, left あと何こ, from 1つ前の 数, soon まだ 作っていない}。ぜんぶ ひらいたら null */
   function nextGate(known){
@@ -502,20 +503,27 @@ const FarmLogic = (() => {
   /* ひろいものの場所（絵の中の位置）。出る物は 牧場の日によって かわる */
   const FORAGE = {
     forest:[{id:'fo0', x:30, y:86, items:['mushroom', 'nut']}, {id:'fo1', x:130, y:80, items:['nut', 'mushroom']},
-            {id:'fo2', x:62, y:142, items:['mushroom', 'mushroom', 'nut']}, {id:'fo3', x:122, y:134, items:['nut', 'nut', 'mushroom']}],
+            {id:'fo2', x:44, y:140, items:['mushroom', 'mushroom', 'nut']}, {id:'fo3', x:122, y:134, items:['nut', 'nut', 'mushroom']}],
     beach:[{id:'be0', x:24, y:72, items:['shell']}, {id:'be1', x:104, y:60, items:['shell', 'shell', 'starfish']}, {id:'be2', x:46, y:98, items:['shell', 'starfish']}],
     /* f14：かじゅえん（りんごの木の 上に なる）・もりの おく・むらの 西 */
     orchard:[{id:'or0', x:40, y:62, items:['apple'], tree:1}, {id:'or1', x:104, y:62, items:['apple'], tree:1}, {id:'or2', x:168, y:62, items:['apple'], tree:1}, {id:'or3', x:232, y:62, items:['apple'], tree:1},
              {id:'or4', x:70, y:150, items:['rasp']}, {id:'or5', x:214, y:150, items:['rasp', 'rasp', 'apple']}],
     deepwood:[{id:'dw0', x:36, y:84, items:['mushroom', 'herb']}, {id:'dw1', x:90, y:150, items:['herb']}, {id:'dw2', x:180, y:90, items:['nut', 'mushroom']},
               {id:'dw3', x:206, y:140, items:['herb', 'mushroom']}, {id:'dw4', x:262, y:86, items:['mushroom']}],
-    westtown:[{id:'wt0', x:60, y:150, items:['tulipb']}, {id:'wt1', x:120, y:150, items:['tulipb']}]
+    westtown:[{id:'wt0', x:60, y:150, items:['tulipb']}, {id:'wt1', x:120, y:150, items:['tulipb']}],
+    /* f16 */
+    lake:[{id:'lk0', x:40, y:102, items:['lotus']}, {id:'lk1', x:176, y:102, items:['lotus']}, {id:'lk2', x:92, y:156, items:['herb', 'mushroom']}, {id:'lk3', x:270, y:126, items:['mushroom']}],
+    ranch:[{id:'rn0', x:130, y:92, items:['clover']}, {id:'rn1', x:96, y:162, items:['clover']}, {id:'rn2', x:252, y:162, items:['clover']}, {id:'rn3', x:204, y:124, items:['mushroom', 'clover']}],
+    flower:[{id:'fw0', x:48, y:56, items:['honey']}, {id:'fw1', x:240, y:56, items:['honey']}, {id:'fw2', x:124, y:166, items:['tulipb']}, {id:'fw3', x:180, y:166, items:['tulipb']}],
+    river:[{id:'rv0', x:36, y:98, items:['pebble']}, {id:'rv1', x:160, y:98, items:['pebble', 'pebble', 'herb']}, {id:'rv2', x:272, y:66, items:['mushroom']}]
   };
   /* f14：たからばこ（1回だけ）。ことばの カギで あける */
   const CHESTS = {
     orchard:[{id:'ch_or', x:262, y:150, coins:200, item:'apple', n:3}],
     deepwood:[{id:'ch_dw', x:254, y:150, coins:300, item:'silver', n:1}],
-    westtown:[{id:'ch_wt', x:20, y:84, coins:400, item:'present', n:1}]
+    westtown:[{id:'ch_wt', x:20, y:84, coins:400, item:'present', n:1}],
+    lake:[{id:'ch_lk', x:20, y:160, coins:500, item:'gold', n:1}], ranch:[{id:'ch_rn', x:16, y:112, coins:500, item:'cookie', n:2}],
+    flower:[{id:'ch_fw', x:112, y:44, coins:600, item:'present', n:1}], river:[{id:'ch_rv', x:274, y:100, coins:700, item:'gem', n:1}]
   };
   const chestsOf = area => CHESTS[area] || [];
   function openChest(f, area, id){
@@ -582,7 +590,7 @@ const FarmLogic = (() => {
     if (festivalOpen(f)) put('festival', 'きせつの おまつり', !!c.canFish, {area:'village', npcId:'mayor'});   /* f11 */
     if (c.story) put('story', c.story.text, !!c.story.todo, {area:c.story.area, npcId:c.story.npcId});   /* f10：お話 */
     /* f9：ひらいた場所だけ ならびに出す。c.open＝{forest, beach, cape}、c.dayKey＝牧場の きょうの しるし */
-    const FA = ['forest', 'beach', 'orchard', 'deepwood', 'westtown'], op = c.open || {}, fa = FA.find(a => op[a] && forageLeft(f, a).length > 0), fo = FA.find(a => op[a]);   /* f14：あたらしい 場所も */
+    const FA = ['forest', 'beach', 'orchard', 'deepwood', 'westtown', 'lake', 'ranch', 'flower', 'river'], op = c.open || {}, fa = FA.find(a => op[a] && forageLeft(f, a).length > 0), fo = FA.find(a => op[a]);   /* f14：あたらしい 場所も */
     if (fo) put('forage', 'もり・うみなどで ひろう', !!fa, {area:fa || fo, spot:fa ? forageLeft(f, fa)[0] : null});
     if (op.cape) put('master', 'とうだいの クイズ', f.master.key !== c.dayKey && !!c.canFish, {area:'cape'});
     put('fish', 'つりを する', f.bait > 0 && !!c.canFish, {area:'mountain', wait:after && f.bait < 1});
@@ -735,7 +743,8 @@ const FarmLogic = (() => {
     return e;
   }
   /* えだ（き）：ぼくじょうの 木の下に 1か所、もりに 2か所。牧場の1日ごとに おちる。おので きる */
-  const TWIGS = {farm:[{id:'tw0', x:106, y:80}], forest:[{id:'tw1', x:30, y:152}, {id:'tw2', x:62, y:64}], deepwood:[{id:'tw3', x:60, y:112}, {id:'tw4', x:176, y:150}, {id:'tw5', x:244, y:38}], orchard:[{id:'tw6', x:182, y:122}]};   /* x,y＝絵の 左上（16×16） */
+  const TWIGS = {farm:[{id:'tw0', x:106, y:80}], forest:[{id:'tw1', x:30, y:152}, {id:'tw2', x:62, y:64}], deepwood:[{id:'tw3', x:60, y:112}, {id:'tw4', x:176, y:150}, {id:'tw5', x:206, y:24}], orchard:[{id:'tw6', x:182, y:122}],
+    lake:[{id:'tw7', x:140, y:128}], ranch:[{id:'tw8', x:120, y:146}], river:[{id:'tw9', x:110, y:66}]};   /* x,y＝絵の 左上（16×16） */
   const twigLeft = (f, area) => (TWIGS[area] || []).filter(t => !f.twig[t.id]);
   function cutTwig(f, area, id){
     if (!(TWIGS[area] || []).some(t => t.id === id) || f.twig[id]) return {ok:false};
