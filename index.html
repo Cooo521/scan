@@ -286,7 +286,7 @@ a.mark.tori small{color:#574b88}
 
     <a class="mark tori" id="toriBtn" href="#" target="_blank" rel="noopener" role="button">
       <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6753c0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8 9.5l4 4 4-4"/><path d="M4 14v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg></span>
-      <div><b>プリント取り込み</b><small>スキャンしたら押す。採点・やり直しプリント・くわしい解答まで</small></div>
+      <div><b>プリント取り込み</b><small>スキャンしたら押す。採点・くわしい解答・やり直しプリントまで</small></div>
     </a>
 
     <button class="mark" id="fixBtn">
@@ -2055,7 +2055,8 @@ $('#kmPreSave').onclick = ()=>{
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && $('#kimini').classList.contains('active')) kimLoad(); });
 // ---------- プリント取り込み：頼む文つきでClaudeを開く（取り込みは佑莉・莉緒の復習の決まりどおりにClaudeがやる） ----------
 // 12/27 から: 採点した復習テストは、×の当日やり直しプリントと、番号に赤丸のくわしい解答も作る（朝テストのあとの流れ）
-const TORI_PROMPT = '佑莉と莉緒の受付にたまっているPDFを全部読み込んで（採点した復習テスト、当日やり直しプリント、【取込】の塾プリント・問題集・テキスト・テスト）。採点した復習テストは、×だった問題の当日やり直しプリントと、番号に赤丸がついた問題のくわしい解答も作って、印刷に回して。当日やり直しプリントのスキャンは、やり直しの結果として台帳に記録して。今日の朝の復習テストは作らなくていい。佑莉、莉緒の順でやって、終わったら、何を何件取り込んだかと、これから印刷されるものを教えて。';
+// 12/29 から: 印刷の順番は くわしい解答 → 当日やり直しプリント。当日やり直しプリントのスキャンは取り込まない（×は次のテストにまた出る）
+const TORI_PROMPT = '佑莉と莉緒の受付にたまっているPDFを全部読み込んで（採点した復習テスト、【取込】の塾プリント・問題集・テキスト・テスト）。採点した復習テストは、番号に赤丸がついた問題のくわしい解答と、×だった問題の当日やり直しプリントを、この順番で作って印刷に回して。当日やり直しプリントのスキャンは取り込まなくていい（×は次のテストにまた出す）。今日の朝の復習テストは作らなくていい。佑莉、莉緒の順でやって、終わったら、何を何件取り込んだかと、これから印刷されるものを教えて。';
 $('#toriBtn').href = KIM_LINK + encodeURIComponent(TORI_PROMPT);
 $('#toriBtn').addEventListener('click', ()=>{ kimCopy(TORI_PROMPT); toast('Claudeが開きます。送信を押してください'); });
 syncHomeFoot(); refreshDrive();
