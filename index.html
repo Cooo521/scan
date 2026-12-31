@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .sheet .row button,.sheet>button{flex:1;min-height:52px;border-radius:14px;background:#2d313b;font-weight:700;font-size:15px}
 .sheet button.primary{background:#4f8cff}
 #driveWrap .sheet{max-height:90vh;overflow:auto}
-/* ---------- 補正ありスキャン（テスト版） ---------- */
+/* ---------- なんでもScan（ピンクのボタン）／BOXへ整理 ---------- */
 button.mark{width:100%;text-align:left;background:#ffeef2;color:#6b3a4a;box-shadow:0 3px 0 #f6c9d5}
 button.mark .ic{background:#ffd9e2}
 button.mark b{color:#8a2d4b}
@@ -157,6 +157,11 @@ button.mark.kim{background:#c6ebd8;color:#2c5f49;box-shadow:0 3px 0 #9ad2b6}
 button.mark.kim .ic{background:#fff}
 button.mark.kim b{color:#1a5a40}
 button.mark.kim small{color:#2f6650}
+a.mark.box{width:100%;text-align:left;text-decoration:none;background:#ffeef2;color:#6b3a4a;box-shadow:0 3px 0 #f6c9d5;transition:transform .08s}
+a.mark.box:active{transform:translateY(2px)}
+a.mark.box .ic{background:#ffd9e2}
+a.mark.box b{color:#8a2d4b}
+a.mark.box small{color:#8a5566}
 /* ---------- プリント取り込み（Claudeにまとめて頼む） ---------- */
 a.mark.tori{width:100%;text-align:left;text-decoration:none;background:#ded8f6;color:#4a3f78;box-shadow:0 3px 0 #bdb2ea;transition:transform .08s}
 a.mark.tori:active{transform:translateY(2px)}
@@ -205,32 +210,7 @@ a.mark.tori small{color:#574b88}
 .kmPreBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .kmPreBar button{min-height:46px;border-radius:14px;font-size:14px;font-weight:700;background:#f1ece6;color:#5a473b}
 .kmPreBar button.primary{background:#d14f74;color:#fff}
-#fix{overflow:hidden}
-.fHead{display:flex;align-items:center;gap:6px;padding:10px 12px 6px}
-.fHead h1{margin:0;font-size:19px;font-weight:700}
 .iconBtn{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.fBody{flex:1;overflow:auto;padding:0 14px 10px;display:flex;flex-direction:column;gap:14px}
-.fPages{display:flex;flex-direction:column;gap:14px}
-.fPage{background:#fff;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.45);overflow:hidden}
-.fPage img{display:block;width:100%;height:auto}
-.fInfo{margin:6px 2px 0;font-size:12.5px;line-height:1.5;color:#a9afbb}
-.fixNote{position:relative;margin:-4px 8px 0;background:#fff;border:2px dashed #ffbfd0;border-radius:18px;padding:10px 14px 10px 12px;display:flex;align-items:flex-start;gap:8px;font-family:'Klee One','Zen Maru Gothic',system-ui,sans-serif;font-size:14px;font-weight:600;line-height:1.65;color:#8a2d4b}
-.fixNote::before{content:"";position:absolute;top:-9px;left:38px;width:14px;height:14px;background:#fff;border-left:2px dashed #ffbfd0;border-top:2px dashed #ffbfd0;transform:rotate(45deg);border-top-left-radius:3px}
-.fixNote svg{flex:0 0 auto;margin-top:2px}
-.fixNote p{margin:0}
-.fixNote b{color:#d14f74}
-.fSave{border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.6}
-.fSave.ok{background:#16301f;color:#bff0cc}
-.fSave.ng{background:#2a1c1d;color:#ffd6d3}
-.fSave b{font-size:15px}
-.fSave small{font-size:12px;color:inherit;opacity:.8;word-break:break-all}
-.fSave button{min-height:46px;border-radius:12px;background:#3a2a2c;font-weight:700;font-size:14px;color:#fff}
-.fSave .row{display:flex;gap:8px}
-.fSave .row button{flex:1}
-.fSave button.primary{background:#4f8cff}
-.fBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 14px 16px}
-.fBar button{min-height:52px;border-radius:14px;background:#262a33;font-weight:700;font-size:15px}
-.fBar button.primary{background:#4f8cff;color:#fff}
 
 .dlist{display:flex;flex-direction:column;gap:8px}
 .drow{display:flex;align-items:center;gap:10px;background:#262a33;border-radius:12px;padding:10px 12px}
@@ -289,12 +269,16 @@ a.mark.tori small{color:#574b88}
       <div><b>プリント取り込み</b><small>スキャンしたら押す。採点・くわしい解答・やり直しプリントまで</small></div>
     </a>
 
-    <button class="mark" id="fixBtn">
+    <button class="mark" id="anyBtn" data-dest="phone-scan">
       <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d14f74" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
-      <div><b>スキャン（補正あり）</b><small>撮ると、縁取りとゆがみを直します</small></div>
-      <span class="badge">テスト</span>
+      <div><b>なんでもScan</b><small>家の書類など。「スマホスキャン」に入ります</small></div>
     </button>
-    <div class="fixNote"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#ff8fab"><path d="M12 2.5l2.3 6.2 6.6.3-5.2 4.1 1.8 6.4L12 15.8l-5.5 3.7 1.8-6.4-5.2-4.1 6.6-.3z"/></svg><p>※佑莉のテストは、スキャンして<b>「読み込む」</b>を指示すると、テストとくわしい解答が出ます</p></div>
+
+    <!-- BOXへ整理: 分割係（ドライブの係）が「スマホスキャン → 整理済み」を移せるようになるまで、かくしておく（hidden を消すと出る） -->
+    <a class="mark box" id="boxBtn" href="#" target="_blank" rel="noopener" role="button" hidden>
+      <span class="ic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d14f74" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5l8 4.5 8-4.5M12 13v7"/></svg></span>
+      <div><b>BOXへ整理</b><small>スキャンした書類を、名前をつけてBOXへ</small></div>
+    </a>
 
     <div class="homeFoot"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d14f74" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span id="homeFootText">ボタンを押すとカメラが起動します</span></div>
     <button id="driveBtn" hidden style="min-height:48px;border-radius:999px;background:#fff;color:#8a2d4b;font-weight:700;font-size:14px;border:2px solid #ffd9e2">ドライブのスキャンとつなぐ</button>
@@ -444,21 +428,6 @@ a.mark.tori small{color:#574b88}
       </div>
     </div>
   </div>
-</section>
-
-<!-- 補正ありスキャン（テスト版） -->
-<section id="fix" class="screen dark">
-  <div class="fHead">
-    <button class="iconBtn" id="fBack" aria-label="もどる"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2f3f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-    <h1>スキャン（補正あり）</h1>
-  </div>
-  <div class="fBody" id="fBody">
-    <div class="fSave" id="fSave" hidden><b id="fSaveTitle"></b><small id="fSaveSub"></small>
-      <div class="row"><button class="primary" id="fSetup" hidden>設定リンクを貼り付ける</button><button class="primary" id="fRetry" hidden>もう一度保存する</button></div>
-      <button id="fShare" hidden>共有メニューからドライブに送る</button></div>
-    <div class="fPages" id="fPages"></div>
-  </div>
-  <div class="fBar"><button id="fHome">ホームへ</button><button class="primary" id="fAgain">続けて撮る</button></div>
 </section>
 
 <!-- 送る前の確認 -->
@@ -1097,7 +1066,11 @@ const DEST = {
   'rio-book':   {child:'莉緒', kind:'問題集',     parent:'莉緒の復習', folder:'【取込】問題集',     color:'#f5a524', curve:true},
   'rio-text':   {child:'莉緒', kind:'テキスト',   parent:'莉緒の復習', folder:'【取込】テキスト',   color:'#f5a524', curve:true},
   'rio-test':   {child:'莉緒', kind:'テスト',     parent:'莉緒の復習', folder:'【取込】テスト',     color:'#f5a524', curve:false},
+  // なんでもScan: 家の書類など。受け取り係の 'phone-scan'（マイドライブ › スマホスキャン）。あとで「BOXへ整理」でBOXへしまう
+  'phone-scan': {label:'なんでもScan', file:'スマホスキャン', child:'なんでも', kind:'Scan', parent:'マイドライブ', folder:'スマホスキャン', color:'#e0668a', curve:false},
 };
+function destLabel(d, sep){ return d.label || d.child+(sep||' › ')+d.kind; }   // 画面に出す名前
+function destFile(d){ return (d.file || d.child+'_'+d.kind)+'_'+stamp()+'.pdf'; }   // PDFの名前
 const LIVE = 384;          // 撮影中のふち検出の大きさ（px）
 
 /* ======================= 共通 ======================= */
@@ -1189,9 +1162,11 @@ function nativeScan(dest){ toast('スキャナーを開いています…'); try
 document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>{
   state.dest = b.dataset.dest; clearBatch();
   if(NATIVE_DRIVE && Drive.st.connected[state.dest]){ toast('ドライブのスキャンを開いています…'); try{ window.Android.driveScan(state.dest); }catch(e){ nativeScan(); } return; }
+  // なんでもScan は「ドライブのスキャン」で撮る（まだつないでいないスマホでは、はじめに1回つないでもらう）
+  if(NATIVE_DRIVE && state.dest==='phone-scan' && Drive.st.provider){ refreshDrive(); $('#driveWrap').classList.add('on'); toast('はじめに1回だけ、「なんでもScan」をつないでください'); return; }
   if(NATIVE){ nativeScan(); return; }
   const d = DEST[state.dest];
-  $('#cDest').textContent = '送り先：'+d.child+' › '+d.kind;
+  $('#cDest').textContent = '送り先：'+destLabel(d);
   $('#cDot').style.background = d.color;
   syncCamToggles(); updateCamBar();
   show('camera');
@@ -1548,7 +1523,7 @@ async function prepareSend(){
   if(!outs.length){ unbusy(); toast('送るページがありません'); return; }
   try{
     const d = DEST[state.dest], pdf = await buildPdf(outs);
-    Send.file = new File([pdf], d.child+'_'+d.kind+'_'+stamp()+'.pdf', {type:'application/pdf'}); Send.count = outs.length;
+    Send.file = new File([pdf], destFile(d), {type:'application/pdf'}); Send.count = outs.length;
   }catch(e){ console.error(e); unbusy(); toast('PDFを作れませんでした'); return; }
   if(upload && !DEST[state.dest].root){ await sendDirect(); return; }
   unbusy(); openShareSheet();
@@ -1569,7 +1544,7 @@ function renderDriveList(){
     const d = DEST[k], on = !!Drive.st.connected[k];
     const row = document.createElement('div'); row.className = 'drow'+(on?' on':'');
     row.innerHTML = '<span class="dt"><b></b><small></small><span class="st"></span></span><button></button>';
-    row.querySelector('b').textContent = d.child+' › '+d.kind;
+    row.querySelector('b').textContent = destLabel(d);
     row.querySelector('small').textContent = destPath(d, ' / ');
     const nm = typeof Drive.st.connected[k]==='string' ? Drive.st.connected[k] : '';
     row.querySelector('.st').textContent = on ? '✓ つながっています'+(nm && nm!=='つながっています' ? '（'+nm+'）' : '') : 'まだつないでいません';
@@ -1582,7 +1557,7 @@ function renderDriveList(){
 function driveDebug(t){ const el=$('#driveDebug'); if(!el) return; el.hidden=!t; el.textContent = t ? 'くわしく：'+t : ''; }
 window.onDriveConnected = (dest, msg, detail)=>{
   refreshDrive(); driveDebug(detail||'');
-  const d = DEST[dest], name = d ? d.child+'の'+d.kind : '';
+  const d = DEST[dest], name = d ? destLabel(d, 'の') : '';
   const m = {
     ok: name+'をつなぎました',
     noconfig: name+'をつなぎましたが、フォルダを選ぶ画面が出ませんでした（マイドライブに入るかもしれません）',
@@ -1608,18 +1583,17 @@ window.onNativeScan = async (dest, pages)=>{
     const b64 = window.Android.takeScan(); if(!b64) throw new Error('empty');
     const bin = atob(b64), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
     state.dest = dest; const d = DEST[dest];
-    Send.file = new File([u8], d.child+'_'+d.kind+'_'+stamp()+'.pdf', {type:'application/pdf'}); Send.count = pages; Send.b64 = b64;
+    Send.file = new File([u8], destFile(d), {type:'application/pdf'}); Send.count = pages; Send.b64 = b64;
   }catch(e){ console.error(e); unbusy(); toast('スキャンしたPDFを受け取れませんでした'); return; }
   if(upload && !DEST[state.dest].root){ await sendDirect(); return; }
   unbusy(); openShareSheet();
 };
 window.onNativeScanCancel = ()=>toast('スキャンをやめました');
-window.onNativeScanError = msg=>{ unbusy(); if(/^補正/.test(msg||'')){ ask('補正のところでエラーが出ました。この画面を写真に撮って送ってください。\n（'+msg+'）', 'OK'); return; } toast('スキャナーでエラーが出ました（'+msg+'）'); };
+window.onNativeScanError = msg=>{ unbusy(); toast('スキャナーでエラーが出ました（'+msg+'）'); };
 window.appBack = ()=>{
   if($('#sendWrap').classList.contains('on')){ $('#sendWrap').classList.remove('on'); return 'ok'; }
   if($('#setupWrap').classList.contains('on')){ $('#setupWrap').classList.remove('on'); return 'ok'; }
   if($('#askWrap').classList.contains('on')){ $('#askNo').click(); return 'ok'; }
-  if($('#fix').classList.contains('active')){ fixLeave(); return 'ok'; }
   if($('#driveWrap').classList.contains('on')){ $('#driveWrap').classList.remove('on'); return 'ok'; }
   if($('#home').classList.contains('active')) return 'exit';
   if($('#camera').classList.contains('active')){ $('#cBack').click(); return 'ok'; }
@@ -1662,7 +1636,7 @@ $('#sendGo').onclick = async()=>{
 function finishSent(mode){
   const d = DEST[state.dest];
   $('#sTitle').textContent = mode==='download' ? 'PDFを保存しました' : '送りました';
-  $('#sDest').textContent = d.child+' › '+(d.root ? d.parent : d.folder);
+  $('#sDest').textContent = (d.label || d.child)+' › '+(d.root ? d.parent : d.folder);
   $('#sPages').textContent = Send.count+'ページ（PDF 1つ）';
   $('#sName').textContent = Send.file.name;
   $('#sNote').textContent = mode==='direct' ? 'フォルダに入りました。次の取り込みのときに、復習の仕組みが読み込みます'
@@ -1793,93 +1767,10 @@ async function openExisting(page, back){
   try{ const c=await loadFile(page.srcBlob); unbusy(); openEdit(page,c,'edit'); } catch(e){ console.error(e); unbusy(); toast('開けませんでした'); }
 }
 
-/* ======================= 補正ありスキャン（テスト版） ======================= */
-// Googleのスキャナーで撮った写真を、アプリの中の Python（dewarp_scan.py）で直して（縁取り・ゆがみ）、
-// 選ばずに「マイドライブ › スマホスキャン」へ保存する（受け取り係の 'phone-scan'）
-const NATIVE_FIX = NATIVE && typeof window.Android.scanFix === 'function';
-const FIX_DEST = { key:'phone-scan', name:'マイドライブ › スマホスキャン' };
-const Fix = { outs:[], file:null, saved:false };
-$('#fixBtn').onclick = fixShoot;
-function fixShoot(){
-  if(!NATIVE){ toast('補正ありスキャンは、スマホのアプリ（復習Scan）の中で使えます'); return; }
-  if(!NATIVE_FIX){ toast('補正ありスキャンを使うには、アプリを新しくしてください'); return; }
-  toast('スキャナーを開いています…');
-  try{ window.Android.scanFix(''); }catch(e){ toast('スキャナーを開けませんでした'); }
-}
-window.onFixProgress = (i, n)=>{
-  busy(+i===0 ? '補正の準備をしています…（最初の1回だけ時間がかかります）' : '補正しています…（'+i+'／'+n+'枚）');
-};
-window.onNativeFixed = async ()=>{
-  let j = null;
-  try{ j = JSON.parse(window.Android.takeFixed() || 'null'); }catch(e){ console.error(e); }
-  if(!j || !j.pages || !j.pages.length){ unbusy(); toast('直した写真を受け取れませんでした'); return; }
-  fixClear();
-  for(const p of j.pages){
-    const bin = atob(p.b64), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
-    const blob = new Blob([u8], {type:'image/jpeg'});
-    Fix.outs.push({blob, w:p.w, h:p.h, url:URL.createObjectURL(blob), info:p.info||''});
-  }
-  fixRender(); fixStatus(null); show('fix'); $('#fBody').scrollTop = 0;
-  await fixSave();
-};
-function fixRender(){
-  const box = $('#fPages'); box.innerHTML = '';
-  Fix.outs.forEach((o, i)=>{
-    const wrap = document.createElement('div'), pg = document.createElement('div'), img = document.createElement('img'), inf = document.createElement('p');
-    pg.className = 'fPage'; img.src = o.url; img.alt = (i+1)+'ページ目'; pg.appendChild(img);
-    inf.className = 'fInfo'; inf.textContent = (i+1)+'ページ目'+(o.info ? '：'+o.info : '');
-    wrap.appendChild(pg); wrap.appendChild(inf); box.appendChild(wrap);
-  });
-}
-// 保存のようす: 'ok' 保存できた ／ それ以外は保存できなかった理由（共有メニューから送れる）
-function fixStatus(st, name){
-  const box = $('#fSave');
-  if(!st){ box.hidden = true; return; }
-  const why = { nodest:'受け取り係に「スマホスキャン」がまだ入っていないようです（受け取り係に1行足して、デプロイし直してください）',
-    key:'合言葉が合いません。設定用のリンクを開き直してください',
-    nosetup:'受け取り係の設定がまだのようです',
-    fail:'電波を確かめてください' };
-  box.hidden = false; box.className = 'fSave '+(st==='ok' ? 'ok' : 'ng');
-  $('#fSaveTitle').textContent = st==='ok' ? '✓ '+FIX_DEST.name+' に保存しました（'+Fix.outs.length+'ページ）' : FIX_DEST.name+' に保存できませんでした';
-  $('#fSaveSub').textContent = st==='ok' ? name : (why[st] || st);
-  $('#fShare').hidden = st==='ok';
-  $('#fSetup').hidden = !(st==='nosetup' || st==='key');           // 受け取り係の設定（設定リンクを貼る）
-  $('#fRetry').hidden = st==='ok' || st==='nosetup';               // 撮り直さずに、同じページをもう一度保存
-}
-async function fixSave(){
-  if(!Fix.outs.length || Fix.saved) return;
-  await busy('PDFにして保存しています…（'+Fix.outs.length+'ページ）');
-  if(!Fix.file){
-    try{ Fix.file = new File([await buildPdf(Fix.outs)], 'スマホスキャン_'+stamp()+'.pdf', {type:'application/pdf'}); }
-    catch(e){ console.error(e); unbusy(); toast('PDFを作れませんでした'); return; }
-  }
-  const name = Fix.file.name;
-  if(!upload){ unbusy(); fixStatus('nosetup'); return; }
-  try{
-    const data = await blobToB64(Fix.file);
-    const res = await fetch(upload.u, {method:'POST', body:JSON.stringify({key:upload.k, dest:FIX_DEST.key, name, data})});
-    const j = await res.json();
-    unbusy();
-    if(j && j.ok){ Fix.saved = true; fixStatus('ok', j.name || name); return; }
-    console.warn('upload', j);
-    fixStatus(j && (j.error==='dest' || j.error==='key') ? (j.error==='dest' ? 'nodest' : 'key') : 'fail');
-  }catch(e){ console.error(e); unbusy(); fixStatus('fail'); }
-}
-$('#fShare').onclick = async ()=>{
-  if(!Fix.file) return;
-  try{ window.Android.sharePdf(await blobToB64(Fix.file), Fix.file.name); }catch(e){ toast('共有できませんでした'); }
-};
-$('#fSetup').onclick = ()=>{ $('#setupText').value=''; $('#setupWrap').classList.add('on'); };
-$('#fRetry').onclick = ()=>fixSave();
-function fixClear(){ for(const o of Fix.outs) URL.revokeObjectURL(o.url); Fix.outs = []; Fix.file = null; Fix.saved = false; }
-function fixLeave(){ fixClear(); show('home'); }
-$('#fBack').onclick = fixLeave; $('#fHome').onclick = fixLeave;
-$('#fAgain').onclick = ()=>{ fixClear(); show('home'); fixShoot(); };
 $('#setupBtn').onclick = ()=>{ $('#setupText').value=''; $('#setupWrap').classList.add('on'); };
 $('#setupCancel').onclick = ()=>$('#setupWrap').classList.remove('on');
 $('#setupOk').onclick = ()=>{ const m = $('#setupText').value.match(/#setup=([A-Za-z0-9_-]+)/); if(!m){ toast('設定リンクが見つかりませんでした'); return; }
-  if(applySetup(m[1])){ $('#setupWrap').classList.remove('on'); syncHomeFoot();
-    if($('#fix').classList.contains('active') && Fix.outs.length && !Fix.saved) setTimeout(fixSave, 600); } };   // 補正ありスキャンの保存をやり直す
+  if(applySetup(m[1])){ $('#setupWrap').classList.remove('on'); syncHomeFoot(); } };
 /* ======================= Kimini予約（莉緒の英語） ======================= */
 // 予約そのものは Claude がパソコンの Chrome でする。アプリは「頼む文」を入れて Claude を開くだけ。
 // いまの状況（予約・前回のレッスン）は、Claude がドライブの「Kimini予約の記録」に書いたものを、受け取り係を通して読む。
@@ -2059,6 +1950,11 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && $('#k
 const TORI_PROMPT = '佑莉と莉緒の受付にたまっているPDFを全部読み込んで（採点した復習テスト、【取込】の塾プリント・問題集・テキスト・テスト）。採点した復習テストは、番号に赤丸がついた問題のくわしい解答と、×だった問題の当日やり直しプリントを、この順番で作って印刷に回して。当日やり直しプリントのスキャンは取り込まなくていい（×は次のテストにまた出す）。今日の朝の復習テストは作らなくていい。佑莉、莉緒の順でやって、終わったら、何を何件取り込んだかと、これから印刷されるものを教えて。';
 $('#toriBtn').href = KIM_LINK + encodeURIComponent(TORI_PROMPT);
 $('#toriBtn').addEventListener('click', ()=>{ kimCopy(TORI_PROMPT); toast('Claudeが開きます。送信を押してください'); });
+// ---------- BOXへ整理：頼む文つきでClaudeを開く（スマホスキャンの書類に名前をつけて、BOXへしまう。パソコンは使わない） ----------
+// 12/31 から。Claude は案（元のファイル → 新しい名前 → BOXの保存先）を出して、OKのあとにBOXへ保存し、元のファイルは「整理済み」へよける
+const BOX_PROMPT = 'Googleドライブの「スマホスキャン」（フォルダID 17vPOHA9kF6M_Pl7BOBWjKOtGiLZGFlNt。「整理済み」の中は見ない）にあるスキャンを、BOXへ整理して。まず中身を読んで、「元のファイル → 新しい名前 → BOXの保存先」の案を表で出して、私のOKを待って。OKのあと、BOXに新しい名前で保存して、元のファイルは移す依頼で「整理済み」へよけて、最後に名前をどう変えてどこに保存したかを一覧で教えて。パソコンは使わず、ドライブとBOXのコネクタでやって。';
+$('#boxBtn').href = KIM_LINK + encodeURIComponent(BOX_PROMPT);
+$('#boxBtn').addEventListener('click', ()=>{ kimCopy(BOX_PROMPT); toast('Claudeが開きます。送信を押してください'); });
 syncHomeFoot(); refreshDrive();
 // テスト用に中の処理を外から呼べるようにしておく
 window.Scan={detect,renderPage,buildPdf,loadFile,imageDataOf,state,settings,DEST,Cam};
