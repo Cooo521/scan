@@ -105,10 +105,11 @@ function pushSave(){
       const rest = pendingLog().slice(log.length); lsSet(LOG_KEY(), JSON.stringify(rest));
       G.status = 'ok'; G.sent = true; return true;
     })
-    .catch(() => { G.status = 'err'; return false; });
+    .catch(e => { G.status = 'err'; G.saveWhy = whyOf(e); return false; });
 }
 /* f17：練習した記録を、練習していない記録で 上書きしない。
    消した回数（farm.gen）→ 練習したことが あるか → 保存時刻 の順に くらべる。'mine' のときは Google へ 送りなおす */
+function whyOf(e){ return String((e && e.message) || e || 'へんじなし').replace(/<[^>]*>/g, ' ').slice(0, 90); }
 function practiced(d){ return !!d && ((d.exp || 0) > 0 || Object.values(d.wst || {}).some(x => Object.keys(x || {}).length > 0)); }
 function pickRec(mine, rec){
   const gm = +((mine.farm || {}).gen) || 0, gr = +((rec.farm || {}).gen) || 0;
@@ -124,6 +125,7 @@ async function syncStart(){
   G.status = 'wait';
   try {
     const [ws, rs] = await Promise.allSettled([gasGet({a:'words'}), gasGet({a:'load', kid:USER.id})]);
+    G.why = rs.status === 'rejected' ? whyOf(rs.reason) : (rs.value && rs.value.ok ? '' : whyOf((rs.value || {}).error));   /* f19 */
     const w = ws.status === 'fulfilled' ? ws.value : null, r = rs.status === 'fulfilled' ? rs.value : null;
     if (!w || !w.ok) throw new Error('words');
     G.count = applyWords(w.levels); lsSet(WCACHE_KEY, JSON.stringify(w.levels));
@@ -138,13 +140,18 @@ async function syncStart(){
       }
     }
     G.status = 'ok';
-    if (lsGet(SAVE_KEY + ':pending')) await pushSave();
+    /* f19：ふっきゅう用の入口（fukkyu.html）だけ：Googleの記録が 読めなくても、練習ずみの この端末の記録を 送る */
+    if (window.FUKKYU && !G.loaded && practiced(saveData())) {
+      S.savedAt = Date.now(); if (F) { F.savedAt = S.savedAt; lsSet(FARM_KEY, JSON.stringify(F)); }
+      save(true); lsSet(SAVE_KEY + ':pending', '1');
+    }
+    if (lsGet(SAVE_KEY + ':pending')) { const ok = await pushSave(); if (!ok && window.FUKKYU) G.status = 'ok'; }
   } catch (e) { G.status = 'err'; }
 }
 function gasLine(){
   if (G.status === 'off') return 'Google：まだ つないでいません（アプリの中の単語で動きます）';
   if (G.status === 'wait') return 'Google：よみこみ中…';
-  if (G.status === 'ok') return `Google：つながっています（単語 4級${(lvlOf('4').words || []).length}・3級${(lvlOf('3').words || []).length}）${G.loaded ? '' : '／きろくは よめませんでした'}${G.sent ? '／きろくを おくりました' : ''}`;
+  if (G.status === 'ok') return `Google：つながっています（単語 4級${(lvlOf('4').words || []).length}・3級${(lvlOf('3').words || []).length}）${G.loaded ? '' : `／きろくは よめませんでした（${esc(G.why || '')}）`}${G.sent ? '／きろくを おくりました' : G.saveWhy ? `／おくれませんでした（${esc(G.saveWhy)}）` : ''}`;
   return 'Google：つながりませんでした（端末の中の控えで動きます。記録はあとで送ります）';
 }
 function words(){ return lvlOf(S.level).words; }
@@ -435,7 +442,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f18';
+const FARM_VER = 'f19';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
