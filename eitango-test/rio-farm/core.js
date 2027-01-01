@@ -94,6 +94,7 @@ function wordTable(){
 }
 function pushSave(){
   if (!G.url) return Promise.resolve(false);
+  if (!G.loaded && !practiced(saveData())) return Promise.resolve(false);   /* f17：Googleを 読めていない 空の端末からは 送らない */
   lsSet(SAVE_KEY + ':pending', '1');
   const log = pendingLog();
   const data = Object.assign(saveData(), {summary:summary()});
@@ -106,6 +107,16 @@ function pushSave(){
     })
     .catch(() => { G.status = 'err'; return false; });
 }
+/* f17：練習した記録を、練習していない記録で 上書きしない。
+   消した回数（farm.gen）→ 練習したことが あるか → 保存時刻 の順に くらべる。'mine' のときは Google へ 送りなおす */
+function practiced(d){ return !!d && ((d.exp || 0) > 0 || Object.values(d.wst || {}).some(x => Object.keys(x || {}).length > 0)); }
+function pickRec(mine, rec){
+  const gm = +((mine.farm || {}).gen) || 0, gr = +((rec.farm || {}).gen) || 0;
+  if (gm !== gr) return gr > gm ? 'google' : 'mine';
+  const pm = practiced(mine), pr = practiced(rec);
+  if (pm !== pr) return pr ? 'google' : 'mine';
+  return (rec.savedAt || 0) > (mine.savedAt || 0) ? 'google' : '';
+}
 async function syncStart(){
   try { const c = JSON.parse(lsGet(WCACHE_KEY) || 'null'); if (c) applyWords(c); } catch (e) {}
   G.url = lsGet(GAS_KEY) || '';
@@ -116,7 +127,13 @@ async function syncStart(){
     const w = ws.status === 'fulfilled' ? ws.value : null, r = rs.status === 'fulfilled' ? rs.value : null;
     if (!w || !w.ok) throw new Error('words');
     G.count = applyWords(w.levels); lsSet(WCACHE_KEY, JSON.stringify(w.levels));
-    if (r && r.ok && r.rec && (r.rec.savedAt || 0) > (S.savedAt || 0)) { adoptSave(r.rec); save(true); }
+    const rec = r && r.ok && r.rec ? r.rec : null;
+    G.loaded = !!(r && r.ok);
+    if (rec) {
+      const win = pickRec(saveData(), rec);
+      if (win === 'google') { adoptSave(rec); save(true); }
+      else if (win === 'mine') lsSet(SAVE_KEY + ':pending', '1');
+    }
     G.status = 'ok';
     if (lsGet(SAVE_KEY + ':pending')) await pushSave();
   } catch (e) { G.status = 'err'; }
@@ -415,7 +432,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f16';
+const FARM_VER = 'f17';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
