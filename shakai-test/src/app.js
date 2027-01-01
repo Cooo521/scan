@@ -333,15 +333,26 @@ function tableRows(){const H={};for(const l of S.log){const dd=String(l.d).split
 function summary(){const L=lvInfo(S.exp),o=S.log.filter(x=>x.ok).length;
   return{exp:S.exp,lv:L.l,caught:ALLMON.filter(m=>S.caught[m]).length+'/'+ALLMON.length,badges:badgeGot()+(S.champ?'＋👑':''),due:QS.filter(q=>S.rec[q.id]&&S.rec[q.id].lastOk===false).length,
     right:o+'/'+S.log.length,streak:S.streak.n||0};}
-function pushSave(){if(!G.url)return Promise.resolve(false);lsSet(PEND,'1');const log=pendingLog();
-  return gasPost({a:'save',c:USER.id,name:USER.name,data:Object.assign({},S,{summary:summary()}),log,table:tableRows()})
-    .then(j=>{if(!j||!j.ok)throw new Error('save');try{localStorage.removeItem(PEND);}catch(e){}lsSet(LOGQ,JSON.stringify(pendingLog().slice(log.length)));G.status='ok';return true;})
-    .catch(()=>{G.status='err';return false;});}
+// 記録を 二重に 書かない しくみ：送りはじめに しるし（SENT）を つけ、返事が 来たら 消す。返事の前に 閉じた ときは、
+// つぎに 送る前に Google の S.logSent[この端末]（書きこみずみの さいごの 時刻）を 見て、もう 入っている分は 送らない
+const DEV=(()=>{let d=lsGet('memory-dev');if(!d){d=Math.random().toString(36).slice(2,9);lsSet('memory-dev',d);}return d;})(),SENT=LOGQ+'-sent',lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
+let PQ=Promise.resolve();
+function pushSave(){if(!G.url)return Promise.resolve(false);lsSet(PEND,'1');return PQ=PQ.then(doPush,doPush);}   // 1つずつ 順番に 送る
+async function checkSent(){const at=+lsGet(SENT)||0;if(!at)return;
+  for(;;){const r=await gasGet({a:'load',kid:USER.id});if(!r||!r.ok)throw new Error('load');const t=((r.rec||{}).logSent||{})[DEV]||0,q=pendingLog(),rest=q.filter(x=>!(x.t<=t));
+    if(rest.length<q.length||!q.length){lsSet(LOGQ,JSON.stringify(rest));break;}
+    if(Date.now()-at>40000)break;await new Promise(ok=>setTimeout(ok,5000));}   // まだ 書きこみの とちゅうかも しれない間は 待つ
+  lsDel(SENT);}
+async function doPush(){try{await checkSent();const log=pendingLog(),ls=Object.assign({},S.logSent);if(log.length){ls[DEV]=Math.max(ls[DEV]||0,log[log.length-1].t||0);lsSet(SENT,String(Date.now()));}
+    const j=await gasPost({a:'save',c:USER.id,name:USER.name,data:Object.assign({},S,{summary:summary(),logSent:ls}),log,table:tableRows()});
+    lsDel(SENT);if(!j||!j.ok)throw new Error('save');S.logSent=ls;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}lsSet(LOGQ,JSON.stringify(pendingLog().slice(log.length)));if(!pendingLog().length)lsDel(PEND);G.status='ok';return true;
+  }catch(e){G.status='err';return false;}}
 async function syncStart(){if(!G.url)return;G.loading=true;
   try{const [w,r]=await Promise.all([gasGet({a:'words'}),gasGet({a:'load',kid:USER.id})]);
     if(w&&w.ok&&w.rows&&useRows(w.rows))lsSet(QCACHE,JSON.stringify(w.rows));
     if(r&&r.ok&&r.rec&&((r.rec.savedAt||0)>(S.savedAt||0)||!S.log.length)){const keep={manual:S.manual,bgm:S.bgm};S=Object.assign(S,r.rec,keep);delete S.summary;normS();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-    G.status='ok';if(lsGet(PEND))await pushSave();
+    if(r&&r.ok&&r.rec&&r.rec.logSent){const m=Object.assign({},r.rec.logSent);for(const k in S.logSent||{})m[k]=Math.max(m[k]||0,S.logSent[k]);S.logSent=m;}
+    G.status='ok';
   }catch(e){G.status='err';}
   G.loading=false;}
 async function gasConnect(){const u=$('gasurl').value.trim(),m=$('gasmsg');
@@ -568,23 +579,27 @@ function sparks(xp,yp,n=14){const f=$('field');for(let i=0;i<n;i++){const s=docu
   s.style.left=xp+'%';s.style.top=yp+'%';s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');s.style.background=['#ffe04a','#fff','#ff9f4a'][i%3];f.appendChild(s);setTimeout(()=>s.remove(),820);}}
 
 // ---------- 1問：声で答える ----------
-const LIMIT=5;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);   // iPad の Safari は「Macintosh」と 名のるので、指の数で 見分ける
+const LIMIT=IOS?8:5;   // iPad は 声が 文字に なるのが おそいので 8秒
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LAPS=3;
 // ---------- マイク：セットの間ずっと聞いておく（問題が出た瞬間から聞きとれるように） ----------
 const mic={rec:null,live:false,want:false,h:null,onlive:null,denied:null,fin:0,last:'',base:0,pre:'',
-  open(){this.want=true;if(this.rec||!SR||S.manual)return;let r;try{r=new SR();}catch(e){return;}
+  open(){this.want=true;if(this.rec||noMic())return;let r;try{r=new SR();}catch(e){return;}
     r.lang='ja-JP';r.interimResults=true;r.continuous=true;r.maxAlternatives=5;this.rec=r;this.fin=0;this.last='';this.base=0;this.pre='';
     r.onstart=()=>{if(this.rec!==r)return;this.live=true;const f=this.onlive;this.onlive=null;f&&f();};
     r.onresult=ev=>{if(this.rec!==r)return;let f=0;while(f<ev.results.length&&ev.results[f].isFinal)f++;this.fin=f;this.last=f<ev.results.length?ev.results[f][0].transcript:'';this.h&&this.h(ev);};
-    r.onerror=ev=>{if(this.rec!==r)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){this.want=false;const f=this.denied;f&&f();}};
+    r.onerror=ev=>{if(this.rec!==r)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){this.want=false;const f=this.denied;f&&f(ev.error);}else if(this.onerr)this.onerr(ev.error);};
     r.onend=()=>{if(this.rec!==r)return;this.rec=null;this.live=false;if(this.want)setTimeout(()=>this.open(),60);};
     try{r.start();}catch(e){this.rec=null;}},
   mark(){this.base=this.rec?this.fin:0;this.pre=this.rec?this.last:'';},   // ここより前に聞こえた言葉は使わない
-  drop(){const r=this.rec;this.rec=null;this.live=false;this.h=null;this.onlive=null;this.denied=null;try{r&&r.abort();}catch(e){}},
+  drop(){const r=this.rec;this.rec=null;this.live=false;this.h=null;this.onlive=null;this.denied=null;this.onerr=null;try{r&&r.abort();}catch(e){}},
   fresh(){this.drop();if(this.want)setTimeout(()=>this.open(),120);},     // 1問おわるごとに新しくしておく
   close(){this.want=false;this.drop();}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mic.close();});
+// マイクが 使えない わけ。MICOFF は この ページを 開いている 間だけ（「せってい」は 書きかえない。開きなおすか「マイクのテスト」が 通れば もう一度 声で 答えられる）
+let MICOFF='';
+const noMic=()=>!SR||S.manual||!!MICOFF,micErrT=er=>({'not-allowed':'マイクの 許可が ありません','service-not-allowed':'声の 聞きとりが 使えません'+(IOS?'。iPadの「設定」→「プライバシーとセキュリティ」→「音声認識」で Safariを オンに':''),'audio-capture':'マイクが 見つかりません','network':'ネットに つながっていません'})[er]||er;
 function ask(q,no,revenge,label){return new Promise(async resolve=>{window.__q=q;
   $('mbox').style.display='none';$('qbox').style.display='flex';
   $('qno').innerHTML='<span>'+(label||'問 '+no+' / 10')+'　レベル'+q.lv+'</span>'+(revenge?'<span class="rv">リベンジ！</span>':tWait(q)?'<span class="rv tj">じゅくリベンジ</span>':kWait(q)?'<span class="rv tk">じゅくテキスト</span>':'');
@@ -600,7 +615,7 @@ function ask(q,no,revenge,label){return new Promise(async resolve=>{window.__q=q
     raf=requestAnimationFrame(tick);};
   const begin=()=>{if(t0)return;t0=performance.now();sfx.pico();tick();};
   music.duck(true);
-  if(S.manual||!SR){begin();const b=$('btns');b.innerHTML='';const x=document.createElement('button');x.className='btn';x.textContent='こたえを見る';
+  if(noMic()){begin();if(MICOFF&&!S.manual)$('heard').textContent='🎤 使えません（'+MICOFF+'）';const b=$('btns');b.innerHTML='';const x=document.createElement('button');x.className='btn';x.textContent='こたえを見る';
     x.onclick=async()=>{const t=el();cancelAnimationFrame(raf);$('qtext').textContent='こたえ：'+q.a;
       const v=await choose([['○ あってた',true,'ok'],['× ちがった',false,'ng']]);done=true;music.duck(false);$('figbox').className='';resolve({ok:v&&t<=LIMIT,t:Math.min(t,LIMIT),heard:'',why:t>LIMIT?'time':'self'});};
     b.appendChild(x);return;}
@@ -610,7 +625,9 @@ function ask(q,no,revenge,label){return new Promise(async resolve=>{window.__q=q
     if(isMatch(q,all))ok=true;
     if(all){if(all!==heard)lastH=el();heard=all;$('heard').textContent='🎤 '+all;}
     if(ok)finish(true,el());};
-  mic.mark();mic.h=onres;mic.denied=()=>{S.manual=true;save();alert('マイクが使えないので、自分で○×をつける方式に切りかえます。');finish(false,LIMIT,'mic');};
+  mic.mark();mic.h=onres;mic.onerr=er=>{if(!done&&!heard&&er!=='no-speech'&&er!=='aborted')$('heard').textContent='🎤 エラー：'+micErrT(er);};
+  // 断られたら：この問題は ×に せず、同じ問題を「自分で ○×」で 出しなおす
+  mic.denied=er=>{if(done)return;done=true;cancelAnimationFrame(raf);MICOFF=micErrT(er);mic.drop();music.duck(false);$('btns').innerHTML='';$('figbox').className='';alert('マイクが 使えません（'+MICOFF+'）。\nいまは 自分で ○×を つけます。\nページを 開きなおすか、「せってい」の「マイクのテスト」が うまくいくと、声に もどります。');ask(q,no,revenge,label).then(resolve);};
   mic.open();if(mic.live)begin();else{mic.onlive=begin;setTimeout(begin,900);}
   $('btns').innerHTML='';const p=document.createElement('button');p.className='btn small ng';p.textContent='わからない';p.onclick=()=>finish(false,t0?el():0,'pass');$('btns').appendChild(p);});}
 
@@ -679,7 +696,7 @@ async function battle(ck,sg,use){
       if(it==='power'){S.items.power--;use.power=true;showMine();sparks(28,70,12);await say(ITEM.power+'を つかった！\nこの バトルの ダメージが ×1.2',500);}
       else if(it==='heal'){S.items.heal--;S.hp={};weak=false;showMine();sparks(28,70,12);await say(ITEM.heal+'を たべた！\nみんなの HPが かいふくした！',500);}}
     const q=qs[i],isRev=revSet.has(q.id),lab=wq?'問 '+(i+1)+' / '+qs.length:undefined;let r=await ask(q,i+1,isRev,lab);
-    if(!r.ok&&r.why==='time'&&r.heard&&!S.manual){const h1=r.heard;await say('うまく 聞きとれなかったかも。\nもういちど 言ってみよう！',250);r=await ask(q,i+1,isRev,'もういちど！');if(r.ok)r.t=LIMIT;else r.heard=h1+(r.heard?' ／ '+r.heard:'');}
+    if(!r.ok&&r.why==='time'&&r.heard&&!noMic()){const h1=r.heard;await say('うまく 聞きとれなかったかも。\nもういちど 言ってみよう！',250);r=await ask(q,i+1,isRev,'もういちど！');if(r.ok)r.t=LIMIT;else r.heard=h1+(r.heard?' ／ '+r.heard:'');}
     let ok=r.ok,t=r.t;
     if(!ok){sfx.miss();await anim(eSp,'lunge-e',300);await anim(pSp,'shake');const h0=tHp(cur);S.hp[cur]=Math.max(0,h0-1);setHp($('pHp'),tHp(cur)/tMax(cur));
       $('qbox').style.display='none';$('mbox').style.display='flex';
@@ -816,8 +833,8 @@ function mix(i,d){mixTmp=mixTmp||S.mix.slice();const v=mixTmp[i]+d;if(v<0||v>10)
   if(s===10){S.mix=mixTmp.slice();save();}}
 function micTest(){if(!SR){$('micOut').textContent='このブラウザは声の聞き取りに対応していません（Chromeを使ってください）';return;}
   const r=new SR();r.lang='ja-JP';r.interimResults=true;$('micOut').textContent='なにか話してください…';
-  r.onresult=e=>{$('micOut').textContent='きこえた：'+Array.from(e.results).map(x=>x[0].transcript).join('');};
-  r.onerror=e=>{$('micOut').textContent='エラー：'+e.error;};try{r.start();}catch(e){}}
+  r.onresult=e=>{MICOFF='';$('micOut').textContent='きこえた：'+Array.from(e.results).map(x=>x[0].transcript).join('');};
+  r.onerror=e=>{$('micOut').textContent='エラー：'+micErrT(e.error)+'（'+e.error+(e.message?'：'+e.message:'')+'）';};try{r.start();}catch(e){}}
 syncStart().then(()=>{if(G.url&&G.status==='ok')pushSave();if($('s-home').classList.contains('on'))goHome();});
 // 進化ずみなのに前のすがたのままの場合をそろえる
 (()=>{const f=formOf(lvInfo(S.exp).l);for(let i=1;i<=f;i++){S.caught[STARTERS[i]]=S.caught[STARTERS[i]]||1;}})();

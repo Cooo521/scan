@@ -709,15 +709,26 @@ function tableRows(){const H={};for(const l of S.log){const dd=String(l.d).split
    .sort((a,b)=>a[10]-b[10]||b[6]-a[6]||b[8]-a[8]).map(r=>r.slice(0,10));}
 function summary(){const o=S.log.filter(x=>x.ok).length;
   return{exp:S.exp,lv:lvInfo(S.exp).l,caught:Object.keys(S.comps).length+'/'+ALLMON.length,badges:badges(),due:waiting(),right:o+'/'+S.log.length,streak:S.streak.n||0};}
-function pushSave(){if(!G.url)return Promise.resolve(false);lsSet(PEND,'1');const log=pendingLog();
-  return gasPost({a:'save',c:USER.id,name:USER.name,data:Object.assign({},S,{summary:summary()}),log,table:tableRows()})
-    .then(j=>{if(!j||!j.ok)throw new Error('save');try{localStorage.removeItem(PEND);}catch(e){}lsSet(LOGQ,JSON.stringify(pendingLog().slice(log.length)));G.status='ok';return true;})
-    .catch(()=>{G.status='err';return false;});}
+// 記録を 二重に 書かない しくみ：送りはじめに しるし（SENT）を つけ、返事が 来たら 消す。返事の前に 閉じた ときは、
+// つぎに 送る前に Google の S.logSent[この端末]（書きこみずみの さいごの 時刻）を 見て、もう 入っている分は 送らない
+const DEV=(()=>{let d=lsGet('memory-dev');if(!d){d=Math.random().toString(36).slice(2,9);lsSet('memory-dev',d);}return d;})(),SENT=LOGQ+'-sent',lsDel=k=>{try{localStorage.removeItem(k);}catch(e){}};
+let PQ=Promise.resolve();
+function pushSave(){if(!G.url)return Promise.resolve(false);lsSet(PEND,'1');return PQ=PQ.then(doPush,doPush);}   // 1つずつ 順番に 送る
+async function checkSent(){const at=+lsGet(SENT)||0;if(!at)return;
+  for(;;){const r=await gasGet({a:'load',kid:USER.id});if(!r||!r.ok)throw new Error('load');const t=((r.rec||{}).logSent||{})[DEV]||0,q=pendingLog(),rest=q.filter(x=>!(x.t<=t));
+    if(rest.length<q.length||!q.length){lsSet(LOGQ,JSON.stringify(rest));break;}
+    if(Date.now()-at>40000)break;await new Promise(ok=>setTimeout(ok,5000));}   // まだ 書きこみの とちゅうかも しれない間は 待つ
+  lsDel(SENT);}
+async function doPush(){try{await checkSent();const log=pendingLog(),ls=Object.assign({},S.logSent);if(log.length){ls[DEV]=Math.max(ls[DEV]||0,log[log.length-1].t||0);lsSet(SENT,String(Date.now()));}
+    const j=await gasPost({a:'save',c:USER.id,name:USER.name,data:Object.assign({},S,{summary:summary(),logSent:ls}),log,table:tableRows()});
+    lsDel(SENT);if(!j||!j.ok)throw new Error('save');S.logSent=ls;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}lsSet(LOGQ,JSON.stringify(pendingLog().slice(log.length)));if(!pendingLog().length)lsDel(PEND);G.status='ok';return true;
+  }catch(e){G.status='err';return false;}}
 async function syncStart(){if(!G.url)return;G.loading=true;
   try{const [w,r]=await Promise.all([gasGet({a:'words'}),gasGet({a:'load',kid:USER.id})]);
     if(w&&w.ok&&w.rows&&useRows(w.rows))lsSet(QCACHE,JSON.stringify(w.rows.filter(x=>SHEETSET[String(x[1]).trim()])));
     if(r&&r.ok&&r.rec&&((r.rec.savedAt||0)>(S.savedAt||0)||!S.log.length)){const keep={manual:S.manual,bgm:S.bgm};S=Object.assign(S,r.rec,keep);delete S.summary;normS();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-    G.status='ok';if(lsGet(PEND))await pushSave();
+    if(r&&r.ok&&r.rec&&r.rec.logSent){const m=Object.assign({},r.rec.logSent);for(const k in S.logSent||{})m[k]=Math.max(m[k]||0,S.logSent[k]);S.logSent=m;}
+    G.status='ok';if(lsGet(PEND))pushSave();
   }catch(e){G.status='err';}
   G.loading=false;}
 
@@ -903,7 +914,8 @@ function storyList(){const n=epRead(),chs=[...new Set(EPS.map(e=>e.ch))];
   <div class="small">ぼうけんに 出ると、1しゅうに 1話ずつ すすみます。読んだ 話は、ここで いつでも 読みかえせます。</div>${back}`);}
 
 // ---------- 1問：声で答える ----------
-const LIMIT=5;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);   // iPad の Safari は「Macintosh」と 名のるので、指の数で 見分ける
+const LIMIT=IOS?8:5;   // iPad は 声が 文字に なるのが おそいので 8秒
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 // ---------- マイク：セットの間ずっと聞いておく（問題が出た瞬間から聞きとれるように） ----------
 const mic={rec:null,live:false,want:false,h:null,onlive:null,denied:null,fin:0,last:'',base:0,pre:'',
@@ -955,7 +967,7 @@ function ask(q,label,revenge){return new Promise(resolve=>{window.__q=q;
 // マイクが 使えない わけ（MICOFF は この ページを 開いている 間だけ。開きなおすと もう一度 ためす）
 let MICOFF='';
 const micWhy=()=>!SR?'この ブラウザは 声に 対応していません（Chromeで 開いてください）':S.manual?'せっていが「自分で ○×」に なっています':MICOFF?'マイクが 使えません（'+MICOFF+'）':'';
-const noMic=()=>!!micWhy(),micErrT=er=>({'not-allowed':'マイクの 許可が ありません','service-not-allowed':'声の 聞きとりが 使えません','audio-capture':'マイクが 見つかりません','network':'ネットに つながっていません'})[er]||er;
+const noMic=()=>!!micWhy(),micErrT=er=>({'not-allowed':'マイクの 許可が ありません','service-not-allowed':'声の 聞きとりが 使えません'+(IOS?'。iPadの「設定」→「プライバシーとセキュリティ」→「音声認識」で Safariを オンに':''),'audio-capture':'マイクが 見つかりません','network':'ネットに つながっていません'})[er]||er;
 // ---------- たたかい ----------
 let busy=false;
 function startSet(maou){if(busy)return;HUB=null;if(!maou&&dayN()>=LAPS*3){alert('きょうの 3しゅうは おわりました。おつかれさま！ また あした。');return;}if(G.loading){alert('Googleから 読みこみ中です。少し待って もう一度 おしてください。');return;}sfx.sel();
@@ -1369,7 +1381,7 @@ let mixTmp=null;
 function mixAdj(i,d){mixTmp=mixTmp||S.mix.slice();const v=mixTmp[i]+d;if(v<0||v>10)return;mixTmp[i]=v;const sum=mixTmp[0]+mixTmp[1]+mixTmp[2];
   [0,1,2].forEach(j=>{$('mx'+j).textContent=mixTmp[j];});$('mixNote').textContent=sum===10?'OK（合計10問）':'合計を 10問に してください（いま '+sum+'問）';if(sum===10){S.mix=mixTmp.slice();save();}}
 function micTest(){const o=$('micOut');if(!SR){o.textContent='このブラウザは 声の聞き取りに 対応していません（Chromeで 開いてください）';return;}
-  o.textContent='なにか 話してみて…';try{const r=new SR();r.lang='ja-JP';r.interimResults=true;r.onresult=e=>{o.textContent='🎤 '+[...e.results].map(x=>x[0].transcript).join('');};r.onerror=e=>{o.textContent='エラー：'+e.error;};r.start();setTimeout(()=>{try{r.stop();}catch(e){}},5000);}catch(e){o.textContent='はじめられませんでした';}}
+  o.textContent='なにか 話してみて…';try{const r=new SR();r.lang='ja-JP';r.interimResults=true;r.onresult=e=>{MICOFF='';o.textContent='🎤 '+[...e.results].map(x=>x[0].transcript).join('');};r.onerror=e=>{o.textContent='エラー：'+micErrT(e.error)+'（'+e.error+(e.message?'：'+e.message:'')+'）';};r.start();setTimeout(()=>{try{r.stop();}catch(e){}},5000);}catch(e){o.textContent='はじめられませんでした';}}
 async function gasConnect(){const u=$('gasurl').value.trim(),m=$('gasmsg');
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){m.textContent='URLが ちがうようです（https://script.google.com/… を はりつけてください）';return;}
   G.url=u;m.textContent='たしかめています…';
@@ -1672,7 +1684,7 @@ function wNpc(e){const id=e.id,ar=AREAS[W.id],n=epRead(),ev=labEvilN();
    mama:()=>[dayN()>=LAPS*3?'きょうは よく がんばったね。ゆっくり 休みなさい。':'むりは しないでね。きょうは あと '+(LAPS*3-dayN())+'回 ぼうけん できるわよ。',S.streak.n>1?S.streak.n+'日 つづけて ぼうけんしているのね。えらいわ！':'家で そうびや なかまを かえられるわよ。'],
    shopm:()=>['いらっしゃい！ そうびと アイテムは うちの 店で どうぞ。',(()=>{const c=ITEMS.filter(i=>!S.items.includes(i.id)&&i.price>0).sort((a,b)=>a.price-b.price)[0];return c?(S.gold>=c.price?'今の ゴールドなら「'+c.name+'」が 買えるよ。':'「'+c.name+'」まで あと '+(c.price-S.gold)+'G だね。'):'そうびは ぜんぶ そろったね。たいしたもんだ！';})()],
    girl:()=>['理科メモは '+memoN()+' / '+MEMON+'こ 見つけた？','キラッと 光っている ところを しらべると、理科メモが もらえるよ。としょかんで 読みかえせるんだ。'],
-   kid:()=>[['5秒より 早く 答えると、こうげきが 強くなるんだ。','光っている まものは レアまもの！ にがさないで。','ボスの 門は、その エリアで 3回 かつと ひらくよ。','ねむっている まものは、ほかの エリアを まわると 目を さますよ。','たからばこは、エリアの すみっこに かくれているよ。'][dayNum()%5]],
+   kid:()=>[[LIMIT+'秒より 早く 答えると、こうげきが 強くなるんだ。','光っている まものは レアまもの！ にがさないで。','ボスの 門は、その エリアで 3回 かつと ひらくよ。','ねむっている まものは、ほかの エリアを まわると 目を さますよ。','たからばこは、エリアの すみっこに かくれているよ。'][dayNum()%5]],
    elder:()=>['バッジは '+badges()+'こ あつめたようじゃな。',maouOpen()?'うちゅうの はてへの 道が ひらいた…。大魔王に いどむ ときじゃ。':'ものがたりを さいごまで 進めると、ちずの まんなかの「うちゅうの はて」へ 行けるように なるぞ。'],
    guard:()=>['この先は サイエンシアの フィールド。歩いて、ほかの 町や エリアへ 行けるぞ。',whereNext()]};
   if(T[id])return T[id]();
