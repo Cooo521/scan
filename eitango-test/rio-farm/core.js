@@ -103,7 +103,7 @@ function pushSave(){
       if (!j || !j.ok) throw new Error((j && j.error) || 'save');
       try { localStorage.removeItem(SAVE_KEY + ':pending'); } catch (e) {}
       const rest = pendingLog().slice(log.length); lsSet(LOG_KEY(), JSON.stringify(rest));
-      G.status = 'ok'; return true;
+      G.status = 'ok'; G.sent = true; return true;
     })
     .catch(() => { G.status = 'err'; return false; });
 }
@@ -132,7 +132,10 @@ async function syncStart(){
     if (rec) {
       const win = pickRec(saveData(), rec);
       if (win === 'google') { adoptSave(rec); save(true); }
-      else if (win === 'mine') lsSet(SAVE_KEY + ':pending', '1');
+      else if (win === 'mine') {   /* f18：受け取り係が 保存時刻の古い記録を ことわっても 届くように、いまの時刻に してから 送る */
+        S.savedAt = Math.max(Date.now(), (rec.savedAt || 0) + 1); if (F) { F.savedAt = S.savedAt; lsSet(FARM_KEY, JSON.stringify(F)); }
+        save(true); lsSet(SAVE_KEY + ':pending', '1');
+      }
     }
     G.status = 'ok';
     if (lsGet(SAVE_KEY + ':pending')) await pushSave();
@@ -141,7 +144,7 @@ async function syncStart(){
 function gasLine(){
   if (G.status === 'off') return 'Google：まだ つないでいません（アプリの中の単語で動きます）';
   if (G.status === 'wait') return 'Google：よみこみ中…';
-  if (G.status === 'ok') return `Google：つながっています（単語 4級${(lvlOf('4').words || []).length}・3級${(lvlOf('3').words || []).length}）`;
+  if (G.status === 'ok') return `Google：つながっています（単語 4級${(lvlOf('4').words || []).length}・3級${(lvlOf('3').words || []).length}）${G.loaded ? '' : '／きろくは よめませんでした'}${G.sent ? '／きろくを おくりました' : ''}`;
   return 'Google：つながりませんでした（端末の中の控えで動きます。記録はあとで送ります）';
 }
 function words(){ return lvlOf(S.level).words; }
@@ -432,7 +435,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f17';
+const FARM_VER = 'f18';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
