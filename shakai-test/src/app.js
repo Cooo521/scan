@@ -580,7 +580,7 @@ function sparks(xp,yp,n=14){const f=$('field');for(let i=0;i<n;i++){const s=docu
 
 // ---------- 1問：声で答える ----------
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);   // iPad の Safari は「Macintosh」と 名のるので、指の数で 見分ける
-const LIMIT=IOS?8:5;   // iPad は 声が 文字に なるのが おそいので 8秒
+const LIMIT=5;   // iPad も 5秒（2027-01-02 に 8秒から もどした）
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LAPS=3;
 // ---------- マイク：セットの間ずっと聞いておく（問題が出た瞬間から聞きとれるように） ----------

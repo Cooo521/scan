@@ -915,7 +915,7 @@ function storyList(){const n=epRead(),chs=[...new Set(EPS.map(e=>e.ch))];
 
 // ---------- 1問：声で答える ----------
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);   // iPad の Safari は「Macintosh」と 名のるので、指の数で 見分ける
-const LIMIT=IOS?8:5;   // iPad は 声が 文字に なるのが おそいので 8秒
+const LIMIT=5;   // iPad も 5秒（2027-01-02 に 8秒から もどした）
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 // ---------- マイク：セットの間ずっと聞いておく（問題が出た瞬間から聞きとれるように） ----------
 const mic={rec:null,live:false,want:false,h:null,onlive:null,denied:null,fin:0,last:'',base:0,pre:'',
