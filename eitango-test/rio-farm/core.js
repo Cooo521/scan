@@ -124,7 +124,7 @@ async function syncStart(){
   if (!G.url) { G.status = 'off'; return; }
   G.status = 'wait';
   try {
-    const [ws, rs] = await Promise.allSettled([gasGet({a:'words'}), gasGet({a:'load', kid:USER.id})]);
+    const [ws, rs] = await Promise.allSettled([gasGet({a:'words'}), gasGet({a:'load', c:USER.id, kid:USER.id})]);
     G.why = rs.status === 'rejected' ? whyOf(rs.reason) : (rs.value && rs.value.ok ? '' : whyOf((rs.value || {}).error));   /* f19 */
     const w = ws.status === 'fulfilled' ? ws.value : null, r = rs.status === 'fulfilled' ? rs.value : null;
     if (!w || !w.ok) throw new Error('words');
@@ -442,7 +442,7 @@ function jaOk(alts, w){
 
 /* ---------- pictures ---------- */
 /* 牧場: ドット絵を画面の部品として出す（k は拡大の倍率） */
-const FARM_VER = 'f19';
+const FARM_VER = 'f20';
 function spr(name, k, cls){
   const a = ATLAS[name]; if (!a) return '';
   k = k || 2;
